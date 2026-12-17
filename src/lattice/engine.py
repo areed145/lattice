@@ -1,0 +1,318 @@
+"""Entity resolution: which records describe one thing, what that thing is called and what it is. Pure: no I/O.
+
+The engine knows nothing about any domain. Its inputs are records (what a source says about one thing: a kind, a
+name, identifiers and attributes), decisions (a person's or a client's "these are the same" / "these are
+different"), the namespace's ontology and the crosswalk from the last run. Its outputs are entities with stable
+ids, golden attributes and the events (mint, merge, split, retire) that explain how the ids moved.
+
+Order of work:
+  1. "same" decisions join records, whatever else says.
+  2. Records that share an identifier of an ``exact`` scheme join, when their kinds agree (or one has none).
+     A join is refused when a "different" decision or a ``unique`` scheme forbids it; refusals are issues.
+  3. Each cluster keeps the id most of its records already had. Ids are never reused: a merged id points at the
+     one that won (merged_into), a cluster that lost every earlier id gets a new one.
+  4. Golden values: an override set on the entity wins, then the field's source priority, then the newest record.
+"""
+from __future__ import annotations
+
+import difflib
+import secrets
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+
+from .ontology import Ontology
+
+
+@dataclass
+class Record:
+    source: str
+    key: str
+    kind: str = ""
+    name: str = ""
+    identifiers: list = field(default_factory=list)   # [[scheme, value], ...]
+    attributes: dict = field(default_factory=dict)
+    observed_at: str = ""                              # ISO 8601, from the source ("" -> when Lattice got it)
+    seq: int = 0                                       # arrival order: earlier records win ties
+
+    @property
+    def ref(self) -> str:
+        return f"{self.source}:{self.key}"
+
+
+def kinds_agree(a: str, b: str) -> bool:
+    return not a or not b or a == b
+
+
+def new_id() -> str:
+    """'lt-' and 10 lowercase base32 characters: opaque, so an id survives a change of kind or name"""
+    return "lt-" + secrets.token_hex(8)[:10]
+
+
+class Groups:
+    """Union-find over record refs that refuses a join a "different" pair or a unique scheme forbids."""
+
+    def __init__(self, refs, forbid=(), unique=None):
+        self.parent = {r: r for r in refs}
+        self.members = {r: {r} for r in refs}
+        self.unique = {r: dict(v) for r, v in (unique or {}).items()}      # root -> {scheme: value}
+        self.apart = {}                                                    # ref -> refs it may never join
+        for a, b in forbid:
+            if a in self.parent and b in self.parent:
+                self.apart.setdefault(a, set()).add(b)
+                self.apart.setdefault(b, set()).add(a)
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def why_not(self, a, b) -> str | None:
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return None
+        small, other = (ra, rb) if len(self.members[ra]) <= len(self.members[rb]) else (rb, ra)
+        for x in self.members[small]:
+            for y in self.apart.get(x, ()):
+                if self.find(y) == other:
+                    return f"decided different: {x} and {y}"
+        ua, ub = self.unique.get(ra, {}), self.unique.get(rb, {})
+        for s, v in ua.items():
+            if s in ub and ub[s] != v:
+                return f"two {s} values: {v} and {ub[s]}"
+        return None
+
+    def union(self, a, b, force=False) -> str | None:
+        """-> None when joined (or already one), else why not"""
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return None
+        if not force:
+            why = self.why_not(a, b)
+            if why:
+                return why
+        if len(self.members[ra]) < len(self.members[rb]):
+            ra, rb = rb, ra
+        self.parent[rb] = ra
+        self.members[ra] |= self.members.pop(rb)
+        merged = self.unique.pop(rb, {})
+        for s, v in merged.items():
+            self.unique.setdefault(ra, {}).setdefault(s, v)
+        return None
+
+    def clusters(self) -> list[set]:
+        return list(self.members.values())
+
+
+def _ts(s: str) -> float:
+    try:
+        d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp()
+    except (ValueError, AttributeError):
+        return 0.0
+
+
+def _pick(values, priority):
+    """values: [(source, observed_at, seq, value)] -> the winning value. Listed sources first, in order; then the
+    newest observation; then the earliest arrival."""
+    rank = {s: i for i, s in enumerate(priority)}
+    return min(values, key=lambda v: (rank.get(v[0], len(rank)), -_ts(v[1]), v[2]))[3]
+
+
+def golden(members: list[Record], onto: Ontology, overrides: dict | None = None) -> dict:
+    """-> {"kind", "name", "attributes", "conflicts", "sources"}"""
+    overrides = overrides or {}
+
+    def choose(fieldname, values):
+        if fieldname in overrides:
+            return overrides[fieldname]
+        return _pick(values, onto.priority(fieldname)) if values else None
+
+    kinds = [(r.source, r.observed_at, r.seq, r.kind) for r in members if r.kind]
+    names = [(r.source, r.observed_at, r.seq, r.name) for r in members if r.name]
+    per_field: dict[str, list] = {}
+    for r in members:
+        for k, v in (r.attributes or {}).items():
+            if v is not None:
+                per_field.setdefault(k, []).append((r.source, r.observed_at, r.seq, v))
+    attrs = {k: choose(k, vs) for k, vs in sorted(per_field.items())}
+    for k, v in overrides.items():
+        if k not in ("name", "kind"):
+            attrs[k] = v
+    conflicts = {}
+    for k, vs in [("name", names), ("kind", kinds), *per_field.items()]:
+        distinct = {repr(v[3]) for v in vs}
+        if len(distinct) > 1:
+            conflicts[k] = [{"source": s, "value": v} for s, _, _, v in vs]
+    return {"kind": choose("kind", kinds) or "", "name": choose("name", names) or "", "attributes": attrs,
+            "conflicts": conflicts, "sources": sorted({r.source for r in members})}
+
+
+def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict | None = None,
+            history: dict | None = None, overrides: dict | None = None, mint=new_id) -> dict:
+    """
+    records:   every record in the namespace
+    decisions: [(ref, ref, same: bool)]
+    previous:  {record ref: entity id} from the last run
+    history:   {entity id: merged_into or None} for every id ever minted (never reused)
+    overrides: {entity id: {field: value}} set by people or clients on an entity
+    -> {"entities": {id: {...}}, "crosswalk": {ref: id}, "events": [...], "issues": [...], "merged": {id: into}}
+    """
+    previous, history, overrides = previous or {}, dict(history or {}), overrides or {}
+    by_ref = {r.ref: r for r in records}
+    unique = {}
+    for r in records:
+        for s, v in r.identifiers:
+            if onto.scheme(s).get("unique"):
+                unique.setdefault(r.ref, {}).setdefault(s, onto.normalize(s, v))
+    forbid = [(a, b) for a, b, same in decisions if not same]
+    G = Groups(by_ref, forbid, unique)
+    issues = []
+
+    for a, b, same in decisions:
+        if same and a in by_ref and b in by_ref:
+            G.union(a, b, force=True)
+
+    index: dict[tuple, list[Record]] = {}
+    for r in sorted(records, key=lambda r: r.seq):
+        for s, v in r.identifiers:
+            sc = onto.scheme(s)
+            if sc["match"] != "exact":
+                continue
+            nv = onto.normalize(s, v)
+            if nv == "":
+                continue
+            index.setdefault((s, nv), []).append(r)
+    for (s, nv), rs in index.items():
+        across = onto.scheme(s).get("across_kinds")
+        for i, r in enumerate(rs):
+            for q in rs[:i]:
+                if across or kinds_agree(q.kind, r.kind):
+                    why = G.union(q.ref, r.ref)
+                    if why:
+                        issues.append({"type": "refused", "a": q.ref, "b": r.ref, "identifier": [s, nv], "why": why})
+                    break
+
+    def live(i):
+        seen = set()
+        while history.get(i) and i not in seen:
+            seen.add(i)
+            i = history[i]
+        return i
+
+    clusters = sorted(G.clusters(), key=lambda c: (-len(c), min(by_ref[r].seq for r in c)))
+    taken, crosswalk, entities, events = set(), {}, {}, []
+    old_live = {live(i) for i in previous.values()}
+    for c in clusters:
+        counts: dict[str, int] = {}
+        for r in c:
+            if r in previous:
+                i = live(previous[r])
+                counts[i] = counts.get(i, 0) + 1
+        choices = sorted(counts, key=lambda i: (-counts[i], i))
+        lost = [i for i in choices if i in taken]          # a bigger cluster kept that id: these records split off
+        eid = next((i for i in choices if i not in taken), None)
+        if eid is None:
+            eid = mint()
+            while eid in history or eid in taken:
+                eid = mint()
+            history[eid] = None
+            events.append({"type": "mint", "id": eid})
+        if lost:
+            events.append({"type": "split", "id": eid, "from": lost})
+        taken.add(eid)
+        for r in c:
+            crosswalk[r] = eid
+        members = sorted((by_ref[r] for r in c), key=lambda r: r.seq)
+        ov = {}
+        for i in sorted((i for i in history if live(i) == eid and i != eid), reverse=True):
+            ov.update(overrides.get(i) or {})
+        ov.update(overrides.get(eid) or {})
+        g = golden(members, onto, ov)
+        entities[eid] = {"id": eid, **g, "members": [r.ref for r in members]}
+
+    # earlier ids no cluster kept: merged into where most of their records went, or retired when none remain
+    merged = {}
+    for i in sorted(old_live - taken):
+        went: dict[str, int] = {}
+        for r, j in previous.items():
+            if live(j) == i and r in crosswalk:
+                went[crosswalk[r]] = went.get(crosswalk[r], 0) + 1
+        if went:
+            into = max(sorted(went), key=lambda k: went[k])
+            merged[i] = into
+            history[i] = into
+            events.append({"type": "merge", "id": i, "into": into})
+        else:
+            events.append({"type": "retire", "id": i})
+    return {"entities": entities, "crosswalk": crosswalk, "events": events, "issues": issues, "merged": merged}
+
+
+def suggestions(records: list[Record], crosswalk: dict, onto: Ontology, decisions=(), entities=None,
+                limit: int = 200) -> list[dict]:
+    """Pairs of entities that may be one thing: they share a ``suggest`` identifier, or have close ``similar`` ones.
+    Pairs decided different, and pairs a unique scheme keeps apart, are left out."""
+    by_ent: dict[str, list[Record]] = {}
+    for r in records:
+        if r.ref in crosswalk:
+            by_ent.setdefault(crosswalk[r.ref], []).append(r)
+    kind = {e: (entities or {}).get(e, {}).get("kind") or next((r.kind for r in rs if r.kind), "") for e, rs in by_ent.items()}
+    apart = {frozenset((crosswalk.get(a), crosswalk.get(b))) for a, b, same in decisions if not same}
+    uniq: dict[str, dict] = {}
+    for e, rs in by_ent.items():
+        for r in rs:
+            for s, v in r.identifiers:
+                if onto.scheme(s).get("unique"):
+                    uniq.setdefault(e, {}).setdefault(s, onto.normalize(s, v))
+
+    def ok(a, b, scheme):
+        if a == b or frozenset((a, b)) in apart:
+            return False
+        if not (onto.scheme(scheme).get("across_kinds") or kinds_agree(kind[a], kind[b])):
+            return False
+        ua, ub = uniq.get(a, {}), uniq.get(b, {})
+        return not any(s in ub and ub[s] != v for s, v in ua.items())
+
+    found: dict[frozenset, dict] = {}
+
+    def add(a, b, score, reason):
+        k = frozenset((a, b))
+        s = found.setdefault(k, {"a": min(a, b), "b": max(a, b), "score": 0.0, "reasons": []})
+        s["score"] = max(s["score"], score)
+        s["reasons"].append(reason)
+
+    values: dict[str, dict[str, set]] = {}
+    for e, rs in by_ent.items():
+        for r in rs:
+            for s, v in r.identifiers:
+                mode = onto.scheme(s)["match"]
+                if mode in ("suggest", "similar"):
+                    nv = onto.normalize(s, v)
+                    if nv:
+                        values.setdefault(s, {}).setdefault(nv, set()).add(e)
+    for s, by_value in values.items():
+        for nv, ents in by_value.items():
+            ents = sorted(ents)
+            for i, a in enumerate(ents):
+                for b in ents[i + 1:]:
+                    if ok(a, b, s):
+                        add(a, b, 0.9, {"identifier": s, "value": nv, "match": "same"})
+        if onto.scheme(s)["match"] == "similar":
+            th = float(onto.scheme(s).get("threshold") or 0.88)
+            vals = sorted(by_value)[:3000]
+            for i, x in enumerate(vals):
+                sm = difflib.SequenceMatcher(None, "", x)     # x is seq2: its index is built once
+                for y in vals[i + 1:]:
+                    sm.set_seq1(y)
+                    if sm.real_quick_ratio() < th or sm.quick_ratio() < th:
+                        continue
+                    ratio = sm.ratio()
+                    if ratio < th:
+                        continue
+                    for a in by_value[x]:
+                        for b in by_value[y]:
+                            if ok(a, b, s):
+                                add(a, b, round(0.6 + 0.3 * ratio, 3), {"identifier": s, "value": [x, y], "match": "similar",
+                                                                        "ratio": round(ratio, 3)})
+    out = sorted(found.values(), key=lambda s: (-s["score"], s["a"], s["b"]))
+    return out[:limit]

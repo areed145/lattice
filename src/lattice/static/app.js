@@ -1,9 +1,11 @@
-// Lattice UI. Everything is built with DOM calls (no HTML strings): names come from HA and could hold anything.
+// Lattice UI: browse a namespace's entities, review suggestions, see the graph. Built with DOM calls (no HTML
+// strings): names and attributes come from clients and could hold anything.
 "use strict";
 
-let S = null, tab = "map", picked = null, filter = "", house = localStorage.getItem("lattice-site") || "";
-const pending = {};   // choices made in a form but not yet saved, by thing: kept when the page redraws
 const $ = (id) => document.getElementById(id);
+const st = { cfg: null, nss: [], ns: "", info: null, onto: {}, route: "entities", kind: null, q: "", offset: 0 };
+const ONTO = () => st.onto || {};
+const PAGE = 100;
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -26,348 +28,334 @@ function toast(msg, err) {
   toast.t = setTimeout(() => { t.hidden = true; }, err ? 6000 : 2500);
 }
 
-async function load() {
-  const r = await fetch("/api/state");
-  const first = !S;
-  S = await r.json();
-  if (first) { route(); header(); }
-  render();
+// ---------------------------------------------------------------- API
+function headers(write) {
+  const hd = write ? { "Content-Type": "application/json" } : {};
+  const tok = localStorage.getItem("lattice-token");
+  if (tok && (write || (st.cfg && st.cfg.auth))) hd.Authorization = "Bearer " + tok;
+  return hd;
 }
 
-// the header's links to the places around it (config ui.nav), with Lattice itself as the current one
-function header() {
+async function api(path, opts) {
+  opts = opts || {};
+  const write = opts.method && opts.method !== "GET";
+  let r = await fetch(path, { method: opts.method || "GET", headers: headers(write), body: opts.body ? JSON.stringify(opts.body) : undefined });
+  if (r.status === 401) {
+    const tok = prompt("This Lattice needs its API token for that. Token:");
+    if (!tok) throw new Error("No token");
+    localStorage.setItem("lattice-token", tok);
+    r = await fetch(path, { method: opts.method || "GET", headers: headers(write), body: opts.body ? JSON.stringify(opts.body) : undefined });
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `${r.status}`);
+  return j;
+}
+const nsp = (p) => `/api/ns/${encodeURIComponent(st.ns)}${p}`;
+
+async function act(path, body, method, ok) {
+  try {
+    const j = await api(nsp(path), { method: method || "POST", body });
+    if (ok) toast(ok);
+    await refreshInfo();
+    return j;
+  } catch (e) { toast(e.message, true); return null; }
+}
+
+// ---------------------------------------------------------------- frame
+function go(route) { location.hash = route; }
+
+function parseHash() {
+  const raw = decodeURIComponent(location.hash.slice(1));
+  st.route = raw || "entities";
+}
+
+function places() {
   const nav = $("places");
-  if (!nav) return;
-  nav.replaceChildren(h("a", { href: "/", class: "on", "aria-current": "page" }, C().title || "Lattice"),
-    ...(C().nav || []).map((n) => h("a", { href: n.url }, n.label)));
+  nav.replaceChildren(h("a", { href: "/", class: "on", "aria-current": "page" }, st.cfg.title || "Lattice"),
+    ...(st.cfg.nav || []).map((n) => h("a", { href: n.url }, n.label)));
 }
 
-async function act(body, ok) {
-  const r = await fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Lattice": "1" }, body: JSON.stringify(body) });
-  const j = await r.json();
-  if (!r.ok) { toast(j.error || "That didn't work", true); return false; }
-  S = j;
-  render();
-  if (ok) toast(ok);
-  return true;
+function nsPicker() {
+  const sel = $("ns");
+  sel.replaceChildren(...st.nss.map((n) => h("option", { value: n.name, selected: n.name === st.ns }, `${n.label} (${n.entities})`)));
+  sel.onchange = async () => { st.ns = sel.value; localStorage.setItem("lattice-ns", st.ns); st.kind = null; st.q = ""; st.offset = 0; await refreshInfo(); go("entities"); render(); };
+  sel.parentElement.hidden = st.nss.length < 1;
 }
 
-const byId = () => Object.fromEntries(S.things.map((t) => [t.id, t]));
-// the sites, their Home Assistant and Proxmox links, and the page's own links: from the server's config
-const C = () => (S && S.config) || { sites: {}, default_site: "home", nav: [] };
-const DEF = () => C().default_site;
-const SITE_KEYS = () => Object.keys(C().sites);
-const MULTI = () => SITE_KEYS().length > 1;
-const siteLabel = (k) => k === "shared" ? (MULTI() ? "All sites" : "Shared") : ((C().sites[k] || {}).label || k);
-const haOf = (site) => (C().sites[site] || C().sites[DEF()] || {}).ha || "";
-const out = (href, text, title) => href ? h("a", { href, target: "_blank", rel: "noopener", title: title || null }, text) : h("span", {}, text);
-const thingUrl = (t) => C().thing_link ? C().thing_link.replace("{label}", encodeURIComponent(t.label)).replace("{id}", encodeURIComponent(t.id)) : "";
-const siteOfKey = (k) => { const head = (k || "").split(":")[0]; return (k || "").includes(":") && C().sites[head] ? head : DEF(); };
-function memberUrl(m) {
-  if (m.source === "ha_device") return haOf(m.site) ? `${haOf(m.site)}/config/devices/device/${m.key}` : "";
-  const PVE = (C().sites[m.site] || {}).proxmox;
-  if (!PVE) return "";
-  const type = (m.integration || "").split(" ")[1], vmid = (m.model || "").replace("vmid ", "");
-  return type === "node" ? `${PVE}/#v1:0:=node%2F${m.key}` : vmid ? `${PVE}/#v1:0:=${type}%2F${vmid}` : PVE;
-}
-const memberRef = (m) => m.ref || (m.source === "ha_device" ? "ha:" : "proxmox:") + m.key;
-// the site filter (Map and Things): a site shows its own things and the shared ones. Hidden with one site.
-const inHouse = (t) => !house || !C().sites[house] || (t.site || DEF()) === house || t.site === "shared";
-function houseSelect() {
-  if (!MULTI()) return null;
-  const sel = h("select", { title: "Which site" }, h("option", { value: "" }, "All sites"),
-    SITE_KEYS().map((k) => h("option", { value: k, selected: house === k ? true : null }, siteLabel(k))));
-  sel.addEventListener("change", () => { house = sel.value; localStorage.setItem("lattice-site", house); render(); });
-  return sel;
+async function refreshInfo() {
+  if (!st.ns) return;
+  st.info = await api(nsp(""));
+  st.onto = st.info.ontology || {};
+  status();
+  tabs();
 }
 
-// deeplinks: #suggestions, #things, #things/<id>, #issues, #model, #find/<name> (a thing by its name, from a dashboard)
-function route() {
-  const [t, ...rest] = decodeURIComponent(location.hash.slice(1)).split("/");
-  const arg = rest.join("/");
-  if (t === "find" && S) {
-    // a Grafana variable that allows several reads {Name} or {A,B}: open the first that matches
-    const names = /^\{.*\}$/.test(arg) ? arg.slice(1, -1).split(",") : [arg];
-    const low = (s) => (s || "").trim().toLowerCase();
-    const match = (n) => S.things.find((x) => low(x.label) === low(n)) || S.things.find((x) => x.members.some((m) => low(m.name) === low(n)));
-    const hit = names.map(match).find(Boolean);
-    tab = "things"; picked = hit ? hit.id : null; filter = hit ? "" : names[0];
-    history.replaceState(null, "", hit ? "#things/" + hit.id : "#things");
-  } else if (["map", "suggestions", "things", "issues", "model"].includes(t)) {
-    tab = t; if (t === "things") picked = arg || picked;
-  }
+function status() {
+  const i = st.info;
+  if (!i) { $("status").replaceChildren(); return; }
+  const pill = (cls, text) => h("span", { class: "pill " + cls }, text);
+  $("status").replaceChildren(
+    pill("ok", `${i.entities} entities`), pill("off", `${i.records} records`), pill("off", `${i.relations} relations`),
+    ...i.sources.map((s) => pill("off", `${s.source}: ${s.records}`)),
+    ...(i.issues ? [pill("bad", `${i.issues} issues`)] : []));
 }
-function go(t, id) {
-  tab = t; if (id !== undefined) picked = id;
-  history.replaceState(null, "", "#" + t + (t === "things" && picked ? "/" + picked : ""));
-  render();
-}
-window.addEventListener("hashchange", () => { route(); render(); });
-const ref = (t) => t.id;   // the server turns d:/pve: ids into ha:/proxmox: references
 
-function statusBar() {
-  const st = S.status, el = $("status");
-  el.replaceChildren();
-  const pill = (label, v) => el.append(h("span", { class: "pill " + (/^ok/.test(v || "") ? "ok" : /^(off|not read yet|not yet)/.test(v || "") ? "off" : "bad"), title: v || "" }, label + ": " + (v || "").replace(/^ok: /, "")));
-  const sites = st.sites || {};
-  for (const site of Object.keys(sites)) {
-    const s = sites[site], pre = MULTI() ? siteLabel(site) + " " : "";
-    pill(pre + "HA", s.ha);
-    if (s.proxmox !== "off") pill(pre + "Proxmox", s.proxmox);
-  }
-  pill("InfluxDB", st.published);
-  if (st.last_run) el.append(h("span", { class: "muted" }, "updated " + new Date(st.last_run * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })));
-  el.append(h("button", { class: "b", onclick: () => act({ action: "refresh" }, "Read the sources again") }, "Refresh now"));
-}
+const TABS = [["entities", "Entities"], ["graph", "Graph"], ["suggestions", "Suggestions"], ["issues", "Issues"],
+  ["ontology", "Ontology"], ["events", "History"]];
 
 function tabs() {
-  const issues = S.unresolved.length + S.renamed.length + S.renames.length;
-  const list = [["map", "Map", null], ["suggestions", "Suggestions", S.suggestions.length], ["things", "Things", S.things.length],
-                ["issues", "Issues", issues], ["model", "Model", null]];
-  $("tabs").replaceChildren(...list.map(([k, label, n]) => h("button", { class: tab === k ? "on" : "", onclick: () => go(k) },
-    label, n !== null ? h("span", { class: "n" }, n) : null)));
+  const cur = st.route.split("/")[0] === "e" ? "entities" : st.route.split("/")[0];
+  const n = { suggestions: st.info && st.info.suggestions, issues: st.info && st.info.issues };
+  $("tabs").replaceChildren(...TABS.map(([k, label]) => h("button", { class: cur === k ? "on" : "", onclick: () => go(k) },
+    label, n[k] ? h("span", { class: "n" }, n[k]) : null)));
 }
 
-function thingName(t) {
-  return [t.label, h("span", { class: "kind" }, t.kind)];
-}
-
-function suggestionsView() {
-  const T = byId();
-  if (!S.suggestions.length) return h("div", { class: "card empty" }, "No suggestions: nothing else looks like the same thing.");
-  return h("div", {},
-    h("p", { class: "muted" }, "Pairs that look like one real thing. “Same thing” joins them everywhere (the map shows one node, its page shows both). “Different” stops the suggestion, and splits a pair that only shares a name."),
-    S.suggestions.map((s) => h("div", { class: "card sugg" },
-      h("div", { class: "pair" }, h("a", { href: "#things/" + s.a_id }, ...thingName(T[s.a_id] || { label: s.a_label, kind: s.a_kind })), h("span", { class: "x" }, "⟷"),
-        h("a", { href: "#things/" + s.b_id }, ...thingName(T[s.b_id] || { label: s.b_label, kind: s.b_kind })), h("span", { class: "score" }, Math.round(s.score * 100) + "%")),
-      h("div", { class: "actions" },
-        h("button", { class: "b primary", onclick: () => act({ action: "alias", a: s.a_id, b: s.b_id }, `Joined ${s.a_label} and ${s.b_label}`) }, "Same thing"),
-        h("button", { class: "b", onclick: () => act({ action: "not_alias", a: s.a_id, b: s.b_id }, "Won't suggest that again") }, "Different")),
-      h("div", { class: "reasons" }, s.reasons.join(" · ")))));
-}
-
-function entityList(t, m) {
-  // the HA device's entities: short name, value now, a link to its history in HA
-  const es = (t.entity_list || []).filter((e) => e.device === m.key);
-  if (!es.length) return null;
-  return h("table", { class: "ents" }, es.map((e) => h("tr", {},
-    h("td", {}, out(`${haOf(m.site)}/history?entity_id=${encodeURIComponent(e.entity_id)}`, e.short, "History in Home Assistant")),
-    h("td", { class: "val" }, e.state === null || e.state === undefined ? "" : String(e.state)),
-    h("td", { class: "muted" }, e.entity_id, e.former.length ? " (was " + e.former.join(", ") + ")" : ""))));
-}
-
-function attachedEntities(t) {
-  // HA entities on no device (YAML template and ping sensors) attached to this thing
-  const mine = (t.entity_list || []).filter((e) => e.device === "");
-  const pick = h("input", { list: "loose-" + t.id, placeholder: "Attach an entity on no device: sensor.…", size: 34 });
-  // another site's are named "<site>:sensor.…": each site can have a sensor with one id
-  const opts = h("datalist", { id: "loose-" + t.id }, (S.loose || []).map((e) => h("option", { value: e.key || e.entity_id }, e.name)));
-  return h("details", { class: "dev", open: mine.length ? true : null },
-    h("summary", {}, "Entities on no device", h("span", { class: "src" }, ` · ${mine.length} attached`)),
-    mine.length ? h("table", { class: "ents" }, mine.map((e) => h("tr", {},
-      h("td", {}, out(haOf(siteOfKey(e.key)) && `${haOf(siteOfKey(e.key))}/history?entity_id=${encodeURIComponent(e.entity_id)}`, e.name, "History in Home Assistant")),
-      h("td", { class: "val" }, e.state === null || e.state === undefined ? "" : String(e.state)),
-      h("td", { class: "muted" }, e.key || e.entity_id),
-      h("td", {}, h("button", { class: "link", onclick: () => act({ action: "detach", entity: e.key || e.entity_id }, "Detached") }, "remove"))))) : null,
-    h("div", { class: "form" }, pick, opts,
-      h("button", { class: "b", onclick: () => pick.value && act({ action: "attach", thing: t.id, entity: pick.value.trim() }, "Attached") }, "Attach")));
-}
-
-function members(t) {
-  return h("div", { class: "chips" }, t.members.map((m) => h("span", { class: "chip" },
-    out(memberUrl(m), m.name, m.source === "ha_device" ? "Open in Home Assistant" : "Open in Proxmox"), h("span", { class: "src" }, m.integration || m.source),
-    t.members.length > 1 && m.source === "ha_device"
-      ? h("button", { class: "link", title: "Not the same thing", onclick: () => act({ action: "not_alias", a: memberRef(m), b: t.id }, `Split ${m.name} off`) }, "split")
-      : null,
-    // part of this thing, but not how it connects (HA's mount of a share, a HomeKit bridge entry): no link of its own
-    m.source === "ha_device" ? (isQuiet(memberRef(m))
-      ? h("button", { class: "link", title: "It adds no connection of its own; click to let it", onclick: () => act({ action: "unquiet", device: memberRef(m) }, `${m.name} connects again`) }, "silent")
-      : t.members.length > 1 ? h("button", { class: "link muted-link", title: "Part of this thing, but not how it connects: it adds no connection of its own",
-          onclick: () => act({ action: "quiet", device: memberRef(m) }, `${m.name} adds no connection now`) }, "mute") : null) : null)));
-}
-
-function isQuiet(ref) {
-  const r = (S.model.devices || {})[ref];
-  return Array.isArray(r) && r[0] === null && r[1] === null;
-}
-
-function connections(t) {
-  const T = byId(), model = new Set(S.model_links.map((l) => [l.s, l.t, l.conn].join("|")));
-  const rows = S.edges.filter((e) => e.s === t.id || e.t === t.id).map((e) => {
-    const other = T[e.s === t.id ? e.t : e.s] || { label: "?", id: "" }, up = e.s === t.id;
-    const inModel = e.rule || model.has([e.s, e.t, e.conn].join("|")) || model.has([e.t, e.s, e.conn].join("|"));
-    return h("tr", {},
-      h("td", {}, up ? "connects to" : "has"), h("td", {}, h("a", { href: "#things/" + other.id }, other.label)),
-      h("td", {}, e.conn), h("td", { class: "muted" }, e.why),
-      h("td", {}, inModel ? h("button", { class: "link", onclick: () => act({ action: "unlink", a: e.s, b: e.t, conn: e.conn }, "Connection removed") }, "remove") : null));
-  });
-  return rows.length ? h("table", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "Thing"), h("th", {}, "Connection"), h("th", {}, "From"), h("th", {}, "")), rows)
-                     : h("p", { class: "muted" }, "No connections.");
-}
-
-function picker(placeholder, onpick, exclude, current) {
-  const opts = S.things.filter((x) => x.id !== exclude).sort((a, b) => a.label.localeCompare(b.label));
-  const sel = h("select", {}, h("option", { value: "" }, placeholder),
-    opts.map((x) => h("option", { value: x.id, selected: x.id === current ? true : null }, `${x.label} (${x.kind})`)));
-  sel.addEventListener("change", () => onpick(sel.value));
-  return sel;
-}
-
-function detail(t) {
-  if (!t) return h("div", { class: "card empty" }, "Pick a thing on the left.");
-  const conns = Array.from(new Set(S.edges.map((e) => e.conn))).sort();
-  const p = pending[t.id] || (pending[t.id] = {});
-  const conn = h("input", { list: "conns", placeholder: "ethernet, wi-fi, USB…", size: 16 });
-  const mt = S.model.things.find((x) => x.id === t.id);
-  return h("div", {},
-    h("div", { class: "card" },
-      h("h2", {}, t.label, h("span", { class: "kind" }, `${t.kind}${MULTI() ? " · " + siteLabel(t.site || DEF()) : ""} · ${t.area}${t.floor ? ` (${t.floor})` : ""} · ${t.status}`)),
-      h("div", { class: "chips links" }, thingUrl(t) ? out(thingUrl(t), (C().thing_link_label || "Dashboard") + " ↗") : null,
-        ...t.members.map((m) => out(memberUrl(m), (m.source === "ha_device" ? "HA: " : "Proxmox: ") + m.name + " ↗")),
-        h("a", { href: "#things/" + t.id, title: "Link to this thing here" }, "link")),
-      h("div", { class: "muted" }, `${t.integration}${t.model ? " · " + t.manufacturer + " " + t.model : ""} · ${t.entities} entities${t.unavailable ? ", " + t.unavailable + " unavailable" : ""}`),
-      (() => { const box = h("div", { class: "mini" }); setTimeout(() => drawMap(box, { focus: t.id, height: 300 }), 0); return box; })(),
-      editForm(t),
-      topoForm(t),
-      h("h3", {}, "Is"), members(t), attachedEntities(t),
-      t.members.filter((m) => m.source === "ha_device").map((m) => {
-        const tbl = entityList(t, m);
-        return tbl ? h("details", { class: "dev", open: t.members.length <= 3 ? true : null },
-          h("summary", {}, m.name, h("span", { class: "src" }, ` ${m.integration} · ${(t.entity_list || []).filter((e) => e.device === m.key).length} entities`)), tbl) : null;
-      }),
-      h("div", { class: "form" }, picker("Same thing as…", (v) => { p.alias = v; }, t.id, p.alias),
-        h("button", { class: "b primary", onclick: async () => {
-          if (!p.alias) return toast("Pick the thing it's the same as first", true);
-          const other = byId()[p.alias];
-          if (await act({ action: "alias", a: t.id, b: p.alias }, `Joined with ${other ? other.label : "it"}`)) delete p.alias;
-        } }, "Join")),
-      h("h3", {}, "Connections"), connections(t),
-      h("datalist", { id: "conns" }, conns.map((c) => h("option", { value: c }))),
-      h("div", { class: "form" }, h("span", { class: "muted", title: "For an HA device this replaces how it connects now" }, "Connects up to"), picker("…", (v) => { p.to = v; }, t.id, p.to), conn,
-        h("button", { class: "b", onclick: async () => {
-          if (!p.to || !conn.value.trim()) return toast("Pick what it connects to, and how", true);
-          if (await act({ action: "link", a: t.id, b: p.to, conn: conn.value }, "Connection set")) delete p.to;
-        } }, "Add")),
-      mt ? thingForm(mt) : null,
-      null));
-}
-
-function topoForm(t) {
-  // its box on a topology diagram (published as topo_x, topo_y, topo_w, topo_h): position and size in % of the panel, and the HA sensor that colors it
-  const b = t.topo || {}, f = {};
-  const num = (k, label) => h("label", {}, label, f[k] = h("input", { type: "number", step: "0.5", value: b[k] ?? "", size: 4, style: null }));
-  const status = h("input", { value: b.status || "", placeholder: "status_… (text up/down)", size: 22 });
-  return h("details", { class: "dev", open: t.topo ? true : null },
-    h("summary", {}, "On the Topology page", h("span", { class: "src" }, t.topo ? ` · box at ${b.x}%, ${b.y}%` : " · not shown")),
-    h("div", { class: "form" }, num("x", "Left %"), num("y", "Top %"), num("w", "Width %"), num("h", "Height %"), h("label", {}, "Status sensor", status),
-      h("button", { class: "b", onclick: () => act({ action: "topo", thing: t.id, box: { x: f.x.value || 50, y: f.y.value || 88, w: f.w.value || 10, h: f.h.value || 8, status: status.value.trim() } }, "Placed on Topology") }, t.topo ? "Save" : "Show on Topology"),
-      t.topo ? h("button", { class: "link", onclick: () => act({ action: "topo", thing: t.id, box: null }, "Removed from Topology") }, "remove") : null));
-}
-
-function editForm(t) {
-  // what a thing is called and is, everywhere Lattice's graph is read. Blank: what HA says.
-  const names = Array.from(new Set([t.label, ...t.members.map((m) => m.name)]));
-  const areas = Array.from(new Set(S.things.map((x) => x.area).filter((a) => a && a !== "(no area)"))).sort();
-  const ov = (S.model.overrides || {}), mt = S.model.things.find((x) => x.id === t.id);
-  const mine = mt || Object.entries(ov).find(([k]) => t.members.some((m) => k === memberRef(m)))?.[1] || {};
-  const name = h("input", { value: t.label, list: "names-" + t.id, size: 26 });
-  const kind = h("select", {}, h("option", { value: "" }, `automatic (${t.kind})`),
-    ["infrastructure", "hub", "device", "service"].map((k) => h("option", { value: k, selected: mine.kind === k ? true : null }, k)));
-  const area = h("input", { value: mine.area || "", list: "areas", size: 16, placeholder: t.area });
-  // which site: a hand-made thing's own; for the rest, the site its HA or Proxmox is in unless set here
-  const site = h("select", {}, h("option", { value: "" }, mt ? `${siteLabel(DEF())} (default)` : `automatic (${siteLabel(t.site || DEF())})`),
-    [...SITE_KEYS(), "shared"].map((k) => h("option", { value: k, selected: mine.site === k ? true : null }, siteLabel(k))));
-  return h("div", {},
-    h("h3", {}, "Name and type"),
-    h("div", { class: "form" },
-      h("label", {}, "Display name", name), h("label", {}, "Type", kind), h("label", {}, "Area", area), h("label", {}, "Site", site),
-      h("datalist", { id: "names-" + t.id }, names.map((n) => h("option", { value: n }))),
-      h("datalist", { id: "areas" }, areas.map((n) => h("option", { value: n }))),
-      h("button", { class: "b primary", onclick: async () => {
-        const before = S.things.length;
-        if (!(await act({ action: "edit", thing: t.id, name: name.value, kind: kind.value, area: area.value, site: site.value }))) return;
-        // the same name as another thing makes them one: follow it to the joined thing
-        const joined = S.things.length < before && S.things.find((x) => x.label === name.value.trim());
-        if (joined) { toast(`Same name as another thing: joined them as ${joined.label}`); go("things", joined.id); } else toast("Saved");
-      } }, "Save"),
-      !mt ? h("button", { class: "link", title: "Back to what HA or Proxmox says", onclick: () => act({ action: "edit", thing: t.id }, "Back to HA's name and type") }, "reset") : null),
-    names.length > 1 ? h("div", { class: "chips" }, h("span", { class: "muted" }, "Names it has:"),
-      names.map((n) => h("button", { class: "b", onclick: () => { name.value = n; } }, n))) : null);
-}
-
-function thingForm(mt) {
-  const f = {};
-  const field = (k, label, v) => h("label", {}, label, f[k] = h("input", { value: v || "", size: k === "id" ? 10 : 18, disabled: k === "id" && mt.id ? true : null }));
-  const mem = h("textarea", { placeholder: "@HA device name, ha:<device id>, proxmox:<host> (another site's: @site:Name, ha:site:<id>, proxmox:site:<host>), one per line" }, (mt.members || []).join("\n"));
-  return h("div", {},
-    h("h3", {}, mt.id ? "Also is (in the model)" : "New thing"),
-    mt.id ? null : h("div", { class: "form" }, field("id", "Id", mt.id), field("label", "Name", mt.label), field("area", "Area", mt.area), field("kind", "Type", mt.kind),
-      h("label", {}, "Site", f.site = h("select", {}, [...SITE_KEYS(), "shared"].map((k) => h("option", { value: k, selected: (house || DEF()) === k ? true : null }, siteLabel(k)))))),
-    h("label", { class: "muted" }, "Also is (beyond HA devices named like it)"), mem,
-    h("div", { class: "form" },
-      h("button", { class: "b primary", onclick: () => act({ action: "thing", thing: mt.id
-        ? Object.assign({}, mt, { members: mem.value.split("\n").map((x) => x.trim()).filter(Boolean) })
-        : { id: f.id.value.trim(), label: f.label.value.trim(), area: f.area.value.trim(), kind: f.kind.value.trim(), site: f.site.value === DEF() ? "" : f.site.value,
-            members: mem.value.split("\n").map((x) => x.trim()).filter(Boolean) } }, "Saved") }, mt.id ? "Save members" : "Add"),
-      mt.id ? h("button", { class: "b danger", onclick: () => confirm(`Delete ${mt.label} from the model?`) && act({ action: "delete_thing", a: mt.id }, "Deleted") }, "Delete") : null));
-}
-
-function thingsView() {
-  const T = byId(), q = filter.toLowerCase();
-  const shown = S.things.filter((t) => inHouse(t) && (!q || (t.label + " " + t.kind + " " + t.area + " " + (t.floor || "") + " " + t.integration + " " + t.members.map((m) => m.name).join(" ")).toLowerCase().includes(q)));
-  const search = h("input", { placeholder: "Filter: name, area, floor, integration…", value: filter, size: 28 });
-  search.addEventListener("input", () => { filter = search.value; const c = document.activeElement === search; render(); if (c) { const s = $("main").querySelector("input"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); } });
-  return h("div", {},
-    h("div", { class: "form" }, search, houseSelect(), h("button", { class: "b", onclick: () => go("things", "__new") }, "New thing"),
-      h("span", { class: "muted" }, `${shown.length} of ${S.things.length}`)),
-    h("div", { class: "grid" },
-      h("div", { class: "card list" }, shown.map((t) => h("div", { class: "row" + (t.id === picked ? " on" : ""), onclick: () => go("things", t.id) },
-        h("span", {}, t.label), h("span", { class: "meta" }, `${!house && MULTI() && t.site && t.site !== DEF() ? siteLabel(t.site) + " · " : ""}${t.kind}${t.members.length > 1 ? " · " + t.members.length + " in one" : ""}`)))),
-      picked === "__new" ? h("div", { class: "card" }, thingForm({ id: "", label: "", members: [] })) : detail(T[picked])));
-}
-
-function issuesView() {
-  const sec = (title, note, rows) => h("div", { class: "card" }, h("h2", {}, title), h("p", { class: "muted" }, note),
-    rows.length ? h("table", {}, rows) : h("p", { class: "muted" }, "None."));
-  return h("div", {},
-    sec("Rules that name nothing", "A reference in the model that matches no HA device, Proxmox guest or thing. Fix it in the model, or join it to what it means.",
-      S.unresolved.map((u) => h("tr", {}, h("td", {}, u.ref), h("td", { class: "muted" }, u.where)))),
-    sec("Devices renamed in HA", "A rule names the device by its old name; it still applies (the service remembers which device it meant), but the model should say the new name.",
-      S.renamed.map((u) => h("tr", {}, h("td", {}, u.ref), h("td", {}, "→ " + u.now)))),
-    sec("Entity ids renamed in HA", "InfluxDB keeps the history under the old id. Lattice publishes both ids for the thing, so a dashboard can read the history as one.",
-      S.renames.map((u) => h("tr", {}, h("td", {}, u.from), h("td", {}, "→ " + u.to), h("td", { class: "muted" }, new Date(u.when * 1000).toLocaleDateString())))));
-}
-
-function mapView() {
-  const host = h("div", { class: "card mapbox" });
-  const search = h("input", { placeholder: "Find: name or area", size: 22 });
-  let m = null;
-  search.addEventListener("input", () => m && m.setQuery(search.value));
-  const legend = h("div", { class: "legend" }, Object.entries(KIND_COLOR).map(([k, c]) => h("span", {}, h("i", { class: "dot " + k }), k)),
-    h("span", { class: "muted" }, "· dashed: logical (runs on, tailnet), radio · red ring: offline"));
-  const svc = h("input", { type: "checkbox", checked: MAP.services ? true : null });
-  svc.addEventListener("change", () => { MAP.services = svc.checked; m = drawMap(host, {}); });
-  setTimeout(() => { m = drawMap(host, {}); }, 0);   // after it's in the page, so it knows its width
-  return h("div", {},
-    h("div", { class: "form maptools" }, search, houseSelect(), h("label", { class: "check" }, svc, "HA services"), h("button", { class: "b", onclick: () => m && m.relayout() }, "Re-layout"),
-      h("span", { class: "muted" }, "Click a thing to open it · drag to move · scroll to zoom")),
-    host, legend);
-}
-
-function modelView() {
-  const pre = h("pre", {}, "Loading…");
-  fetch("/api/model.yaml").then((r) => r.text()).then((t) => { pre.textContent = t; });
-  return h("div", {}, h("p", { class: "muted" }, "The model as saved on CT 111. The runner copies it into the homelab repo (entities/model.yaml) every hour."), pre);
-}
-
-function render() {
-  if (!S) return;
-  statusBar();
+async function render() {
+  parseHash();
   tabs();
-  const v = { map: mapView, suggestions: suggestionsView, things: thingsView, issues: issuesView, model: modelView }[tab]();
-  $("main").replaceChildren(v);
+  const main = $("main");
+  if (!st.ns) {
+    main.replaceChildren(h("div", { class: "card empty" }, h("p", {}, "No namespaces yet."),
+      h("p", {}, "A client creates one when it first writes: ", h("code", {}, "POST /api/ns/<name>/records"), ". See the docs for the API.")));
+    return;
+  }
+  const [head, ...rest] = st.route.split("/");
+  try {
+    if (head === "e" && rest.length) await entityPage(main, rest.join("/"));
+    else if (head === "graph") await graphPage(main);
+    else if (head === "suggestions") await suggestionsPage(main);
+    else if (head === "issues") await issuesPage(main);
+    else if (head === "ontology") await ontologyPage(main);
+    else if (head === "events") await eventsPage(main);
+    else await entitiesPage(main);
+  } catch (e) {
+    main.replaceChildren(h("div", { class: "card empty" }, e.message));
+  }
 }
 
-load();
-// refresh every minute, but not while a thing is open on the Things tab (it would throw away what you're doing there)
-setInterval(() => { if (!document.hidden && !(tab === "things" && picked) && !document.activeElement.matches("input, textarea, select")) load(); }, 60000);
+// ---------------------------------------------------------------- pieces
+function kindLabel(kind) {
+  const k = (ONTO().kinds || {})[kind];
+  return (k && k.label) || kind || "no kind";
+}
+
+function kindChip(kind) {
+  return h("span", { class: "chip" }, h("span", { class: "kdot", style: `background:${kindColor(kind)}` }), kindLabel(kind));
+}
+
+function entLink(id, name) {
+  return h("a", { href: "#e/" + id }, name || id);
+}
+
+function fmt(v) {
+  if (v === null || v === undefined) return "";
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+}
+
+function when(t) {
+  return t ? new Date(t * 1000).toLocaleString() : "";
+}
+
+// ---------------------------------------------------------------- entities
+async function entitiesPage(main) {
+  const params = new URLSearchParams({ limit: PAGE, offset: st.offset });
+  if (st.kind !== null) params.set("kind", st.kind);
+  if (st.q) params.set("q", st.q);
+  const [res, report] = await Promise.all([api(nsp("/entities?" + params)), api(nsp("/ontology/report"))]);
+  const kinds = Object.entries(report.kinds);
+  const search = h("input", { type: "search", placeholder: "Search names, keys, identifiers, attributes", value: st.q });
+  let timer = null;
+  search.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { st.q = search.value; st.offset = 0; render(); }, 250); });
+  const chips = h("div", { class: "chips" },
+    h("button", { class: "chip" + (st.kind === null ? " on" : ""), onclick: () => { st.kind = null; st.offset = 0; render(); } }, "All"),
+    ...kinds.map(([k, v]) => h("button", { class: "chip" + (st.kind === k ? " on" : ""), onclick: () => { st.kind = k; st.offset = 0; render(); } },
+      h("span", { class: "kdot", style: `background:${kindColor(k)}` }), `${kindLabel(k)} ${v.entities}`)));
+  const rows = res.entities.map((e) => h("tr", { class: "click", onclick: () => go("e/" + e.id) },
+    h("td", {}, entLink(e.id, e.name || "(no name)"), e.conflicts.length ? h("span", { class: "conflict", title: "Sources disagree on: " + e.conflicts.join(", ") }, " ●") : null),
+    h("td", {}, kindLabel(e.kind)), h("td", {}, e.sources.join(", ")), h("td", {}, e.records), h("td", { class: "id" }, e.id)));
+  const pager = h("div", { class: "pager" },
+    `${res.total ? st.offset + 1 : 0}–${Math.min(st.offset + PAGE, res.total)} of ${res.total}`,
+    h("button", { class: "b", disabled: st.offset === 0, onclick: () => { st.offset = Math.max(0, st.offset - PAGE); render(); } }, "Previous"),
+    h("button", { class: "b", disabled: st.offset + PAGE >= res.total, onclick: () => { st.offset += PAGE; render(); } }, "Next"));
+  main.replaceChildren(
+    h("div", { class: "toolbar" }, search), chips,
+    h("div", { class: "card", style: "margin-top:12px;padding:6px 8px" },
+      res.entities.length ? h("table", {}, h("thead", {}, h("tr", {}, ...["Name", "Kind", "Sources", "Records", "Id"].map((x) => h("th", {}, x)))), h("tbody", {}, rows))
+        : h("p", { class: "empty" }, st.q || st.kind !== null ? "Nothing matches." : "No entities yet: no client has written records here.")),
+    pager);
+  if (st.q) { search.focus(); search.setSelectionRange(st.q.length, st.q.length); }
+}
+
+async function entityPage(main, id) {
+  const e = await api(nsp("/entities/" + encodeURIComponent(id)));
+  if (e.id !== id) history.replaceState(null, "", "#e/" + e.id);
+  const link = (st.cfg.entity_links || {})[st.ns];
+  const out = link ? h("a", { href: link.url.replace("{id}", encodeURIComponent(e.id)).replace("{name}", encodeURIComponent(e.name)).replace("{kind}", encodeURIComponent(e.kind)) }, link.label || "Open") : null;
+
+  const nameIn = h("input", { value: e.name, "aria-label": "Name", size: 30 });
+  const rename = h("form", { class: "form", onsubmit: async (ev) => { ev.preventDefault();
+    const v = nameIn.value.trim();
+    if (await act(`/entities/${e.id}/overrides`, { fields: { name: v || null } }, "PUT", v ? "Renamed" : "Name back to the sources'")) render(); } },
+  nameIn, h("button", { class: "b", type: "submit" }, "Set name"),
+  e.overrides.name ? h("span", { class: "muted" }, "Set here; clear it to use the sources' name again.") : null);
+
+  // attributes, with each source's value where they disagree
+  const attrs = Object.entries(e.attributes);
+  const conflicts = e.conflicts || {};
+  const attrRows = attrs.map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", {}, fmt(v),
+    e.overrides[k] ? h("span", { class: "srcvals" }, " (set here)") : null,
+    conflicts[k] ? h("div", { class: "srcvals" }, conflicts[k].map((c) => `${c.source}: ${fmt(c.value)}`).join(" · ")) : null)));
+
+  const members = e.members.map((r) => h("details", { class: "dev" },
+    h("summary", {}, r.name || r.key, " ", h("span", { class: "src" }, `${r.source} · ${r.key}${r.kind ? " · " + r.kind : ""}`)),
+    h("dl", { class: "kv" },
+      h("dt", {}, "Reference"), h("dd", {}, h("code", {}, r.ref)),
+      h("dt", {}, "Identifiers"), h("dd", {}, r.identifiers.map(([s, v]) => h("code", { style: "margin-right:4px" }, `${s}=${v}`))),
+      h("dt", {}, "Observed"), h("dd", {}, r.observed_at || ""),
+      ...Object.entries(r.attributes).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, fmt(v))])),
+    e.members.length > 1 ? h("div", { class: "form" }, h("button", { class: "b danger", onclick: async () => {
+      const other = e.members.find((m) => m.ref !== r.ref);
+      if (await act("/decisions", { a: r.ref, b: other.ref, same: false, why: "split in the UI" }, "POST", "Split off")) render();
+    } }, "Not this thing: split it off")) : null));
+
+  const rels = e.relations.map((r) => {
+    const outward = r.from_entity === e.id;
+    const other = outward ? r.to_entity : r.from_entity;
+    const otherName = outward ? r.to_name : r.from_name;
+    const rt = (ONTO().relations || {})[r.type];
+    return h("tr", {}, h("td", {}, outward ? "→" : "←"), h("td", {}, (rt && rt.label) || r.type),
+      h("td", {}, other ? entLink(other, otherName) : h("span", { class: "muted" }, `${outward ? r.to : r.from} (not found)`)),
+      h("td", { class: "muted" }, [r.source, r.valid_from || r.valid_to ? `${r.valid_from || "…"} to ${r.valid_to || "now"}` : "",
+        r.confidence !== null && r.confidence !== undefined ? `confidence ${r.confidence}` : ""].filter(Boolean).join(" · ")));
+  });
+
+  const mini = h("div", { class: "mini" });
+  main.replaceChildren(
+    h("p", {}, h("button", { class: "link", onclick: () => history.length > 1 ? history.back() : go("entities") }, "← Back")),
+    h("div", { class: "card" },
+      h("div", { class: "ehead" }, h("h2", {}, e.name || "(no name)"), kindChip(e.kind), h("span", { class: "id" }, e.id), out),
+      e.requested ? h("p", { class: "muted" }, `${e.requested} was merged into this entity.`) : null,
+      e.former_ids.length ? h("p", { class: "muted" }, "Earlier ids: ", e.former_ids.join(", ")) : null,
+      rename),
+    h("div", { class: "cols" },
+      h("div", { class: "card" }, h("h3", {}, "Attributes"),
+        attrRows.length ? h("table", { class: "ents" }, h("tbody", {}, attrRows)) : h("p", { class: "muted" }, "None.")),
+      h("div", { class: "card" }, h("h3", {}, `Relations (${e.relations_total})`),
+        rels.length ? h("table", { class: "ents" }, h("tbody", {}, rels)) : h("p", { class: "muted" }, "None."), mini)),
+    h("div", { class: "card" }, h("h3", {}, `Records (${e.members.length})`), members));
+  if (e.relations.length) {
+    const n = await api(nsp(`/entities/${e.id}/neighbors?depth=1`));
+    drawMap(mini, { focus: e.id, height: 280, nodes: n.entities, edges: n.relations.map((r) => ({ s: r.from_entity, t: r.to_entity, type: r.type })) });
+  } else mini.remove();
+}
+
+// ---------------------------------------------------------------- graph
+async function graphPage(main) {
+  const params = new URLSearchParams();
+  if (st.kind !== null) params.set("kind", st.kind);
+  const g = await api(nsp("/graph?" + params));
+  const host = h("div", { class: "card mapbox" });
+  const find = h("input", { type: "search", placeholder: "Find in the graph" });
+  const kinds = [...new Set(g.entities.map((e) => e.kind))].sort();
+  main.replaceChildren(
+    h("div", { class: "toolbar" }, find, h("button", { class: "b", onclick: () => m.relayout() }, "Lay out again"),
+      h("span", { class: "muted" }, `${g.entities.length} entities, ${g.relations.length} relations`)),
+    host,
+    h("div", { class: "legend" }, ...kinds.map((k) => h("span", {}, h("span", { class: "kdot", style: `background:${kindColor(k)}` }), kindLabel(k)))));
+  const m = drawMap(host, { ns: st.ns, nodes: g.entities, edges: g.relations.map((r) => ({ s: r.from_entity, t: r.to_entity, type: r.type })) });
+  find.addEventListener("input", () => m.setQuery(find.value));
+}
+
+// ---------------------------------------------------------------- review
+async function suggestionsPage(main) {
+  const { suggestions } = await api(nsp("/suggestions?limit=200"));
+  const decide = (s, same) => async () => {
+    if (await act("/decisions", { a: s.a, b: s.b, same, why: "suggestion" }, "POST", same ? "Joined" : "Kept apart")) render();
+  };
+  main.replaceChildren(
+    h("p", { class: "muted" }, "Pairs that may be one thing: they share an identifier the ontology marks ", h("code", {}, "suggest"),
+      ", or have close ", h("code", {}, "similar"), " ones. A decision is kept on the records, so it holds after either side changes."),
+    ...(suggestions.length ? suggestions.map((s) => h("div", { class: "card sugg" },
+      h("div", { class: "pair" }, entLink(s.a, s.a_name), h("span", { class: "kind" }, kindLabel(s.a_kind)), h("span", { class: "x" }, "and"),
+        entLink(s.b, s.b_name), h("span", { class: "kind" }, kindLabel(s.b_kind)), h("span", { class: "score" }, Math.round(s.score * 100) + "%")),
+      h("div", { class: "reasons" }, s.reasons.map((r) => r.match === "same" ? `same ${r.identifier}: ${r.value}` : `close ${r.identifier}: ${r.value.join(" / ")} (${r.ratio})`).join(" · ")),
+      h("div", { class: "actions" }, h("button", { class: "b primary", onclick: decide(s, true) }, "Same thing"),
+        h("button", { class: "b", onclick: decide(s, false) }, "Different"))))
+      : [h("div", { class: "card empty" }, "No suggestions.")]),
+    await decisionsCard());
+}
+
+async function decisionsCard() {
+  const { decisions } = await api(nsp("/decisions"));
+  if (!decisions.length) return h("span");
+  return h("div", { class: "card" }, h("h3", {}, `Decisions (${decisions.length})`),
+    h("table", { class: "ents" }, h("tbody", {}, decisions.slice().reverse().map((d) => h("tr", {},
+      h("td", {}, d.same ? "Same" : "Different"), h("td", {}, h("code", {}, d.a), " ", d.a_entity ? entLink(d.a_entity, "open") : ""),
+      h("td", {}, h("code", {}, d.b), " ", d.b_entity ? entLink(d.b_entity, "open") : ""),
+      h("td", { class: "muted" }, [d.by, d.why, when(d.at)].filter(Boolean).join(" · ")),
+      h("td", {}, h("button", { class: "link", onclick: async () => { if (await act(`/decisions/${d.id}`, null, "DELETE", "Decision undone")) render(); } }, "Undo")))))));
+}
+
+async function issuesPage(main) {
+  const { issues } = await api(nsp("/issues"));
+  const row = (i) => i.type === "refused"
+    ? h("tr", {}, h("td", {}, "Not joined"), h("td", {}, h("code", {}, i.a), " and ", h("code", {}, i.b), ` share ${i.identifier[0]} ${i.identifier[1]}`), h("td", { class: "muted" }, i.why))
+    : h("tr", {}, h("td", {}, "Relation end not found"), h("td", {}, h("code", {}, i.ref)), h("td", { class: "muted" }, `${i.rel_type} (relation ${i.relation})`));
+  main.replaceChildren(issues.length
+    ? h("div", { class: "card" }, h("table", { class: "ents" }, h("tbody", {}, issues.map(row))))
+    : h("div", { class: "card empty" }, "No issues."));
+}
+
+// ---------------------------------------------------------------- ontology and history
+async function ontologyPage(main) {
+  const rep = await api(nsp("/ontology/report"));
+  const table = (title, obj, cols) => h("div", { class: "card" }, h("h3", {}, title),
+    Object.keys(obj).length ? h("table", { class: "ents" }, h("thead", {}, h("tr", {}, ...cols.map((c) => h("th", {}, c[0])))),
+      h("tbody", {}, Object.entries(obj).map(([k, v]) => h("tr", {}, h("td", {}, k), ...cols.slice(1).map((c) => h("td", {}, c[1](v))))))) : h("p", { class: "muted" }, "None in use."));
+  const yes = (v) => v.declared ? "declared" : h("span", { class: "conflict" }, "not declared");
+  const text = await fetch(nsp("/ontology?format=yaml"), { headers: headers(false) }).then((r) => r.text());
+  const ed = h("textarea", { rows: 16, spellcheck: "false" }, text);
+  main.replaceChildren(
+    h("p", { class: "muted" }, "Lattice has no ontology of its own. This namespace's clients declare their kinds, relation types and identifiers; anything in use but not declared is listed here."),
+    h("div", { class: "cols" },
+      table("Kinds", rep.kinds, [["Kind"], ["Entities", (v) => v.entities], ["", yes]]),
+      table("Relation types", rep.relations, [["Type"], ["Relations", (v) => v.relations], ["", yes]])),
+    table("Identifier schemes", rep.identifiers, [["Scheme"], ["Records", (v) => v.records], ["Match", (v) => v.match], ["", yes]]),
+    h("div", { class: "card" }, h("h3", {}, "Ontology (YAML)"), ed,
+      h("div", { class: "form" },
+      h("button", { class: "b primary", onclick: async () => {
+        const tok = localStorage.getItem("lattice-token");
+        const r = await fetch(nsp("/ontology"), { method: "PUT", headers: { "Content-Type": "application/yaml", ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: ed.value });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { toast(j.error || "That didn't work", true); return; }
+        toast("Ontology saved; the namespace was resolved again");
+        await refreshInfo(); render();
+      } }, "Save and resolve again"))));
+}
+
+async function eventsPage(main) {
+  const { events } = await api(nsp("/events?limit=1000"));
+  const what = (e) => e.type === "mint" ? "new entity" : e.type === "merge" ? h("span", {}, "merged into ", entLink(e.into, e.into))
+    : e.type === "split" ? `split off from ${(e.from || []).join(", ")}` : "retired: its records are gone";
+  main.replaceChildren(events.length
+    ? h("div", { class: "card" }, h("table", { class: "ents" }, h("tbody", {}, events.slice().reverse().slice(0, 500).map((e) => h("tr", {},
+      h("td", { class: "muted" }, when(e.at)), h("td", {}, e.type === "retire" ? h("span", { class: "id" }, e.id) : entLink(e.id, e.id)), h("td", {}, what(e)))))))
+    : h("div", { class: "card empty" }, "No history yet."));
+}
+
+// ---------------------------------------------------------------- start
+async function start() {
+  const root = await api("/api/");
+  st.cfg = root.config;
+  st.nss = root.namespaces;
+  const saved = localStorage.getItem("lattice-ns");
+  const names = st.nss.map((n) => n.name);
+  st.ns = names.includes(saved) ? saved : names.includes(st.cfg.default_namespace) ? st.cfg.default_namespace : names[0] || "";
+  places();
+  nsPicker();
+  await refreshInfo();
+  render();
+}
+
+window.addEventListener("hashchange", render);
+start().catch((e) => { $("main").replaceChildren(h("div", { class: "card empty" }, "Couldn't reach the API: " + e.message)); });

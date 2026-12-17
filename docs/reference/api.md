@@ -1,46 +1,100 @@
 # HTTP API
 
+Everything is JSON. A namespace's routes are under `/api/ns/<ns>`. Writes need `Authorization: Bearer <token>` when
+a token is configured, and a body that is JSON (or YAML, where noted). An error is `{"error": "..."}` with 400 (bad
+input), 401 (no or wrong token), 404 (no such namespace, record or entity) or 415 (a body that isn't JSON or YAML).
+
+## References
+
+Wherever a route takes a thing, it takes a reference: an entity id (`lt-3f9a0c2b1d`; a merged id follows to the
+winner), a record (`<source>:<key>`, such as `sap:10004711` or `ha:9f2c/a`), or an identifier (`<scheme>=<value>`,
+such as `serial=SN40123`, normalized as the ontology says). In JSON, `{"entity": ...}`, `{"source": ..., "key": ...}`
+and `{"scheme": ..., "value": ...}` work too.
+
+## Service
+
 | Method and path | Returns |
 |---|---|
 | `GET /` | The UI. |
 | `GET /healthz` | `ok`. |
-| `GET /api/graph` | `{things, edges, generated}`: the resolved graph, for anything that wants it. |
-| `GET /api/state` | Everything the UI shows: the public config, source status, things, edges, suggestions, issues and the model. |
-| `GET /api/model.yaml` | The live model as YAML. |
-| `POST /api/action` | An edit. Returns the new state. |
+| `GET /api/` | `{name, version, config, namespaces: [{name, label, description, entities}]}`. |
 
-## Deep links
+## Namespace and ontology
 
-The UI's tabs are `#map`, `#suggestions`, `#things`, `#things/<id>`, `#issues` and `#model`. `#find/<name>` opens
-the thing with that name (or a member with it), which is how a dashboard links to "edit this in Lattice". A Grafana
-multi-value variable's `{A,B}` form opens the first that matches.
-
-## Edits
-
-Lattice has no login, so it only takes changes from its own page: a `POST` must carry `X-Lattice: 1`. Another site's
-page can't send that header without a CORS preflight, which Lattice never answers. Pages are also served with
-`X-Frame-Options: DENY` and a same-origin content security policy.
-
-The body is JSON with an `action`:
-
-| action | Fields | Does |
+| Method and path | Body | Returns |
 |---|---|---|
-| `alias` | `a`, `b` | One thing. |
-| `not_alias` | `a`, `b` | Never one thing (also splits a same-name pair). |
-| `unreject` | `a`, `b` | Forget a "Different". |
-| `link` | `a`, `b`, `conn` | `a` connects up to `b`. For an HA device this replaces how it connects. |
-| `unlink` | `a`, `b`, `conn` | Remove a connection set in the model. |
-| `thing` | `thing: {id, label, area, kind, site, members}` | Add or change a model thing. |
-| `delete_thing` | `a` | Remove a model thing. |
-| `edit` | `thing`, `name`, `kind`, `area`, `site` | What a thing is called and is. Blank means what HA says. |
-| `quiet`, `unquiet` | `device` | An HA device with no connection of its own. |
-| `observers` | `list` | Set the observer integrations. |
-| `attach`, `detach` | `thing`, `entity` | Attach an entity on no device to a thing. |
-| `hide_integration` | `integration` | Not things at all. |
-| `topo` | `thing`, `box: {x, y, w, h, status}` or `null` | Its box on a topology diagram. |
-| `refresh` | | Read the sources now. |
+| `GET /api/ns/<ns>` | | `{name, ontology, sources, entities, records, relations, suggestions, issues}`: counts and the sources that have written. |
+| `PUT /api/ns/<ns>` | `{ontology}` | Creates the namespace (and sets its ontology). |
+| `GET /api/ns/<ns>/ontology` | | The ontology. `?format=yaml` for YAML. |
+| `PUT /api/ns/<ns>/ontology` | the ontology, JSON or YAML | Sets it and resolves again. 400 lists every problem. |
+| `GET /api/ns/<ns>/ontology/report` | | Kinds, relation types and schemes in use, which are declared, and relations whose ends break their type's `from`/`to`. |
 
-```bash
-curl -X POST http://lattice:8095/api/action -H 'X-Lattice: 1' -H 'Content-Type: application/json' \
-  -d '{"action": "alias", "a": "d:abc123", "b": "nuc"}'
+## Records
+
+| Method and path | Body | Returns |
+|---|---|---|
+| `POST /api/ns/<ns>/records` | `{source, replace, records: [...]}` | `{added, updated, unchanged, removed, resolve}`. `?resolve=false` skips resolving (then `POST .../resolve` once at the end). |
+| `GET /api/ns/<ns>/records` | | `{total, records}`. `?source=`, `?limit=` (500), `?offset=`. |
+| `GET /api/ns/<ns>/records/<source>/<key>` | | One record, with the entity it resolved to. An old key from `previous_keys` works. |
+| `DELETE /api/ns/<ns>/records/<source>/<key>` | | Removes it and resolves again. |
+| `GET /api/ns/<ns>/sources` | | `[{source, records, last_update}]`. |
+| `POST /api/ns/<ns>/resolve` | | Resolves again: `{entities, changed, events, issues}`. |
+
+A record is `{source, key, kind, name, identifiers, attributes, observed_at, previous_keys}`; see
+[records](../how-it-works/index.md#records). With `replace: true`, the batch is the source's full set.
+
+## Entities and lookups
+
+| Method and path | Returns |
+|---|---|
+| `GET /api/ns/<ns>/lookup?ref=<ref>` | `{ref, entities: [ids]}`. `?scheme=&value=` works too. An identifier several entities share returns them all. |
+| `POST /api/ns/<ns>/lookup` `{refs: [...]}` | `{entities: {ref: id, null, or [ids]}}`, for many at once. |
+| `GET /api/ns/<ns>/entities` | `{total, entities: [{id, kind, name, attributes, sources, records, conflicts}]}`. `?kind=`, `?q=` (names, keys, identifiers, attributes), `?source=`, `?limit=` (100), `?offset=`. |
+| `GET /api/ns/<ns>/entities/<id>` | One entity with `members` (its records), `conflicts` (each source's value), `overrides`, `former_ids`, and its `relations`. A merged id returns the winner with `requested`. |
+| `PUT /api/ns/<ns>/entities/<id>/overrides` `{fields: {field: value}, by}` | Sets values on the entity that win over every source; `null` removes one. Returns the entity. |
+| `GET /api/ns/<ns>/entities/<id>/neighbors` | `{root, entities, relations}` within `?depth=` (1 to 6) hops, `?type=`, `?direction=in|out|both`. |
+
+## Relations and the graph
+
+| Method and path | Body | Returns |
+|---|---|---|
+| `POST /api/ns/<ns>/relations` | `{source, replace, relations: [{type, from, to, key, attributes, valid_from, valid_to, confidence}]}` | `{written, removed}`. |
+| `GET /api/ns/<ns>/relations` | | `{total, relations}` with each end's entity, kind and name. `?entity=`, `?type=`, `?at=<ISO date>`. |
+| `DELETE /api/ns/<ns>/relations/<id>` | | Removes one. |
+| `GET /api/ns/<ns>/graph` | | `{entities, relations}`: the whole namespace, `?kind=`, `?type=`, `?at=`. |
+
+## Review and history
+
+| Method and path | Body | Returns |
+|---|---|---|
+| `GET /api/ns/<ns>/suggestions` | | `{suggestions: [{a, b, score, reasons, a_name, b_name, ...}]}`. |
+| `POST /api/ns/<ns>/decisions` | `{a, b, same, by, why}` | Records a decision and resolves again. With `same: true`, `entity` is the result. |
+| `GET /api/ns/<ns>/decisions` | | Every decision, with the entity each side is in now. |
+| `DELETE /api/ns/<ns>/decisions/<id>` | | Undoes one. |
+| `GET /api/ns/<ns>/issues` | | Refused joins (with the reason) and relation ends that name no entity. |
+| `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. |
+| `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk. |
+| `POST /api/ns/<ns>/import` | an export | Loads it into an empty namespace, keeping the entity ids. |
+
+## The Python client
+
+`lattice.client.Lattice` wraps the routes above for connectors written in Python:
+
+```python
+from lattice.client import Lattice
+
+lt = Lattice("http://lattice.lan:8095", "homelab", token=os.environ["LATTICE_TOKEN"])
+lt.put_ontology(yaml.safe_load(open("ontology.yaml")))
+lt.put_records("ha", records, replace=True)
+lt.put_relations("ha", relations, replace=True)
+router = lt.lookup("mac=f0:b6:61:00:00:01")          # one id, or None
+lt.neighbors(router, depth=2)
+lt.decide("ha:d2", "homekit:acc", same=True, by="adam")
 ```
+
+An error from Lattice raises `LatticeError`, with `.status`.
+
+## The UI's deep links
+
+`#entities`, `#e/<id>`, `#graph`, `#suggestions`, `#issues`, `#ontology` and `#events`. The namespace is the one
+picked in the header (remembered per browser).

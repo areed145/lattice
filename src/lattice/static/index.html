@@ -9,9 +9,9 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
-  <link rel="stylesheet" href="/static/app.css">
-  <script src="/static/map.js" defer></script>
-  <script src="/static/app.js" defer></script>
+  <link rel="stylesheet" href="/static/app.css?v={{v}}">
+  <script src="/static/map.js?v={{v}}" defer></script>
+  <script src="/static/app.js?v={{v}}" defer></script>
 </head>
 <body>
   <header class="top">
@@ -20,11 +20,13 @@
       <span class="brand-name">{{title}}</span>
     </a>
     <nav class="places" id="places" aria-label="Places"></nav>
+    <span class="spacer"></span>
+    <label class="nspick">Namespace <select id="ns" aria-label="Namespace"></select></label>
   </header>
   <header class="page">
-    <h1>Things and connections</h1>
-    <p class="sub">Which devices, guests and nodes are one thing, and how things connect. Dashboards and anything else
-      read the result from InfluxDB or <a href="/api/graph">/api/graph</a>.</p>
+    <h1 id="heading">Entities and relations</h1>
+    <p class="sub" id="sub">What each namespace's sources say, resolved into one entity per real thing, and how those
+      things relate. Clients read the same answer from the <a href="/api/">API</a>.</p>
     <div id="status" class="status"></div>
     <nav id="tabs"></nav>
   </header>

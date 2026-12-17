@@ -1,5 +1,5 @@
 site_name: Lattice
-site_description: "Entity resolution for homelabs: one graph of your devices, guests and hand-made things, and how they connect."
+site_description: "A generic entity resolution and relationship service: clients push records, Lattice keeps one graph of what is the same thing and how things connect."
 repo_url: https://github.com/areed145/lattice
 repo_name: areed145/lattice
 edit_uri: edit/main/docs/
@@ -71,12 +71,14 @@ nav:
       - Configuration: getting-started/configuration.md
   - How it works:
       - how-it-works/index.md
-      - The model: how-it-works/model.md
+      - The ontology: how-it-works/ontology.md
+  - Clients:
+      - clients/index.md
+      - Homelab: clients/homelab.md
+      - Fuzer: clients/fuzer.md
   - Reference:
       - reference/index.md
       - HTTP API: reference/api.md
-      - Data in InfluxDB: reference/influxdb.md
-  - Homelab: homelab.md
 
 validation:
   anchors: warn

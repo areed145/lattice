@@ -1,0 +1,62 @@
+# The ontology
+
+Lattice has no ontology of its own. Each namespace has one, written by its clients, which says what its words
+mean: which kinds of thing exist, how they relate, which identifiers match, and which source to believe. Every key
+is optional; an empty ontology is valid.
+
+`PUT /api/ns/<ns>/ontology` sets it (JSON, or YAML with `Content-Type: application/yaml`), and so does an
+`ontology_file` in the [config](../getting-started/configuration.md). The Ontology tab shows it next to what the
+namespace actually uses. Two complete examples are in the repository:
+[`examples/homelab/ontology.yaml`](https://github.com/areed145/lattice/blob/main/examples/homelab/ontology.yaml) and
+[`examples/plant/ontology.yaml`](https://github.com/areed145/lattice/blob/main/examples/plant/ontology.yaml).
+
+```yaml
+label: Plant
+strict: true
+kinds:
+  tag:       {label: Tag, description: A position in the process}
+  equipment: {label: Equipment, color: "#5b8fe0"}
+relations:
+  installed_at: {label: Installed at, from: [equipment], to: [tag], dated: true}
+identifiers:
+  tag_key: {match: exact, normalize: [upper, alnum]}
+  serial:  {match: exact, normalize: [trim, upper], unique: true}
+  description: {match: similar, normalize: [lower, collapse], threshold: 0.9}
+fields:
+  manufacturer: {priority: [sap, maximo, jde]}
+source_priority: [sap, maximo, jde]
+```
+
+## Keys
+
+| Key | Shape | What it is |
+|---|---|---|
+| `label`, `description` | text | What the page calls the namespace. |
+| `strict` | bool | `true`: a record with an undeclared kind or identifier scheme, or a relation of an undeclared type, is refused. Default `false`: anything is accepted, and the undeclared are listed. |
+| `kinds` | `{kind: {label, description, color}}` | What entities can be. The color is used on the graph. |
+| `relations` | `{type: {label, description, from, to, dated}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. |
+| `identifiers` | `{scheme: {...}}` | How records name what they describe. See below. |
+| `fields` | `{field: {priority: [sources]}}` | Which source wins for one attribute (and for `name` and `kind`). |
+| `source_priority` | `[sources]` | The order for every field without its own. |
+
+## Identifiers
+
+| Setting | Default | What it does |
+|---|---|---|
+| `match` | `exact` | `exact`: the same value joins records. `suggest`: the same value raises a suggestion. `similar`: values within `threshold` raise a suggestion. `lookup`: never matched, only used to find an entity. |
+| `normalize` | `[trim]` | Steps applied to a value before it's compared: `trim`, `lower`, `upper`, `alnum` (letters and digits only), `collapse` (runs of spaces to one), `digits`, or `[pattern, replacement]` (a regular expression). |
+| `unique` | `false` | An entity can't hold two different values: a match that would is refused and reported. |
+| `across_kinds` | `false` | Match records of different kinds too. |
+| `threshold` | `0.88` | For `similar`: the lowest difflib ratio that counts as close. |
+
+A scheme nobody declared matches `exact`, trimmed. Declare a scheme as `suggest` or `lookup` when a shared value
+doesn't prove two records are one thing: a name, or an IP address that moves.
+
+Lattice doesn't parse identifiers. A domain grammar (Fuzer's tag parser that reads `OSB-20-PT1001A`,
+`OSB.20PT1001A.PV` and `27PT1001A_PV` as one key) belongs in the client, which sends the canonical key as the
+identifier. `normalize` only covers the simple cases.
+
+## Changing it
+
+Setting an ontology resolves the namespace again at once, so tightening a scheme from `exact` to `suggest` splits
+the entities it had joined (each split is in the history, and the bigger side of each keeps its id).

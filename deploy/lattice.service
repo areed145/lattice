@@ -1,6 +1,7 @@
 # Lattice as a systemd service. Install: see docs/getting-started/install.md.
+# /etc/lattice/lattice.env holds LATTICE_TOKEN=... (root:lattice, mode 640).
 [Unit]
-Description=Lattice entity resolution (UI on :8095)
+Description=Lattice entity resolution and relationship service (API and UI on :8095)
 After=network-online.target
 Wants=network-online.target
 
