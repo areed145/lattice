@@ -7,8 +7,8 @@ Relations don't re-resolve: they point at records, entities or identifiers and a
 
 References, wherever one names a thing:
   lt-3f9a0c2b1d          an entity id (an id that was merged follows to the one that won)
-  <source>:<key>         a record: the source that sent it and its key there ("ha:9f2c...", "sap:OSB-20-P-1001A")
-  <scheme>=<value>       an identifier, when exactly one entity has it ("mac=aa:bb:cc:dd:ee:ff", "serial=SN40123")
+  <source>:<key>         a record: the source that sent it and its key there ("crm:C-100", "sap:OSB-20-P-1001A")
+  <scheme>=<value>       an identifier, when exactly one entity has it ("email=ana@example.com", "serial=SN40123")
 """
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def _j(v):
 
 
 def _identifiers(v) -> list[list[str]]:
-    """{"mac": "aa..", "ip": ["10.0.0.2", "10.0.0.3"]} or [["mac", "aa.."], ...] or [{"scheme", "value"}] -> pairs"""
+    """{"email": "a@x.com", "phone": ["555 0100", "555 0101"]} or [["email", "a@x.com"], ...] or [{"scheme", "value"}] -> pairs"""
     out = []
     if isinstance(v, dict):
         for s, vals in v.items():

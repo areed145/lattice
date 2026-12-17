@@ -10,7 +10,7 @@ ONTO = Ontology({
         "tag": {"match": "exact", "normalize": ["upper", "alnum"]},
         "name": {"match": "suggest", "normalize": ["lower", "alnum"]},
         "label": {"match": "similar", "normalize": ["lower", "collapse"], "threshold": 0.85},
-        "ip": {"match": "lookup"},
+        "phone": {"match": "lookup", "normalize": ["digits"]},
     },
     "source_priority": ["sap", "maximo"],
 })
@@ -46,7 +46,7 @@ def test_kinds_must_agree_unless_one_is_missing_or_the_scheme_crosses_kinds():
 
 
 def test_lookup_and_suggest_schemes_never_merge():
-    rs = [rec("a", "1", 1, ids=[("ip", "10.0.0.2"), ("name", "Router")]), rec("b", "2", 2, ids=[("ip", "10.0.0.2"), ("name", "router")])]
+    rs = [rec("a", "1", 1, ids=[("phone", "555 0100"), ("name", "Ana")]), rec("b", "2", 2, ids=[("phone", "555-0100"), ("name", "ana")])]
     out = resolve(rs, ONTO, mint=ids())
     assert len(out["entities"]) == 2
 
@@ -115,23 +115,23 @@ def test_golden_values_follow_overrides_then_priority_then_newest():
 
 
 def test_suggestions_from_suggest_and_similar_schemes():
-    rs = [rec("ha", "1", 1, "device", ids=[("name", "Living Room TV")]), rec("px", "2", 2, "device", ids=[("name", "living-room tv")]),
-          rec("x", "3", 3, "device", ids=[("label", "front door camera")]), rec("y", "4", 4, "device", ids=[("label", "front door camra")]),
-          rec("z", "5", 5, "sensor", ids=[("name", "living room tv")])]
+    rs = [rec("crm", "1", 1, "org", ids=[("name", "Northwind Traders")]), rec("erp", "2", 2, "org", ids=[("name", "northwind-traders")]),
+          rec("x", "3", 3, "org", ids=[("label", "acme industrial supply")]), rec("y", "4", 4, "org", ids=[("label", "acme industrail supply")]),
+          rec("z", "5", 5, "person", ids=[("name", "northwind traders")])]
     out = resolve(rs, ONTO, mint=ids())
     s = suggestions(rs, out["crosswalk"], ONTO, entities=out["entities"])
     pairs = {frozenset((x["a"], x["b"])) for x in s}
     cw = out["crosswalk"]
-    assert frozenset((cw["ha:1"], cw["px:2"])) in pairs and frozenset((cw["x:3"], cw["y:4"])) in pairs
-    assert frozenset((cw["ha:1"], cw["z:5"])) not in pairs                # a sensor isn't a device
-    s2 = suggestions(rs, cw, ONTO, decisions=[("ha:1", "px:2", False)], entities=out["entities"])
-    assert frozenset((cw["ha:1"], cw["px:2"])) not in {frozenset((x["a"], x["b"])) for x in s2}
+    assert frozenset((cw["crm:1"], cw["erp:2"])) in pairs and frozenset((cw["x:3"], cw["y:4"])) in pairs
+    assert frozenset((cw["crm:1"], cw["z:5"])) not in pairs               # a person isn't an organization
+    s2 = suggestions(rs, cw, ONTO, decisions=[("crm:1", "erp:2", False)], entities=out["entities"])
+    assert frozenset((cw["crm:1"], cw["erp:2"])) not in {frozenset((x["a"], x["b"])) for x in s2}
 
 
 def test_normalizers_and_patterns():
-    o = Ontology({"identifiers": {"name": {"normalize": [["(:\\d{2,5})$", ""], "lower", "alnum"]}, "mac": {"normalize": ["lower", "alnum"]}}})
-    assert o.normalize("name", "Front Yard Camera:21068") == o.normalize("name", "front yard camera")
-    assert o.normalize("mac", "AA:BB:CC:00:11:22") == o.normalize("mac", "aa-bb-cc-00-11-22")
+    o = Ontology({"identifiers": {"name": {"normalize": ["lower", [",? (inc|llc)\\.?$", ""], "alnum"]}, "phone": {"normalize": ["digits"]}}})
+    assert o.normalize("name", "Northwind Traders, Inc.") == o.normalize("name", "northwind traders")
+    assert o.normalize("phone", "+1 (555) 010-0100") == o.normalize("phone", "1-555-010-0100")
 
 
 def test_bad_ontologies_say_what_is_wrong():

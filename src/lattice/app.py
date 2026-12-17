@@ -1,6 +1,6 @@
 """Lattice's HTTP API and page.
 
-Clients (a Home Assistant connector, Fuzer's rebuild, a script) push records and relations into a namespace; Lattice
+Clients (a sync job for a CRM, an asset register's rebuild, a script) push records and relations into a namespace; Lattice
 resolves the records into entities and serves the graph back. See docs/reference/api.md for every route.
 """
 from __future__ import annotations

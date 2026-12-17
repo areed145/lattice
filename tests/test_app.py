@@ -29,25 +29,25 @@ def test_page_health_and_root(make):
 
 def test_push_resolve_and_read_back(make):
     c = make()
-    assert c.put("/api/ns/homelab/ontology", json={"identifiers": {"mac": {"normalize": ["lower", "alnum"]}}}).status_code == 200
-    r = c.post("/api/ns/homelab/records", json={"source": "ha", "records": [
-        {"key": "a/b", "kind": "device", "name": "Router", "identifiers": {"mac": "AA:BB"}},
-        {"key": "sw", "kind": "device", "name": "Switch"}]})
+    assert c.put("/api/ns/crm/ontology", json={"identifiers": {"email": {"normalize": ["trim", "lower"]}}}).status_code == 200
+    r = c.post("/api/ns/crm/records", json={"source": "crm", "records": [
+        {"key": "P/1", "kind": "person", "name": "Ana Trujillo", "identifiers": {"email": "Ana@Example.com"}},
+        {"key": "C-100", "kind": "organization", "name": "Northwind"}]})
     assert r.status_code == 200 and r.json()["added"] == 2
-    c.post("/api/ns/homelab/records", json={"source": "dhcp", "records": [{"key": "1", "identifiers": {"mac": "aabb"}}]})
-    c.post("/api/ns/homelab/relations", json={"source": "ha", "relations": [{"type": "connects_to", "from": "ha:sw", "to": "mac=aa:bb"}]})
-    eid = c.get("/api/ns/homelab/lookup", params={"ref": "dhcp:1"}).json()["entities"][0]
-    assert c.get("/api/ns/homelab/lookup", params={"scheme": "mac", "value": "AA-BB"}).json()["entities"] == [eid]
-    assert c.post("/api/ns/homelab/lookup", json={"refs": ["ha:a/b", "ha:nope"]}).json()["entities"] == {"ha:a/b": eid, "ha:nope": None}
-    e = c.get(f"/api/ns/homelab/entities/{eid}").json()
-    assert e["name"] == "Router" and e["sources"] == ["dhcp", "ha"] and e["relations_total"] == 1
-    assert c.get("/api/ns/homelab/records/ha/a/b").json()["entity"] == eid
-    assert c.get("/api/ns/homelab/entities", params={"q": "rout"}).json()["total"] == 1
-    g = c.get("/api/ns/homelab/graph").json()
+    c.post("/api/ns/crm/records", json={"source": "billing", "records": [{"key": "1", "identifiers": {"email": "ana@example.com"}}]})
+    c.post("/api/ns/crm/relations", json={"source": "crm", "relations": [{"type": "works_at", "from": "email=ANA@example.com", "to": "crm:C-100"}]})
+    eid = c.get("/api/ns/crm/lookup", params={"ref": "billing:1"}).json()["entities"][0]
+    assert c.get("/api/ns/crm/lookup", params={"scheme": "email", "value": " ana@EXAMPLE.com"}).json()["entities"] == [eid]
+    assert c.post("/api/ns/crm/lookup", json={"refs": ["crm:P/1", "crm:nope"]}).json()["entities"] == {"crm:P/1": eid, "crm:nope": None}
+    e = c.get(f"/api/ns/crm/entities/{eid}").json()
+    assert e["name"] == "Ana Trujillo" and e["sources"] == ["billing", "crm"] and e["relations_total"] == 1
+    assert c.get("/api/ns/crm/records/crm/P/1").json()["entity"] == eid
+    assert c.get("/api/ns/crm/entities", params={"q": "trujil"}).json()["total"] == 1
+    g = c.get("/api/ns/crm/graph").json()
     assert len(g["entities"]) == 2 and len(g["relations"]) == 1
-    info = c.get("/api/ns/homelab").json()
-    assert info["records"] == 3 and info["entities"] == 2 and [s["source"] for s in info["sources"]] == ["dhcp", "ha"]
-    assert "mac:" in c.get("/api/ns/homelab/ontology", params={"format": "yaml"}).text
+    info = c.get("/api/ns/crm").json()
+    assert info["records"] == 3 and info["entities"] == 2 and [s["source"] for s in info["sources"]] == ["billing", "crm"]
+    assert "email:" in c.get("/api/ns/crm/ontology", params={"format": "yaml"}).text
 
 
 def test_review_flow_over_http(make):
@@ -104,8 +104,8 @@ def test_the_python_client(make):
 
 
 def test_config_parse():
-    cfg = config.parse({"ui": {"title": "Graph", "entity_links": {"homelab": {"label": "Grafana", "url": "https://g/{name}"}}},
-                        "namespaces": {"homelab": {}}, "auth": {"token_env": "X"}})
-    assert cfg.ui.title == "Graph" and cfg.token_env == "X" and cfg.public()["entity_links"]["homelab"]["label"] == "Grafana"
-    with pytest.raises(ValueError, match="unknown key sites"):
-        config.parse({"sites": {}})
+    cfg = config.parse({"ui": {"title": "Graph", "entity_links": {"crm": {"label": "CRM", "url": "https://crm/{name}"}}},
+                        "namespaces": {"crm": {}}, "auth": {"token_env": "X"}})
+    assert cfg.ui.title == "Graph" and cfg.token_env == "X" and cfg.public()["entity_links"]["crm"]["label"] == "CRM"
+    with pytest.raises(ValueError, match="unknown key colour"):
+        config.parse({"colour": "blue"})

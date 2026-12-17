@@ -1,0 +1,27 @@
+# An ontology for a customer namespace: people and organizations, as a CRM, a billing system and a support desk
+# each describe them. Lattice doesn't know any of these words; this file is what gives them meaning. The client that
+# pushes the records decides what each source's records look like.
+label: Customers
+description: People and organizations, resolved across the CRM, billing and support.
+
+kinds:
+  person:       {label: Person, color: "#5b8fe0"}
+  organization: {label: Organization, color: "#9b7bf7"}
+  account:      {label: Account, description: A billing account, color: "#c99207"}
+
+relations:
+  works_at:   {label: Works at, from: [person], to: [organization], dated: true}
+  owns:       {label: Owns, from: [person, organization], to: [account]}
+  subsidiary_of: {label: Subsidiary of, from: [organization], to: [organization]}
+
+identifiers:
+  email:     {match: exact, normalize: [trim, lower], unique: true}
+  tax_id:    {match: exact, normalize: [upper, alnum], unique: true}
+  domain:    {match: exact, normalize: [lower, ["^www\\.", ""]]}
+  name:      {match: similar, normalize: [lower, [",? (inc|llc|ltd|corp)\\.?$", ""], collapse], threshold: 0.9}
+  phone:     {match: lookup, normalize: [digits]}          # shared lines: find by one, never join on one
+
+fields:
+  name:  {priority: [crm, billing, support]}
+  email: {priority: [billing, crm]}
+source_priority: [crm, billing, support]

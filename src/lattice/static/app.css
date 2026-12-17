@@ -99,9 +99,6 @@ canvas.map { display: block; touch-action: none; cursor: grab; }
 .mini { border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; overflow: hidden; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; margin-top: 6px; align-items: center; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
-.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.dot.infrastructure { border-radius: 2px; background: #05addb; } .dot.hub { background: #c99207; }
-.dot.device { background: #84ae03; } .dot.service { background: #935edf; }
 .muted-link { color: var(--muted); }
 .check { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; color: var(--muted); flex-direction: row !important; }
 /* the generic UI (0.2) */
