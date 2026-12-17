@@ -47,7 +47,7 @@ curl 'localhost:8095/api/ns/demo/lookup?ref=serial=SN40123'
 - [Writing a client](docs/clients/index.md) · [Homelab](docs/clients/homelab.md) · [Fuzer](docs/clients/fuzer.md)
 - [HTTP API and Python client](docs/reference/api.md)
 
-Run `mkdocs serve` for the styled site.
+The styled site is at [areed145.github.io/lattice](https://areed145.github.io/lattice/). Run `mkdocs serve` to preview it locally.
 
 ## Development
 
