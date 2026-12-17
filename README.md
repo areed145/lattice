@@ -39,11 +39,19 @@ curl -X POST localhost:8095/api/ns/demo/records -H 'Content-Type: application/js
 curl 'localhost:8095/api/ns/demo/lookup?ref=serial=SN40123'
 ```
 
+## Three use cases, tested
+
+[`examples/usecases/`](examples/usecases/) holds three use cases with rich example data: the homelab (two houses),
+Fuzer's asset register (matching, NER mentions and linking, the physical graph, maintenance) and a customer
+register. `python examples/usecases/harness.py -v` runs all three through onboarding, discovery and review in one
+Lattice and scores each step against the truth. See [the write-up](docs/workflows/use-cases.md).
+
 ## Docs
 
 - [Overview](docs/index.md)
 - [Getting started](docs/getting-started/index.md) · [Install](docs/getting-started/install.md) · [Configuration](docs/getting-started/configuration.md)
 - [How it works](docs/how-it-works/index.md) · [The ontology](docs/how-it-works/ontology.md)
+- [Three use cases, tested](docs/workflows/use-cases.md)
 - [Writing a client](docs/clients/index.md) · [Homelab](docs/clients/homelab.md) · [Fuzer](docs/clients/fuzer.md)
 - [HTTP API and Python client](docs/reference/api.md)
 

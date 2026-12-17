@@ -1,0 +1,102 @@
+[
+ {
+  "ref": "mac=5c:aa:fd:82:cc:5f",
+  "thing": "lake/living_room_speaker"
+ },
+ {
+  "ref": "mac=5c:aa:fd:67:ca:23",
+  "thing": "lake/office_speaker"
+ },
+ {
+  "ref": "mac=5c:aa:fd:f3:ca:b2",
+  "thing": "lake/primary_bedroom_speaker"
+ },
+ {
+  "ref": "mac=5c:aa:fd:b4:f8:f2",
+  "thing": "lake/loft_speaker"
+ },
+ {
+  "ref": "mac=5c:aa:fd:67:ef:1e",
+  "thing": "lake/rack_speaker"
+ },
+ {
+  "ref": "mac=5c:aa:fd:86:52:7d",
+  "thing": "hewie/living_room_speaker"
+ },
+ {
+  "ref": "mac=5c:aa:fd:a9:e8:83",
+  "thing": "hewie/laundry_speaker"
+ },
+ {
+  "ref": "mac=5c:aa:fd:7f:1c:16",
+  "thing": "hewie/nursery_speaker"
+ },
+ {
+  "ref": "mac=5c:aa:fd:0a:68:13",
+  "thing": "hewie/workshop_speaker"
+ },
+ {
+  "ref": "mac=dc:a6:32:86:ac:c9",
+  "thing": "lake/octopi"
+ },
+ {
+  "ref": "mac=3c:2a:f4:7c:a2:cb",
+  "thing": "lake/office_printer"
+ },
+ {
+  "ref": "mac=6e:42:9a:d6:6a:93",
+  "thing": "lake/adams_iphone"
+ },
+ {
+  "ref": "mac=44:00:49:2e:b2:3b",
+  "thing": "hewie/echo"
+ },
+ {
+  "ref": "mac=f4:e2:c6:97:48:2c",
+  "thing": "hewie/garage_camera"
+ },
+ {
+  "ref": "mac=70:2a:d5:54:25:32",
+  "thing": "hewie/nursery_monitor"
+ },
+ {
+  "ref": "proxmox:lake/100",
+  "thing": "lake/homeassistant"
+ },
+ {
+  "ref": "proxmox:lake/101",
+  "thing": "lake/influxdb"
+ },
+ {
+  "ref": "proxmox:lake/102",
+  "thing": "lake/grafana"
+ },
+ {
+  "ref": "proxmox:lake/103",
+  "thing": "lake/unifi"
+ },
+ {
+  "ref": "proxmox:lake/110",
+  "thing": "lake/zigbee2mqtt"
+ },
+ {
+  "ref": "proxmox:lake/111",
+  "thing": "lake/lattice"
+ },
+ {
+  "ref": "proxmox:lake/112",
+  "thing": "lake/plex"
+ },
+ {
+  "ref": "proxmox:hewie/200",
+  "thing": "hewie/homeassistant"
+ },
+ {
+  "ref": "proxmox:hewie/201",
+  "thing": "hewie/zigbee2mqtt"
+ },
+ {
+  "ref": "proxmox:hewie/202",
+  "thing": "hewie/pihole"
+ }
+]

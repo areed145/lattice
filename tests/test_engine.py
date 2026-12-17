@@ -51,6 +51,30 @@ def test_lookup_and_suggest_schemes_never_merge():
     assert len(out["entities"]) == 2
 
 
+def test_a_record_with_several_values_of_a_unique_scheme_bridges_them():
+    # a device with two NICs: the record that lists both macs proves they belong together
+    onto = Ontology({"identifiers": {"mac": {"unique": True}}})
+    rs = [rec("ha", "pi", 1, ids=[("mac", "aa"), ("mac", "bb")]), rec("unifi", "eth", 2, ids=[("mac", "aa")]),
+          rec("unifi", "wlan", 3, ids=[("mac", "bb")]), rec("unifi", "other", 4, ids=[("mac", "cc")])]
+    out = resolve(rs, onto, mint=ids())
+    cw = out["crosswalk"]
+    assert cw["ha:pi"] == cw["unifi:eth"] == cw["unifi:wlan"] != cw["unifi:other"] and not out["issues"]
+
+
+def test_an_id_whose_records_are_all_gone_is_retired():
+    first = resolve([rec("a", "1", 1), rec("a", "2", 2)], ONTO, mint=ids())
+    gone = first["crosswalk"]["a:2"]
+    out = resolve([rec("a", "1", 1)], ONTO, previous={"a:1": first["crosswalk"]["a:1"]},
+                  history={i: None for i in first["entities"]}, alive=list(first["entities"]), mint=ids())
+    assert {"type": "retire", "id": gone} in out["events"]
+
+
+def test_a_refusal_a_decision_explains_is_marked():
+    rs = [rec("a", "1", 1, ids=[("tag", "P1")]), rec("b", "2", 2, ids=[("tag", "P1")])]
+    out = resolve(rs, ONTO, decisions=[("a:1", "b:2", False)], mint=ids())
+    assert out["issues"][0]["decided"] is True
+
+
 def test_a_unique_scheme_refuses_a_merge_and_says_why():
     rs = [rec("sap", "1", 1, ids=[("tag", "P1"), ("serial", "SN1")]), rec("maximo", "2", 2, ids=[("tag", "P1"), ("serial", "sn2")])]
     out = resolve(rs, ONTO, mint=ids())

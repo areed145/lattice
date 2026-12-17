@@ -1,0 +1,71 @@
+title: Fuzer asset register
+namespace: plant
+ontology: ontology.yaml
+review_after: 03-next-month
+
+known_decisions:                     # Fuzer's pinned links, brought over before go-live
+  - {a: "@eq/OSB-spare-pump#jde", b: "@eq/OSB-spare-pump#sap", same: true, why: "must-link: JDE's spare pump record"}
+  - {a: "@eq/OSB20P2001A#jde", b: "@eq/OSB20P2001B#sap", same: false, why: "cannot-link: pump A's asset is not pump B"}
+
+overrides:                           # curation: what a reviewer sets on the golden record
+  - {ref: "@tag/OSB21K2101A", fields: {criticality: A, iso14224_class: "Compressors / Reciprocating"}}
+
+expect:
+  precision: 1.0
+  recall: 1.0
+  relations_linked: 1.0
+  issues: {}
+  events: [mint, merge, retire]
+  stages:
+    onboarding: {issues: {refused: 2}}               # Maximo's copied serial: refused both ways
+
+checks:
+  # entity matching across every source, NER mentions linked by tag key and by description
+  - same: ["@tag/OSB20P2001A"]
+  - same: ["@eq/OSB20P2001B"]
+  - same: ["@tag/KES62E6201"]                       # renumbered in SAP, still one thing
+  - same: ["@well/OSB-01"]
+  - different: ["@tag/OSB20P2001A", "@tag/OSB20P2001B", "@tag/KES20P2001A"]
+  - kind: "@nil/OSB-crane"                          # a mention of nothing in the register stays on its own
+    is: ""
+  # the physical graph, and maintenance over time
+  - path: "@tag/OSB20PT2001A"
+    via: [part_of, part_of, part_of]
+    reaches: "@fac/OSB"
+  - related: "@eq/OSB20P2001A"
+    type: installed_at
+    to: "@tag/OSB20P2001A"
+    at: "2026-09-01"
+  - related: "@eq/OSB20P2001A"
+    type: installed_at
+    to: "@tag/OSB20P2001A"
+    at: "2026-10-10"
+    exists: false
+  - related: "@eq/OSB-spare-pump"
+    type: installed_at
+    to: "@tag/OSB20P2001A"
+    at: "2026-10-10"
+  - related: "@eq/OSB20P2001A"
+    type: stored_at
+    to: "@store/OSB"
+  - related: "@well/OSB-01"
+    type: flows_to
+    to: "@tag/OSB10M1001"
+  - neighbors: "@tag/OSB20P2001A"
+    at_least: 8
+  - retired: "@tag/OSB99TEST1"
+  - golden: "@tag/KES43V4301"                       # decommissioned, kept, with its history
+    values: {status: decommissioned}
+  - related: "@eq/KES43V4301"
+    type: installed_at
+    to: "@tag/KES43V4301"
+    at: "2026-10-10"
+    exists: false
+  # master data: survivorship by source, conflicts listed, curation on top
+  - golden: "@eq/OSB20P2001B"
+    values: {manufacturer: Sulzer, kind: equipment}
+    conflicts: [manufacturer]
+  - golden: "@tag/OSB20PT2001A"
+    values: {uom: psig}
+  - golden: "@tag/OSB21K2101A"
+    values: {criticality: A, iso14224_class: "Compressors / Reciprocating"}

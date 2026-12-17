@@ -1,0 +1,705 @@
+[
+ {
+  "ref": "maximo:A-77100",
+  "thing": "eq/OSB10M1001",
+  "work_order": "WO1504000",
+  "type": "PM",
+  "date": "2026-07-10"
+ },
+ {
+  "ref": "tag_key=OSB10M1001",
+  "thing": "tag/OSB10M1001",
+  "work_order": "WO1504000"
+ },
+ {
+  "ref": "maximo:A-77111",
+  "thing": "eq/OSB20V2001",
+  "work_order": "WO1504017",
+  "type": "PM",
+  "date": "2026-09-20"
+ },
+ {
+  "ref": "tag_key=OSB20V2001",
+  "thing": "tag/OSB20V2001",
+  "work_order": "WO1504017"
+ },
+ {
+  "ref": "maximo:A-77122",
+  "thing": "eq/OSB20P2001A",
+  "work_order": "WO1504034",
+  "type": "PM",
+  "date": "2026-07-10"
+ },
+ {
+  "ref": "tag_key=OSB20P2001A",
+  "thing": "tag/OSB20P2001A",
+  "work_order": "WO1504034"
+ },
+ {
+  "ref": "maximo:A-77122",
+  "thing": "eq/OSB20P2001A",
+  "work_order": "WO1504051",
+  "type": "PM",
+  "date": "2026-08-15"
+ },
+ {
+  "ref": "tag_key=OSB20P2001A",
+  "thing": "tag/OSB20P2001A",
+  "work_order": "WO1504051"
+ },
+ {
+  "ref": "maximo:A-77133",
+  "thing": "eq/OSB20P2001B",
+  "work_order": "WO1504068",
+  "type": "PM",
+  "date": "2026-07-13"
+ },
+ {
+  "ref": "tag_key=OSB20P2001B",
+  "thing": "tag/OSB20P2001B",
+  "work_order": "WO1504068"
+ },
+ {
+  "ref": "maximo:A-77133",
+  "thing": "eq/OSB20P2001B",
+  "work_order": "WO1504085",
+  "type": "PM",
+  "date": "2026-08-27"
+ },
+ {
+  "ref": "tag_key=OSB20P2001B",
+  "thing": "tag/OSB20P2001B",
+  "work_order": "WO1504085"
+ },
+ {
+  "ref": "maximo:A-77144",
+  "thing": "eq/OSB20FQ2010",
+  "work_order": "WO1504102",
+  "type": "PM",
+  "date": "2026-07-19"
+ },
+ {
+  "ref": "tag_key=OSB20FQ2010",
+  "thing": "tag/OSB20FQ2010",
+  "work_order": "WO1504102"
+ },
+ {
+  "ref": "maximo:A-77144",
+  "thing": "eq/OSB20FQ2010",
+  "work_order": "WO1504119",
+  "type": "PM",
+  "date": "2026-08-27"
+ },
+ {
+  "ref": "tag_key=OSB20FQ2010",
+  "thing": "tag/OSB20FQ2010",
+  "work_order": "WO1504119"
+ },
+ {
+  "ref": "maximo:A-77144",
+  "thing": "eq/OSB20FQ2010",
+  "work_order": "WO1504136",
+  "type": "PM",
+  "date": "2026-07-13"
+ },
+ {
+  "ref": "tag_key=OSB20FQ2010",
+  "thing": "tag/OSB20FQ2010",
+  "work_order": "WO1504136"
+ },
+ {
+  "ref": "maximo:A-77155",
+  "thing": "eq/OSB21V2101",
+  "work_order": "WO1504153",
+  "type": "PM",
+  "date": "2026-06-23"
+ },
+ {
+  "ref": "tag_key=OSB21V2101",
+  "thing": "tag/OSB21V2101",
+  "work_order": "WO1504153"
+ },
+ {
+  "ref": "maximo:A-77155",
+  "thing": "eq/OSB21V2101",
+  "work_order": "WO1504170",
+  "type": "PM",
+  "date": "2026-07-13"
+ },
+ {
+  "ref": "tag_key=OSB21V2101",
+  "thing": "tag/OSB21V2101",
+  "work_order": "WO1504170"
+ },
+ {
+  "ref": "maximo:A-77166",
+  "thing": "eq/OSB21K2101A",
+  "work_order": "WO1504187",
+  "type": "PM",
+  "date": "2026-06-21"
+ },
+ {
+  "ref": "tag_key=OSB21K2101A",
+  "thing": "tag/OSB21K2101A",
+  "work_order": "WO1504187"
+ },
+ {
+  "ref": "maximo:A-77166",
+  "thing": "eq/OSB21K2101A",
+  "work_order": "WO1504204",
+  "type": "PM",
+  "date": "2026-07-13"
+ },
+ {
+  "ref": "tag_key=OSB21K2101A",
+  "thing": "tag/OSB21K2101A",
+  "work_order": "WO1504204"
+ },
+ {
+  "ref": "maximo:A-77166",
+  "thing": "eq/OSB21K2101A",
+  "work_order": "WO1504221",
+  "type": "PM",
+  "date": "2026-08-18"
+ },
+ {
+  "ref": "tag_key=OSB21K2101A",
+  "thing": "tag/OSB21K2101A",
+  "work_order": "WO1504221"
+ },
+ {
+  "ref": "maximo:A-77177",
+  "thing": "eq/OSB21K2101B",
+  "work_order": "WO1504238",
+  "type": "PM",
+  "date": "2026-06-19"
+ },
+ {
+  "ref": "tag_key=OSB21K2101B",
+  "thing": "tag/OSB21K2101B",
+  "work_order": "WO1504238"
+ },
+ {
+  "ref": "maximo:A-77177",
+  "thing": "eq/OSB21K2101B",
+  "work_order": "WO1504255",
+  "type": "PM",
+  "date": "2026-08-15"
+ },
+ {
+  "ref": "tag_key=OSB21K2101B",
+  "thing": "tag/OSB21K2101B",
+  "work_order": "WO1504255"
+ },
+ {
+  "ref": "maximo:A-77177",
+  "thing": "eq/OSB21K2101B",
+  "work_order": "WO1504272",
+  "type": "PM",
+  "date": "2026-08-18"
+ },
+ {
+  "ref": "tag_key=OSB21K2101B",
+  "thing": "tag/OSB21K2101B",
+  "work_order": "WO1504272"
+ },
+ {
+  "ref": "maximo:A-77188",
+  "thing": "eq/OSB21E2102A",
+  "work_order": "WO1504289",
+  "type": "PM",
+  "date": "2026-06-23"
+ },
+ {
+  "ref": "tag_key=OSB21E2102A",
+  "thing": "tag/OSB21E2102A",
+  "work_order": "WO1504289"
+ },
+ {
+  "ref": "maximo:A-77199",
+  "thing": "eq/OSB21E2102B",
+  "work_order": "WO1504306",
+  "type": "PM",
+  "date": "2026-09-10"
+ },
+ {
+  "ref": "tag_key=OSB21E2102B",
+  "thing": "tag/OSB21E2102B",
+  "work_order": "WO1504306"
+ },
+ {
+  "ref": "maximo:A-77199",
+  "thing": "eq/OSB21E2102B",
+  "work_order": "WO1504323",
+  "type": "PM",
+  "date": "2026-06-13"
+ },
+ {
+  "ref": "tag_key=OSB21E2102B",
+  "thing": "tag/OSB21E2102B",
+  "work_order": "WO1504323"
+ },
+ {
+  "ref": "maximo:A-77210",
+  "thing": "eq/OSB43V4301",
+  "work_order": "WO1504340",
+  "type": "PM",
+  "date": "2026-06-19"
+ },
+ {
+  "ref": "tag_key=OSB43V4301",
+  "thing": "tag/OSB43V4301",
+  "work_order": "WO1504340"
+ },
+ {
+  "ref": "maximo:A-77221",
+  "thing": "eq/OSB43P4302A",
+  "work_order": "WO1504357",
+  "type": "PM",
+  "date": "2026-06-27"
+ },
+ {
+  "ref": "tag_key=OSB43P4302A",
+  "thing": "tag/OSB43P4302A",
+  "work_order": "WO1504357"
+ },
+ {
+  "ref": "maximo:A-77232",
+  "thing": "eq/OSB43P4302B",
+  "work_order": "WO1504374",
+  "type": "PM",
+  "date": "2026-08-20"
+ },
+ {
+  "ref": "tag_key=OSB43P4302B",
+  "thing": "tag/OSB43P4302B",
+  "work_order": "WO1504374"
+ },
+ {
+  "ref": "maximo:A-77232",
+  "thing": "eq/OSB43P4302B",
+  "work_order": "WO1504391",
+  "type": "PM",
+  "date": "2026-09-11"
+ },
+ {
+  "ref": "tag_key=OSB43P4302B",
+  "thing": "tag/OSB43P4302B",
+  "work_order": "WO1504391"
+ },
+ {
+  "ref": "maximo:A-77232",
+  "thing": "eq/OSB43P4302B",
+  "work_order": "WO1504408",
+  "type": "PM",
+  "date": "2026-09-20"
+ },
+ {
+  "ref": "tag_key=OSB43P4302B",
+  "thing": "tag/OSB43P4302B",
+  "work_order": "WO1504408"
+ },
+ {
+  "ref": "maximo:A-77243",
+  "thing": "eq/OSB62E6201",
+  "work_order": "WO1504425",
+  "type": "PM",
+  "date": "2026-07-24"
+ },
+ {
+  "ref": "tag_key=OSB62E6201",
+  "thing": "tag/OSB62E6201",
+  "work_order": "WO1504425"
+ },
+ {
+  "ref": "maximo:A-77243",
+  "thing": "eq/OSB62E6201",
+  "work_order": "WO1504442",
+  "type": "PM",
+  "date": "2026-09-13"
+ },
+ {
+  "ref": "tag_key=OSB62E6201",
+  "thing": "tag/OSB62E6201",
+  "work_order": "WO1504442"
+ },
+ {
+  "ref": "maximo:A-77243",
+  "thing": "eq/OSB62E6201",
+  "work_order": "WO1504459",
+  "type": "PM",
+  "date": "2026-08-26"
+ },
+ {
+  "ref": "tag_key=OSB62E6201",
+  "thing": "tag/OSB62E6201",
+  "work_order": "WO1504459"
+ },
+ {
+  "ref": "maximo:A-77254",
+  "thing": "eq/OSB62V6202",
+  "work_order": "WO1504476",
+  "type": "PM",
+  "date": "2026-08-22"
+ },
+ {
+  "ref": "tag_key=OSB62V6202",
+  "thing": "tag/OSB62V6202",
+  "work_order": "WO1504476"
+ },
+ {
+  "ref": "maximo:A-77254",
+  "thing": "eq/OSB62V6202",
+  "work_order": "WO1504493",
+  "type": "PM",
+  "date": "2026-08-21"
+ },
+ {
+  "ref": "tag_key=OSB62V6202",
+  "thing": "tag/OSB62V6202",
+  "work_order": "WO1504493"
+ },
+ {
+  "ref": "maximo:A-77254",
+  "thing": "eq/OSB62V6202",
+  "work_order": "WO1504510",
+  "type": "PM",
+  "date": "2026-06-23"
+ },
+ {
+  "ref": "tag_key=OSB62V6202",
+  "thing": "tag/OSB62V6202",
+  "work_order": "WO1504510"
+ },
+ {
+  "ref": "maximo:A-77265",
+  "thing": "eq/KES10M1001",
+  "work_order": "WO1504527",
+  "type": "PM",
+  "date": "2026-08-20"
+ },
+ {
+  "ref": "tag_key=KES10M1001",
+  "thing": "tag/KES10M1001",
+  "work_order": "WO1504527"
+ },
+ {
+  "ref": "maximo:A-77276",
+  "thing": "eq/KES20V2001",
+  "work_order": "WO1504544",
+  "type": "PM",
+  "date": "2026-06-19"
+ },
+ {
+  "ref": "tag_key=KES20V2001",
+  "thing": "tag/KES20V2001",
+  "work_order": "WO1504544"
+ },
+ {
+  "ref": "maximo:A-77276",
+  "thing": "eq/KES20V2001",
+  "work_order": "WO1504561",
+  "type": "PM",
+  "date": "2026-09-20"
+ },
+ {
+  "ref": "tag_key=KES20V2001",
+  "thing": "tag/KES20V2001",
+  "work_order": "WO1504561"
+ },
+ {
+  "ref": "maximo:A-77287",
+  "thing": "eq/KES20P2001A",
+  "work_order": "WO1504578",
+  "type": "PM",
+  "date": "2026-06-27"
+ },
+ {
+  "ref": "tag_key=KES20P2001A",
+  "thing": "tag/KES20P2001A",
+  "work_order": "WO1504578"
+ },
+ {
+  "ref": "maximo:A-77287",
+  "thing": "eq/KES20P2001A",
+  "work_order": "WO1504595",
+  "type": "PM",
+  "date": "2026-08-16"
+ },
+ {
+  "ref": "tag_key=KES20P2001A",
+  "thing": "tag/KES20P2001A",
+  "work_order": "WO1504595"
+ },
+ {
+  "ref": "maximo:A-77287",
+  "thing": "eq/KES20P2001A",
+  "work_order": "WO1504612",
+  "type": "PM",
+  "date": "2026-06-13"
+ },
+ {
+  "ref": "tag_key=KES20P2001A",
+  "thing": "tag/KES20P2001A",
+  "work_order": "WO1504612"
+ },
+ {
+  "ref": "maximo:A-77298",
+  "thing": "eq/KES20P2001B",
+  "work_order": "WO1504629",
+  "type": "PM",
+  "date": "2026-06-13"
+ },
+ {
+  "ref": "tag_key=KES20P2001B",
+  "thing": "tag/KES20P2001B",
+  "work_order": "WO1504629"
+ },
+ {
+  "ref": "maximo:A-77309",
+  "thing": "eq/KES20FQ2010",
+  "work_order": "WO1504646",
+  "type": "PM",
+  "date": "2026-07-26"
+ },
+ {
+  "ref": "tag_key=KES20FQ2010",
+  "thing": "tag/KES20FQ2010",
+  "work_order": "WO1504646"
+ },
+ {
+  "ref": "maximo:A-77320",
+  "thing": "eq/KES21V2101",
+  "work_order": "WO1504663",
+  "type": "PM",
+  "date": "2026-08-10"
+ },
+ {
+  "ref": "tag_key=KES21V2101",
+  "thing": "tag/KES21V2101",
+  "work_order": "WO1504663"
+ },
+ {
+  "ref": "maximo:A-77320",
+  "thing": "eq/KES21V2101",
+  "work_order": "WO1504680",
+  "type": "PM",
+  "date": "2026-09-14"
+ },
+ {
+  "ref": "tag_key=KES21V2101",
+  "thing": "tag/KES21V2101",
+  "work_order": "WO1504680"
+ },
+ {
+  "ref": "maximo:A-77331",
+  "thing": "eq/KES21K2101A",
+  "work_order": "WO1504697",
+  "type": "PM",
+  "date": "2026-09-22"
+ },
+ {
+  "ref": "tag_key=KES21K2101A",
+  "thing": "tag/KES21K2101A",
+  "work_order": "WO1504697"
+ },
+ {
+  "ref": "maximo:A-77331",
+  "thing": "eq/KES21K2101A",
+  "work_order": "WO1504714",
+  "type": "PM",
+  "date": "2026-09-17"
+ },
+ {
+  "ref": "tag_key=KES21K2101A",
+  "thing": "tag/KES21K2101A",
+  "work_order": "WO1504714"
+ },
+ {
+  "ref": "maximo:A-77342",
+  "thing": "eq/KES21K2101B",
+  "work_order": "WO1504731",
+  "type": "PM",
+  "date": "2026-07-14"
+ },
+ {
+  "ref": "tag_key=KES21K2101B",
+  "thing": "tag/KES21K2101B",
+  "work_order": "WO1504731"
+ },
+ {
+  "ref": "maximo:A-77342",
+  "thing": "eq/KES21K2101B",
+  "work_order": "WO1504748",
+  "type": "PM",
+  "date": "2026-07-27"
+ },
+ {
+  "ref": "tag_key=KES21K2101B",
+  "thing": "tag/KES21K2101B",
+  "work_order": "WO1504748"
+ },
+ {
+  "ref": "maximo:A-77353",
+  "thing": "eq/KES21E2102A",
+  "work_order": "WO1504765",
+  "type": "PM",
+  "date": "2026-09-18"
+ },
+ {
+  "ref": "tag_key=KES21E2102A",
+  "thing": "tag/KES21E2102A",
+  "work_order": "WO1504765"
+ },
+ {
+  "ref": "maximo:A-77364",
+  "thing": "eq/KES21E2102B",
+  "work_order": "WO1504782",
+  "type": "PM",
+  "date": "2026-07-10"
+ },
+ {
+  "ref": "tag_key=KES21E2102B",
+  "thing": "tag/KES21E2102B",
+  "work_order": "WO1504782"
+ },
+ {
+  "ref": "maximo:A-77375",
+  "thing": "eq/KES43V4301",
+  "work_order": "WO1504799",
+  "type": "PM",
+  "date": "2026-08-27"
+ },
+ {
+  "ref": "tag_key=KES43V4301",
+  "thing": "tag/KES43V4301",
+  "work_order": "WO1504799"
+ },
+ {
+  "ref": "maximo:A-77386",
+  "thing": "eq/KES43P4302A",
+  "work_order": "WO1504816",
+  "type": "PM",
+  "date": "2026-09-18"
+ },
+ {
+  "ref": "tag_key=KES43P4302A",
+  "thing": "tag/KES43P4302A",
+  "work_order": "WO1504816"
+ },
+ {
+  "ref": "maximo:A-77386",
+  "thing": "eq/KES43P4302A",
+  "work_order": "WO1504833",
+  "type": "PM",
+  "date": "2026-08-14"
+ },
+ {
+  "ref": "tag_key=KES43P4302A",
+  "thing": "tag/KES43P4302A",
+  "work_order": "WO1504833"
+ },
+ {
+  "ref": "maximo:A-77397",
+  "thing": "eq/KES43P4302B",
+  "work_order": "WO1504850",
+  "type": "PM",
+  "date": "2026-06-15"
+ },
+ {
+  "ref": "tag_key=KES43P4302B",
+  "thing": "tag/KES43P4302B",
+  "work_order": "WO1504850"
+ },
+ {
+  "ref": "maximo:A-77397",
+  "thing": "eq/KES43P4302B",
+  "work_order": "WO1504867",
+  "type": "PM",
+  "date": "2026-06-26"
+ },
+ {
+  "ref": "tag_key=KES43P4302B",
+  "thing": "tag/KES43P4302B",
+  "work_order": "WO1504867"
+ },
+ {
+  "ref": "maximo:A-77397",
+  "thing": "eq/KES43P4302B",
+  "work_order": "WO1504884",
+  "type": "PM",
+  "date": "2026-08-20"
+ },
+ {
+  "ref": "tag_key=KES43P4302B",
+  "thing": "tag/KES43P4302B",
+  "work_order": "WO1504884"
+ },
+ {
+  "ref": "maximo:A-77408",
+  "thing": "eq/KES62E6201",
+  "work_order": "WO1504901",
+  "type": "PM",
+  "date": "2026-08-11"
+ },
+ {
+  "ref": "tag_key=KES62E6201",
+  "thing": "tag/KES62E6201",
+  "work_order": "WO1504901"
+ },
+ {
+  "ref": "maximo:A-77408",
+  "thing": "eq/KES62E6201",
+  "work_order": "WO1504918",
+  "type": "PM",
+  "date": "2026-06-17"
+ },
+ {
+  "ref": "tag_key=KES62E6201",
+  "thing": "tag/KES62E6201",
+  "work_order": "WO1504918"
+ },
+ {
+  "ref": "maximo:A-77408",
+  "thing": "eq/KES62E6201",
+  "work_order": "WO1504935",
+  "type": "PM",
+  "date": "2026-09-11"
+ },
+ {
+  "ref": "tag_key=KES62E6201",
+  "thing": "tag/KES62E6201",
+  "work_order": "WO1504935"
+ },
+ {
+  "ref": "maximo:A-77419",
+  "thing": "eq/KES62V6202",
+  "work_order": "WO1504952",
+  "type": "PM",
+  "date": "2026-07-22"
+ },
+ {
+  "ref": "tag_key=KES62V6202",
+  "thing": "tag/KES62V6202",
+  "work_order": "WO1504952"
+ },
+ {
+  "ref": "maximo:A-77122",
+  "thing": "eq/OSB20P2001A",
+  "work_order": "WO1504969",
+  "type": "CM",
+  "date": "2026-10-01"
+ },
+ {
+  "ref": "tag_key=OSB20P2001A",
+  "thing": "tag/OSB20P2001A",
+  "work_order": "WO1504969"
+ },
+ {
+  "ref": "maximo:A-77430",
+  "thing": "eq/OSB-spare-pump",
+  "work_order": "WO1504986",
+  "type": "CM",
+  "date": "2026-10-02"
+ }
+]

@@ -1,0 +1,291 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "manufacturer": "Philips",
+    "model": "LCA001",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "hewie/Living Room Lamp",
+    "zigbee": "0xd7362450808b5c29"
+   },
+   "key": "0xd7362450808b5c29",
+   "kind": "device",
+   "name": "hewie/Living Room Lamp"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "WSDCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Living Room Climate",
+    "zigbee": "0x0e314dd6d351df69"
+   },
+   "key": "0x0e314dd6d351df69",
+   "kind": "device",
+   "name": "hewie/Living Room Climate"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "RTCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Kitchen Motion",
+    "zigbee": "0xd1a0cfd5a8ff2ea0"
+   },
+   "key": "0xd1a0cfd5a8ff2ea0",
+   "kind": "device",
+   "name": "hewie/Kitchen Motion"
+  },
+  {
+   "attributes": {
+    "manufacturer": "IKEA",
+    "model": "E1603",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "hewie/Kitchen Plug",
+    "zigbee": "0x0504a2de019816fd"
+   },
+   "key": "0x0504a2de019816fd",
+   "kind": "device",
+   "name": "hewie/Kitchen Plug"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "WSDCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Office Climate",
+    "zigbee": "0x8cbf6252ea8a188a"
+   },
+   "key": "0x8cbf6252ea8a188a",
+   "kind": "device",
+   "name": "hewie/Office Climate"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "MCCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Office Door",
+    "zigbee": "0x1881fb9a609f8996"
+   },
+   "key": "0x1881fb9a609f8996",
+   "kind": "device",
+   "name": "hewie/Office Door"
+  },
+  {
+   "attributes": {
+    "manufacturer": "IKEA",
+    "model": "E1603",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "hewie/Laundry Plug",
+    "zigbee": "0xcd1b016cf322b545"
+   },
+   "key": "0xcd1b016cf322b545",
+   "kind": "device",
+   "name": "hewie/Laundry Plug"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Philips",
+    "model": "LCA001",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "hewie/Laundry Lamp",
+    "zigbee": "0x364c032a2d4687c4"
+   },
+   "key": "0x364c032a2d4687c4",
+   "kind": "device",
+   "name": "hewie/Laundry Lamp"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "MCCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Patio Door",
+    "zigbee": "0x7ad6bfb86d8c8eac"
+   },
+   "key": "0x7ad6bfb86d8c8eac",
+   "kind": "device",
+   "name": "hewie/Patio Door"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "RTCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Patio Motion",
+    "zigbee": "0x48d65e1f0a4273cc"
+   },
+   "key": "0x48d65e1f0a4273cc",
+   "kind": "device",
+   "name": "hewie/Patio Motion"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Philips",
+    "model": "LCA001",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "hewie/Bedroom Lamp",
+    "zigbee": "0xd0f9a93fa41e1532"
+   },
+   "key": "0xd0f9a93fa41e1532",
+   "kind": "device",
+   "name": "hewie/Bedroom Lamp"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "WSDCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Bedroom Climate",
+    "zigbee": "0xe974306493d41480"
+   },
+   "key": "0xe974306493d41480",
+   "kind": "device",
+   "name": "hewie/Bedroom Climate"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "RTCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Nursery Motion",
+    "zigbee": "0x8085989c1ba40ccf"
+   },
+   "key": "0x8085989c1ba40ccf",
+   "kind": "device",
+   "name": "hewie/Nursery Motion"
+  },
+  {
+   "attributes": {
+    "manufacturer": "IKEA",
+    "model": "E1603",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "hewie/Nursery Plug",
+    "zigbee": "0x79349bda412462b7"
+   },
+   "key": "0x79349bda412462b7",
+   "kind": "device",
+   "name": "hewie/Nursery Plug"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "WSDCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Bathroom Climate",
+    "zigbee": "0x1148dc9cf98c02e1"
+   },
+   "key": "0x1148dc9cf98c02e1",
+   "kind": "device",
+   "name": "hewie/Bathroom Climate"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "MCCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Bathroom Door",
+    "zigbee": "0x713984653de178e4"
+   },
+   "key": "0x713984653de178e4",
+   "kind": "device",
+   "name": "hewie/Bathroom Door"
+  },
+  {
+   "attributes": {
+    "manufacturer": "IKEA",
+    "model": "E1603",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "hewie/Garage Plug",
+    "zigbee": "0xcf673b53054b3a8e"
+   },
+   "key": "0xcf673b53054b3a8e",
+   "kind": "device",
+   "name": "hewie/Garage Plug"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Philips",
+    "model": "LCA001",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "hewie/Garage Lamp",
+    "zigbee": "0x5b3bfc94588ca6fb"
+   },
+   "key": "0x5b3bfc94588ca6fb",
+   "kind": "device",
+   "name": "hewie/Garage Lamp"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "MCCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Workshop Door",
+    "zigbee": "0x99e8d2dfc47faf05"
+   },
+   "key": "0x99e8d2dfc47faf05",
+   "kind": "device",
+   "name": "hewie/Workshop Door"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "RTCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "hewie/Workshop Motion",
+    "zigbee": "0x93c2472cdc07f57d"
+   },
+   "key": "0x93c2472cdc07f57d",
+   "kind": "device",
+   "name": "hewie/Workshop Motion"
+  }
+ ],
+ "relations": [
+  {
+   "from": "z2m_hewie:0x0e314dd6d351df69",
+   "to": "zigbee=0xd269ae9b02959b59",
+   "type": "connects_to"
+  }
+ ]
+}

@@ -1,0 +1,588 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "lake",
+    "vendor": "Sonos, Inc."
+   },
+   "identifiers": {
+    "ip": "10.1.20.44",
+    "mac": "5c:aa:fd:82:cc:5f",
+    "name": "lake/living-room-speaker"
+   },
+   "key": "lake/5c:aa:fd:82:cc:5f",
+   "kind": "device",
+   "name": "lake/living-room-speaker"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "lake",
+    "vendor": "Sonos, Inc."
+   },
+   "identifiers": {
+    "ip": "10.1.20.225",
+    "mac": "5c:aa:fd:67:ca:23",
+    "name": "lake/office-speaker"
+   },
+   "key": "lake/5c:aa:fd:67:ca:23",
+   "kind": "device",
+   "name": "lake/office-speaker"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "lake",
+    "vendor": "Sonos, Inc."
+   },
+   "identifiers": {
+    "ip": "10.1.20.108",
+    "mac": "5c:aa:fd:f3:ca:b2",
+    "name": "lake/primary-bedroom-speaker"
+   },
+   "key": "lake/5c:aa:fd:f3:ca:b2",
+   "kind": "device",
+   "name": "lake/primary-bedroom-speaker"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "lake",
+    "vendor": "Sonos, Inc."
+   },
+   "identifiers": {
+    "ip": "10.1.20.237",
+    "mac": "5c:aa:fd:b4:f8:f2",
+    "name": "lake/loft-speaker"
+   },
+   "key": "lake/5c:aa:fd:b4:f8:f2",
+   "kind": "device",
+   "name": "lake/loft-speaker"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "lake",
+    "vendor": "Sonos, Inc."
+   },
+   "identifiers": {
+    "ip": "10.1.20.47",
+    "mac": "5c:aa:fd:67:ef:1e",
+    "name": "lake/rack-speaker"
+   },
+   "key": "lake/5c:aa:fd:67:ef:1e",
+   "kind": "device",
+   "name": "lake/rack-speaker"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "hewie",
+    "vendor": "Sonos, Inc."
+   },
+   "identifiers": {
+    "ip": "10.2.20.186",
+    "mac": "5c:aa:fd:86:52:7d",
+    "name": "hewie/living-room-speaker"
+   },
+   "key": "hewie/5c:aa:fd:86:52:7d",
+   "kind": "device",
+   "name": "hewie/living-room-speaker"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "hewie",
+    "vendor": "Sonos, Inc."
+   },
+   "identifiers": {
+    "ip": "10.2.20.64",
+    "mac": "5c:aa:fd:a9:e8:83",
+    "name": "hewie/laundry-speaker"
+   },
+   "key": "hewie/5c:aa:fd:a9:e8:83",
+   "kind": "device",
+   "name": "hewie/laundry-speaker"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "hewie",
+    "vendor": "Sonos, Inc."
+   },
+   "identifiers": {
+    "ip": "10.2.20.99",
+    "mac": "5c:aa:fd:7f:1c:16",
+    "name": "hewie/nursery-speaker"
+   },
+   "key": "hewie/5c:aa:fd:7f:1c:16",
+   "kind": "device",
+   "name": "hewie/nursery-speaker"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "hewie",
+    "vendor": "Sonos, Inc."
+   },
+   "identifiers": {
+    "ip": "10.2.20.53",
+    "mac": "5c:aa:fd:0a:68:13",
+    "name": "hewie/workshop-speaker"
+   },
+   "key": "hewie/5c:aa:fd:0a:68:13",
+   "kind": "device",
+   "name": "hewie/workshop-speaker"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "lake",
+    "vendor": "Raspberry Pi Trading Ltd"
+   },
+   "identifiers": {
+    "ip": "10.1.20.141",
+    "mac": "dc:a6:32:86:ac:c9",
+    "name": "lake/octopi"
+   },
+   "key": "lake/dc:a6:32:86:ac:c9",
+   "kind": "device",
+   "name": "lake/octopi"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "lake",
+    "vendor": "Raspberry Pi Trading Ltd"
+   },
+   "identifiers": {
+    "ip": "10.1.20.210",
+    "mac": "dc:a6:32:3a:f7:5a",
+    "name": "lake/octopi"
+   },
+   "key": "lake/dc:a6:32:3a:f7:5a",
+   "kind": "device",
+   "name": "lake/octopi"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "lake",
+    "vendor": "Brother Industries"
+   },
+   "identifiers": {
+    "ip": "10.1.20.154",
+    "mac": "3c:2a:f4:7c:a2:cb",
+    "name": "lake/office-printer"
+   },
+   "key": "lake/3c:2a:f4:7c:a2:cb",
+   "kind": "device",
+   "name": "lake/office-printer"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "lake",
+    "vendor": "Apple, Inc."
+   },
+   "identifiers": {
+    "ip": "10.1.20.153",
+    "mac": "6e:42:9a:d6:6a:93",
+    "name": "lake/adams-iphone"
+   },
+   "key": "lake/6e:42:9a:d6:6a:93",
+   "kind": "device",
+   "name": "lake/adams-iphone"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "hewie",
+    "vendor": "Amazon Technologies Inc."
+   },
+   "identifiers": {
+    "ip": "10.2.20.219",
+    "mac": "44:00:49:2e:b2:3b",
+    "name": "hewie/kitchen-speaker"
+   },
+   "key": "hewie/44:00:49:2e:b2:3b",
+   "kind": "device",
+   "name": "hewie/kitchen-speaker"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "hewie",
+    "vendor": "Ubiquiti Inc."
+   },
+   "identifiers": {
+    "ip": "10.2.20.176",
+    "mac": "f4:e2:c6:97:48:2c",
+    "name": "hewie/garage-camera"
+   },
+   "key": "hewie/f4:e2:c6:97:48:2c",
+   "kind": "device",
+   "name": "hewie/garage-camera"
+  },
+  {
+   "attributes": {
+    "network": "IoT",
+    "site": "hewie",
+    "vendor": "Nanit"
+   },
+   "identifiers": {
+    "ip": "10.2.20.58",
+    "mac": "70:2a:d5:54:25:32",
+    "name": "hewie/nursery-monitor"
+   },
+   "key": "hewie/70:2a:d5:54:25:32",
+   "kind": "device",
+   "name": "hewie/nursery-monitor"
+  },
+  {
+   "attributes": {
+    "model": "UDM-Pro",
+    "site": "lake",
+    "vendor": "Ubiquiti Inc."
+   },
+   "identifiers": {
+    "ip": "10.1.0.3",
+    "mac": "24:5a:4c:8f:ed:85"
+   },
+   "key": "lake/24:5a:4c:8f:ed:85",
+   "kind": "network",
+   "name": "lake/gateway"
+  },
+  {
+   "attributes": {
+    "model": "USW-24-PoE",
+    "site": "lake",
+    "vendor": "Ubiquiti Inc."
+   },
+   "identifiers": {
+    "ip": "10.1.0.4",
+    "mac": "24:5a:4c:8c:8b:f8"
+   },
+   "key": "lake/24:5a:4c:8c:8b:f8",
+   "kind": "network",
+   "name": "lake/core-switch"
+  },
+  {
+   "attributes": {
+    "model": "U6-Pro",
+    "site": "lake",
+    "vendor": "Ubiquiti Inc."
+   },
+   "identifiers": {
+    "ip": "10.1.0.5",
+    "mac": "24:5a:4c:fb:35:31"
+   },
+   "key": "lake/24:5a:4c:fb:35:31",
+   "kind": "network",
+   "name": "lake/ap-main"
+  },
+  {
+   "attributes": {
+    "model": "U6-Pro",
+    "site": "lake",
+    "vendor": "Ubiquiti Inc."
+   },
+   "identifiers": {
+    "ip": "10.1.0.6",
+    "mac": "24:5a:4c:ab:01:43"
+   },
+   "key": "lake/24:5a:4c:ab:01:43",
+   "kind": "network",
+   "name": "lake/ap-upper"
+  },
+  {
+   "attributes": {
+    "model": "UDM-Pro",
+    "site": "hewie",
+    "vendor": "Ubiquiti Inc."
+   },
+   "identifiers": {
+    "ip": "10.2.0.8",
+    "mac": "24:5a:4c:e7:72:e6"
+   },
+   "key": "hewie/24:5a:4c:e7:72:e6",
+   "kind": "network",
+   "name": "hewie/gateway"
+  },
+  {
+   "attributes": {
+    "model": "USW-24-PoE",
+    "site": "hewie",
+    "vendor": "Ubiquiti Inc."
+   },
+   "identifiers": {
+    "ip": "10.2.0.9",
+    "mac": "24:5a:4c:28:c8:e3"
+   },
+   "key": "hewie/24:5a:4c:28:c8:e3",
+   "kind": "network",
+   "name": "hewie/core-switch"
+  },
+  {
+   "attributes": {
+    "model": "U6-Pro",
+    "site": "hewie",
+    "vendor": "Ubiquiti Inc."
+   },
+   "identifiers": {
+    "ip": "10.2.0.10",
+    "mac": "24:5a:4c:21:c7:6b"
+   },
+   "key": "hewie/24:5a:4c:21:c7:6b",
+   "kind": "network",
+   "name": "hewie/ap-main"
+  },
+  {
+   "attributes": {
+    "model": "U6-Pro",
+    "site": "hewie",
+    "vendor": "Ubiquiti Inc."
+   },
+   "identifiers": {
+    "ip": "10.2.0.11",
+    "mac": "24:5a:4c:5a:09:ac"
+   },
+   "key": "hewie/24:5a:4c:5a:09:ac",
+   "kind": "network",
+   "name": "hewie/ap-upper"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "lake",
+    "vendor": "Proxmox Server Solutions GmbH"
+   },
+   "identifiers": {
+    "ip": "10.1.10.100",
+    "mac": "bc:24:11:5a:65:88",
+    "name": "lake/homeassistant"
+   },
+   "key": "lake/bc:24:11:5a:65:88",
+   "kind": "device",
+   "name": "lake/homeassistant"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "lake",
+    "vendor": "Proxmox Server Solutions GmbH"
+   },
+   "identifiers": {
+    "ip": "10.1.10.101",
+    "mac": "bc:24:11:7b:28:0d",
+    "name": "lake/influxdb"
+   },
+   "key": "lake/bc:24:11:7b:28:0d",
+   "kind": "device",
+   "name": "lake/influxdb"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "lake",
+    "vendor": "Proxmox Server Solutions GmbH"
+   },
+   "identifiers": {
+    "ip": "10.1.10.102",
+    "mac": "bc:24:11:bf:ef:2e",
+    "name": "lake/grafana"
+   },
+   "key": "lake/bc:24:11:bf:ef:2e",
+   "kind": "device",
+   "name": "lake/grafana"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "lake",
+    "vendor": "Proxmox Server Solutions GmbH"
+   },
+   "identifiers": {
+    "ip": "10.1.10.103",
+    "mac": "bc:24:11:11:31:1e",
+    "name": "lake/unifi"
+   },
+   "key": "lake/bc:24:11:11:31:1e",
+   "kind": "device",
+   "name": "lake/unifi"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "lake",
+    "vendor": "Proxmox Server Solutions GmbH"
+   },
+   "identifiers": {
+    "ip": "10.1.10.110",
+    "mac": "bc:24:11:f4:0d:0f",
+    "name": "lake/zigbee2mqtt"
+   },
+   "key": "lake/bc:24:11:f4:0d:0f",
+   "kind": "device",
+   "name": "lake/zigbee2mqtt"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "lake",
+    "vendor": "Proxmox Server Solutions GmbH"
+   },
+   "identifiers": {
+    "ip": "10.1.10.111",
+    "mac": "bc:24:11:9e:b3:ca",
+    "name": "lake/lattice"
+   },
+   "key": "lake/bc:24:11:9e:b3:ca",
+   "kind": "device",
+   "name": "lake/lattice"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "lake",
+    "vendor": "Proxmox Server Solutions GmbH"
+   },
+   "identifiers": {
+    "ip": "10.1.10.112",
+    "mac": "bc:24:11:0a:4d:dc",
+    "name": "lake/plex"
+   },
+   "key": "lake/bc:24:11:0a:4d:dc",
+   "kind": "device",
+   "name": "lake/plex"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "hewie",
+    "vendor": "Proxmox Server Solutions GmbH"
+   },
+   "identifiers": {
+    "ip": "10.2.10.200",
+    "mac": "bc:24:11:a4:a9:b1",
+    "name": "hewie/homeassistant"
+   },
+   "key": "hewie/bc:24:11:a4:a9:b1",
+   "kind": "device",
+   "name": "hewie/homeassistant"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "hewie",
+    "vendor": "Proxmox Server Solutions GmbH"
+   },
+   "identifiers": {
+    "ip": "10.2.10.201",
+    "mac": "bc:24:11:31:5b:52",
+    "name": "hewie/zigbee2mqtt"
+   },
+   "key": "hewie/bc:24:11:31:5b:52",
+   "kind": "device",
+   "name": "hewie/zigbee2mqtt"
+  },
+  {
+   "attributes": {
+    "network": "LAN",
+    "site": "hewie",
+    "vendor": "Proxmox Server Solutions GmbH"
+   },
+   "identifiers": {
+    "ip": "10.2.10.202",
+    "mac": "bc:24:11:30:60:42",
+    "name": "hewie/pihole"
+   },
+   "key": "hewie/bc:24:11:30:60:42",
+   "kind": "device",
+   "name": "hewie/pihole"
+  }
+ ],
+ "relations": [
+  {
+   "from": "unifi:lake/5c:aa:fd:82:cc:5f",
+   "to": "mac=24:5a:4c:fb:35:31",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:lake/5c:aa:fd:67:ca:23",
+   "to": "mac=24:5a:4c:fb:35:31",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:lake/5c:aa:fd:f3:ca:b2",
+   "to": "mac=24:5a:4c:fb:35:31",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:lake/5c:aa:fd:b4:f8:f2",
+   "to": "mac=24:5a:4c:ab:01:43",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:lake/5c:aa:fd:67:ef:1e",
+   "to": "mac=24:5a:4c:fb:35:31",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:hewie/5c:aa:fd:86:52:7d",
+   "to": "mac=24:5a:4c:21:c7:6b",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:hewie/5c:aa:fd:a9:e8:83",
+   "to": "mac=24:5a:4c:21:c7:6b",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:hewie/5c:aa:fd:7f:1c:16",
+   "to": "mac=24:5a:4c:21:c7:6b",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:hewie/5c:aa:fd:0a:68:13",
+   "to": "mac=24:5a:4c:21:c7:6b",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:lake/dc:a6:32:86:ac:c9",
+   "to": "mac=24:5a:4c:fb:35:31",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:lake/dc:a6:32:3a:f7:5a",
+   "to": "mac=24:5a:4c:fb:35:31",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:lake/3c:2a:f4:7c:a2:cb",
+   "to": "mac=24:5a:4c:ab:01:43",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:lake/6e:42:9a:d6:6a:93",
+   "to": "mac=24:5a:4c:fb:35:31",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:hewie/44:00:49:2e:b2:3b",
+   "to": "mac=24:5a:4c:5a:09:ac",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:hewie/f4:e2:c6:97:48:2c",
+   "to": "mac=24:5a:4c:64:75:e9",
+   "type": "connects_to"
+  },
+  {
+   "from": "unifi:hewie/70:2a:d5:54:25:32",
+   "to": "mac=24:5a:4c:5a:09:ac",
+   "type": "connects_to"
+  }
+ ]
+}

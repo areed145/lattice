@@ -1,0 +1,3164 @@
+{
+ "records": {
+  "billing:BA-C100037": "acct/org/oakridgefoods",
+  "billing:BA-C100074": "acct/org/relecloudoutfitters",
+  "billing:BA-C100111": "acct/org/lucernehealth",
+  "billing:BA-C100148": "acct/org/harborlogistics",
+  "billing:BA-C100185": "acct/org/lamnalogistics",
+  "billing:BA-C100222": "acct/org/nimbustraders",
+  "billing:BA-C100296": "acct/org/litwarefoods",
+  "billing:BA-C100333": "acct/org/alpinelogistics",
+  "billing:BA-C100370": "acct/org/keystonelogistics",
+  "billing:BA-C100407": "acct/org/nimbusoutfitters",
+  "billing:BA-C100444": "acct/org/wingtipfoods",
+  "billing:BA-C100481": "acct/org/pinnaclelogistics",
+  "billing:BA-C100555": "acct/org/graphiclabs",
+  "billing:BA-C100592": "acct/org/contosoenergy",
+  "billing:BA-C100629": "acct/org/graniteoutfitters",
+  "billing:BA-C100666": "acct/org/contosologistics",
+  "billing:BA-C100703": "acct/org/summitrobotics",
+  "billing:BA-C100740": "acct/org/lakeshoreholdings",
+  "billing:BA-C100814": "acct/org/meridianlogistics",
+  "billing:BA-C100851": "acct/org/litwarehealth",
+  "billing:BA-C100888": "acct/org/contosoholdings",
+  "billing:BA-C100925": "acct/org/fabrikamanalytics",
+  "billing:BA-C100962": "acct/org/litwareanalytics",
+  "billing:BA-C100999": "acct/org/humongoustraders",
+  "billing:BA-C101073": "acct/org/pinnaclehealth",
+  "billing:BA-C101110": "acct/org/fourthcoffeelabs",
+  "billing:BA-C101147": "acct/org/juniperfoods",
+  "billing:BA-C101184": "acct/org/humongousholdings",
+  "billing:BA-C101221": "acct/org/quarrylabs",
+  "billing:BA-C101258": "acct/org/woodgroveanalytics",
+  "billing:BA-C101332": "acct/org/margierobotics",
+  "billing:BA-C101369": "acct/org/granitehealth",
+  "billing:BA-C101406": "acct/org/keystoneanalytics",
+  "billing:BA-C101443": "acct/org/meridianenergy",
+  "billing:BA-C101480": "acct/org/oakridgeanalytics",
+  "billing:BA-C101517": "acct/org/bellowsanalytics",
+  "billing:BA-C101591": "acct/org/summitholdings",
+  "billing:BA-C101628": "acct/org/meridianhealth",
+  "billing:BA-C101665": "acct/org/juniperhealth",
+  "billing:BA-C101702": "acct/org/fourthcoffeelogistics",
+  "billing:BA-C101739": "acct/org/treyanalytics",
+  "billing:BA-C101776": "acct/org/harborrobotics",
+  "billing:BA-C101850": "acct/org/redwoodanalytics",
+  "billing:BA-C101887": "acct/org/wingtiplogistics",
+  "billing:BA-C101924": "acct/org/fourthcoffeetraders",
+  "billing:BA-C101961": "acct/org/lamnatraders",
+  "billing:BA-C101998": "acct/org/cascadetraders",
+  "billing:BA-C102035": "acct/org/graniteholdings",
+  "billing:BA-C102109": "acct/org/treyoutfitters",
+  "billing:BA-C102146": "acct/org/lucernefoods",
+  "billing:BA-C102183": "acct/org/woodgroveholdings",
+  "billing:BA-C102220": "acct/org/pinnacletraders",
+  "billing:BA-C102257": "acct/org/nimbushealth",
+  "billing:BA-C102294": "acct/org/ironwoodanalytics",
+  "billing:BA-C102368": "acct/org/lakeshorerobotics",
+  "billing:BA-C102405": "acct/org/quarryenergy",
+  "billing:BA-C102442": "acct/org/tailspinenergy",
+  "billing:BA-C102479": "acct/org/fabrikamlabs",
+  "billing:BA-C102516": "acct/org/harborenergy",
+  "billing:BA-C102553": "acct/org/northwindlogistics",
+  "billing:BA-C200070": "acct/org/cohohealth-uk",
+  "billing:BA-C200071": "acct/org/oakridgefoods-uk",
+  "billing:BA-C200072": "acct/org/relecloudoutfitters-uk",
+  "billing:BA-C200073": "acct/org/lucernehealth-uk",
+  "billing:BA-C200074": "acct/org/harborlogistics-uk",
+  "billing:BA-C200075": "acct/org/lamnalogistics-uk",
+  "billing:BA-C900001": "acct/org/northwindtrading",
+  "billing:BA-C900002": "acct/org/northwindtraders",
+  "billing:BC-10002": "person/zoeberg",
+  "billing:BC-10006": "person/felixpatel",
+  "billing:BC-10008": "person/kofilopez",
+  "billing:BC-10012": "person/johnmendes",
+  "billing:BC-10014": "person/leilaivanova",
+  "billing:BC-10018": "person/carloskowalski",
+  "billing:BC-10027": "person/yukichen",
+  "billing:BC-10032": "person/felixmoreau",
+  "billing:BC-10036": "person/aishasilva",
+  "billing:BC-10041": "person/rajlarsen",
+  "billing:BC-10044": "person/emmacosta",
+  "billing:BC-10047": "person/chloewhitfield",
+  "billing:BC-10056": "person/benwalsh",
+  "billing:BC-10060": "person/elenaschmidt",
+  "billing:BC-10064": "person/sofiatanaka",
+  "billing:BC-10067": "person/jonasmendes",
+  "billing:BC-10070": "person/samokafor",
+  "billing:BC-10075": "person/omarberg",
+  "billing:BC-10081": "person/rajivanova",
+  "billing:BC-10084": "person/bensato",
+  "billing:BC-10089": "person/ivanlopez",
+  "billing:BC-10093": "person/gretagarcia",
+  "billing:BC-10096": "person/avaokafor",
+  "billing:BC-10100": "person/omarkowalski",
+  "billing:BC-10108": "person/ineslopez",
+  "billing:BC-10110": "person/sofianair",
+  "billing:BC-10112": "person/mateocosta",
+  "billing:BC-10117": "person/hanakowalski",
+  "billing:BC-10119": "person/noahwhitfield",
+  "billing:BC-10121": "person/ninaivanova",
+  "billing:BC-10130": "person/mariasmith",
+  "billing:BC-10132": "person/hanawalsh",
+  "billing:BC-10136": "person/gretaadeyemi",
+  "billing:BC-10139": "person/ruthwhitfield",
+  "billing:BC-10144": "person/olunair",
+  "billing:BC-10147": "person/gretaberg",
+  "billing:BC-10154": "person/yukiivanova",
+  "billing:BC-10156": "person/leilakim",
+  "billing:BC-10160": "person/samadeyemi",
+  "billing:BC-10164": "person/danapatel",
+  "billing:BC-10167": "person/ivanwalsh",
+  "billing:BC-10170": "person/ninanovak",
+  "billing:BC-10177": "person/tararossi",
+  "billing:BC-10180": "person/liammurphy",
+  "billing:BC-10183": "person/jonassilva",
+  "billing:BC-10186": "person/felixmurphy",
+  "billing:BC-10188": "person/anaokafor",
+  "billing:BC-10192": "person/hugokim",
+  "billing:BC-10200": "person/inescosta",
+  "billing:BC-10203": "person/lucassmith",
+  "billing:BC-10208": "person/rajsato",
+  "billing:BC-10211": "person/anamurphy",
+  "billing:BC-10213": "person/carloshardy",
+  "billing:BC-10218": "person/taratrujillo",
+  "billing:BC-10224": "person/sammendes",
+  "billing:BC-10229": "person/danafischer",
+  "billing:BC-10231": "person/zoenair",
+  "billing:BC-10233": "person/miahardy",
+  "billing:BC-10236": "person/carlosokafor",
+  "billing:BC-10241": "person/kofischmidt",
+  "billing:BC-10244": "person/miaokafor",
+  "billing:BC-10246": "person/hanakim",
+  "billing:BC-10250": "person/chloeadeyemi",
+  "billing:BC-10252": "person/gretamoreau",
+  "billing:BC-10256": "person/noahkowalski",
+  "billing:BC-10261": "person/felixivanova",
+  "billing:BC-10265": "person/avafischer",
+  "billing:BC-10270": "person/lucassilva",
+  "billing:BC-AP-ritaokafor": "person/ap-Rita Okafor",
+  "billing:BC-AP-tomberg": "person/ap-Tom Berg",
+  "billing:CUST-C100037": "org/oakridgefoods",
+  "billing:CUST-C100074": "org/relecloudoutfitters",
+  "billing:CUST-C100111": "org/lucernehealth",
+  "billing:CUST-C100148": "org/harborlogistics",
+  "billing:CUST-C100185": "org/lamnalogistics",
+  "billing:CUST-C100222": "org/nimbustraders",
+  "billing:CUST-C100296": "org/litwarefoods",
+  "billing:CUST-C100333": "org/alpinelogistics",
+  "billing:CUST-C100370": "org/keystonelogistics",
+  "billing:CUST-C100407": "org/nimbusoutfitters",
+  "billing:CUST-C100444": "org/wingtipfoods",
+  "billing:CUST-C100481": "org/pinnaclelogistics",
+  "billing:CUST-C100555": "org/graphiclabs",
+  "billing:CUST-C100592": "org/contosoenergy",
+  "billing:CUST-C100629": "org/graniteoutfitters",
+  "billing:CUST-C100666": "org/contosologistics",
+  "billing:CUST-C100703": "org/summitrobotics",
+  "billing:CUST-C100740": "org/lakeshoreholdings",
+  "billing:CUST-C100814": "org/meridianlogistics",
+  "billing:CUST-C100851": "org/litwarehealth",
+  "billing:CUST-C100888": "org/contosoholdings",
+  "billing:CUST-C100925": "org/fabrikamanalytics",
+  "billing:CUST-C100962": "org/litwareanalytics",
+  "billing:CUST-C100999": "org/humongoustraders",
+  "billing:CUST-C101073": "org/pinnaclehealth",
+  "billing:CUST-C101110": "org/fourthcoffeelabs",
+  "billing:CUST-C101147": "org/juniperfoods",
+  "billing:CUST-C101184": "org/humongousholdings",
+  "billing:CUST-C101221": "org/quarrylabs",
+  "billing:CUST-C101258": "org/woodgroveanalytics",
+  "billing:CUST-C101332": "org/margierobotics",
+  "billing:CUST-C101369": "org/granitehealth",
+  "billing:CUST-C101406": "org/keystoneanalytics",
+  "billing:CUST-C101443": "org/meridianenergy",
+  "billing:CUST-C101480": "org/oakridgeanalytics",
+  "billing:CUST-C101517": "org/bellowsanalytics",
+  "billing:CUST-C101591": "org/summitholdings",
+  "billing:CUST-C101628": "org/meridianhealth",
+  "billing:CUST-C101665": "org/juniperhealth",
+  "billing:CUST-C101702": "org/fourthcoffeelogistics",
+  "billing:CUST-C101739": "org/treyanalytics",
+  "billing:CUST-C101776": "org/harborrobotics",
+  "billing:CUST-C101850": "org/redwoodanalytics",
+  "billing:CUST-C101887": "org/wingtiplogistics",
+  "billing:CUST-C101924": "org/fourthcoffeetraders",
+  "billing:CUST-C101961": "org/lamnatraders",
+  "billing:CUST-C101998": "org/cascadetraders",
+  "billing:CUST-C102035": "org/graniteholdings",
+  "billing:CUST-C102109": "org/treyoutfitters",
+  "billing:CUST-C102146": "org/lucernefoods",
+  "billing:CUST-C102183": "org/woodgroveholdings",
+  "billing:CUST-C102220": "org/pinnacletraders",
+  "billing:CUST-C102257": "org/nimbushealth",
+  "billing:CUST-C102294": "org/ironwoodanalytics",
+  "billing:CUST-C102368": "org/lakeshorerobotics",
+  "billing:CUST-C102405": "org/quarryenergy",
+  "billing:CUST-C102442": "org/tailspinenergy",
+  "billing:CUST-C102479": "org/fabrikamlabs",
+  "billing:CUST-C102516": "org/harborenergy",
+  "billing:CUST-C102553": "org/northwindlogistics",
+  "billing:CUST-C200070": "org/cohohealth-uk",
+  "billing:CUST-C200071": "org/oakridgefoods-uk",
+  "billing:CUST-C200072": "org/relecloudoutfitters-uk",
+  "billing:CUST-C200073": "org/lucernehealth-uk",
+  "billing:CUST-C200074": "org/harborlogistics-uk",
+  "billing:CUST-C200075": "org/lamnalogistics-uk",
+  "billing:CUST-C900001": "org/northwindtrading",
+  "billing:CUST-C900002": "org/northwindtraders",
+  "crm:ACC-3000": "org/cohohealth",
+  "crm:ACC-3001": "org/oakridgefoods",
+  "crm:ACC-3002": "org/relecloudoutfitters",
+  "crm:ACC-3003": "org/lucernehealth",
+  "crm:ACC-3004": "org/harborlogistics",
+  "crm:ACC-3005": "org/lamnalogistics",
+  "crm:ACC-3006": "org/nimbustraders",
+  "crm:ACC-3007": "org/ironwoodlogistics",
+  "crm:ACC-3008": "org/litwarefoods",
+  "crm:ACC-3009": "org/alpinelogistics",
+  "crm:ACC-3010": "org/keystonelogistics",
+  "crm:ACC-3011": "org/nimbusoutfitters",
+  "crm:ACC-3012": "org/wingtipfoods",
+  "crm:ACC-3013": "org/pinnaclelogistics",
+  "crm:ACC-3014": "org/northwindholdings",
+  "crm:ACC-3015": "org/graphiclabs",
+  "crm:ACC-3016": "org/contosoenergy",
+  "crm:ACC-3017": "org/graniteoutfitters",
+  "crm:ACC-3018": "org/contosologistics",
+  "crm:ACC-3019": "org/summitrobotics",
+  "crm:ACC-3020": "org/lakeshoreholdings",
+  "crm:ACC-3021": "org/northwindenergy",
+  "crm:ACC-3022": "org/meridianlogistics",
+  "crm:ACC-3023": "org/litwarehealth",
+  "crm:ACC-3024": "org/contosoholdings",
+  "crm:ACC-3025": "org/fabrikamanalytics",
+  "crm:ACC-3026": "org/litwareanalytics",
+  "crm:ACC-3027": "org/humongoustraders",
+  "crm:ACC-3028": "org/cascadefoods",
+  "crm:ACC-3029": "org/pinnaclehealth",
+  "crm:ACC-3030": "org/fourthcoffeelabs",
+  "crm:ACC-3031": "org/juniperfoods",
+  "crm:ACC-3032": "org/humongousholdings",
+  "crm:ACC-3033": "org/quarrylabs",
+  "crm:ACC-3034": "org/woodgroveanalytics",
+  "crm:ACC-3035": "org/lucernelabs",
+  "crm:ACC-3036": "org/margierobotics",
+  "crm:ACC-3037": "org/granitehealth",
+  "crm:ACC-3038": "org/keystoneanalytics",
+  "crm:ACC-3039": "org/meridianenergy",
+  "crm:ACC-3040": "org/oakridgeanalytics",
+  "crm:ACC-3041": "org/bellowsanalytics",
+  "crm:ACC-3042": "org/wideworldrobotics",
+  "crm:ACC-3043": "org/summitholdings",
+  "crm:ACC-3044": "org/meridianhealth",
+  "crm:ACC-3045": "org/juniperhealth",
+  "crm:ACC-3046": "org/fourthcoffeelogistics",
+  "crm:ACC-3047": "org/treyanalytics",
+  "crm:ACC-3048": "org/harborrobotics",
+  "crm:ACC-3049": "org/margiefoods",
+  "crm:ACC-3050": "org/redwoodanalytics",
+  "crm:ACC-3051": "org/wingtiplogistics",
+  "crm:ACC-3052": "org/fourthcoffeetraders",
+  "crm:ACC-3053": "org/lamnatraders",
+  "crm:ACC-3054": "org/cascadetraders",
+  "crm:ACC-3055": "org/graniteholdings",
+  "crm:ACC-3056": "org/northwindoutfitters",
+  "crm:ACC-3057": "org/treyoutfitters",
+  "crm:ACC-3058": "org/lucernefoods",
+  "crm:ACC-3059": "org/woodgroveholdings",
+  "crm:ACC-3060": "org/pinnacletraders",
+  "crm:ACC-3061": "org/nimbushealth",
+  "crm:ACC-3062": "org/ironwoodanalytics",
+  "crm:ACC-3063": "org/blueyonderrobotics",
+  "crm:ACC-3064": "org/lakeshorerobotics",
+  "crm:ACC-3065": "org/quarryenergy",
+  "crm:ACC-3066": "org/tailspinenergy",
+  "crm:ACC-3067": "org/fabrikamlabs",
+  "crm:ACC-3068": "org/harborenergy",
+  "crm:ACC-3069": "org/northwindlogistics",
+  "crm:ACC-3570": "org/cohohealth-uk",
+  "crm:ACC-3571": "org/oakridgefoods-uk",
+  "crm:ACC-3572": "org/relecloudoutfitters-uk",
+  "crm:ACC-3573": "org/lucernehealth-uk",
+  "crm:ACC-3574": "org/harborlogistics-uk",
+  "crm:ACC-3575": "org/lamnalogistics-uk",
+  "crm:ACC-4000": "org/keystonelogistics",
+  "crm:ACC-4001": "org/nimbusoutfitters",
+  "crm:ACC-4002": "org/wingtipfoods",
+  "crm:ACC-4003": "org/pinnaclelogistics",
+  "crm:ACC-4004": "org/northwindholdings",
+  "crm:ACC-4005": "org/graphiclabs",
+  "crm:ACC-5001": "org/northwindtrading",
+  "crm:ACC-5002": "org/northwindtraders",
+  "crm:CON-10000": "person/sofiawhitfield",
+  "crm:CON-10001": "person/mariasilva",
+  "crm:CON-10002": "person/zoeberg",
+  "crm:CON-10003": "person/ninacosta",
+  "crm:CON-10004": "person/leilamoreau",
+  "crm:CON-10005": "person/miaivanova",
+  "crm:CON-10006": "person/felixpatel",
+  "crm:CON-10007": "person/mateotanaka",
+  "crm:CON-10008": "person/kofilopez",
+  "crm:CON-10009": "person/anasilva",
+  "crm:CON-10010": "person/gretatrujillo",
+  "crm:CON-10011": "person/hugochen",
+  "crm:CON-10012": "person/johnmendes",
+  "crm:CON-10013": "person/ninasato",
+  "crm:CON-10014": "person/leilaivanova",
+  "crm:CON-10015": "person/hanalarsen",
+  "crm:CON-10016": "person/chloemendes",
+  "crm:CON-10017": "person/ivanfischer",
+  "crm:CON-10018": "person/carloskowalski",
+  "crm:CON-10019": "person/zoemurphy",
+  "crm:CON-10020": "person/hugolarsen",
+  "crm:CON-10021": "person/sofianovak",
+  "crm:CON-10022": "person/jonasdubois",
+  "crm:CON-10023": "person/yukifischer",
+  "crm:CON-10024": "person/carlossato",
+  "crm:CON-10025": "person/thomaslarsen",
+  "crm:CON-10026": "person/elenamoreau",
+  "crm:CON-10027": "person/yukichen",
+  "crm:CON-10028": "person/yukikowalski",
+  "crm:CON-10029": "person/aishawhitfield",
+  "crm:CON-10030": "person/leilapatel",
+  "crm:CON-10031": "person/ineskowalski",
+  "crm:CON-10032": "person/felixmoreau",
+  "crm:CON-10033": "person/carlosberg",
+  "crm:CON-10034": "person/thomasmendes",
+  "crm:CON-10035": "person/rajsilva",
+  "crm:CON-10036": "person/aishasilva",
+  "crm:CON-10037": "person/rajsmith",
+  "crm:CON-10038": "person/samgarcia",
+  "crm:CON-10039": "person/ruthhardy",
+  "crm:CON-10040": "person/miatrujillo",
+  "crm:CON-10041": "person/rajlarsen",
+  "crm:CON-10042": "person/ninawalsh",
+  "crm:CON-10043": "person/mariapatel",
+  "crm:CON-10044": "person/emmacosta",
+  "crm:CON-10045": "person/saragarcia",
+  "crm:CON-10046": "person/priyamoreau",
+  "crm:CON-10047": "person/chloewhitfield",
+  "crm:CON-10048": "person/ninafischer",
+  "crm:CON-10049": "person/inesfischer",
+  "crm:CON-10050": "person/oluwhitfield",
+  "crm:CON-10051": "person/avamurphy",
+  "crm:CON-10052": "person/kofinovak",
+  "crm:CON-10053": "person/avacosta",
+  "crm:CON-10054": "person/kofimurphy",
+  "crm:CON-10055": "person/kofifischer",
+  "crm:CON-10056": "person/benwalsh",
+  "crm:CON-10057": "person/emmakowalski",
+  "crm:CON-10058": "person/yukipatel",
+  "crm:CON-10059": "person/liamkowalski",
+  "crm:CON-10060": "person/elenaschmidt",
+  "crm:CON-10061": "person/gretalarsen",
+  "crm:CON-10062": "person/noahsmith",
+  "crm:CON-10063": "person/gretaschmidt",
+  "crm:CON-10064": "person/sofiatanaka",
+  "crm:CON-10065": "person/benivanova",
+  "crm:CON-10066": "person/noahpatel",
+  "crm:CON-10067": "person/jonasmendes",
+  "crm:CON-10068": "person/gretacosta",
+  "crm:CON-10069": "person/aishagarcia",
+  "crm:CON-10070": "person/samokafor",
+  "crm:CON-10071": "person/mariahardy",
+  "crm:CON-10072": "person/sofiasilva",
+  "crm:CON-10073": "person/priyamendes",
+  "crm:CON-10074": "person/noahhaddad",
+  "crm:CON-10075": "person/omarberg",
+  "crm:CON-10076": "person/danaberg",
+  "crm:CON-10077": "person/saratrujillo",
+  "crm:CON-10078": "person/kofisato",
+  "crm:CON-10079": "person/liamhardy",
+  "crm:CON-10080": "person/sarapatel",
+  "crm:CON-10081": "person/rajivanova",
+  "crm:CON-10082": "person/chloemurphy",
+  "crm:CON-10083": "person/sarahardy",
+  "crm:CON-10084": "person/bensato",
+  "crm:CON-10085": "person/saramoreau",
+  "crm:CON-10086": "person/samdubois",
+  "crm:CON-10087": "person/ruthdubois",
+  "crm:CON-10088": "person/lucasschmidt",
+  "crm:CON-10089": "person/ivanlopez",
+  "crm:CON-10090": "person/mateowhitfield",
+  "crm:CON-10091": "person/chloewalsh",
+  "crm:CON-10092": "person/kofihardy",
+  "crm:CON-10093": "person/gretagarcia",
+  "crm:CON-10094": "person/ninatrujillo",
+  "crm:CON-10095": "person/mateorossi",
+  "crm:CON-10096": "person/avaokafor",
+  "crm:CON-10097": "person/elenalopez",
+  "crm:CON-10098": "person/emmafischer",
+  "crm:CON-10099": "person/anaberg",
+  "crm:CON-10100": "person/omarkowalski",
+  "crm:CON-10101": "person/sofiarossi",
+  "crm:CON-10102": "person/johngarcia",
+  "crm:CON-10103": "person/ivantanaka",
+  "crm:CON-10104": "person/saracosta",
+  "crm:CON-10105": "person/thomasberg",
+  "crm:CON-10106": "person/avapatel",
+  "crm:CON-10107": "person/mateosilva",
+  "crm:CON-10108": "person/ineslopez",
+  "crm:CON-10109": "person/olunovak",
+  "crm:CON-10110": "person/sofianair",
+  "crm:CON-10111": "person/zoerossi",
+  "crm:CON-10112": "person/mateocosta",
+  "crm:CON-10113": "person/sofiahaddad",
+  "crm:CON-10114": "person/samnovak",
+  "crm:CON-10115": "person/johnmurphy",
+  "crm:CON-10116": "person/diegokowalski",
+  "crm:CON-10117": "person/hanakowalski",
+  "crm:CON-10118": "person/samtanaka",
+  "crm:CON-10119": "person/noahwhitfield",
+  "crm:CON-10120": "person/lucashardy",
+  "crm:CON-10121": "person/ninaivanova",
+  "crm:CON-10122": "person/johnlarsen",
+  "crm:CON-10123": "person/sofiamurphy",
+  "crm:CON-10124": "person/diegookafor",
+  "crm:CON-10125": "person/anasmith",
+  "crm:CON-10126": "person/ivankim",
+  "crm:CON-10127": "person/leilalopez",
+  "crm:CON-10128": "person/noahlopez",
+  "crm:CON-10129": "person/priyanovak",
+  "crm:CON-10130": "person/mariasmith",
+  "crm:CON-10131": "person/samrossi",
+  "crm:CON-10132": "person/hanawalsh",
+  "crm:CON-10133": "person/diegomendes",
+  "crm:CON-10134": "person/johnnair",
+  "crm:CON-10135": "person/elenanair",
+  "crm:CON-10136": "person/gretaadeyemi",
+  "crm:CON-10137": "person/hugookafor",
+  "crm:CON-10138": "person/aisharossi",
+  "crm:CON-10139": "person/ruthwhitfield",
+  "crm:CON-10140": "person/saramurphy",
+  "crm:CON-10141": "person/chloegarcia",
+  "crm:CON-10142": "person/omarwhitfield",
+  "crm:CON-10143": "person/taradubois",
+  "crm:CON-10144": "person/olunair",
+  "crm:CON-10145": "person/aishapatel",
+  "crm:CON-10146": "person/emmatrujillo",
+  "crm:CON-10147": "person/gretaberg",
+  "crm:CON-10148": "person/chloechen",
+  "crm:CON-10149": "person/lucascosta",
+  "crm:CON-10150": "person/sofiahardy",
+  "crm:CON-10151": "person/rajkowalski",
+  "crm:CON-10152": "person/leilarossi",
+  "crm:CON-10153": "person/diegowalsh",
+  "crm:CON-10154": "person/yukiivanova",
+  "crm:CON-10155": "person/omarlopez",
+  "crm:CON-10156": "person/leilakim",
+  "crm:CON-10157": "person/mateookafor",
+  "crm:CON-10158": "person/tarachen",
+  "crm:CON-10159": "person/liamdubois",
+  "crm:CON-10160": "person/samadeyemi",
+  "crm:CON-10161": "person/sarawhitfield",
+  "crm:CON-10162": "person/hananair",
+  "crm:CON-10163": "person/thomashaddad",
+  "crm:CON-10164": "person/danapatel",
+  "crm:CON-10165": "person/weirossi",
+  "crm:CON-10166": "person/noahtrujillo",
+  "crm:CON-10167": "person/ivanwalsh",
+  "crm:CON-10168": "person/liamberg",
+  "crm:CON-10169": "person/leilamendes",
+  "crm:CON-10170": "person/ninanovak",
+  "crm:CON-10171": "person/sarafischer",
+  "crm:CON-10172": "person/saradubois",
+  "crm:CON-10173": "person/hanahaddad",
+  "crm:CON-10174": "person/olurossi",
+  "crm:CON-10175": "person/bensilva",
+  "crm:CON-10176": "person/liamfischer",
+  "crm:CON-10177": "person/tararossi",
+  "crm:CON-10178": "person/mateohaddad",
+  "crm:CON-10179": "person/samwalsh",
+  "crm:CON-10180": "person/liammurphy",
+  "crm:CON-10181": "person/johnhardy",
+  "crm:CON-10182": "person/ivanadeyemi",
+  "crm:CON-10183": "person/jonassilva",
+  "crm:CON-10184": "person/ruthchen",
+  "crm:CON-10185": "person/hanacosta",
+  "crm:CON-10186": "person/felixmurphy",
+  "crm:CON-10187": "person/ninachen",
+  "crm:CON-10188": "person/anaokafor",
+  "crm:CON-10189": "person/tarasmith",
+  "crm:CON-10190": "person/noahfischer",
+  "crm:CON-10191": "person/inesmendes",
+  "crm:CON-10192": "person/hugokim",
+  "crm:CON-10193": "person/benmendes",
+  "crm:CON-10194": "person/hanatrujillo",
+  "crm:CON-10195": "person/inessmith",
+  "crm:CON-10196": "person/olupatel",
+  "crm:CON-10197": "person/mianovak",
+  "crm:CON-10198": "person/mariawhitfield",
+  "crm:CON-10199": "person/lucasokafor",
+  "crm:CON-10200": "person/inescosta",
+  "crm:CON-10201": "person/priyacosta",
+  "crm:CON-10202": "person/lucaskowalski",
+  "crm:CON-10203": "person/lucassmith",
+  "crm:CON-10204": "person/ivanchen",
+  "crm:CON-10205": "person/jonasfischer",
+  "crm:CON-10206": "person/mateokowalski",
+  "crm:CON-10207": "person/elenaivanova",
+  "crm:CON-10208": "person/rajsato",
+  "crm:CON-10209": "person/liampatel",
+  "crm:CON-10210": "person/priyapatel",
+  "crm:CON-10211": "person/anamurphy",
+  "crm:CON-10212": "person/noahmendes",
+  "crm:CON-10213": "person/carloshardy",
+  "crm:CON-10214": "person/lucashaddad",
+  "crm:CON-10215": "person/danahardy",
+  "crm:CON-10216": "person/anadubois",
+  "crm:CON-10217": "person/weigarcia",
+  "crm:CON-10218": "person/taratrujillo",
+  "crm:CON-10219": "person/yukirossi",
+  "crm:CON-10220": "person/anaivanova",
+  "crm:CON-10221": "person/aishaschmidt",
+  "crm:CON-10222": "person/mariahaddad",
+  "crm:CON-10223": "person/lucaswalsh",
+  "crm:CON-10224": "person/sammendes",
+  "crm:CON-10225": "person/jonaskowalski",
+  "crm:CON-10226": "person/liamokafor",
+  "crm:CON-10227": "person/ninaberg",
+  "crm:CON-10228": "person/felixfischer",
+  "crm:CON-10229": "person/danafischer",
+  "crm:CON-10230": "person/aishaberg",
+  "crm:CON-10231": "person/zoenair",
+  "crm:CON-10232": "person/priyahaddad",
+  "crm:CON-10233": "person/miahardy",
+  "crm:CON-10234": "person/hanadubois",
+  "crm:CON-10235": "person/aishanovak",
+  "crm:CON-10236": "person/carlosokafor",
+  "crm:CON-10237": "person/diegoschmidt",
+  "crm:CON-10238": "person/zoeivanova",
+  "crm:CON-10239": "person/diegofischer",
+  "crm:CON-10240": "person/noahnovak",
+  "crm:CON-10241": "person/kofischmidt",
+  "crm:CON-10242": "person/avasmith",
+  "crm:CON-10243": "person/miamoreau",
+  "crm:CON-10244": "person/miaokafor",
+  "crm:CON-10245": "person/emmachen",
+  "crm:CON-10246": "person/hanakim",
+  "crm:CON-10247": "person/yukimoreau",
+  "crm:CON-10248": "person/kofirossi",
+  "crm:CON-10249": "person/danamendes",
+  "crm:CON-10250": "person/chloeadeyemi",
+  "crm:CON-10251": "person/gretapatel",
+  "crm:CON-10252": "person/gretamoreau",
+  "crm:CON-10253": "person/emmaadeyemi",
+  "crm:CON-10254": "person/yukiokafor",
+  "crm:CON-10255": "person/ninaokafor",
+  "crm:CON-10256": "person/noahkowalski",
+  "crm:CON-10257": "person/carloskim",
+  "crm:CON-10258": "person/kofisilva",
+  "crm:CON-10259": "person/taraokafor",
+  "crm:CON-10260": "person/ninatanaka",
+  "crm:CON-10261": "person/felixivanova",
+  "crm:CON-10262": "person/thomassmith",
+  "crm:CON-10263": "person/leilalarsen",
+  "crm:CON-10264": "person/mariarossi",
+  "crm:CON-10265": "person/avafischer",
+  "crm:CON-10266": "person/saratanaka",
+  "crm:CON-10267": "person/avanair",
+  "crm:CON-10268": "person/danaschmidt",
+  "crm:CON-10269": "person/diegomoreau",
+  "crm:CON-10270": "person/lucassilva",
+  "crm:CON-10271": "person/ruthkim",
+  "crm:CON-10272": "person/ananair",
+  "crm:CON-10363": "person/johnsmith-1",
+  "crm:CON-10364": "person/johnsmith-2",
+  "crm:CON-19999": "person/kofinovak",
+  "dnb:117394638": "org/pinnacletraders",
+  "dnb:123450001": "org/northwindtrading",
+  "dnb:123450002": "org/northwindtraders",
+  "dnb:170460823": "org/oakridgefoods",
+  "dnb:172680195": "org/lamnalogistics-uk",
+  "dnb:191914698": "org/harborenergy",
+  "dnb:236875026": "org/humongoustraders",
+  "dnb:237494329": "org/contosoenergy",
+  "dnb:238739579": "org/litwareanalytics",
+  "dnb:267067679": "org/lamnalogistics",
+  "dnb:301702654": "org/oakridgeanalytics",
+  "dnb:313769257": "org/lucernehealth",
+  "dnb:322440814": "org/cohohealth",
+  "dnb:360014976": "org/nimbusoutfitters",
+  "dnb:374359716": "org/contosologistics",
+  "dnb:386638775": "org/litwarehealth",
+  "dnb:407609259": "org/graphiclabs",
+  "dnb:430042954": "org/lucernefoods",
+  "dnb:433839986": "org/nimbustraders",
+  "dnb:471421127": "org/fabrikamanalytics",
+  "dnb:478806705": "org/summitholdings",
+  "dnb:490120813": "org/relecloudoutfitters-uk",
+  "dnb:492342950": "org/fourthcoffeelabs",
+  "dnb:503993121": "org/northwindoutfitters",
+  "dnb:510700608": "org/wideworldrobotics",
+  "dnb:536707209": "org/graniteholdings",
+  "dnb:538141999": "org/harborlogistics-uk",
+  "dnb:540515569": "org/lakeshoreholdings",
+  "dnb:545975130": "org/graniteoutfitters",
+  "dnb:546038159": "org/keystoneanalytics",
+  "dnb:562539927": "org/harborlogistics",
+  "dnb:578602034": "org/juniperhealth",
+  "dnb:586198922": "org/quarrylabs",
+  "dnb:595798026": "org/lucernelabs",
+  "dnb:608732320": "org/treyoutfitters",
+  "dnb:617131797": "org/relecloudoutfitters",
+  "dnb:622769238": "org/lamnatraders",
+  "dnb:642175019": "org/fourthcoffeetraders",
+  "dnb:646979130": "org/cascadefoods",
+  "dnb:648652767": "org/treyanalytics",
+  "dnb:652472735": "org/fourthcoffeelogistics",
+  "dnb:653433599": "org/redwoodanalytics",
+  "dnb:653493458": "org/cohohealth-uk",
+  "dnb:656054459": "org/juniperfoods",
+  "dnb:679741596": "org/pinnaclelogistics",
+  "dnb:680156661": "org/oakridgefoods-uk",
+  "dnb:685536250": "org/lucernehealth-uk",
+  "dnb:705783634": "org/wingtiplogistics",
+  "dnb:712930233": "org/ironwoodlogistics",
+  "dnb:725314449": "org/ironwoodanalytics",
+  "dnb:744507329": "org/fabrikamlabs",
+  "dnb:745408784": "org/nimbushealth",
+  "dnb:745424365": "org/margierobotics",
+  "dnb:751914036": "org/bellowsanalytics",
+  "dnb:759863608": "org/quarryenergy",
+  "dnb:774919300": "org/northwindenergy",
+  "dnb:799218437": "org/meridianlogistics",
+  "dnb:808923375": "org/blueyonderrobotics",
+  "dnb:818167976": "org/granitehealth",
+  "dnb:863048608": "org/wingtipfoods",
+  "dnb:863510332": "org/harborrobotics",
+  "dnb:884351201": "org/tailspinenergy",
+  "dnb:889670385": "org/keystonelogistics",
+  "dnb:898970396": "org/humongousholdings",
+  "dnb:963159995": "org/litwarefoods",
+  "marketing:aisha.berg@quarryenergy.example": "person/aishaberg",
+  "marketing:aisha.larsen3@outlook.example": "person/aishalarsen",
+  "marketing:aisha.patel@oakridgeanalytics.example": "person/aishapatel",
+  "marketing:ana.okafor@cascadetraders.example": "person/anaokafor",
+  "marketing:anab60@proton.example": "person/anaberg",
+  "marketing:ava.berg5@outlook.example": "person/avaberg",
+  "marketing:ava.okafor@litwareanalytics.example": "person/avaokafor",
+  "marketing:ava.patel@cascadefoods.example": "person/avapatel",
+  "marketing:ava.smith@northwindlogistics.example": "person/avasmith",
+  "marketing:avaf25@gmail.example": "person/avafischer",
+  "marketing:ben.ivanova@graniteoutfitters.example": "person/benivanova",
+  "marketing:ben.patel1@outlook.example": "person/benpatel",
+  "marketing:carlos.fischer2@outlook.example": "person/carlosfischer",
+  "marketing:carlos.ivanova3@outlook.example": "person/carlosivanova",
+  "marketing:carlos.kowalski@nimbustraders.example": "person/carloskowalski",
+  "marketing:carlos.schmidt8@gmail.example": "person/carlosschmidt",
+  "marketing:carlos.trujillo7@gmail.example": "person/carlostrujillo",
+  "marketing:carlosb76@gmail.example": "person/carlosberg",
+  "marketing:carloso32@outlook.example": "person/carlosokafor",
+  "marketing:chloe.mendes@lamnalogistics.example": "person/chloemendes",
+  "marketing:chloe.murphy@meridianlogistics.example": "person/chloemurphy",
+  "marketing:chloe.silva4@proton.example": "person/chloesilva",
+  "marketing:chloec18@gmail.example": "person/chloechen",
+  "marketing:danab41@outlook.example": "person/danaberg",
+  "marketing:danam59@gmail.example": "person/danamendes",
+  "marketing:diego.costa2@outlook.example": "person/diegocosta",
+  "marketing:diego.fischer@harborenergy.example": "person/diegofischer",
+  "marketing:diego.larsen1@outlook.example": "person/diegolarsen",
+  "marketing:diego.novak4@proton.example": "person/diegonovak",
+  "marketing:elena.dubois8@outlook.example": "person/elenadubois",
+  "marketing:elena.lopez@litwareanalytics.example": "person/elenalopez",
+  "marketing:elena.murphy2@gmail.example": "person/elenamurphy",
+  "marketing:elenai23@gmail.example": "person/elenaivanova",
+  "marketing:elenan68@outlook.example": "person/elenanair",
+  "marketing:emma.costa@wingtipfoods.example": "person/emmacosta",
+  "marketing:emma.fischer@litwareanalytics.example": "person/emmafischer",
+  "marketing:emmat81@proton.example": "person/emmatrujillo",
+  "marketing:felix.fischer@lakeshorerobotics.example": "person/felixfischer",
+  "marketing:felix.ivanova@lamnalogistics-uk.example": "person/felixivanova",
+  "marketing:felix.murphy@lamnatraders.example": "person/felixmurphy",
+  "marketing:greta.adeyemi@keystoneanalytics.example": "person/gretaadeyemi",
+  "marketing:greta.berg@bellowsanalytics.example": "person/gretaberg",
+  "marketing:greta.costa@contosologistics.example": "person/gretacosta",
+  "marketing:greta.larsen@contosoenergy.example": "person/gretalarsen",
+  "marketing:greta.lopez7@proton.example": "person/gretalopez",
+  "marketing:greta.schmidt@contosoenergy.example": "person/gretaschmidt",
+  "marketing:greta.trujillo@lucernehealth.example": "person/gretatrujillo",
+  "marketing:greta.walsh5@outlook.example": "person/gretawalsh",
+  "marketing:gretap84@outlook.example": "person/gretapatel",
+  "marketing:hana.larsen@lamnalogistics.example": "person/hanalarsen",
+  "marketing:hana.nair@juniperhealth.example": "person/hananair",
+  "marketing:hanat25@outlook.example": "person/hanatrujillo",
+  "marketing:hugoo19@outlook.example": "person/hugookafor",
+  "marketing:ines.berg4@proton.example": "person/inesberg",
+  "marketing:ines.costa@treyoutfitters.example": "person/inescosta",
+  "marketing:ines.lopez@pinnaclehealth.example": "person/ineslopez",
+  "marketing:ines.mendes@cascadetraders.example": "person/inesmendes",
+  "marketing:ivan.kowalski7@gmail.example": "person/ivankowalski",
+  "marketing:ivan.lopez@contosoholdings.example": "person/ivanlopez",
+  "marketing:ivan.moreau7@proton.example": "person/ivanmoreau",
+  "marketing:ivan.walsh@treyanalytics.example": "person/ivanwalsh",
+  "marketing:ivanc45@proton.example": "person/ivanchen",
+  "marketing:ivanf62@proton.example": "person/ivanfischer",
+  "marketing:johnh91@gmail.example": "person/johnhardy",
+  "marketing:jonas.kowalski@lakeshorerobotics.example": "person/jonaskowalski",
+  "marketing:jonas.moreau1@gmail.example": "person/jonasmoreau",
+  "marketing:jonas.okafor5@gmail.example": "person/jonasokafor",
+  "marketing:jonasm90@gmail.example": "person/jonasmendes",
+  "marketing:kofi.sato@northwindenergy.example": "person/kofisato",
+  "marketing:kofi.schmidt@northwindlogistics.example": "person/kofischmidt",
+  "marketing:kofim27@outlook.example": "person/kofimurphy",
+  "marketing:leila.larsen@lamnalogistics-uk.example": "person/leilalarsen",
+  "marketing:leila.lopez@lucernelabs.example": "person/leilalopez",
+  "marketing:leila.novak1@outlook.example": "person/leilanovak",
+  "marketing:leila.schmidt8@proton.example": "person/leilaschmidt",
+  "marketing:leilai77@proton.example": "person/leilaivanova",
+  "marketing:liam.berg@treyanalytics.example": "person/liamberg",
+  "marketing:liam.dubois@meridianhealth.example": "person/liamdubois",
+  "marketing:liam.fischer@margiefoods.example": "person/liamfischer",
+  "marketing:liam.kim4@outlook.example": "person/liamkim",
+  "marketing:liam.okafor@lakeshorerobotics.example": "person/liamokafor",
+  "marketing:liam.schmidt2@outlook.example": "person/liamschmidt",
+  "marketing:liam.whitfield4@gmail.example": "person/liamwhitfield",
+  "marketing:lucas.costa@bellowsanalytics.example": "person/lucascosta",
+  "marketing:lucas.ivanova3@outlook.example": "person/lucasivanova",
+  "marketing:lucas.novak8@gmail.example": "person/lucasnovak",
+  "marketing:lucas.silva@northwind.example": "person/lucassilva",
+  "marketing:lucas.smith@lucernefoods.example": "person/lucassmith",
+  "marketing:lucas.tanaka3@outlook.example": "person/lucastanaka",
+  "marketing:lucas.walsh@blueyonderrobotics.example": "person/lucaswalsh",
+  "marketing:lucass67@outlook.example": "person/lucasschmidt",
+  "marketing:maria.hardy@summitrobotics.example": "person/mariahardy",
+  "marketing:mariap24@gmail.example": "person/mariapatel",
+  "marketing:mateo.fischer4@gmail.example": "person/mateofischer",
+  "marketing:mateo.ivanova5@gmail.example": "person/mateoivanova",
+  "marketing:mateo.okafor@meridianhealth.example": "person/mateookafor",
+  "marketing:mateo.whitfield@contosoholdings.example": "person/mateowhitfield",
+  "marketing:mateoc44@outlook.example": "person/mateocosta",
+  "marketing:mateor15@gmail.example": "person/mateorossi",
+  "marketing:mateos28@gmail.example": "person/mateosilva",
+  "marketing:mateot75@gmail.example": "person/mateotanaka",
+  "marketing:mia.dubois5@gmail.example": "person/miadubois",
+  "marketing:mia.nair8@outlook.example": "person/mianair",
+  "marketing:mia.rossi2@proton.example": "person/miarossi",
+  "marketing:mian56@gmail.example": "person/mianovak",
+  "marketing:miao17@gmail.example": "person/miaokafor",
+  "marketing:miat47@outlook.example": "person/miatrujillo",
+  "marketing:nina.adeyemi6@proton.example": "person/ninaadeyemi",
+  "marketing:nina.sato@harborlogistics.example": "person/ninasato",
+  "marketing:nina.walsh@nimbusoutfitters.example": "person/ninawalsh",
+  "marketing:ninab16@proton.example": "person/ninaberg",
+  "marketing:ninac73@outlook.example": "person/ninachen",
+  "marketing:noah.dubois1@gmail.example": "person/noahdubois",
+  "marketing:noah.novak@harborenergy.example": "person/noahnovak",
+  "marketing:noah.patel@graniteoutfitters.example": "person/noahpatel",
+  "marketing:noahw69@outlook.example": "person/noahwhitfield",
+  "marketing:olu.smith8@outlook.example": "person/olusmith",
+  "marketing:olup92@proton.example": "person/olupatel",
+  "marketing:omar.kowalski@humongoustraders.example": "person/omarkowalski",
+  "marketing:omar.lopez@summitholdings.example": "person/omarlopez",
+  "marketing:priya.adeyemi4@gmail.example": "person/priyaadeyemi",
+  "marketing:priya.mendes@summitrobotics.example": "person/priyamendes",
+  "marketing:raj.dubois4@gmail.example": "person/rajdubois",
+  "marketing:raj.kim8@outlook.example": "person/rajkim",
+  "marketing:raj.smith@keystonelogistics.example": "person/rajsmith",
+  "marketing:raji18@gmail.example": "person/rajivanova",
+  "marketing:rajs51@gmail.example": "person/rajsato",
+  "marketing:ruth.haddad6@proton.example": "person/ruthhaddad",
+  "marketing:ruth.hardy@keystonelogistics.example": "person/ruthhardy",
+  "marketing:ruth.moreau3@outlook.example": "person/ruthmoreau",
+  "marketing:ruth.whitfield@meridianenergy.example": "person/ruthwhitfield",
+  "marketing:sam.adeyemi@juniperhealth.example": "person/samadeyemi",
+  "marketing:sam.berg8@proton.example": "person/samberg",
+  "marketing:sam.garcia@keystonelogistics.example": "person/samgarcia",
+  "marketing:sam.kowalski2@outlook.example": "person/samkowalski",
+  "marketing:sam.novak@juniperfoods.example": "person/samnovak",
+  "marketing:sam.okafor@summitrobotics.example": "person/samokafor",
+  "marketing:sam.rossi@margierobotics.example": "person/samrossi",
+  "marketing:sara.costa@cascadefoods.example": "person/saracosta",
+  "marketing:sara.dubois@harborrobotics.example": "person/saradubois",
+  "marketing:sara.lopez2@outlook.example": "person/saralopez",
+  "marketing:sara.moreau@litwarehealth.example": "person/saramoreau",
+  "marketing:sarat46@proton.example": "person/saratrujillo",
+  "marketing:sofia.berg4@outlook.example": "person/sofiaberg",
+  "marketing:sofia.nair@fourthcoffeelabs.example": "person/sofianair",
+  "marketing:sofiat51@gmail.example": "person/sofiatanaka",
+  "marketing:tara.mendes5@proton.example": "person/taramendes",
+  "marketing:tara.rossi@redwoodanalytics.example": "person/tararossi",
+  "marketing:tara.sato6@proton.example": "person/tarasato",
+  "marketing:tara.smith@cascadetraders.example": "person/tarasmith",
+  "marketing:thomas.mendes@alpinelogistics.example": "person/thomasmendes",
+  "marketing:thomas.smith@lamnalogistics-uk.example": "person/thomassmith",
+  "marketing:thomash75@gmail.example": "person/thomashaddad",
+  "marketing:wei.garcia@nimbushealth.example": "person/weigarcia",
+  "marketing:wei.mendes1@proton.example": "person/weimendes",
+  "marketing:wei.rossi@fourthcoffeelogistics.example": "person/weirossi",
+  "marketing:yukio62@outlook.example": "person/yukiokafor",
+  "marketing:zoe.haddad4@proton.example": "person/zoehaddad",
+  "marketing:zoe.nair@tailspinenergy.example": "person/zoenair",
+  "marketing:zoe.rossi@fourthcoffeelabs.example": "person/zoerossi",
+  "marketing:zoeb43@outlook.example": "person/zoeberg",
+  "shop:SH70052": "person/kofinovak",
+  "shop:SH70093": "person/gretagarcia",
+  "shop:SH70095": "person/mateorossi",
+  "shop:SH70112": "person/mateocosta",
+  "shop:SH70140": "person/saramurphy",
+  "shop:SH70143": "person/taradubois",
+  "shop:SH70181": "person/johnhardy",
+  "shop:SH70187": "person/ninachen",
+  "shop:SH70196": "person/olupatel",
+  "shop:SH70198": "person/mariawhitfield",
+  "shop:SH70204": "person/ivanchen",
+  "shop:SH70207": "person/elenaivanova",
+  "shop:SH70208": "person/rajsato",
+  "shop:SH70209": "person/liampatel",
+  "shop:SH70229": "person/danafischer",
+  "shop:SH70233": "person/miahardy",
+  "shop:SH70235": "person/aishanovak",
+  "shop:SH70249": "person/danamendes",
+  "shop:SH70273": "person/carloscosta",
+  "shop:SH70274": "person/miafischer",
+  "shop:SH70275": "person/ninaadeyemi",
+  "shop:SH70276": "person/tarasato",
+  "shop:SH70277": "person/samschmidt",
+  "shop:SH70278": "person/chloefischer",
+  "shop:SH70279": "person/gretalopez",
+  "shop:SH70280": "person/ruthhaddad",
+  "shop:SH70281": "person/jonaschen",
+  "shop:SH70282": "person/liamwhitfield",
+  "shop:SH70283": "person/elenaadeyemi",
+  "shop:SH70284": "person/ruthmoreau",
+  "shop:SH70285": "person/hugomoreau",
+  "shop:SH70286": "person/ivanberg",
+  "shop:SH70287": "person/lucaspatel",
+  "shop:SH70288": "person/ruthcosta",
+  "shop:SH70289": "person/liamsmith",
+  "shop:SH70290": "person/carlostrujillo",
+  "shop:SH70291": "person/rajdubois",
+  "shop:SH70292": "person/priyaadeyemi",
+  "shop:SH70293": "person/anakowalski",
+  "shop:SH70294": "person/ivanmoreau",
+  "shop:SH70295": "person/hugosilva",
+  "shop:SH70296": "person/jonasadeyemi",
+  "shop:SH70297": "person/miarossi",
+  "shop:SH70298": "person/inesberg",
+  "shop:SH70299": "person/rajgarcia",
+  "shop:SH70300": "person/diegonovak",
+  "shop:SH70301": "person/gretawalsh",
+  "shop:SH70302": "person/ivankowalski",
+  "shop:SH70303": "person/carlosschmidt",
+  "shop:SH70304": "person/carlosivanova",
+  "shop:SH70305": "person/saralopez",
+  "shop:SH70306": "person/inesnair",
+  "shop:SH70307": "person/leilaschmidt",
+  "shop:SH70308": "person/mariamendes",
+  "shop:SH70309": "person/miatanaka",
+  "shop:SH70310": "person/lucasnovak",
+  "shop:SH70311": "person/yukicosta",
+  "shop:SH70312": "person/noahdubois",
+  "shop:SH70313": "person/zoehaddad",
+  "shop:SH70314": "person/elenawalsh",
+  "shop:SH70315": "person/ivanwhitfield",
+  "shop:SH70316": "person/liamschmidt",
+  "shop:SH70317": "person/marialarsen",
+  "shop:SH70318": "person/olusmith",
+  "shop:SH70319": "person/rajkim",
+  "shop:SH70320": "person/zoetanaka",
+  "shop:SH70321": "person/avaberg",
+  "shop:SH70322": "person/liamkim",
+  "shop:SH70323": "person/jonasmoreau",
+  "shop:SH70324": "person/liamsato",
+  "shop:SH70325": "person/lucastanaka",
+  "shop:SH70326": "person/diegolarsen",
+  "shop:SH70327": "person/carlossilva",
+  "shop:SH70328": "person/weimendes",
+  "shop:SH70329": "person/sofiasmith",
+  "shop:SH70330": "person/weiwhitfield",
+  "shop:SH70331": "person/mateofischer",
+  "shop:SH70332": "person/leilanovak",
+  "shop:SH70333": "person/diegosilva",
+  "shop:SH70334": "person/samberg",
+  "shop:SH70335": "person/elenadubois",
+  "shop:SH70336": "person/elenamurphy",
+  "shop:SH70337": "person/mateoivanova",
+  "shop:SH70338": "person/samkowalski",
+  "shop:SH70339": "person/yukiwhitfield",
+  "shop:SH70340": "person/carlosfischer",
+  "shop:SH70341": "person/aishalarsen",
+  "shop:SH70342": "person/mariawalsh",
+  "shop:SH70343": "person/benpatel",
+  "shop:SH70344": "person/ivansilva",
+  "shop:SH70345": "person/mariatrujillo",
+  "shop:SH70346": "person/ivancosta",
+  "shop:SH70347": "person/jonasokafor",
+  "shop:SH70348": "person/gretarossi",
+  "shop:SH70349": "person/chloesilva",
+  "shop:SH70350": "person/sofiaberg",
+  "shop:SH70351": "person/miadubois",
+  "shop:SH70352": "person/taramendes",
+  "shop:SH70353": "person/ruthsilva",
+  "shop:SH70354": "person/sofiaokafor",
+  "shop:SH70355": "person/lucasivanova",
+  "shop:SH70356": "person/felixkim",
+  "shop:SH70357": "person/anaadeyemi",
+  "shop:SH70358": "person/emmamendes",
+  "shop:SH70359": "person/rajnovak",
+  "shop:SH70360": "person/miaschmidt",
+  "shop:SH70361": "person/mianair",
+  "shop:SH70362": "person/diegocosta",
+  "support:org/100000": "org/cohohealth",
+  "support:org/100037": "org/oakridgefoods",
+  "support:org/100111": "org/lucernehealth",
+  "support:org/100148": "org/harborlogistics",
+  "support:org/100222": "org/nimbustraders",
+  "support:org/100259": "org/ironwoodlogistics",
+  "support:org/100333": "org/alpinelogistics",
+  "support:org/100370": "org/keystonelogistics",
+  "support:org/100444": "org/wingtipfoods",
+  "support:org/100481": "org/pinnaclelogistics",
+  "support:org/100555": "org/graphiclabs",
+  "support:org/100592": "org/contosoenergy",
+  "support:org/100666": "org/contosologistics",
+  "support:org/100703": "org/summitrobotics",
+  "support:org/100777": "org/northwindenergy",
+  "support:org/100814": "org/meridianlogistics",
+  "support:org/100888": "org/contosoholdings",
+  "support:org/100925": "org/fabrikamanalytics",
+  "support:org/100999": "org/humongoustraders",
+  "support:org/101036": "org/cascadefoods",
+  "support:org/101110": "org/fourthcoffeelabs",
+  "support:org/101147": "org/juniperfoods",
+  "support:org/101221": "org/quarrylabs",
+  "support:org/101258": "org/woodgroveanalytics",
+  "support:org/101332": "org/margierobotics",
+  "support:org/101369": "org/granitehealth",
+  "support:org/101443": "org/meridianenergy",
+  "support:org/101480": "org/oakridgeanalytics",
+  "support:org/101554": "org/wideworldrobotics",
+  "support:org/101591": "org/summitholdings",
+  "support:org/101665": "org/juniperhealth",
+  "support:org/101702": "org/fourthcoffeelogistics",
+  "support:org/101776": "org/harborrobotics",
+  "support:org/101813": "org/margiefoods",
+  "support:org/101887": "org/wingtiplogistics",
+  "support:org/101924": "org/fourthcoffeetraders",
+  "support:org/101998": "org/cascadetraders",
+  "support:org/102035": "org/graniteholdings",
+  "support:org/102109": "org/treyoutfitters",
+  "support:org/102146": "org/lucernefoods",
+  "support:org/102220": "org/pinnacletraders",
+  "support:org/102257": "org/nimbushealth",
+  "support:org/102331": "org/blueyonderrobotics",
+  "support:org/102368": "org/lakeshorerobotics",
+  "support:org/102442": "org/tailspinenergy",
+  "support:org/102479": "org/fabrikamlabs",
+  "support:org/102553": "org/northwindlogistics",
+  "support:org/900002": "org/northwindtraders",
+  "support:u/personaishalarsen": "person/aishalarsen",
+  "support:u/personaishanovak": "person/aishanovak",
+  "support:u/personaishapatel": "person/aishapatel",
+  "support:u/personaishaschmidt": "person/aishaschmidt",
+  "support:u/personaishawhitfield": "person/aishawhitfield",
+  "support:u/personanaberg": "person/anaberg",
+  "support:u/personanakowalski": "person/anakowalski",
+  "support:u/personanamurphy": "person/anamurphy",
+  "support:u/personananair": "person/ananair",
+  "support:u/personanasmith": "person/anasmith",
+  "support:u/personavacosta": "person/avacosta",
+  "support:u/personbenmendes": "person/benmendes",
+  "support:u/personbensato": "person/bensato",
+  "support:u/personbensilva": "person/bensilva",
+  "support:u/personcarlosberg": "person/carlosberg",
+  "support:u/personcarloshardy": "person/carloshardy",
+  "support:u/personcarloskim": "person/carloskim",
+  "support:u/personcarloskowalski": "person/carloskowalski",
+  "support:u/personcarlosokafor": "person/carlosokafor",
+  "support:u/personcarlossilva": "person/carlossilva",
+  "support:u/personchloeadeyemi": "person/chloeadeyemi",
+  "support:u/personchloesilva": "person/chloesilva",
+  "support:u/personchloewalsh": "person/chloewalsh",
+  "support:u/personchloewhitfield": "person/chloewhitfield",
+  "support:u/persondanaberg": "person/danaberg",
+  "support:u/persondanafischer": "person/danafischer",
+  "support:u/persondanamendes": "person/danamendes",
+  "support:u/persondanapatel": "person/danapatel",
+  "support:u/persondanaschmidt": "person/danaschmidt",
+  "support:u/persondiegokowalski": "person/diegokowalski",
+  "support:u/persondiegomoreau": "person/diegomoreau",
+  "support:u/persondiegonovak": "person/diegonovak",
+  "support:u/personelenaadeyemi": "person/elenaadeyemi",
+  "support:u/personelenaivanova": "person/elenaivanova",
+  "support:u/personelenamurphy": "person/elenamurphy",
+  "support:u/personelenanair": "person/elenanair",
+  "support:u/personelenaschmidt": "person/elenaschmidt",
+  "support:u/personemmachen": "person/emmachen",
+  "support:u/personemmafischer": "person/emmafischer",
+  "support:u/personemmakowalski": "person/emmakowalski",
+  "support:u/personfelixpatel": "person/felixpatel",
+  "support:u/persongretalarsen": "person/gretalarsen",
+  "support:u/persongretapatel": "person/gretapatel",
+  "support:u/persongretarossi": "person/gretarossi",
+  "support:u/persongretaschmidt": "person/gretaschmidt",
+  "support:u/personhanacosta": "person/hanacosta",
+  "support:u/personhanakim": "person/hanakim",
+  "support:u/personhanakowalski": "person/hanakowalski",
+  "support:u/personhananair": "person/hananair",
+  "support:u/personhugochen": "person/hugochen",
+  "support:u/personhugokim": "person/hugokim",
+  "support:u/personhugolarsen": "person/hugolarsen",
+  "support:u/personineskowalski": "person/ineskowalski",
+  "support:u/personineslopez": "person/ineslopez",
+  "support:u/personinesmendes": "person/inesmendes",
+  "support:u/personinessmith": "person/inessmith",
+  "support:u/personivanadeyemi": "person/ivanadeyemi",
+  "support:u/personivanchen": "person/ivanchen",
+  "support:u/personivankim": "person/ivankim",
+  "support:u/personivanlopez": "person/ivanlopez",
+  "support:u/personivantanaka": "person/ivantanaka",
+  "support:u/personjohnhardy": "person/johnhardy",
+  "support:u/personjohnlarsen": "person/johnlarsen",
+  "support:u/personjohnmendes": "person/johnmendes",
+  "support:u/personjohnmurphy": "person/johnmurphy",
+  "support:u/personjohnnair": "person/johnnair",
+  "support:u/personjohnsmith1": "person/johnsmith-1",
+  "support:u/personjohnsmith2": "person/johnsmith-2",
+  "support:u/personjonasadeyemi": "person/jonasadeyemi",
+  "support:u/personjonaskowalski": "person/jonaskowalski",
+  "support:u/personjonasmendes": "person/jonasmendes",
+  "support:u/personkofifischer": "person/kofifischer",
+  "support:u/personkofimurphy": "person/kofimurphy",
+  "support:u/personkofisato": "person/kofisato",
+  "support:u/personkofischmidt": "person/kofischmidt",
+  "support:u/personleilakim": "person/leilakim",
+  "support:u/personleilalopez": "person/leilalopez",
+  "support:u/personleilamendes": "person/leilamendes",
+  "support:u/personleilamoreau": "person/leilamoreau",
+  "support:u/personleilapatel": "person/leilapatel",
+  "support:u/personleilarossi": "person/leilarossi",
+  "support:u/personliamberg": "person/liamberg",
+  "support:u/personliamdubois": "person/liamdubois",
+  "support:u/personliamfischer": "person/liamfischer",
+  "support:u/personliammurphy": "person/liammurphy",
+  "support:u/personlucashardy": "person/lucashardy",
+  "support:u/personlucaskowalski": "person/lucaskowalski",
+  "support:u/personlucassilva": "person/lucassilva",
+  "support:u/personlucassmith": "person/lucassmith",
+  "support:u/personmariarossi": "person/mariarossi",
+  "support:u/personmariasilva": "person/mariasilva",
+  "support:u/personmariatrujillo": "person/mariatrujillo",
+  "support:u/personmariawalsh": "person/mariawalsh",
+  "support:u/personmariawhitfield": "person/mariawhitfield",
+  "support:u/personmateocosta": "person/mateocosta",
+  "support:u/personmateohaddad": "person/mateohaddad",
+  "support:u/personmateokowalski": "person/mateokowalski",
+  "support:u/personmateookafor": "person/mateookafor",
+  "support:u/personmateorossi": "person/mateorossi",
+  "support:u/personmateosilva": "person/mateosilva",
+  "support:u/personmateotanaka": "person/mateotanaka",
+  "support:u/personmateowhitfield": "person/mateowhitfield",
+  "support:u/personmiadubois": "person/miadubois",
+  "support:u/personmiahardy": "person/miahardy",
+  "support:u/personmiaivanova": "person/miaivanova",
+  "support:u/personmiamoreau": "person/miamoreau",
+  "support:u/personmianovak": "person/mianovak",
+  "support:u/personmiatrujillo": "person/miatrujillo",
+  "support:u/personninaberg": "person/ninaberg",
+  "support:u/personninacosta": "person/ninacosta",
+  "support:u/personninaivanova": "person/ninaivanova",
+  "support:u/personninatanaka": "person/ninatanaka",
+  "support:u/personninatrujillo": "person/ninatrujillo",
+  "support:u/personninawalsh": "person/ninawalsh",
+  "support:u/personnoahdubois": "person/noahdubois",
+  "support:u/personnoahfischer": "person/noahfischer",
+  "support:u/personnoahpatel": "person/noahpatel",
+  "support:u/personolunair": "person/olunair",
+  "support:u/personolurossi": "person/olurossi",
+  "support:u/personolusmith": "person/olusmith",
+  "support:u/personoluwhitfield": "person/oluwhitfield",
+  "support:u/personomarlopez": "person/omarlopez",
+  "support:u/personpriyamendes": "person/priyamendes",
+  "support:u/personpriyamoreau": "person/priyamoreau",
+  "support:u/personpriyapatel": "person/priyapatel",
+  "support:u/personrajgarcia": "person/rajgarcia",
+  "support:u/personrajivanova": "person/rajivanova",
+  "support:u/personrajkim": "person/rajkim",
+  "support:u/personrajnovak": "person/rajnovak",
+  "support:u/personrajsmith": "person/rajsmith",
+  "support:u/personruthchen": "person/ruthchen",
+  "support:u/personruthdubois": "person/ruthdubois",
+  "support:u/personsamadeyemi": "person/samadeyemi",
+  "support:u/personsamgarcia": "person/samgarcia",
+  "support:u/personsammendes": "person/sammendes",
+  "support:u/personsamnovak": "person/samnovak",
+  "support:u/personsamokafor": "person/samokafor",
+  "support:u/personsamrossi": "person/samrossi",
+  "support:u/personsamtanaka": "person/samtanaka",
+  "support:u/personsaracosta": "person/saracosta",
+  "support:u/personsaradubois": "person/saradubois",
+  "support:u/personsaratanaka": "person/saratanaka",
+  "support:u/personsofiahaddad": "person/sofiahaddad",
+  "support:u/personsofiahardy": "person/sofiahardy",
+  "support:u/personsofiamurphy": "person/sofiamurphy",
+  "support:u/personsofianovak": "person/sofianovak",
+  "support:u/personsofiaokafor": "person/sofiaokafor",
+  "support:u/personsofiarossi": "person/sofiarossi",
+  "support:u/personsofiasmith": "person/sofiasmith",
+  "support:u/personsofiatanaka": "person/sofiatanaka",
+  "support:u/personsofiawhitfield": "person/sofiawhitfield",
+  "support:u/persontarachen": "person/tarachen",
+  "support:u/persontaradubois": "person/taradubois",
+  "support:u/persontararossi": "person/tararossi",
+  "support:u/persontaratrujillo": "person/taratrujillo",
+  "support:u/personthomasmendes": "person/thomasmendes",
+  "support:u/personweigarcia": "person/weigarcia",
+  "support:u/personyukikowalski": "person/yukikowalski",
+  "support:u/personyukiokafor": "person/yukiokafor",
+  "support:u/personyukirossi": "person/yukirossi",
+  "support:u/personzoenair": "person/zoenair",
+  "support:u/personzoerossi": "person/zoerossi"
+ },
+ "relations": {
+  "billing|contact_for|billing:BC-10002|billing:BA-C100037": [
+   "person/zoeberg",
+   "acct/org/oakridgefoods"
+  ],
+  "billing|contact_for|billing:BC-10006|billing:BA-C100074": [
+   "person/felixpatel",
+   "acct/org/relecloudoutfitters"
+  ],
+  "billing|contact_for|billing:BC-10008|billing:BA-C100111": [
+   "person/kofilopez",
+   "acct/org/lucernehealth"
+  ],
+  "billing|contact_for|billing:BC-10012|billing:BA-C100148": [
+   "person/johnmendes",
+   "acct/org/harborlogistics"
+  ],
+  "billing|contact_for|billing:BC-10014|billing:BA-C100185": [
+   "person/leilaivanova",
+   "acct/org/lamnalogistics"
+  ],
+  "billing|contact_for|billing:BC-10018|billing:BA-C100222": [
+   "person/carloskowalski",
+   "acct/org/nimbustraders"
+  ],
+  "billing|contact_for|billing:BC-10027|billing:BA-C100296": [
+   "person/yukichen",
+   "acct/org/litwarefoods"
+  ],
+  "billing|contact_for|billing:BC-10032|billing:BA-C100333": [
+   "person/felixmoreau",
+   "acct/org/alpinelogistics"
+  ],
+  "billing|contact_for|billing:BC-10036|billing:BA-C100370": [
+   "person/aishasilva",
+   "acct/org/keystonelogistics"
+  ],
+  "billing|contact_for|billing:BC-10041|billing:BA-C100407": [
+   "person/rajlarsen",
+   "acct/org/nimbusoutfitters"
+  ],
+  "billing|contact_for|billing:BC-10044|billing:BA-C100444": [
+   "person/emmacosta",
+   "acct/org/wingtipfoods"
+  ],
+  "billing|contact_for|billing:BC-10047|billing:BA-C100481": [
+   "person/chloewhitfield",
+   "acct/org/pinnaclelogistics"
+  ],
+  "billing|contact_for|billing:BC-10056|billing:BA-C100555": [
+   "person/benwalsh",
+   "acct/org/graphiclabs"
+  ],
+  "billing|contact_for|billing:BC-10060|billing:BA-C100592": [
+   "person/elenaschmidt",
+   "acct/org/contosoenergy"
+  ],
+  "billing|contact_for|billing:BC-10064|billing:BA-C100629": [
+   "person/sofiatanaka",
+   "acct/org/graniteoutfitters"
+  ],
+  "billing|contact_for|billing:BC-10067|billing:BA-C100666": [
+   "person/jonasmendes",
+   "acct/org/contosologistics"
+  ],
+  "billing|contact_for|billing:BC-10070|billing:BA-C100703": [
+   "person/samokafor",
+   "acct/org/summitrobotics"
+  ],
+  "billing|contact_for|billing:BC-10075|billing:BA-C100740": [
+   "person/omarberg",
+   "acct/org/lakeshoreholdings"
+  ],
+  "billing|contact_for|billing:BC-10081|billing:BA-C100814": [
+   "person/rajivanova",
+   "acct/org/meridianlogistics"
+  ],
+  "billing|contact_for|billing:BC-10084|billing:BA-C100851": [
+   "person/bensato",
+   "acct/org/litwarehealth"
+  ],
+  "billing|contact_for|billing:BC-10089|billing:BA-C100888": [
+   "person/ivanlopez",
+   "acct/org/contosoholdings"
+  ],
+  "billing|contact_for|billing:BC-10093|billing:BA-C100925": [
+   "person/gretagarcia",
+   "acct/org/fabrikamanalytics"
+  ],
+  "billing|contact_for|billing:BC-10096|billing:BA-C100962": [
+   "person/avaokafor",
+   "acct/org/litwareanalytics"
+  ],
+  "billing|contact_for|billing:BC-10100|billing:BA-C100999": [
+   "person/omarkowalski",
+   "acct/org/humongoustraders"
+  ],
+  "billing|contact_for|billing:BC-10108|billing:BA-C101073": [
+   "person/ineslopez",
+   "acct/org/pinnaclehealth"
+  ],
+  "billing|contact_for|billing:BC-10110|billing:BA-C101110": [
+   "person/sofianair",
+   "acct/org/fourthcoffeelabs"
+  ],
+  "billing|contact_for|billing:BC-10112|billing:BA-C101147": [
+   "person/mateocosta",
+   "acct/org/juniperfoods"
+  ],
+  "billing|contact_for|billing:BC-10117|billing:BA-C101184": [
+   "person/hanakowalski",
+   "acct/org/humongousholdings"
+  ],
+  "billing|contact_for|billing:BC-10119|billing:BA-C101221": [
+   "person/noahwhitfield",
+   "acct/org/quarrylabs"
+  ],
+  "billing|contact_for|billing:BC-10121|billing:BA-C101258": [
+   "person/ninaivanova",
+   "acct/org/woodgroveanalytics"
+  ],
+  "billing|contact_for|billing:BC-10130|billing:BA-C101332": [
+   "person/mariasmith",
+   "acct/org/margierobotics"
+  ],
+  "billing|contact_for|billing:BC-10132|billing:BA-C101369": [
+   "person/hanawalsh",
+   "acct/org/granitehealth"
+  ],
+  "billing|contact_for|billing:BC-10136|billing:BA-C101406": [
+   "person/gretaadeyemi",
+   "acct/org/keystoneanalytics"
+  ],
+  "billing|contact_for|billing:BC-10139|billing:BA-C101443": [
+   "person/ruthwhitfield",
+   "acct/org/meridianenergy"
+  ],
+  "billing|contact_for|billing:BC-10144|billing:BA-C101480": [
+   "person/olunair",
+   "acct/org/oakridgeanalytics"
+  ],
+  "billing|contact_for|billing:BC-10147|billing:BA-C101517": [
+   "person/gretaberg",
+   "acct/org/bellowsanalytics"
+  ],
+  "billing|contact_for|billing:BC-10154|billing:BA-C101591": [
+   "person/yukiivanova",
+   "acct/org/summitholdings"
+  ],
+  "billing|contact_for|billing:BC-10156|billing:BA-C101628": [
+   "person/leilakim",
+   "acct/org/meridianhealth"
+  ],
+  "billing|contact_for|billing:BC-10160|billing:BA-C101665": [
+   "person/samadeyemi",
+   "acct/org/juniperhealth"
+  ],
+  "billing|contact_for|billing:BC-10164|billing:BA-C101702": [
+   "person/danapatel",
+   "acct/org/fourthcoffeelogistics"
+  ],
+  "billing|contact_for|billing:BC-10167|billing:BA-C101739": [
+   "person/ivanwalsh",
+   "acct/org/treyanalytics"
+  ],
+  "billing|contact_for|billing:BC-10170|billing:BA-C101776": [
+   "person/ninanovak",
+   "acct/org/harborrobotics"
+  ],
+  "billing|contact_for|billing:BC-10177|billing:BA-C101850": [
+   "person/tararossi",
+   "acct/org/redwoodanalytics"
+  ],
+  "billing|contact_for|billing:BC-10180|billing:BA-C101887": [
+   "person/liammurphy",
+   "acct/org/wingtiplogistics"
+  ],
+  "billing|contact_for|billing:BC-10183|billing:BA-C101924": [
+   "person/jonassilva",
+   "acct/org/fourthcoffeetraders"
+  ],
+  "billing|contact_for|billing:BC-10186|billing:BA-C101961": [
+   "person/felixmurphy",
+   "acct/org/lamnatraders"
+  ],
+  "billing|contact_for|billing:BC-10188|billing:BA-C101998": [
+   "person/anaokafor",
+   "acct/org/cascadetraders"
+  ],
+  "billing|contact_for|billing:BC-10192|billing:BA-C102035": [
+   "person/hugokim",
+   "acct/org/graniteholdings"
+  ],
+  "billing|contact_for|billing:BC-10200|billing:BA-C102109": [
+   "person/inescosta",
+   "acct/org/treyoutfitters"
+  ],
+  "billing|contact_for|billing:BC-10203|billing:BA-C102146": [
+   "person/lucassmith",
+   "acct/org/lucernefoods"
+  ],
+  "billing|contact_for|billing:BC-10208|billing:BA-C102183": [
+   "person/rajsato",
+   "acct/org/woodgroveholdings"
+  ],
+  "billing|contact_for|billing:BC-10211|billing:BA-C102220": [
+   "person/anamurphy",
+   "acct/org/pinnacletraders"
+  ],
+  "billing|contact_for|billing:BC-10213|billing:BA-C102257": [
+   "person/carloshardy",
+   "acct/org/nimbushealth"
+  ],
+  "billing|contact_for|billing:BC-10218|billing:BA-C102294": [
+   "person/taratrujillo",
+   "acct/org/ironwoodanalytics"
+  ],
+  "billing|contact_for|billing:BC-10224|billing:BA-C102368": [
+   "person/sammendes",
+   "acct/org/lakeshorerobotics"
+  ],
+  "billing|contact_for|billing:BC-10229|billing:BA-C102405": [
+   "person/danafischer",
+   "acct/org/quarryenergy"
+  ],
+  "billing|contact_for|billing:BC-10231|billing:BA-C102442": [
+   "person/zoenair",
+   "acct/org/tailspinenergy"
+  ],
+  "billing|contact_for|billing:BC-10233|billing:BA-C102479": [
+   "person/miahardy",
+   "acct/org/fabrikamlabs"
+  ],
+  "billing|contact_for|billing:BC-10236|billing:BA-C102516": [
+   "person/carlosokafor",
+   "acct/org/harborenergy"
+  ],
+  "billing|contact_for|billing:BC-10241|billing:BA-C102553": [
+   "person/kofischmidt",
+   "acct/org/northwindlogistics"
+  ],
+  "billing|contact_for|billing:BC-10244|billing:BA-C200070": [
+   "person/miaokafor",
+   "acct/org/cohohealth-uk"
+  ],
+  "billing|contact_for|billing:BC-10246|billing:BA-C200071": [
+   "person/hanakim",
+   "acct/org/oakridgefoods-uk"
+  ],
+  "billing|contact_for|billing:BC-10250|billing:BA-C200072": [
+   "person/chloeadeyemi",
+   "acct/org/relecloudoutfitters-uk"
+  ],
+  "billing|contact_for|billing:BC-10252|billing:BA-C200073": [
+   "person/gretamoreau",
+   "acct/org/lucernehealth-uk"
+  ],
+  "billing|contact_for|billing:BC-10256|billing:BA-C200074": [
+   "person/noahkowalski",
+   "acct/org/harborlogistics-uk"
+  ],
+  "billing|contact_for|billing:BC-10261|billing:BA-C200075": [
+   "person/felixivanova",
+   "acct/org/lamnalogistics-uk"
+  ],
+  "billing|contact_for|billing:BC-10265|billing:BA-C900001": [
+   "person/avafischer",
+   "acct/org/northwindtrading"
+  ],
+  "billing|contact_for|billing:BC-10270|billing:BA-C900002": [
+   "person/lucassilva",
+   "acct/org/northwindtraders"
+  ],
+  "billing|contact_for|billing:BC-AP-ritaokafor|billing:BA-C100444": [
+   "person/ap-Rita Okafor",
+   "acct/org/wingtipfoods"
+  ],
+  "billing|contact_for|billing:BC-AP-tomberg|billing:BA-C100444": [
+   "person/ap-Tom Berg",
+   "acct/org/wingtipfoods"
+  ],
+  "billing|owns|billing:CUST-C100037|billing:BA-C100037": [
+   "org/oakridgefoods",
+   "acct/org/oakridgefoods"
+  ],
+  "billing|owns|billing:CUST-C100074|billing:BA-C100074": [
+   "org/relecloudoutfitters",
+   "acct/org/relecloudoutfitters"
+  ],
+  "billing|owns|billing:CUST-C100111|billing:BA-C100111": [
+   "org/lucernehealth",
+   "acct/org/lucernehealth"
+  ],
+  "billing|owns|billing:CUST-C100148|billing:BA-C100148": [
+   "org/harborlogistics",
+   "acct/org/harborlogistics"
+  ],
+  "billing|owns|billing:CUST-C100185|billing:BA-C100185": [
+   "org/lamnalogistics",
+   "acct/org/lamnalogistics"
+  ],
+  "billing|owns|billing:CUST-C100222|billing:BA-C100222": [
+   "org/nimbustraders",
+   "acct/org/nimbustraders"
+  ],
+  "billing|owns|billing:CUST-C100296|billing:BA-C100296": [
+   "org/litwarefoods",
+   "acct/org/litwarefoods"
+  ],
+  "billing|owns|billing:CUST-C100333|billing:BA-C100333": [
+   "org/alpinelogistics",
+   "acct/org/alpinelogistics"
+  ],
+  "billing|owns|billing:CUST-C100370|billing:BA-C100370": [
+   "org/keystonelogistics",
+   "acct/org/keystonelogistics"
+  ],
+  "billing|owns|billing:CUST-C100407|billing:BA-C100407": [
+   "org/nimbusoutfitters",
+   "acct/org/nimbusoutfitters"
+  ],
+  "billing|owns|billing:CUST-C100444|billing:BA-C100444": [
+   "org/wingtipfoods",
+   "acct/org/wingtipfoods"
+  ],
+  "billing|owns|billing:CUST-C100481|billing:BA-C100481": [
+   "org/pinnaclelogistics",
+   "acct/org/pinnaclelogistics"
+  ],
+  "billing|owns|billing:CUST-C100555|billing:BA-C100555": [
+   "org/graphiclabs",
+   "acct/org/graphiclabs"
+  ],
+  "billing|owns|billing:CUST-C100592|billing:BA-C100592": [
+   "org/contosoenergy",
+   "acct/org/contosoenergy"
+  ],
+  "billing|owns|billing:CUST-C100629|billing:BA-C100629": [
+   "org/graniteoutfitters",
+   "acct/org/graniteoutfitters"
+  ],
+  "billing|owns|billing:CUST-C100666|billing:BA-C100666": [
+   "org/contosologistics",
+   "acct/org/contosologistics"
+  ],
+  "billing|owns|billing:CUST-C100703|billing:BA-C100703": [
+   "org/summitrobotics",
+   "acct/org/summitrobotics"
+  ],
+  "billing|owns|billing:CUST-C100740|billing:BA-C100740": [
+   "org/lakeshoreholdings",
+   "acct/org/lakeshoreholdings"
+  ],
+  "billing|owns|billing:CUST-C100814|billing:BA-C100814": [
+   "org/meridianlogistics",
+   "acct/org/meridianlogistics"
+  ],
+  "billing|owns|billing:CUST-C100851|billing:BA-C100851": [
+   "org/litwarehealth",
+   "acct/org/litwarehealth"
+  ],
+  "billing|owns|billing:CUST-C100888|billing:BA-C100888": [
+   "org/contosoholdings",
+   "acct/org/contosoholdings"
+  ],
+  "billing|owns|billing:CUST-C100925|billing:BA-C100925": [
+   "org/fabrikamanalytics",
+   "acct/org/fabrikamanalytics"
+  ],
+  "billing|owns|billing:CUST-C100962|billing:BA-C100962": [
+   "org/litwareanalytics",
+   "acct/org/litwareanalytics"
+  ],
+  "billing|owns|billing:CUST-C100999|billing:BA-C100999": [
+   "org/humongoustraders",
+   "acct/org/humongoustraders"
+  ],
+  "billing|owns|billing:CUST-C101073|billing:BA-C101073": [
+   "org/pinnaclehealth",
+   "acct/org/pinnaclehealth"
+  ],
+  "billing|owns|billing:CUST-C101110|billing:BA-C101110": [
+   "org/fourthcoffeelabs",
+   "acct/org/fourthcoffeelabs"
+  ],
+  "billing|owns|billing:CUST-C101147|billing:BA-C101147": [
+   "org/juniperfoods",
+   "acct/org/juniperfoods"
+  ],
+  "billing|owns|billing:CUST-C101184|billing:BA-C101184": [
+   "org/humongousholdings",
+   "acct/org/humongousholdings"
+  ],
+  "billing|owns|billing:CUST-C101221|billing:BA-C101221": [
+   "org/quarrylabs",
+   "acct/org/quarrylabs"
+  ],
+  "billing|owns|billing:CUST-C101258|billing:BA-C101258": [
+   "org/woodgroveanalytics",
+   "acct/org/woodgroveanalytics"
+  ],
+  "billing|owns|billing:CUST-C101332|billing:BA-C101332": [
+   "org/margierobotics",
+   "acct/org/margierobotics"
+  ],
+  "billing|owns|billing:CUST-C101369|billing:BA-C101369": [
+   "org/granitehealth",
+   "acct/org/granitehealth"
+  ],
+  "billing|owns|billing:CUST-C101406|billing:BA-C101406": [
+   "org/keystoneanalytics",
+   "acct/org/keystoneanalytics"
+  ],
+  "billing|owns|billing:CUST-C101443|billing:BA-C101443": [
+   "org/meridianenergy",
+   "acct/org/meridianenergy"
+  ],
+  "billing|owns|billing:CUST-C101480|billing:BA-C101480": [
+   "org/oakridgeanalytics",
+   "acct/org/oakridgeanalytics"
+  ],
+  "billing|owns|billing:CUST-C101517|billing:BA-C101517": [
+   "org/bellowsanalytics",
+   "acct/org/bellowsanalytics"
+  ],
+  "billing|owns|billing:CUST-C101591|billing:BA-C101591": [
+   "org/summitholdings",
+   "acct/org/summitholdings"
+  ],
+  "billing|owns|billing:CUST-C101628|billing:BA-C101628": [
+   "org/meridianhealth",
+   "acct/org/meridianhealth"
+  ],
+  "billing|owns|billing:CUST-C101665|billing:BA-C101665": [
+   "org/juniperhealth",
+   "acct/org/juniperhealth"
+  ],
+  "billing|owns|billing:CUST-C101702|billing:BA-C101702": [
+   "org/fourthcoffeelogistics",
+   "acct/org/fourthcoffeelogistics"
+  ],
+  "billing|owns|billing:CUST-C101739|billing:BA-C101739": [
+   "org/treyanalytics",
+   "acct/org/treyanalytics"
+  ],
+  "billing|owns|billing:CUST-C101776|billing:BA-C101776": [
+   "org/harborrobotics",
+   "acct/org/harborrobotics"
+  ],
+  "billing|owns|billing:CUST-C101850|billing:BA-C101850": [
+   "org/redwoodanalytics",
+   "acct/org/redwoodanalytics"
+  ],
+  "billing|owns|billing:CUST-C101887|billing:BA-C101887": [
+   "org/wingtiplogistics",
+   "acct/org/wingtiplogistics"
+  ],
+  "billing|owns|billing:CUST-C101924|billing:BA-C101924": [
+   "org/fourthcoffeetraders",
+   "acct/org/fourthcoffeetraders"
+  ],
+  "billing|owns|billing:CUST-C101961|billing:BA-C101961": [
+   "org/lamnatraders",
+   "acct/org/lamnatraders"
+  ],
+  "billing|owns|billing:CUST-C101998|billing:BA-C101998": [
+   "org/cascadetraders",
+   "acct/org/cascadetraders"
+  ],
+  "billing|owns|billing:CUST-C102035|billing:BA-C102035": [
+   "org/graniteholdings",
+   "acct/org/graniteholdings"
+  ],
+  "billing|owns|billing:CUST-C102109|billing:BA-C102109": [
+   "org/treyoutfitters",
+   "acct/org/treyoutfitters"
+  ],
+  "billing|owns|billing:CUST-C102146|billing:BA-C102146": [
+   "org/lucernefoods",
+   "acct/org/lucernefoods"
+  ],
+  "billing|owns|billing:CUST-C102183|billing:BA-C102183": [
+   "org/woodgroveholdings",
+   "acct/org/woodgroveholdings"
+  ],
+  "billing|owns|billing:CUST-C102220|billing:BA-C102220": [
+   "org/pinnacletraders",
+   "acct/org/pinnacletraders"
+  ],
+  "billing|owns|billing:CUST-C102257|billing:BA-C102257": [
+   "org/nimbushealth",
+   "acct/org/nimbushealth"
+  ],
+  "billing|owns|billing:CUST-C102294|billing:BA-C102294": [
+   "org/ironwoodanalytics",
+   "acct/org/ironwoodanalytics"
+  ],
+  "billing|owns|billing:CUST-C102368|billing:BA-C102368": [
+   "org/lakeshorerobotics",
+   "acct/org/lakeshorerobotics"
+  ],
+  "billing|owns|billing:CUST-C102405|billing:BA-C102405": [
+   "org/quarryenergy",
+   "acct/org/quarryenergy"
+  ],
+  "billing|owns|billing:CUST-C102442|billing:BA-C102442": [
+   "org/tailspinenergy",
+   "acct/org/tailspinenergy"
+  ],
+  "billing|owns|billing:CUST-C102479|billing:BA-C102479": [
+   "org/fabrikamlabs",
+   "acct/org/fabrikamlabs"
+  ],
+  "billing|owns|billing:CUST-C102516|billing:BA-C102516": [
+   "org/harborenergy",
+   "acct/org/harborenergy"
+  ],
+  "billing|owns|billing:CUST-C102553|billing:BA-C102553": [
+   "org/northwindlogistics",
+   "acct/org/northwindlogistics"
+  ],
+  "billing|owns|billing:CUST-C200070|billing:BA-C200070": [
+   "org/cohohealth-uk",
+   "acct/org/cohohealth-uk"
+  ],
+  "billing|owns|billing:CUST-C200071|billing:BA-C200071": [
+   "org/oakridgefoods-uk",
+   "acct/org/oakridgefoods-uk"
+  ],
+  "billing|owns|billing:CUST-C200072|billing:BA-C200072": [
+   "org/relecloudoutfitters-uk",
+   "acct/org/relecloudoutfitters-uk"
+  ],
+  "billing|owns|billing:CUST-C200073|billing:BA-C200073": [
+   "org/lucernehealth-uk",
+   "acct/org/lucernehealth-uk"
+  ],
+  "billing|owns|billing:CUST-C200074|billing:BA-C200074": [
+   "org/harborlogistics-uk",
+   "acct/org/harborlogistics-uk"
+  ],
+  "billing|owns|billing:CUST-C200075|billing:BA-C200075": [
+   "org/lamnalogistics-uk",
+   "acct/org/lamnalogistics-uk"
+  ],
+  "billing|owns|billing:CUST-C900001|billing:BA-C900001": [
+   "org/northwindtrading",
+   "acct/org/northwindtrading"
+  ],
+  "billing|owns|billing:CUST-C900002|billing:BA-C900002": [
+   "org/northwindtraders",
+   "acct/org/northwindtraders"
+  ],
+  "crm|works_at|crm:CON-10000|crm:ACC-3000": [
+   "person/sofiawhitfield",
+   "org/cohohealth"
+  ],
+  "crm|works_at|crm:CON-10001|crm:ACC-3000": [
+   "person/mariasilva",
+   "org/cohohealth"
+  ],
+  "crm|works_at|crm:CON-10002|crm:ACC-3001": [
+   "person/zoeberg",
+   "org/oakridgefoods"
+  ],
+  "crm|works_at|crm:CON-10003|crm:ACC-3001": [
+   "person/ninacosta",
+   "org/oakridgefoods"
+  ],
+  "crm|works_at|crm:CON-10004|crm:ACC-3001": [
+   "person/leilamoreau",
+   "org/oakridgefoods"
+  ],
+  "crm|works_at|crm:CON-10005|crm:ACC-3001": [
+   "person/miaivanova",
+   "org/oakridgefoods"
+  ],
+  "crm|works_at|crm:CON-10006|crm:ACC-3002": [
+   "person/felixpatel",
+   "org/relecloudoutfitters"
+  ],
+  "crm|works_at|crm:CON-10007|crm:ACC-3002": [
+   "person/mateotanaka",
+   "org/relecloudoutfitters"
+  ],
+  "crm|works_at|crm:CON-10008|crm:ACC-3003": [
+   "person/kofilopez",
+   "org/lucernehealth"
+  ],
+  "crm|works_at|crm:CON-10009|crm:ACC-3003": [
+   "person/anasilva",
+   "org/lucernehealth"
+  ],
+  "crm|works_at|crm:CON-10010|crm:ACC-3003": [
+   "person/gretatrujillo",
+   "org/lucernehealth"
+  ],
+  "crm|works_at|crm:CON-10011|crm:ACC-3003": [
+   "person/hugochen",
+   "org/lucernehealth"
+  ],
+  "crm|works_at|crm:CON-10012|crm:ACC-3004": [
+   "person/johnmendes",
+   "org/harborlogistics"
+  ],
+  "crm|works_at|crm:CON-10013|crm:ACC-3004": [
+   "person/ninasato",
+   "org/harborlogistics"
+  ],
+  "crm|works_at|crm:CON-10014|crm:ACC-3005": [
+   "person/leilaivanova",
+   "org/lamnalogistics"
+  ],
+  "crm|works_at|crm:CON-10015|crm:ACC-3005": [
+   "person/hanalarsen",
+   "org/lamnalogistics"
+  ],
+  "crm|works_at|crm:CON-10016|crm:ACC-3005": [
+   "person/chloemendes",
+   "org/lamnalogistics"
+  ],
+  "crm|works_at|crm:CON-10017|crm:ACC-3005": [
+   "person/ivanfischer",
+   "org/lamnalogistics"
+  ],
+  "crm|works_at|crm:CON-10018|crm:ACC-3006": [
+   "person/carloskowalski",
+   "org/nimbustraders"
+  ],
+  "crm|works_at|crm:CON-10019|crm:ACC-3006": [
+   "person/zoemurphy",
+   "org/nimbustraders"
+  ],
+  "crm|works_at|crm:CON-10020|crm:ACC-3006": [
+   "person/hugolarsen",
+   "org/nimbustraders"
+  ],
+  "crm|works_at|crm:CON-10021|crm:ACC-3006": [
+   "person/sofianovak",
+   "org/nimbustraders"
+  ],
+  "crm|works_at|crm:CON-10022|crm:ACC-3006": [
+   "person/jonasdubois",
+   "org/nimbustraders"
+  ],
+  "crm|works_at|crm:CON-10023|crm:ACC-3007": [
+   "person/yukifischer",
+   "org/ironwoodlogistics"
+  ],
+  "crm|works_at|crm:CON-10024|crm:ACC-3007": [
+   "person/carlossato",
+   "org/ironwoodlogistics"
+  ],
+  "crm|works_at|crm:CON-10025|crm:ACC-3007": [
+   "person/thomaslarsen",
+   "org/ironwoodlogistics"
+  ],
+  "crm|works_at|crm:CON-10026|crm:ACC-3007": [
+   "person/elenamoreau",
+   "org/ironwoodlogistics"
+  ],
+  "crm|works_at|crm:CON-10027|crm:ACC-3008": [
+   "person/yukichen",
+   "org/litwarefoods"
+  ],
+  "crm|works_at|crm:CON-10028|crm:ACC-3008": [
+   "person/yukikowalski",
+   "org/litwarefoods"
+  ],
+  "crm|works_at|crm:CON-10029|crm:ACC-3008": [
+   "person/aishawhitfield",
+   "org/litwarefoods"
+  ],
+  "crm|works_at|crm:CON-10030|crm:ACC-3008": [
+   "person/leilapatel",
+   "org/litwarefoods"
+  ],
+  "crm|works_at|crm:CON-10031|crm:ACC-3008": [
+   "person/ineskowalski",
+   "org/litwarefoods"
+  ],
+  "crm|works_at|crm:CON-10032|crm:ACC-3009": [
+   "person/felixmoreau",
+   "org/alpinelogistics"
+  ],
+  "crm|works_at|crm:CON-10033|crm:ACC-3009": [
+   "person/carlosberg",
+   "org/alpinelogistics"
+  ],
+  "crm|works_at|crm:CON-10034|crm:ACC-3009": [
+   "person/thomasmendes",
+   "org/alpinelogistics"
+  ],
+  "crm|works_at|crm:CON-10035|crm:ACC-3009": [
+   "person/rajsilva",
+   "org/alpinelogistics"
+  ],
+  "crm|works_at|crm:CON-10036|crm:ACC-3010": [
+   "person/aishasilva",
+   "org/keystonelogistics"
+  ],
+  "crm|works_at|crm:CON-10037|crm:ACC-3010": [
+   "person/rajsmith",
+   "org/keystonelogistics"
+  ],
+  "crm|works_at|crm:CON-10038|crm:ACC-3010": [
+   "person/samgarcia",
+   "org/keystonelogistics"
+  ],
+  "crm|works_at|crm:CON-10039|crm:ACC-3010": [
+   "person/ruthhardy",
+   "org/keystonelogistics"
+  ],
+  "crm|works_at|crm:CON-10040|crm:ACC-3010": [
+   "person/miatrujillo",
+   "org/keystonelogistics"
+  ],
+  "crm|works_at|crm:CON-10041|crm:ACC-3011": [
+   "person/rajlarsen",
+   "org/nimbusoutfitters"
+  ],
+  "crm|works_at|crm:CON-10042|crm:ACC-3011": [
+   "person/ninawalsh",
+   "org/nimbusoutfitters"
+  ],
+  "crm|works_at|crm:CON-10043|crm:ACC-3011": [
+   "person/mariapatel",
+   "org/nimbusoutfitters"
+  ],
+  "crm|works_at|crm:CON-10044|crm:ACC-3012": [
+   "person/emmacosta",
+   "org/wingtipfoods"
+  ],
+  "crm|works_at|crm:CON-10045|crm:ACC-3012": [
+   "person/saragarcia",
+   "org/wingtipfoods"
+  ],
+  "crm|works_at|crm:CON-10046|crm:ACC-3012": [
+   "person/priyamoreau",
+   "org/wingtipfoods"
+  ],
+  "crm|works_at|crm:CON-10047|crm:ACC-3013": [
+   "person/chloewhitfield",
+   "org/pinnaclelogistics"
+  ],
+  "crm|works_at|crm:CON-10048|crm:ACC-3013": [
+   "person/ninafischer",
+   "org/pinnaclelogistics"
+  ],
+  "crm|works_at|crm:CON-10049|crm:ACC-3013": [
+   "person/inesfischer",
+   "org/pinnaclelogistics"
+  ],
+  "crm|works_at|crm:CON-10050|crm:ACC-3013": [
+   "person/oluwhitfield",
+   "org/pinnaclelogistics"
+  ],
+  "crm|works_at|crm:CON-10051|crm:ACC-3014": [
+   "person/avamurphy",
+   "org/northwindholdings"
+  ],
+  "crm|works_at|crm:CON-10052|crm:ACC-3014": [
+   "person/kofinovak",
+   "org/northwindholdings"
+  ],
+  "crm|works_at|crm:CON-10053|crm:ACC-3014": [
+   "person/avacosta",
+   "org/northwindholdings"
+  ],
+  "crm|works_at|crm:CON-10054|crm:ACC-3014": [
+   "person/kofimurphy",
+   "org/northwindholdings"
+  ],
+  "crm|works_at|crm:CON-10055|crm:ACC-3014": [
+   "person/kofifischer",
+   "org/northwindholdings"
+  ],
+  "crm|works_at|crm:CON-10056|crm:ACC-3015": [
+   "person/benwalsh",
+   "org/graphiclabs"
+  ],
+  "crm|works_at|crm:CON-10057|crm:ACC-3015": [
+   "person/emmakowalski",
+   "org/graphiclabs"
+  ],
+  "crm|works_at|crm:CON-10058|crm:ACC-3015": [
+   "person/yukipatel",
+   "org/graphiclabs"
+  ],
+  "crm|works_at|crm:CON-10059|crm:ACC-3015": [
+   "person/liamkowalski",
+   "org/graphiclabs"
+  ],
+  "crm|works_at|crm:CON-10060|crm:ACC-3016": [
+   "person/elenaschmidt",
+   "org/contosoenergy"
+  ],
+  "crm|works_at|crm:CON-10061|crm:ACC-3016": [
+   "person/gretalarsen",
+   "org/contosoenergy"
+  ],
+  "crm|works_at|crm:CON-10062|crm:ACC-3016": [
+   "person/noahsmith",
+   "org/contosoenergy"
+  ],
+  "crm|works_at|crm:CON-10063|crm:ACC-3016": [
+   "person/gretaschmidt",
+   "org/contosoenergy"
+  ],
+  "crm|works_at|crm:CON-10064|crm:ACC-3017": [
+   "person/sofiatanaka",
+   "org/graniteoutfitters"
+  ],
+  "crm|works_at|crm:CON-10065|crm:ACC-3017": [
+   "person/benivanova",
+   "org/graniteoutfitters"
+  ],
+  "crm|works_at|crm:CON-10066|crm:ACC-3017": [
+   "person/noahpatel",
+   "org/graniteoutfitters"
+  ],
+  "crm|works_at|crm:CON-10067|crm:ACC-3018": [
+   "person/jonasmendes",
+   "org/contosologistics"
+  ],
+  "crm|works_at|crm:CON-10068|crm:ACC-3018": [
+   "person/gretacosta",
+   "org/contosologistics"
+  ],
+  "crm|works_at|crm:CON-10069|crm:ACC-3018": [
+   "person/aishagarcia",
+   "org/contosologistics"
+  ],
+  "crm|works_at|crm:CON-10070|crm:ACC-3019": [
+   "person/samokafor",
+   "org/summitrobotics"
+  ],
+  "crm|works_at|crm:CON-10071|crm:ACC-3019": [
+   "person/mariahardy",
+   "org/summitrobotics"
+  ],
+  "crm|works_at|crm:CON-10072|crm:ACC-3019": [
+   "person/sofiasilva",
+   "org/summitrobotics"
+  ],
+  "crm|works_at|crm:CON-10073|crm:ACC-3019": [
+   "person/priyamendes",
+   "org/summitrobotics"
+  ],
+  "crm|works_at|crm:CON-10074|crm:ACC-3019": [
+   "person/noahhaddad",
+   "org/summitrobotics"
+  ],
+  "crm|works_at|crm:CON-10075|crm:ACC-3020": [
+   "person/omarberg",
+   "org/lakeshoreholdings"
+  ],
+  "crm|works_at|crm:CON-10076|crm:ACC-3020": [
+   "person/danaberg",
+   "org/lakeshoreholdings"
+  ],
+  "crm|works_at|crm:CON-10077|crm:ACC-3021": [
+   "person/saratrujillo",
+   "org/northwindenergy"
+  ],
+  "crm|works_at|crm:CON-10078|crm:ACC-3021": [
+   "person/kofisato",
+   "org/northwindenergy"
+  ],
+  "crm|works_at|crm:CON-10079|crm:ACC-3021": [
+   "person/liamhardy",
+   "org/northwindenergy"
+  ],
+  "crm|works_at|crm:CON-10080|crm:ACC-3021": [
+   "person/sarapatel",
+   "org/northwindenergy"
+  ],
+  "crm|works_at|crm:CON-10081|crm:ACC-3022": [
+   "person/rajivanova",
+   "org/meridianlogistics"
+  ],
+  "crm|works_at|crm:CON-10082|crm:ACC-3022": [
+   "person/chloemurphy",
+   "org/meridianlogistics"
+  ],
+  "crm|works_at|crm:CON-10083|crm:ACC-3022": [
+   "person/sarahardy",
+   "org/meridianlogistics"
+  ],
+  "crm|works_at|crm:CON-10084|crm:ACC-3023": [
+   "person/bensato",
+   "org/litwarehealth"
+  ],
+  "crm|works_at|crm:CON-10085|crm:ACC-3023": [
+   "person/saramoreau",
+   "org/litwarehealth"
+  ],
+  "crm|works_at|crm:CON-10086|crm:ACC-3023": [
+   "person/samdubois",
+   "org/litwarehealth"
+  ],
+  "crm|works_at|crm:CON-10087|crm:ACC-3023": [
+   "person/ruthdubois",
+   "org/litwarehealth"
+  ],
+  "crm|works_at|crm:CON-10088|crm:ACC-3023": [
+   "person/lucasschmidt",
+   "org/litwarehealth"
+  ],
+  "crm|works_at|crm:CON-10089|crm:ACC-3024": [
+   "person/ivanlopez",
+   "org/contosoholdings"
+  ],
+  "crm|works_at|crm:CON-10090|crm:ACC-3024": [
+   "person/mateowhitfield",
+   "org/contosoholdings"
+  ],
+  "crm|works_at|crm:CON-10091|crm:ACC-3024": [
+   "person/chloewalsh",
+   "org/contosoholdings"
+  ],
+  "crm|works_at|crm:CON-10092|crm:ACC-3024": [
+   "person/kofihardy",
+   "org/contosoholdings"
+  ],
+  "crm|works_at|crm:CON-10093|crm:ACC-3025": [
+   "person/gretagarcia",
+   "org/fabrikamanalytics"
+  ],
+  "crm|works_at|crm:CON-10094|crm:ACC-3025": [
+   "person/ninatrujillo",
+   "org/fabrikamanalytics"
+  ],
+  "crm|works_at|crm:CON-10095|crm:ACC-3025": [
+   "person/mateorossi",
+   "org/fabrikamanalytics"
+  ],
+  "crm|works_at|crm:CON-10096|crm:ACC-3026": [
+   "person/avaokafor",
+   "org/litwareanalytics"
+  ],
+  "crm|works_at|crm:CON-10097|crm:ACC-3026": [
+   "person/elenalopez",
+   "org/litwareanalytics"
+  ],
+  "crm|works_at|crm:CON-10098|crm:ACC-3026": [
+   "person/emmafischer",
+   "org/litwareanalytics"
+  ],
+  "crm|works_at|crm:CON-10099|crm:ACC-3026": [
+   "person/anaberg",
+   "org/litwareanalytics"
+  ],
+  "crm|works_at|crm:CON-10100|crm:ACC-3027": [
+   "person/omarkowalski",
+   "org/humongoustraders"
+  ],
+  "crm|works_at|crm:CON-10101|crm:ACC-3027": [
+   "person/sofiarossi",
+   "org/humongoustraders"
+  ],
+  "crm|works_at|crm:CON-10102|crm:ACC-3027": [
+   "person/johngarcia",
+   "org/humongoustraders"
+  ],
+  "crm|works_at|crm:CON-10103|crm:ACC-3027": [
+   "person/ivantanaka",
+   "org/humongoustraders"
+  ],
+  "crm|works_at|crm:CON-10104|crm:ACC-3028": [
+   "person/saracosta",
+   "org/cascadefoods"
+  ],
+  "crm|works_at|crm:CON-10105|crm:ACC-3028": [
+   "person/thomasberg",
+   "org/cascadefoods"
+  ],
+  "crm|works_at|crm:CON-10106|crm:ACC-3028": [
+   "person/avapatel",
+   "org/cascadefoods"
+  ],
+  "crm|works_at|crm:CON-10107|crm:ACC-3028": [
+   "person/mateosilva",
+   "org/cascadefoods"
+  ],
+  "crm|works_at|crm:CON-10108|crm:ACC-3029": [
+   "person/ineslopez",
+   "org/pinnaclehealth"
+  ],
+  "crm|works_at|crm:CON-10109|crm:ACC-3029": [
+   "person/olunovak",
+   "org/pinnaclehealth"
+  ],
+  "crm|works_at|crm:CON-10110|crm:ACC-3030": [
+   "person/sofianair",
+   "org/fourthcoffeelabs"
+  ],
+  "crm|works_at|crm:CON-10111|crm:ACC-3030": [
+   "person/zoerossi",
+   "org/fourthcoffeelabs"
+  ],
+  "crm|works_at|crm:CON-10112|crm:ACC-3031": [
+   "person/mateocosta",
+   "org/juniperfoods"
+  ],
+  "crm|works_at|crm:CON-10113|crm:ACC-3031": [
+   "person/sofiahaddad",
+   "org/juniperfoods"
+  ],
+  "crm|works_at|crm:CON-10114|crm:ACC-3031": [
+   "person/samnovak",
+   "org/juniperfoods"
+  ],
+  "crm|works_at|crm:CON-10115|crm:ACC-3031": [
+   "person/johnmurphy",
+   "org/juniperfoods"
+  ],
+  "crm|works_at|crm:CON-10116|crm:ACC-3031": [
+   "person/diegokowalski",
+   "org/juniperfoods"
+  ],
+  "crm|works_at|crm:CON-10117|crm:ACC-3032": [
+   "person/hanakowalski",
+   "org/humongousholdings"
+  ],
+  "crm|works_at|crm:CON-10118|crm:ACC-3032": [
+   "person/samtanaka",
+   "org/humongousholdings"
+  ],
+  "crm|works_at|crm:CON-10119|crm:ACC-3033": [
+   "person/noahwhitfield",
+   "org/quarrylabs"
+  ],
+  "crm|works_at|crm:CON-10120|crm:ACC-3033": [
+   "person/lucashardy",
+   "org/quarrylabs"
+  ],
+  "crm|works_at|crm:CON-10121|crm:ACC-3034": [
+   "person/ninaivanova",
+   "org/woodgroveanalytics"
+  ],
+  "crm|works_at|crm:CON-10122|crm:ACC-3034": [
+   "person/johnlarsen",
+   "org/woodgroveanalytics"
+  ],
+  "crm|works_at|crm:CON-10123|crm:ACC-3034": [
+   "person/sofiamurphy",
+   "org/woodgroveanalytics"
+  ],
+  "crm|works_at|crm:CON-10124|crm:ACC-3034": [
+   "person/diegookafor",
+   "org/woodgroveanalytics"
+  ],
+  "crm|works_at|crm:CON-10125|crm:ACC-3034": [
+   "person/anasmith",
+   "org/woodgroveanalytics"
+  ],
+  "crm|works_at|crm:CON-10126|crm:ACC-3035": [
+   "person/ivankim",
+   "org/lucernelabs"
+  ],
+  "crm|works_at|crm:CON-10127|crm:ACC-3035": [
+   "person/leilalopez",
+   "org/lucernelabs"
+  ],
+  "crm|works_at|crm:CON-10128|crm:ACC-3035": [
+   "person/noahlopez",
+   "org/lucernelabs"
+  ],
+  "crm|works_at|crm:CON-10129|crm:ACC-3035": [
+   "person/priyanovak",
+   "org/lucernelabs"
+  ],
+  "crm|works_at|crm:CON-10130|crm:ACC-3036": [
+   "person/mariasmith",
+   "org/margierobotics"
+  ],
+  "crm|works_at|crm:CON-10131|crm:ACC-3036": [
+   "person/samrossi",
+   "org/margierobotics"
+  ],
+  "crm|works_at|crm:CON-10132|crm:ACC-3037": [
+   "person/hanawalsh",
+   "org/granitehealth"
+  ],
+  "crm|works_at|crm:CON-10133|crm:ACC-3037": [
+   "person/diegomendes",
+   "org/granitehealth"
+  ],
+  "crm|works_at|crm:CON-10134|crm:ACC-3037": [
+   "person/johnnair",
+   "org/granitehealth"
+  ],
+  "crm|works_at|crm:CON-10135|crm:ACC-3037": [
+   "person/elenanair",
+   "org/granitehealth"
+  ],
+  "crm|works_at|crm:CON-10136|crm:ACC-3038": [
+   "person/gretaadeyemi",
+   "org/keystoneanalytics"
+  ],
+  "crm|works_at|crm:CON-10137|crm:ACC-3038": [
+   "person/hugookafor",
+   "org/keystoneanalytics"
+  ],
+  "crm|works_at|crm:CON-10138|crm:ACC-3038": [
+   "person/aisharossi",
+   "org/keystoneanalytics"
+  ],
+  "crm|works_at|crm:CON-10139|crm:ACC-3039": [
+   "person/ruthwhitfield",
+   "org/meridianenergy"
+  ],
+  "crm|works_at|crm:CON-10140|crm:ACC-3039": [
+   "person/saramurphy",
+   "org/meridianenergy"
+  ],
+  "crm|works_at|crm:CON-10141|crm:ACC-3039": [
+   "person/chloegarcia",
+   "org/meridianenergy"
+  ],
+  "crm|works_at|crm:CON-10142|crm:ACC-3039": [
+   "person/omarwhitfield",
+   "org/meridianenergy"
+  ],
+  "crm|works_at|crm:CON-10143|crm:ACC-3039": [
+   "person/taradubois",
+   "org/meridianenergy"
+  ],
+  "crm|works_at|crm:CON-10144|crm:ACC-3040": [
+   "person/olunair",
+   "org/oakridgeanalytics"
+  ],
+  "crm|works_at|crm:CON-10145|crm:ACC-3040": [
+   "person/aishapatel",
+   "org/oakridgeanalytics"
+  ],
+  "crm|works_at|crm:CON-10146|crm:ACC-3040": [
+   "person/emmatrujillo",
+   "org/oakridgeanalytics"
+  ],
+  "crm|works_at|crm:CON-10147|crm:ACC-3041": [
+   "person/gretaberg",
+   "org/bellowsanalytics"
+  ],
+  "crm|works_at|crm:CON-10148|crm:ACC-3041": [
+   "person/chloechen",
+   "org/bellowsanalytics"
+  ],
+  "crm|works_at|crm:CON-10149|crm:ACC-3041": [
+   "person/lucascosta",
+   "org/bellowsanalytics"
+  ],
+  "crm|works_at|crm:CON-10150|crm:ACC-3041": [
+   "person/sofiahardy",
+   "org/bellowsanalytics"
+  ],
+  "crm|works_at|crm:CON-10151|crm:ACC-3041": [
+   "person/rajkowalski",
+   "org/bellowsanalytics"
+  ],
+  "crm|works_at|crm:CON-10152|crm:ACC-3042": [
+   "person/leilarossi",
+   "org/wideworldrobotics"
+  ],
+  "crm|works_at|crm:CON-10153|crm:ACC-3042": [
+   "person/diegowalsh",
+   "org/wideworldrobotics"
+  ],
+  "crm|works_at|crm:CON-10154|crm:ACC-3043": [
+   "person/yukiivanova",
+   "org/summitholdings"
+  ],
+  "crm|works_at|crm:CON-10155|crm:ACC-3043": [
+   "person/omarlopez",
+   "org/summitholdings"
+  ],
+  "crm|works_at|crm:CON-10156|crm:ACC-3044": [
+   "person/leilakim",
+   "org/meridianhealth"
+  ],
+  "crm|works_at|crm:CON-10157|crm:ACC-3044": [
+   "person/mateookafor",
+   "org/meridianhealth"
+  ],
+  "crm|works_at|crm:CON-10158|crm:ACC-3044": [
+   "person/tarachen",
+   "org/meridianhealth"
+  ],
+  "crm|works_at|crm:CON-10159|crm:ACC-3044": [
+   "person/liamdubois",
+   "org/meridianhealth"
+  ],
+  "crm|works_at|crm:CON-10160|crm:ACC-3045": [
+   "person/samadeyemi",
+   "org/juniperhealth"
+  ],
+  "crm|works_at|crm:CON-10161|crm:ACC-3045": [
+   "person/sarawhitfield",
+   "org/juniperhealth"
+  ],
+  "crm|works_at|crm:CON-10162|crm:ACC-3045": [
+   "person/hananair",
+   "org/juniperhealth"
+  ],
+  "crm|works_at|crm:CON-10163|crm:ACC-3045": [
+   "person/thomashaddad",
+   "org/juniperhealth"
+  ],
+  "crm|works_at|crm:CON-10164|crm:ACC-3046": [
+   "person/danapatel",
+   "org/fourthcoffeelogistics"
+  ],
+  "crm|works_at|crm:CON-10165|crm:ACC-3046": [
+   "person/weirossi",
+   "org/fourthcoffeelogistics"
+  ],
+  "crm|works_at|crm:CON-10166|crm:ACC-3046": [
+   "person/noahtrujillo",
+   "org/fourthcoffeelogistics"
+  ],
+  "crm|works_at|crm:CON-10167|crm:ACC-3047": [
+   "person/ivanwalsh",
+   "org/treyanalytics"
+  ],
+  "crm|works_at|crm:CON-10168|crm:ACC-3047": [
+   "person/liamberg",
+   "org/treyanalytics"
+  ],
+  "crm|works_at|crm:CON-10169|crm:ACC-3047": [
+   "person/leilamendes",
+   "org/treyanalytics"
+  ],
+  "crm|works_at|crm:CON-10170|crm:ACC-3048": [
+   "person/ninanovak",
+   "org/harborrobotics"
+  ],
+  "crm|works_at|crm:CON-10171|crm:ACC-3048": [
+   "person/sarafischer",
+   "org/harborrobotics"
+  ],
+  "crm|works_at|crm:CON-10172|crm:ACC-3048": [
+   "person/saradubois",
+   "org/harborrobotics"
+  ],
+  "crm|works_at|crm:CON-10173|crm:ACC-3049": [
+   "person/hanahaddad",
+   "org/margiefoods"
+  ],
+  "crm|works_at|crm:CON-10174|crm:ACC-3049": [
+   "person/olurossi",
+   "org/margiefoods"
+  ],
+  "crm|works_at|crm:CON-10175|crm:ACC-3049": [
+   "person/bensilva",
+   "org/margiefoods"
+  ],
+  "crm|works_at|crm:CON-10176|crm:ACC-3049": [
+   "person/liamfischer",
+   "org/margiefoods"
+  ],
+  "crm|works_at|crm:CON-10177|crm:ACC-3050": [
+   "person/tararossi",
+   "org/redwoodanalytics"
+  ],
+  "crm|works_at|crm:CON-10178|crm:ACC-3050": [
+   "person/mateohaddad",
+   "org/redwoodanalytics"
+  ],
+  "crm|works_at|crm:CON-10179|crm:ACC-3050": [
+   "person/samwalsh",
+   "org/redwoodanalytics"
+  ],
+  "crm|works_at|crm:CON-10180|crm:ACC-3051": [
+   "person/liammurphy",
+   "org/wingtiplogistics"
+  ],
+  "crm|works_at|crm:CON-10181|crm:ACC-3051": [
+   "person/johnhardy",
+   "org/wingtiplogistics"
+  ],
+  "crm|works_at|crm:CON-10182|crm:ACC-3051": [
+   "person/ivanadeyemi",
+   "org/wingtiplogistics"
+  ],
+  "crm|works_at|crm:CON-10183|crm:ACC-3052": [
+   "person/jonassilva",
+   "org/fourthcoffeetraders"
+  ],
+  "crm|works_at|crm:CON-10184|crm:ACC-3052": [
+   "person/ruthchen",
+   "org/fourthcoffeetraders"
+  ],
+  "crm|works_at|crm:CON-10185|crm:ACC-3052": [
+   "person/hanacosta",
+   "org/fourthcoffeetraders"
+  ],
+  "crm|works_at|crm:CON-10186|crm:ACC-3053": [
+   "person/felixmurphy",
+   "org/lamnatraders"
+  ],
+  "crm|works_at|crm:CON-10187|crm:ACC-3053": [
+   "person/ninachen",
+   "org/lamnatraders"
+  ],
+  "crm|works_at|crm:CON-10188|crm:ACC-3054": [
+   "person/anaokafor",
+   "org/cascadetraders"
+  ],
+  "crm|works_at|crm:CON-10189|crm:ACC-3054": [
+   "person/tarasmith",
+   "org/cascadetraders"
+  ],
+  "crm|works_at|crm:CON-10190|crm:ACC-3054": [
+   "person/noahfischer",
+   "org/cascadetraders"
+  ],
+  "crm|works_at|crm:CON-10191|crm:ACC-3054": [
+   "person/inesmendes",
+   "org/cascadetraders"
+  ],
+  "crm|works_at|crm:CON-10192|crm:ACC-3055": [
+   "person/hugokim",
+   "org/graniteholdings"
+  ],
+  "crm|works_at|crm:CON-10193|crm:ACC-3055": [
+   "person/benmendes",
+   "org/graniteholdings"
+  ],
+  "crm|works_at|crm:CON-10194|crm:ACC-3055": [
+   "person/hanatrujillo",
+   "org/graniteholdings"
+  ],
+  "crm|works_at|crm:CON-10195|crm:ACC-3055": [
+   "person/inessmith",
+   "org/graniteholdings"
+  ],
+  "crm|works_at|crm:CON-10196|crm:ACC-3056": [
+   "person/olupatel",
+   "org/northwindoutfitters"
+  ],
+  "crm|works_at|crm:CON-10197|crm:ACC-3056": [
+   "person/mianovak",
+   "org/northwindoutfitters"
+  ],
+  "crm|works_at|crm:CON-10198|crm:ACC-3056": [
+   "person/mariawhitfield",
+   "org/northwindoutfitters"
+  ],
+  "crm|works_at|crm:CON-10199|crm:ACC-3056": [
+   "person/lucasokafor",
+   "org/northwindoutfitters"
+  ],
+  "crm|works_at|crm:CON-10200|crm:ACC-3057": [
+   "person/inescosta",
+   "org/treyoutfitters"
+  ],
+  "crm|works_at|crm:CON-10201|crm:ACC-3057": [
+   "person/priyacosta",
+   "org/treyoutfitters"
+  ],
+  "crm|works_at|crm:CON-10202|crm:ACC-3057": [
+   "person/lucaskowalski",
+   "org/treyoutfitters"
+  ],
+  "crm|works_at|crm:CON-10203|crm:ACC-3058": [
+   "person/lucassmith",
+   "org/lucernefoods"
+  ],
+  "crm|works_at|crm:CON-10204|crm:ACC-3058": [
+   "person/ivanchen",
+   "org/lucernefoods"
+  ],
+  "crm|works_at|crm:CON-10205|crm:ACC-3058": [
+   "person/jonasfischer",
+   "org/lucernefoods"
+  ],
+  "crm|works_at|crm:CON-10206|crm:ACC-3058": [
+   "person/mateokowalski",
+   "org/lucernefoods"
+  ],
+  "crm|works_at|crm:CON-10207|crm:ACC-3058": [
+   "person/elenaivanova",
+   "org/lucernefoods"
+  ],
+  "crm|works_at|crm:CON-10208|crm:ACC-3059": [
+   "person/rajsato",
+   "org/woodgroveholdings"
+  ],
+  "crm|works_at|crm:CON-10209|crm:ACC-3059": [
+   "person/liampatel",
+   "org/woodgroveholdings"
+  ],
+  "crm|works_at|crm:CON-10210|crm:ACC-3059": [
+   "person/priyapatel",
+   "org/woodgroveholdings"
+  ],
+  "crm|works_at|crm:CON-10211|crm:ACC-3060": [
+   "person/anamurphy",
+   "org/pinnacletraders"
+  ],
+  "crm|works_at|crm:CON-10212|crm:ACC-3060": [
+   "person/noahmendes",
+   "org/pinnacletraders"
+  ],
+  "crm|works_at|crm:CON-10213|crm:ACC-3061": [
+   "person/carloshardy",
+   "org/nimbushealth"
+  ],
+  "crm|works_at|crm:CON-10214|crm:ACC-3061": [
+   "person/lucashaddad",
+   "org/nimbushealth"
+  ],
+  "crm|works_at|crm:CON-10215|crm:ACC-3061": [
+   "person/danahardy",
+   "org/nimbushealth"
+  ],
+  "crm|works_at|crm:CON-10216|crm:ACC-3061": [
+   "person/anadubois",
+   "org/nimbushealth"
+  ],
+  "crm|works_at|crm:CON-10217|crm:ACC-3061": [
+   "person/weigarcia",
+   "org/nimbushealth"
+  ],
+  "crm|works_at|crm:CON-10218|crm:ACC-3062": [
+   "person/taratrujillo",
+   "org/ironwoodanalytics"
+  ],
+  "crm|works_at|crm:CON-10219|crm:ACC-3062": [
+   "person/yukirossi",
+   "org/ironwoodanalytics"
+  ],
+  "crm|works_at|crm:CON-10220|crm:ACC-3063": [
+   "person/anaivanova",
+   "org/blueyonderrobotics"
+  ],
+  "crm|works_at|crm:CON-10221|crm:ACC-3063": [
+   "person/aishaschmidt",
+   "org/blueyonderrobotics"
+  ],
+  "crm|works_at|crm:CON-10222|crm:ACC-3063": [
+   "person/mariahaddad",
+   "org/blueyonderrobotics"
+  ],
+  "crm|works_at|crm:CON-10223|crm:ACC-3063": [
+   "person/lucaswalsh",
+   "org/blueyonderrobotics"
+  ],
+  "crm|works_at|crm:CON-10224|crm:ACC-3064": [
+   "person/sammendes",
+   "org/lakeshorerobotics"
+  ],
+  "crm|works_at|crm:CON-10225|crm:ACC-3064": [
+   "person/jonaskowalski",
+   "org/lakeshorerobotics"
+  ],
+  "crm|works_at|crm:CON-10226|crm:ACC-3064": [
+   "person/liamokafor",
+   "org/lakeshorerobotics"
+  ],
+  "crm|works_at|crm:CON-10227|crm:ACC-3064": [
+   "person/ninaberg",
+   "org/lakeshorerobotics"
+  ],
+  "crm|works_at|crm:CON-10228|crm:ACC-3064": [
+   "person/felixfischer",
+   "org/lakeshorerobotics"
+  ],
+  "crm|works_at|crm:CON-10229|crm:ACC-3065": [
+   "person/danafischer",
+   "org/quarryenergy"
+  ],
+  "crm|works_at|crm:CON-10230|crm:ACC-3065": [
+   "person/aishaberg",
+   "org/quarryenergy"
+  ],
+  "crm|works_at|crm:CON-10231|crm:ACC-3066": [
+   "person/zoenair",
+   "org/tailspinenergy"
+  ],
+  "crm|works_at|crm:CON-10232|crm:ACC-3066": [
+   "person/priyahaddad",
+   "org/tailspinenergy"
+  ],
+  "crm|works_at|crm:CON-10233|crm:ACC-3067": [
+   "person/miahardy",
+   "org/fabrikamlabs"
+  ],
+  "crm|works_at|crm:CON-10234|crm:ACC-3067": [
+   "person/hanadubois",
+   "org/fabrikamlabs"
+  ],
+  "crm|works_at|crm:CON-10235|crm:ACC-3067": [
+   "person/aishanovak",
+   "org/fabrikamlabs"
+  ],
+  "crm|works_at|crm:CON-10236|crm:ACC-3068": [
+   "person/carlosokafor",
+   "org/harborenergy"
+  ],
+  "crm|works_at|crm:CON-10237|crm:ACC-3068": [
+   "person/diegoschmidt",
+   "org/harborenergy"
+  ],
+  "crm|works_at|crm:CON-10238|crm:ACC-3068": [
+   "person/zoeivanova",
+   "org/harborenergy"
+  ],
+  "crm|works_at|crm:CON-10239|crm:ACC-3068": [
+   "person/diegofischer",
+   "org/harborenergy"
+  ],
+  "crm|works_at|crm:CON-10240|crm:ACC-3068": [
+   "person/noahnovak",
+   "org/harborenergy"
+  ],
+  "crm|works_at|crm:CON-10241|crm:ACC-3069": [
+   "person/kofischmidt",
+   "org/northwindlogistics"
+  ],
+  "crm|works_at|crm:CON-10242|crm:ACC-3069": [
+   "person/avasmith",
+   "org/northwindlogistics"
+  ],
+  "crm|works_at|crm:CON-10243|crm:ACC-3069": [
+   "person/miamoreau",
+   "org/northwindlogistics"
+  ],
+  "crm|works_at|crm:CON-10244|crm:ACC-3570": [
+   "person/miaokafor",
+   "org/cohohealth-uk"
+  ],
+  "crm|works_at|crm:CON-10245|crm:ACC-3570": [
+   "person/emmachen",
+   "org/cohohealth-uk"
+  ],
+  "crm|works_at|crm:CON-10246|crm:ACC-3571": [
+   "person/hanakim",
+   "org/oakridgefoods-uk"
+  ],
+  "crm|works_at|crm:CON-10247|crm:ACC-3571": [
+   "person/yukimoreau",
+   "org/oakridgefoods-uk"
+  ],
+  "crm|works_at|crm:CON-10248|crm:ACC-3571": [
+   "person/kofirossi",
+   "org/oakridgefoods-uk"
+  ],
+  "crm|works_at|crm:CON-10249|crm:ACC-3571": [
+   "person/danamendes",
+   "org/oakridgefoods-uk"
+  ],
+  "crm|works_at|crm:CON-10250|crm:ACC-3572": [
+   "person/chloeadeyemi",
+   "org/relecloudoutfitters-uk"
+  ],
+  "crm|works_at|crm:CON-10251|crm:ACC-3572": [
+   "person/gretapatel",
+   "org/relecloudoutfitters-uk"
+  ],
+  "crm|works_at|crm:CON-10252|crm:ACC-3573": [
+   "person/gretamoreau",
+   "org/lucernehealth-uk"
+  ],
+  "crm|works_at|crm:CON-10253|crm:ACC-3573": [
+   "person/emmaadeyemi",
+   "org/lucernehealth-uk"
+  ],
+  "crm|works_at|crm:CON-10254|crm:ACC-3573": [
+   "person/yukiokafor",
+   "org/lucernehealth-uk"
+  ],
+  "crm|works_at|crm:CON-10255|crm:ACC-3573": [
+   "person/ninaokafor",
+   "org/lucernehealth-uk"
+  ],
+  "crm|works_at|crm:CON-10256|crm:ACC-3574": [
+   "person/noahkowalski",
+   "org/harborlogistics-uk"
+  ],
+  "crm|works_at|crm:CON-10257|crm:ACC-3574": [
+   "person/carloskim",
+   "org/harborlogistics-uk"
+  ],
+  "crm|works_at|crm:CON-10258|crm:ACC-3574": [
+   "person/kofisilva",
+   "org/harborlogistics-uk"
+  ],
+  "crm|works_at|crm:CON-10259|crm:ACC-3574": [
+   "person/taraokafor",
+   "org/harborlogistics-uk"
+  ],
+  "crm|works_at|crm:CON-10260|crm:ACC-3574": [
+   "person/ninatanaka",
+   "org/harborlogistics-uk"
+  ],
+  "crm|works_at|crm:CON-10261|crm:ACC-3575": [
+   "person/felixivanova",
+   "org/lamnalogistics-uk"
+  ],
+  "crm|works_at|crm:CON-10262|crm:ACC-3575": [
+   "person/thomassmith",
+   "org/lamnalogistics-uk"
+  ],
+  "crm|works_at|crm:CON-10263|crm:ACC-3575": [
+   "person/leilalarsen",
+   "org/lamnalogistics-uk"
+  ],
+  "crm|works_at|crm:CON-10264|crm:ACC-3575": [
+   "person/mariarossi",
+   "org/lamnalogistics-uk"
+  ],
+  "crm|works_at|crm:CON-10265|crm:ACC-5001": [
+   "person/avafischer",
+   "org/northwindtrading"
+  ],
+  "crm|works_at|crm:CON-10266|crm:ACC-5001": [
+   "person/saratanaka",
+   "org/northwindtrading"
+  ],
+  "crm|works_at|crm:CON-10267|crm:ACC-5001": [
+   "person/avanair",
+   "org/northwindtrading"
+  ],
+  "crm|works_at|crm:CON-10268|crm:ACC-5001": [
+   "person/danaschmidt",
+   "org/northwindtrading"
+  ],
+  "crm|works_at|crm:CON-10269|crm:ACC-5001": [
+   "person/diegomoreau",
+   "org/northwindtrading"
+  ],
+  "crm|works_at|crm:CON-10270|crm:ACC-5002": [
+   "person/lucassilva",
+   "org/northwindtraders"
+  ],
+  "crm|works_at|crm:CON-10271|crm:ACC-5002": [
+   "person/ruthkim",
+   "org/northwindtraders"
+  ],
+  "crm|works_at|crm:CON-10272|crm:ACC-5002": [
+   "person/ananair",
+   "org/northwindtraders"
+  ],
+  "crm|works_at|crm:CON-10363|crm:ACC-3020": [
+   "person/johnsmith-1",
+   "org/lakeshoreholdings"
+  ],
+  "crm|works_at|crm:CON-10364|crm:ACC-3030": [
+   "person/johnsmith-2",
+   "org/fourthcoffeelabs"
+  ],
+  "crm|works_at|crm:CON-19999|crm:ACC-3040": [
+   "person/kofinovak",
+   "org/oakridgeanalytics"
+  ],
+  "dnb|subsidiary_of|dnb:172680195|duns=267067679": [
+   "org/lamnalogistics-uk",
+   "org/lamnalogistics"
+  ],
+  "dnb|subsidiary_of|dnb:490120813|duns=617131797": [
+   "org/relecloudoutfitters-uk",
+   "org/relecloudoutfitters"
+  ],
+  "dnb|subsidiary_of|dnb:538141999|duns=562539927": [
+   "org/harborlogistics-uk",
+   "org/harborlogistics"
+  ],
+  "dnb|subsidiary_of|dnb:653493458|duns=322440814": [
+   "org/cohohealth-uk",
+   "org/cohohealth"
+  ],
+  "dnb|subsidiary_of|dnb:680156661|duns=170460823": [
+   "org/oakridgefoods-uk",
+   "org/oakridgefoods"
+  ],
+  "dnb|subsidiary_of|dnb:685536250|duns=313769257": [
+   "org/lucernehealth-uk",
+   "org/lucernehealth"
+  ],
+  "support|works_at|support:u/personaishanovak|support:org/102479": [
+   "person/aishanovak",
+   "org/fabrikamlabs"
+  ],
+  "support|works_at|support:u/personaishapatel|support:org/101480": [
+   "person/aishapatel",
+   "org/oakridgeanalytics"
+  ],
+  "support|works_at|support:u/personaishaschmidt|support:org/102331": [
+   "person/aishaschmidt",
+   "org/blueyonderrobotics"
+  ],
+  "support|works_at|support:u/personanamurphy|support:org/102220": [
+   "person/anamurphy",
+   "org/pinnacletraders"
+  ],
+  "support|works_at|support:u/personananair|support:org/900002": [
+   "person/ananair",
+   "org/northwindtraders"
+  ],
+  "support|works_at|support:u/personanasmith|support:org/101258": [
+   "person/anasmith",
+   "org/woodgroveanalytics"
+  ],
+  "support|works_at|support:u/personbenmendes|support:org/102035": [
+   "person/benmendes",
+   "org/graniteholdings"
+  ],
+  "support|works_at|support:u/personbensilva|support:org/101813": [
+   "person/bensilva",
+   "org/margiefoods"
+  ],
+  "support|works_at|support:u/personcarlosberg|support:org/100333": [
+   "person/carlosberg",
+   "org/alpinelogistics"
+  ],
+  "support|works_at|support:u/personcarloshardy|support:org/102257": [
+   "person/carloshardy",
+   "org/nimbushealth"
+  ],
+  "support|works_at|support:u/personcarloskowalski|support:org/100222": [
+   "person/carloskowalski",
+   "org/nimbustraders"
+  ],
+  "support|works_at|support:u/personchloewalsh|support:org/100888": [
+   "person/chloewalsh",
+   "org/contosoholdings"
+  ],
+  "support|works_at|support:u/personchloewhitfield|support:org/100481": [
+   "person/chloewhitfield",
+   "org/pinnaclelogistics"
+  ],
+  "support|works_at|support:u/persondanapatel|support:org/101702": [
+   "person/danapatel",
+   "org/fourthcoffeelogistics"
+  ],
+  "support|works_at|support:u/persondiegokowalski|support:org/101147": [
+   "person/diegokowalski",
+   "org/juniperfoods"
+  ],
+  "support|works_at|support:u/personelenaivanova|support:org/102146": [
+   "person/elenaivanova",
+   "org/lucernefoods"
+  ],
+  "support|works_at|support:u/personelenanair|support:org/101369": [
+   "person/elenanair",
+   "org/granitehealth"
+  ],
+  "support|works_at|support:u/personelenaschmidt|support:org/100592": [
+   "person/elenaschmidt",
+   "org/contosoenergy"
+  ],
+  "support|works_at|support:u/personemmakowalski|support:org/100555": [
+   "person/emmakowalski",
+   "org/graphiclabs"
+  ],
+  "support|works_at|support:u/persongretalarsen|support:org/100592": [
+   "person/gretalarsen",
+   "org/contosoenergy"
+  ],
+  "support|works_at|support:u/persongretaschmidt|support:org/100592": [
+   "person/gretaschmidt",
+   "org/contosoenergy"
+  ],
+  "support|works_at|support:u/personhanacosta|support:org/101924": [
+   "person/hanacosta",
+   "org/fourthcoffeetraders"
+  ],
+  "support|works_at|support:u/personhananair|support:org/101665": [
+   "person/hananair",
+   "org/juniperhealth"
+  ],
+  "support|works_at|support:u/personhugochen|support:org/100111": [
+   "person/hugochen",
+   "org/lucernehealth"
+  ],
+  "support|works_at|support:u/personhugokim|support:org/102035": [
+   "person/hugokim",
+   "org/graniteholdings"
+  ],
+  "support|works_at|support:u/personhugolarsen|support:org/100222": [
+   "person/hugolarsen",
+   "org/nimbustraders"
+  ],
+  "support|works_at|support:u/personinesmendes|support:org/101998": [
+   "person/inesmendes",
+   "org/cascadetraders"
+  ],
+  "support|works_at|support:u/personinessmith|support:org/102035": [
+   "person/inessmith",
+   "org/graniteholdings"
+  ],
+  "support|works_at|support:u/personivanadeyemi|support:org/101887": [
+   "person/ivanadeyemi",
+   "org/wingtiplogistics"
+  ],
+  "support|works_at|support:u/personivanchen|support:org/102146": [
+   "person/ivanchen",
+   "org/lucernefoods"
+  ],
+  "support|works_at|support:u/personivanlopez|support:org/100888": [
+   "person/ivanlopez",
+   "org/contosoholdings"
+  ],
+  "support|works_at|support:u/personivantanaka|support:org/100999": [
+   "person/ivantanaka",
+   "org/humongoustraders"
+  ],
+  "support|works_at|support:u/personjohnhardy|support:org/101887": [
+   "person/johnhardy",
+   "org/wingtiplogistics"
+  ],
+  "support|works_at|support:u/personjohnlarsen|support:org/101258": [
+   "person/johnlarsen",
+   "org/woodgroveanalytics"
+  ],
+  "support|works_at|support:u/personjohnmendes|support:org/100148": [
+   "person/johnmendes",
+   "org/harborlogistics"
+  ],
+  "support|works_at|support:u/personjohnmurphy|support:org/101147": [
+   "person/johnmurphy",
+   "org/juniperfoods"
+  ],
+  "support|works_at|support:u/personjohnnair|support:org/101369": [
+   "person/johnnair",
+   "org/granitehealth"
+  ],
+  "support|works_at|support:u/personjohnsmith2|support:org/101110": [
+   "person/johnsmith-2",
+   "org/fourthcoffeelabs"
+  ],
+  "support|works_at|support:u/personjonaskowalski|support:org/102368": [
+   "person/jonaskowalski",
+   "org/lakeshorerobotics"
+  ],
+  "support|works_at|support:u/personjonasmendes|support:org/100666": [
+   "person/jonasmendes",
+   "org/contosologistics"
+  ],
+  "support|works_at|support:u/personkofisato|support:org/100777": [
+   "person/kofisato",
+   "org/northwindenergy"
+  ],
+  "support|works_at|support:u/personkofischmidt|support:org/102553": [
+   "person/kofischmidt",
+   "org/northwindlogistics"
+  ],
+  "support|works_at|support:u/personleilamoreau|support:org/100037": [
+   "person/leilamoreau",
+   "org/oakridgefoods"
+  ],
+  "support|works_at|support:u/personleilarossi|support:org/101554": [
+   "person/leilarossi",
+   "org/wideworldrobotics"
+  ],
+  "support|works_at|support:u/personliamfischer|support:org/101813": [
+   "person/liamfischer",
+   "org/margiefoods"
+  ],
+  "support|works_at|support:u/personliammurphy|support:org/101887": [
+   "person/liammurphy",
+   "org/wingtiplogistics"
+  ],
+  "support|works_at|support:u/personlucashardy|support:org/101221": [
+   "person/lucashardy",
+   "org/quarrylabs"
+  ],
+  "support|works_at|support:u/personlucaskowalski|support:org/102109": [
+   "person/lucaskowalski",
+   "org/treyoutfitters"
+  ],
+  "support|works_at|support:u/personlucassilva|support:org/900002": [
+   "person/lucassilva",
+   "org/northwindtraders"
+  ],
+  "support|works_at|support:u/personlucassmith|support:org/102146": [
+   "person/lucassmith",
+   "org/lucernefoods"
+  ],
+  "support|works_at|support:u/personmariasilva|support:org/100000": [
+   "person/mariasilva",
+   "org/cohohealth"
+  ],
+  "support|works_at|support:u/personmateocosta|support:org/101147": [
+   "person/mateocosta",
+   "org/juniperfoods"
+  ],
+  "support|works_at|support:u/personmateokowalski|support:org/102146": [
+   "person/mateokowalski",
+   "org/lucernefoods"
+  ],
+  "support|works_at|support:u/personmateorossi|support:org/100925": [
+   "person/mateorossi",
+   "org/fabrikamanalytics"
+  ],
+  "support|works_at|support:u/personmateosilva|support:org/101036": [
+   "person/mateosilva",
+   "org/cascadefoods"
+  ],
+  "support|works_at|support:u/personmateowhitfield|support:org/100888": [
+   "person/mateowhitfield",
+   "org/contosoholdings"
+  ],
+  "support|works_at|support:u/personmiahardy|support:org/102479": [
+   "person/miahardy",
+   "org/fabrikamlabs"
+  ],
+  "support|works_at|support:u/personmiaivanova|support:org/100037": [
+   "person/miaivanova",
+   "org/oakridgefoods"
+  ],
+  "support|works_at|support:u/personmiamoreau|support:org/102553": [
+   "person/miamoreau",
+   "org/northwindlogistics"
+  ],
+  "support|works_at|support:u/personmiatrujillo|support:org/100370": [
+   "person/miatrujillo",
+   "org/keystonelogistics"
+  ],
+  "support|works_at|support:u/personninaberg|support:org/102368": [
+   "person/ninaberg",
+   "org/lakeshorerobotics"
+  ],
+  "support|works_at|support:u/personninacosta|support:org/100037": [
+   "person/ninacosta",
+   "org/oakridgefoods"
+  ],
+  "support|works_at|support:u/personninaivanova|support:org/101258": [
+   "person/ninaivanova",
+   "org/woodgroveanalytics"
+  ],
+  "support|works_at|support:u/personninatrujillo|support:org/100925": [
+   "person/ninatrujillo",
+   "org/fabrikamanalytics"
+  ],
+  "support|works_at|support:u/personnoahfischer|support:org/101998": [
+   "person/noahfischer",
+   "org/cascadetraders"
+  ],
+  "support|works_at|support:u/personolunair|support:org/101480": [
+   "person/olunair",
+   "org/oakridgeanalytics"
+  ],
+  "support|works_at|support:u/personolurossi|support:org/101813": [
+   "person/olurossi",
+   "org/margiefoods"
+  ],
+  "support|works_at|support:u/personoluwhitfield|support:org/100481": [
+   "person/oluwhitfield",
+   "org/pinnaclelogistics"
+  ],
+  "support|works_at|support:u/personomarlopez|support:org/101591": [
+   "person/omarlopez",
+   "org/summitholdings"
+  ],
+  "support|works_at|support:u/personpriyamendes|support:org/100703": [
+   "person/priyamendes",
+   "org/summitrobotics"
+  ],
+  "support|works_at|support:u/personpriyamoreau|support:org/100444": [
+   "person/priyamoreau",
+   "org/wingtipfoods"
+  ],
+  "support|works_at|support:u/personrajivanova|support:org/100814": [
+   "person/rajivanova",
+   "org/meridianlogistics"
+  ],
+  "support|works_at|support:u/personrajsmith|support:org/100370": [
+   "person/rajsmith",
+   "org/keystonelogistics"
+  ],
+  "support|works_at|support:u/personruthchen|support:org/101924": [
+   "person/ruthchen",
+   "org/fourthcoffeetraders"
+  ],
+  "support|works_at|support:u/personsamadeyemi|support:org/101665": [
+   "person/samadeyemi",
+   "org/juniperhealth"
+  ],
+  "support|works_at|support:u/personsamgarcia|support:org/100370": [
+   "person/samgarcia",
+   "org/keystonelogistics"
+  ],
+  "support|works_at|support:u/personsammendes|support:org/102368": [
+   "person/sammendes",
+   "org/lakeshorerobotics"
+  ],
+  "support|works_at|support:u/personsamnovak|support:org/101147": [
+   "person/samnovak",
+   "org/juniperfoods"
+  ],
+  "support|works_at|support:u/personsamokafor|support:org/100703": [
+   "person/samokafor",
+   "org/summitrobotics"
+  ],
+  "support|works_at|support:u/personsamrossi|support:org/101332": [
+   "person/samrossi",
+   "org/margierobotics"
+  ],
+  "support|works_at|support:u/personsaracosta|support:org/101036": [
+   "person/saracosta",
+   "org/cascadefoods"
+  ],
+  "support|works_at|support:u/personsaradubois|support:org/101776": [
+   "person/saradubois",
+   "org/harborrobotics"
+  ],
+  "support|works_at|support:u/personsofiahaddad|support:org/101147": [
+   "person/sofiahaddad",
+   "org/juniperfoods"
+  ],
+  "support|works_at|support:u/personsofiamurphy|support:org/101258": [
+   "person/sofiamurphy",
+   "org/woodgroveanalytics"
+  ],
+  "support|works_at|support:u/personsofianovak|support:org/100222": [
+   "person/sofianovak",
+   "org/nimbustraders"
+  ],
+  "support|works_at|support:u/personsofiarossi|support:org/100999": [
+   "person/sofiarossi",
+   "org/humongoustraders"
+  ],
+  "support|works_at|support:u/personsofiawhitfield|support:org/100000": [
+   "person/sofiawhitfield",
+   "org/cohohealth"
+  ],
+  "support|works_at|support:u/persontaradubois|support:org/101443": [
+   "person/taradubois",
+   "org/meridianenergy"
+  ],
+  "support|works_at|support:u/personthomasmendes|support:org/100333": [
+   "person/thomasmendes",
+   "org/alpinelogistics"
+  ],
+  "support|works_at|support:u/personweigarcia|support:org/102257": [
+   "person/weigarcia",
+   "org/nimbushealth"
+  ],
+  "support|works_at|support:u/personzoenair|support:org/102442": [
+   "person/zoenair",
+   "org/tailspinenergy"
+  ],
+  "support|works_at|support:u/personzoerossi|support:org/101110": [
+   "person/zoerossi",
+   "org/fourthcoffeelabs"
+  ]
+ }
+}

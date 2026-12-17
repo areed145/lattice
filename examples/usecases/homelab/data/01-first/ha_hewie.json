@@ -1,0 +1,1773 @@
+{
+ "records": [
+  {
+   "identifiers": {
+    "area": "hewie/floor/ground"
+   },
+   "key": "floor/ground",
+   "kind": "floor",
+   "name": "hewie/Ground"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/living_room"
+   },
+   "key": "area/living_room",
+   "kind": "area",
+   "name": "hewie/Living Room"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/kitchen"
+   },
+   "key": "area/kitchen",
+   "kind": "area",
+   "name": "hewie/Kitchen"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/office"
+   },
+   "key": "area/office",
+   "kind": "area",
+   "name": "hewie/Office"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/laundry"
+   },
+   "key": "area/laundry",
+   "kind": "area",
+   "name": "hewie/Laundry"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/patio"
+   },
+   "key": "area/patio",
+   "kind": "area",
+   "name": "hewie/Patio"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/floor/upper"
+   },
+   "key": "floor/upper",
+   "kind": "floor",
+   "name": "hewie/Upper"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/bedroom"
+   },
+   "key": "area/bedroom",
+   "kind": "area",
+   "name": "hewie/Bedroom"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/nursery"
+   },
+   "key": "area/nursery",
+   "kind": "area",
+   "name": "hewie/Nursery"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/bathroom"
+   },
+   "key": "area/bathroom",
+   "kind": "area",
+   "name": "hewie/Bathroom"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/floor/outbuilding"
+   },
+   "key": "floor/outbuilding",
+   "kind": "floor",
+   "name": "hewie/Outbuilding"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/garage"
+   },
+   "key": "area/garage",
+   "kind": "area",
+   "name": "hewie/Garage"
+  },
+  {
+   "identifiers": {
+    "area": "hewie/workshop"
+   },
+   "key": "area/workshop",
+   "kind": "area",
+   "name": "hewie/Workshop"
+  },
+  {
+   "attributes": {
+    "area": "Living Room",
+    "category": "light",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "Signify Netherlands B.V.",
+    "model": "LCA001"
+   },
+   "identifiers": {
+    "name": "hewie/Living Room Lamp",
+    "zigbee": "0xd7362450808b5c29"
+   },
+   "key": "673e6de82db2d5daf745207c0baf38e3",
+   "kind": "device",
+   "name": "hewie/Living Room Lamp"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "hewie",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.living_room_lamp_power"
+   },
+   "key": "073eedca59a5c13e155116c08a2f3638",
+   "kind": "sensor",
+   "name": "hewie/Living Room Lamp power"
+  },
+  {
+   "attributes": {
+    "area": "Living Room",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "WSDCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Living Room Climate",
+    "zigbee": "0x0e314dd6d351df69"
+   },
+   "key": "b4e7d7eeef58be360a873e4961d146e4",
+   "kind": "device",
+   "name": "hewie/Living Room Climate"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "hewie",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.living_room_climate_temperature"
+   },
+   "key": "925c75fa63a36ab716c6a461aecb06a2",
+   "kind": "sensor",
+   "name": "hewie/Living Room Climate temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "humidity",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.living_room_climate_humidity"
+   },
+   "key": "b35c9b94f45156769da08292fbf33032",
+   "kind": "sensor",
+   "name": "hewie/Living Room Climate humidity"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.living_room_climate_battery"
+   },
+   "key": "c8ed7c5f6ff898f6dfead7f2c39e725a",
+   "kind": "sensor",
+   "name": "hewie/Living Room Climate battery"
+  },
+  {
+   "attributes": {
+    "area": "Living Room",
+    "category": "media",
+    "house": "hewie",
+    "integration": "network",
+    "manufacturer": "Sonos",
+    "model": "One SL"
+   },
+   "identifiers": {
+    "mac": [
+     "5c:aa:fd:86:52:7d"
+    ],
+    "name": "hewie/Living Room Speaker"
+   },
+   "key": "20c559d055cc26c2cc483f4b23f2be25",
+   "kind": "device",
+   "name": "hewie/Living Room Speaker"
+  },
+  {
+   "attributes": {
+    "device_class": "volume",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.living_room_speaker_volume"
+   },
+   "key": "e7b7beab0e60435a371ee0ab503839e4",
+   "kind": "sensor",
+   "name": "hewie/Living Room Speaker volume"
+  },
+  {
+   "attributes": {
+    "area": "Kitchen",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "RTCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Kitchen Motion",
+    "zigbee": "0xd1a0cfd5a8ff2ea0"
+   },
+   "key": "465bbb692a257ce998c486da1d52bbd0",
+   "kind": "device",
+   "name": "hewie/Kitchen Motion"
+  },
+  {
+   "attributes": {
+    "device_class": "occupancy",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.kitchen_motion_occupancy"
+   },
+   "key": "9559fbb99b45bd55969bc0375b04d916",
+   "kind": "sensor",
+   "name": "hewie/Kitchen Motion occupancy"
+  },
+  {
+   "attributes": {
+    "device_class": "illuminance",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.kitchen_motion_illuminance"
+   },
+   "key": "325f26c368f7d9c2c1bed62118bfb3ff",
+   "kind": "sensor",
+   "name": "hewie/Kitchen Motion illuminance"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.kitchen_motion_battery"
+   },
+   "key": "28d8a1afb882aef61320f5468d92a545",
+   "kind": "sensor",
+   "name": "hewie/Kitchen Motion battery"
+  },
+  {
+   "attributes": {
+    "area": "Kitchen",
+    "category": "switch",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "IKEA of Sweden",
+    "model": "E1603"
+   },
+   "identifiers": {
+    "name": "hewie/Kitchen Plug",
+    "zigbee": "0x0504a2de019816fd"
+   },
+   "key": "1483bdd8197cd9db9745fdce52a8fe69",
+   "kind": "device",
+   "name": "hewie/Kitchen Plug"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "hewie",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.kitchen_plug_power"
+   },
+   "key": "d55937ecd649e32a590ad470adee5a23",
+   "kind": "sensor",
+   "name": "hewie/Kitchen Plug power"
+  },
+  {
+   "attributes": {
+    "device_class": "energy",
+    "house": "hewie",
+    "unit": "kWh"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.kitchen_plug_energy"
+   },
+   "key": "9497e62de2e11ff037821a9ca4f99e86",
+   "kind": "sensor",
+   "name": "hewie/Kitchen Plug energy"
+  },
+  {
+   "attributes": {
+    "area": "Office",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "WSDCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Office Climate",
+    "zigbee": "0x8cbf6252ea8a188a"
+   },
+   "key": "eb95a184b0332768699009748d0ba8e2",
+   "kind": "device",
+   "name": "hewie/Office Climate"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "hewie",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.office_climate_temperature"
+   },
+   "key": "923f208f32c3b71e30b02e4b05d3205c",
+   "kind": "sensor",
+   "name": "hewie/Office Climate temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "humidity",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.office_climate_humidity"
+   },
+   "key": "325de94b698cdd6752507899fae284b4",
+   "kind": "sensor",
+   "name": "hewie/Office Climate humidity"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.office_climate_battery"
+   },
+   "key": "2dc817037d27eaba37257424bbce9e0e",
+   "kind": "sensor",
+   "name": "hewie/Office Climate battery"
+  },
+  {
+   "attributes": {
+    "area": "Office",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "MCCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Office Door",
+    "zigbee": "0x1881fb9a609f8996"
+   },
+   "key": "e283bfc518661950eb6744e93171b09f",
+   "kind": "device",
+   "name": "hewie/Office Door"
+  },
+  {
+   "attributes": {
+    "device_class": "contact",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.office_door_contact"
+   },
+   "key": "8177ee7a024a34e789d64db354961e43",
+   "kind": "sensor",
+   "name": "hewie/Office Door contact"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.office_door_battery"
+   },
+   "key": "9f4d15c57137fa15462998dfbe247055",
+   "kind": "sensor",
+   "name": "hewie/Office Door battery"
+  },
+  {
+   "attributes": {
+    "area": "Laundry",
+    "category": "switch",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "IKEA of Sweden",
+    "model": "E1603"
+   },
+   "identifiers": {
+    "name": "hewie/Laundry Plug",
+    "zigbee": "0xcd1b016cf322b545"
+   },
+   "key": "59c7f7ba1d9aac2a726d6e3335c25a68",
+   "kind": "device",
+   "name": "hewie/Laundry Plug"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "hewie",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.laundry_plug_power"
+   },
+   "key": "b0adbfeabae3f1e2f23df20d30f16e51",
+   "kind": "sensor",
+   "name": "hewie/Laundry Plug power"
+  },
+  {
+   "attributes": {
+    "device_class": "energy",
+    "house": "hewie",
+    "unit": "kWh"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.laundry_plug_energy"
+   },
+   "key": "4b80ce373aefb803534d7929082d7c06",
+   "kind": "sensor",
+   "name": "hewie/Laundry Plug energy"
+  },
+  {
+   "attributes": {
+    "area": "Laundry",
+    "category": "light",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "Signify Netherlands B.V.",
+    "model": "LCA001"
+   },
+   "identifiers": {
+    "name": "hewie/Laundry Lamp",
+    "zigbee": "0x364c032a2d4687c4"
+   },
+   "key": "051edce0718fa0955e317b56400a9ecc",
+   "kind": "device",
+   "name": "hewie/Laundry Lamp"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "hewie",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.laundry_lamp_power"
+   },
+   "key": "18db9789e23e42006e2ecf359a85ef30",
+   "kind": "sensor",
+   "name": "hewie/Laundry Lamp power"
+  },
+  {
+   "attributes": {
+    "area": "Laundry",
+    "category": "media",
+    "house": "hewie",
+    "integration": "network",
+    "manufacturer": "Sonos",
+    "model": "One SL"
+   },
+   "identifiers": {
+    "mac": [
+     "5c:aa:fd:a9:e8:83"
+    ],
+    "name": "hewie/Laundry Speaker"
+   },
+   "key": "18daceea7875dfc01dcdceda5e9fd436",
+   "kind": "device",
+   "name": "hewie/Laundry Speaker"
+  },
+  {
+   "attributes": {
+    "device_class": "volume",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.laundry_speaker_volume"
+   },
+   "key": "799a7dd45b12a5ef2149b850d8a4526e",
+   "kind": "sensor",
+   "name": "hewie/Laundry Speaker volume"
+  },
+  {
+   "attributes": {
+    "area": "Patio",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "MCCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Patio Door",
+    "zigbee": "0x7ad6bfb86d8c8eac"
+   },
+   "key": "f10532608c57c4a96a4ce2547c17f4ba",
+   "kind": "device",
+   "name": "hewie/Patio Door"
+  },
+  {
+   "attributes": {
+    "device_class": "contact",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.patio_door_contact"
+   },
+   "key": "f523f926a729f9d6f6bf6ad15e50a27b",
+   "kind": "sensor",
+   "name": "hewie/Patio Door contact"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.patio_door_battery"
+   },
+   "key": "e2a3cb87af656b56996929e736f99bd1",
+   "kind": "sensor",
+   "name": "hewie/Patio Door battery"
+  },
+  {
+   "attributes": {
+    "area": "Patio",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "RTCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Patio Motion",
+    "zigbee": "0x48d65e1f0a4273cc"
+   },
+   "key": "96775f5c6c9ff8b068e8ac553d409ded",
+   "kind": "device",
+   "name": "hewie/Patio Motion"
+  },
+  {
+   "attributes": {
+    "device_class": "occupancy",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.patio_motion_occupancy"
+   },
+   "key": "7e9cec28dcabd4eec93c2ffc57076fdb",
+   "kind": "sensor",
+   "name": "hewie/Patio Motion occupancy"
+  },
+  {
+   "attributes": {
+    "device_class": "illuminance",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.patio_motion_illuminance"
+   },
+   "key": "ed8e1c4d799311ed790075d559631f1e",
+   "kind": "sensor",
+   "name": "hewie/Patio Motion illuminance"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.patio_motion_battery"
+   },
+   "key": "d9c7102c0bf24d04fe70eb0c3811463b",
+   "kind": "sensor",
+   "name": "hewie/Patio Motion battery"
+  },
+  {
+   "attributes": {
+    "area": "Bedroom",
+    "category": "light",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "Signify Netherlands B.V.",
+    "model": "LCA001"
+   },
+   "identifiers": {
+    "name": "hewie/Bedroom Lamp",
+    "zigbee": "0xd0f9a93fa41e1532"
+   },
+   "key": "97c488aa89774d57337c29b5a20834cc",
+   "kind": "device",
+   "name": "hewie/Bedroom Lamp"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "hewie",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.bedroom_lamp_power"
+   },
+   "key": "9f05259c81534d1c22ba7025a792f105",
+   "kind": "sensor",
+   "name": "hewie/Bedroom Lamp power"
+  },
+  {
+   "attributes": {
+    "area": "Bedroom",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "WSDCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Bedroom Climate",
+    "zigbee": "0xe974306493d41480"
+   },
+   "key": "e4bea20b89ead9e0b81b2e43bc9ae7c3",
+   "kind": "device",
+   "name": "hewie/Bedroom Climate"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "hewie",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.bedroom_climate_temperature"
+   },
+   "key": "e404fc0379e59a64b663c16ff82dee6e",
+   "kind": "sensor",
+   "name": "hewie/Bedroom Climate temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "humidity",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.bedroom_climate_humidity"
+   },
+   "key": "09c0497cb628b11a5c920a8fefdbc60a",
+   "kind": "sensor",
+   "name": "hewie/Bedroom Climate humidity"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.bedroom_climate_battery"
+   },
+   "key": "def542f7857ebad73dda517c83dd3199",
+   "kind": "sensor",
+   "name": "hewie/Bedroom Climate battery"
+  },
+  {
+   "attributes": {
+    "area": "Nursery",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "RTCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Nursery Motion",
+    "zigbee": "0x8085989c1ba40ccf"
+   },
+   "key": "904147de12384df61daf29e10d8f1881",
+   "kind": "device",
+   "name": "hewie/Nursery Motion"
+  },
+  {
+   "attributes": {
+    "device_class": "occupancy",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.nursery_motion_occupancy"
+   },
+   "key": "8bcd503e05b6b932f67a25ba8fdff9e5",
+   "kind": "sensor",
+   "name": "hewie/Nursery Motion occupancy"
+  },
+  {
+   "attributes": {
+    "device_class": "illuminance",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.nursery_motion_illuminance"
+   },
+   "key": "35913b26c6fdfd91e619c8ae557848f6",
+   "kind": "sensor",
+   "name": "hewie/Nursery Motion illuminance"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.nursery_motion_battery"
+   },
+   "key": "3c15b403969f5446d602c3fe32a41f72",
+   "kind": "sensor",
+   "name": "hewie/Nursery Motion battery"
+  },
+  {
+   "attributes": {
+    "area": "Nursery",
+    "category": "switch",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "IKEA of Sweden",
+    "model": "E1603"
+   },
+   "identifiers": {
+    "name": "hewie/Nursery Plug",
+    "zigbee": "0x79349bda412462b7"
+   },
+   "key": "1a1930aee7bfdb1a8bae422f160f43dc",
+   "kind": "device",
+   "name": "hewie/Nursery Plug"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "hewie",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.nursery_plug_power"
+   },
+   "key": "a37d3be1fb111e1953348eda94400720",
+   "kind": "sensor",
+   "name": "hewie/Nursery Plug power"
+  },
+  {
+   "attributes": {
+    "device_class": "energy",
+    "house": "hewie",
+    "unit": "kWh"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.nursery_plug_energy"
+   },
+   "key": "4569c06eba8ac74fec803078afdcaefa",
+   "kind": "sensor",
+   "name": "hewie/Nursery Plug energy"
+  },
+  {
+   "attributes": {
+    "area": "Nursery",
+    "category": "media",
+    "house": "hewie",
+    "integration": "network",
+    "manufacturer": "Sonos",
+    "model": "One SL"
+   },
+   "identifiers": {
+    "mac": [
+     "5c:aa:fd:7f:1c:16"
+    ],
+    "name": "hewie/Nursery Speaker"
+   },
+   "key": "1ff126b84d6fd162c716557e9d6f188f",
+   "kind": "device",
+   "name": "hewie/Nursery Speaker"
+  },
+  {
+   "attributes": {
+    "device_class": "volume",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.nursery_speaker_volume"
+   },
+   "key": "ff791b62a9d82398d79a6bb986e23f7b",
+   "kind": "sensor",
+   "name": "hewie/Nursery Speaker volume"
+  },
+  {
+   "attributes": {
+    "area": "Bathroom",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "WSDCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Bathroom Climate",
+    "zigbee": "0x1148dc9cf98c02e1"
+   },
+   "key": "0672ef5e0b181d666a4869f4ef32a180",
+   "kind": "device",
+   "name": "hewie/Bathroom Climate"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "hewie",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.bathroom_climate_temperature"
+   },
+   "key": "7af03308cfd60c40614673493e3fc2d5",
+   "kind": "sensor",
+   "name": "hewie/Bathroom Climate temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "humidity",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.bathroom_climate_humidity"
+   },
+   "key": "760af30c58ff42ad59f2fb89b7892235",
+   "kind": "sensor",
+   "name": "hewie/Bathroom Climate humidity"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.bathroom_climate_battery"
+   },
+   "key": "f4a000bcf9f59ffa2330e5fca351ebd5",
+   "kind": "sensor",
+   "name": "hewie/Bathroom Climate battery"
+  },
+  {
+   "attributes": {
+    "area": "Bathroom",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "MCCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Bathroom Door",
+    "zigbee": "0x713984653de178e4"
+   },
+   "key": "37b1f3939fc100896abfe840e43c903a",
+   "kind": "device",
+   "name": "hewie/Bathroom Door"
+  },
+  {
+   "attributes": {
+    "device_class": "contact",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.bathroom_door_contact"
+   },
+   "key": "df4d38340464a7dcc818c12550bce6fe",
+   "kind": "sensor",
+   "name": "hewie/Bathroom Door contact"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.bathroom_door_battery"
+   },
+   "key": "b9712ba749094dbe613b8f77e57efcd5",
+   "kind": "sensor",
+   "name": "hewie/Bathroom Door battery"
+  },
+  {
+   "attributes": {
+    "area": "Garage",
+    "category": "switch",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "IKEA of Sweden",
+    "model": "E1603"
+   },
+   "identifiers": {
+    "name": "hewie/Garage Plug",
+    "zigbee": "0xcf673b53054b3a8e"
+   },
+   "key": "01a924f0f55a9d051c3f1c59c8d152ac",
+   "kind": "device",
+   "name": "hewie/Garage Plug"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "hewie",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.garage_plug_power"
+   },
+   "key": "5c937d42738e5f9d0520fd5a6eb31c47",
+   "kind": "sensor",
+   "name": "hewie/Garage Plug power"
+  },
+  {
+   "attributes": {
+    "device_class": "energy",
+    "house": "hewie",
+    "unit": "kWh"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.garage_plug_energy"
+   },
+   "key": "0ad5c9631d165da680d1ec54f9a88d8e",
+   "kind": "sensor",
+   "name": "hewie/Garage Plug energy"
+  },
+  {
+   "attributes": {
+    "area": "Garage",
+    "category": "light",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "Signify Netherlands B.V.",
+    "model": "LCA001"
+   },
+   "identifiers": {
+    "name": "hewie/Garage Lamp",
+    "zigbee": "0x5b3bfc94588ca6fb"
+   },
+   "key": "06846271cba11edd557ffe7e284756bc",
+   "kind": "device",
+   "name": "hewie/Garage Lamp"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "hewie",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.garage_lamp_power"
+   },
+   "key": "a41f7c1fac5741963ed2f17e396f74e7",
+   "kind": "sensor",
+   "name": "hewie/Garage Lamp power"
+  },
+  {
+   "attributes": {
+    "area": "Workshop",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "MCCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Workshop Door",
+    "zigbee": "0x99e8d2dfc47faf05"
+   },
+   "key": "784c8d9f8e76c4a3c1ba5320d186cd26",
+   "kind": "device",
+   "name": "hewie/Workshop Door"
+  },
+  {
+   "attributes": {
+    "device_class": "contact",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.workshop_door_contact"
+   },
+   "key": "c94285b418d2b734c5df12b1c1067fc6",
+   "kind": "sensor",
+   "name": "hewie/Workshop Door contact"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.workshop_door_battery"
+   },
+   "key": "f91a175940036776d8234518ab31f158",
+   "kind": "sensor",
+   "name": "hewie/Workshop Door battery"
+  },
+  {
+   "attributes": {
+    "area": "Workshop",
+    "category": "sensor",
+    "house": "hewie",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "RTCGQ11LM"
+   },
+   "identifiers": {
+    "name": "hewie/Workshop Motion",
+    "zigbee": "0x93c2472cdc07f57d"
+   },
+   "key": "84ee5c69221dda653222955dd0325eb9",
+   "kind": "device",
+   "name": "hewie/Workshop Motion"
+  },
+  {
+   "attributes": {
+    "device_class": "occupancy",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.workshop_motion_occupancy"
+   },
+   "key": "d2259006b925eb4d9bb57add3a1a8566",
+   "kind": "sensor",
+   "name": "hewie/Workshop Motion occupancy"
+  },
+  {
+   "attributes": {
+    "device_class": "illuminance",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.workshop_motion_illuminance"
+   },
+   "key": "b7b8e1a14af7827348d7aa17f797ef6c",
+   "kind": "sensor",
+   "name": "hewie/Workshop Motion illuminance"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.workshop_motion_battery"
+   },
+   "key": "295a0d3ca5aed7c84398fb110977c930",
+   "kind": "sensor",
+   "name": "hewie/Workshop Motion battery"
+  },
+  {
+   "attributes": {
+    "area": "Workshop",
+    "category": "media",
+    "house": "hewie",
+    "integration": "network",
+    "manufacturer": "Sonos",
+    "model": "One SL"
+   },
+   "identifiers": {
+    "mac": [
+     "5c:aa:fd:0a:68:13"
+    ],
+    "name": "hewie/Workshop Speaker"
+   },
+   "key": "8568c85b6b5e32907a5d44706654be2c",
+   "kind": "device",
+   "name": "hewie/Workshop Speaker"
+  },
+  {
+   "attributes": {
+    "device_class": "volume",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.workshop_speaker_volume"
+   },
+   "key": "36120ff47e7efa65d60e3a5acd54f2d3",
+   "kind": "sensor",
+   "name": "hewie/Workshop Speaker volume"
+  },
+  {
+   "attributes": {
+    "area": "Kitchen",
+    "category": "media",
+    "house": "hewie",
+    "integration": "network",
+    "manufacturer": "Sonos",
+    "model": "Era 100"
+   },
+   "identifiers": {
+    "name": "hewie/Kitchen Speaker"
+   },
+   "key": "76a7412e45aa67a1a9016e5231d6da10",
+   "kind": "device",
+   "name": "hewie/Kitchen Speaker"
+  },
+  {
+   "attributes": {
+    "device_class": "volume",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.kitchen_speaker_volume"
+   },
+   "key": "f0be93641de166c4ea9885438f792863",
+   "kind": "sensor",
+   "name": "hewie/Kitchen Speaker volume"
+  },
+  {
+   "attributes": {
+    "area": "Living Room",
+    "category": "climate",
+    "house": "hewie",
+    "integration": "network",
+    "manufacturer": "ecobee",
+    "model": "ecobee3 lite"
+   },
+   "identifiers": {
+    "mac": [
+     "44:61:32:81:bc:14"
+    ],
+    "name": "hewie/Thermostat"
+   },
+   "key": "dcbf810c5ff395202f82a0fb60a764b7",
+   "kind": "device",
+   "name": "hewie/Thermostat"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "hewie",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.old_thermostat_temperature"
+   },
+   "key": "e7765e0407721f6305b32c7183693cdd",
+   "kind": "sensor",
+   "name": "hewie/Thermostat temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "hvac_action",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.old_thermostat_hvac_action"
+   },
+   "key": "907f3dad3f48fb061b397b89f40cf600",
+   "kind": "sensor",
+   "name": "hewie/Thermostat hvac action"
+  },
+  {
+   "attributes": {
+    "area": "Living Room",
+    "category": "vacuum",
+    "house": "hewie",
+    "integration": "network",
+    "manufacturer": "Roborock",
+    "model": "S7"
+   },
+   "identifiers": {
+    "name": "hewie/Robot Vacuum"
+   },
+   "key": "74cf92b43563715d7b07329db594ae07",
+   "kind": "device",
+   "name": "hewie/Robot Vacuum"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "hewie",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.robot_vacuum_battery"
+   },
+   "key": "31241207e37806063552c2d1d21538b4",
+   "kind": "sensor",
+   "name": "hewie/Robot Vacuum battery"
+  },
+  {
+   "attributes": {
+    "device_class": "status",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.robot_vacuum_status"
+   },
+   "key": "bc47a5ceb863efb5d10f3466d3e4ae9b",
+   "kind": "sensor",
+   "name": "hewie/Robot Vacuum status"
+  },
+  {
+   "attributes": {
+    "area": "Garage",
+    "category": "camera",
+    "house": "hewie",
+    "integration": "network",
+    "manufacturer": "Ubiquiti",
+    "model": "G4 Bullet"
+   },
+   "identifiers": {
+    "mac": [
+     "f4:e2:c6:97:48:2c"
+    ],
+    "name": "hewie/Garage Camera"
+   },
+   "key": "a4b8070105508c15531b74c53e607c41",
+   "kind": "device",
+   "name": "hewie/Garage Camera"
+  },
+  {
+   "attributes": {
+    "device_class": "motion",
+    "house": "hewie",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "hewie/sensor.garage_camera_motion"
+   },
+   "key": "f5154c2c9ebaca18e66be4dc20d1607d",
+   "kind": "sensor",
+   "name": "hewie/Garage Camera motion"
+  }
+ ],
+ "relations": [
+  {
+   "from": "ha_hewie:floor/ground",
+   "to": "manual:site/hewie",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:area/living_room",
+   "to": "ha_hewie:floor/ground",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:area/kitchen",
+   "to": "ha_hewie:floor/ground",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:area/office",
+   "to": "ha_hewie:floor/ground",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:area/laundry",
+   "to": "ha_hewie:floor/ground",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:area/patio",
+   "to": "ha_hewie:floor/ground",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:floor/upper",
+   "to": "manual:site/hewie",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:area/bedroom",
+   "to": "ha_hewie:floor/upper",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:area/nursery",
+   "to": "ha_hewie:floor/upper",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:area/bathroom",
+   "to": "ha_hewie:floor/upper",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:floor/outbuilding",
+   "to": "manual:site/hewie",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:area/garage",
+   "to": "ha_hewie:floor/outbuilding",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:area/workshop",
+   "to": "ha_hewie:floor/outbuilding",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:673e6de82db2d5daf745207c0baf38e3",
+   "to": "ha_hewie:area/living_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:073eedca59a5c13e155116c08a2f3638",
+   "to": "ha_hewie:673e6de82db2d5daf745207c0baf38e3",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:b4e7d7eeef58be360a873e4961d146e4",
+   "to": "ha_hewie:area/living_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:925c75fa63a36ab716c6a461aecb06a2",
+   "to": "ha_hewie:b4e7d7eeef58be360a873e4961d146e4",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:b35c9b94f45156769da08292fbf33032",
+   "to": "ha_hewie:b4e7d7eeef58be360a873e4961d146e4",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:c8ed7c5f6ff898f6dfead7f2c39e725a",
+   "to": "ha_hewie:b4e7d7eeef58be360a873e4961d146e4",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:20c559d055cc26c2cc483f4b23f2be25",
+   "to": "ha_hewie:area/living_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:e7b7beab0e60435a371ee0ab503839e4",
+   "to": "ha_hewie:20c559d055cc26c2cc483f4b23f2be25",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:465bbb692a257ce998c486da1d52bbd0",
+   "to": "ha_hewie:area/kitchen",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:9559fbb99b45bd55969bc0375b04d916",
+   "to": "ha_hewie:465bbb692a257ce998c486da1d52bbd0",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:325f26c368f7d9c2c1bed62118bfb3ff",
+   "to": "ha_hewie:465bbb692a257ce998c486da1d52bbd0",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:28d8a1afb882aef61320f5468d92a545",
+   "to": "ha_hewie:465bbb692a257ce998c486da1d52bbd0",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:1483bdd8197cd9db9745fdce52a8fe69",
+   "to": "ha_hewie:area/kitchen",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:d55937ecd649e32a590ad470adee5a23",
+   "to": "ha_hewie:1483bdd8197cd9db9745fdce52a8fe69",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:9497e62de2e11ff037821a9ca4f99e86",
+   "to": "ha_hewie:1483bdd8197cd9db9745fdce52a8fe69",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:eb95a184b0332768699009748d0ba8e2",
+   "to": "ha_hewie:area/office",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:923f208f32c3b71e30b02e4b05d3205c",
+   "to": "ha_hewie:eb95a184b0332768699009748d0ba8e2",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:325de94b698cdd6752507899fae284b4",
+   "to": "ha_hewie:eb95a184b0332768699009748d0ba8e2",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:2dc817037d27eaba37257424bbce9e0e",
+   "to": "ha_hewie:eb95a184b0332768699009748d0ba8e2",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:e283bfc518661950eb6744e93171b09f",
+   "to": "ha_hewie:area/office",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:8177ee7a024a34e789d64db354961e43",
+   "to": "ha_hewie:e283bfc518661950eb6744e93171b09f",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:9f4d15c57137fa15462998dfbe247055",
+   "to": "ha_hewie:e283bfc518661950eb6744e93171b09f",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:59c7f7ba1d9aac2a726d6e3335c25a68",
+   "to": "ha_hewie:area/laundry",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:b0adbfeabae3f1e2f23df20d30f16e51",
+   "to": "ha_hewie:59c7f7ba1d9aac2a726d6e3335c25a68",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:4b80ce373aefb803534d7929082d7c06",
+   "to": "ha_hewie:59c7f7ba1d9aac2a726d6e3335c25a68",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:051edce0718fa0955e317b56400a9ecc",
+   "to": "ha_hewie:area/laundry",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:18db9789e23e42006e2ecf359a85ef30",
+   "to": "ha_hewie:051edce0718fa0955e317b56400a9ecc",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:18daceea7875dfc01dcdceda5e9fd436",
+   "to": "ha_hewie:area/laundry",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:799a7dd45b12a5ef2149b850d8a4526e",
+   "to": "ha_hewie:18daceea7875dfc01dcdceda5e9fd436",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:f10532608c57c4a96a4ce2547c17f4ba",
+   "to": "ha_hewie:area/patio",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:f523f926a729f9d6f6bf6ad15e50a27b",
+   "to": "ha_hewie:f10532608c57c4a96a4ce2547c17f4ba",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:e2a3cb87af656b56996929e736f99bd1",
+   "to": "ha_hewie:f10532608c57c4a96a4ce2547c17f4ba",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:96775f5c6c9ff8b068e8ac553d409ded",
+   "to": "ha_hewie:area/patio",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:7e9cec28dcabd4eec93c2ffc57076fdb",
+   "to": "ha_hewie:96775f5c6c9ff8b068e8ac553d409ded",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:ed8e1c4d799311ed790075d559631f1e",
+   "to": "ha_hewie:96775f5c6c9ff8b068e8ac553d409ded",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:d9c7102c0bf24d04fe70eb0c3811463b",
+   "to": "ha_hewie:96775f5c6c9ff8b068e8ac553d409ded",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:97c488aa89774d57337c29b5a20834cc",
+   "to": "ha_hewie:area/bedroom",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:9f05259c81534d1c22ba7025a792f105",
+   "to": "ha_hewie:97c488aa89774d57337c29b5a20834cc",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:e4bea20b89ead9e0b81b2e43bc9ae7c3",
+   "to": "ha_hewie:area/bedroom",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:e404fc0379e59a64b663c16ff82dee6e",
+   "to": "ha_hewie:e4bea20b89ead9e0b81b2e43bc9ae7c3",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:09c0497cb628b11a5c920a8fefdbc60a",
+   "to": "ha_hewie:e4bea20b89ead9e0b81b2e43bc9ae7c3",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:def542f7857ebad73dda517c83dd3199",
+   "to": "ha_hewie:e4bea20b89ead9e0b81b2e43bc9ae7c3",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:904147de12384df61daf29e10d8f1881",
+   "to": "ha_hewie:area/nursery",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:8bcd503e05b6b932f67a25ba8fdff9e5",
+   "to": "ha_hewie:904147de12384df61daf29e10d8f1881",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:35913b26c6fdfd91e619c8ae557848f6",
+   "to": "ha_hewie:904147de12384df61daf29e10d8f1881",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:3c15b403969f5446d602c3fe32a41f72",
+   "to": "ha_hewie:904147de12384df61daf29e10d8f1881",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:1a1930aee7bfdb1a8bae422f160f43dc",
+   "to": "ha_hewie:area/nursery",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:a37d3be1fb111e1953348eda94400720",
+   "to": "ha_hewie:1a1930aee7bfdb1a8bae422f160f43dc",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:4569c06eba8ac74fec803078afdcaefa",
+   "to": "ha_hewie:1a1930aee7bfdb1a8bae422f160f43dc",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:1ff126b84d6fd162c716557e9d6f188f",
+   "to": "ha_hewie:area/nursery",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:ff791b62a9d82398d79a6bb986e23f7b",
+   "to": "ha_hewie:1ff126b84d6fd162c716557e9d6f188f",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:0672ef5e0b181d666a4869f4ef32a180",
+   "to": "ha_hewie:area/bathroom",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:7af03308cfd60c40614673493e3fc2d5",
+   "to": "ha_hewie:0672ef5e0b181d666a4869f4ef32a180",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:760af30c58ff42ad59f2fb89b7892235",
+   "to": "ha_hewie:0672ef5e0b181d666a4869f4ef32a180",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:f4a000bcf9f59ffa2330e5fca351ebd5",
+   "to": "ha_hewie:0672ef5e0b181d666a4869f4ef32a180",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:37b1f3939fc100896abfe840e43c903a",
+   "to": "ha_hewie:area/bathroom",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:df4d38340464a7dcc818c12550bce6fe",
+   "to": "ha_hewie:37b1f3939fc100896abfe840e43c903a",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:b9712ba749094dbe613b8f77e57efcd5",
+   "to": "ha_hewie:37b1f3939fc100896abfe840e43c903a",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:01a924f0f55a9d051c3f1c59c8d152ac",
+   "to": "ha_hewie:area/garage",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:5c937d42738e5f9d0520fd5a6eb31c47",
+   "to": "ha_hewie:01a924f0f55a9d051c3f1c59c8d152ac",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:0ad5c9631d165da680d1ec54f9a88d8e",
+   "to": "ha_hewie:01a924f0f55a9d051c3f1c59c8d152ac",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:06846271cba11edd557ffe7e284756bc",
+   "to": "ha_hewie:area/garage",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:a41f7c1fac5741963ed2f17e396f74e7",
+   "to": "ha_hewie:06846271cba11edd557ffe7e284756bc",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:784c8d9f8e76c4a3c1ba5320d186cd26",
+   "to": "ha_hewie:area/workshop",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:c94285b418d2b734c5df12b1c1067fc6",
+   "to": "ha_hewie:784c8d9f8e76c4a3c1ba5320d186cd26",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:f91a175940036776d8234518ab31f158",
+   "to": "ha_hewie:784c8d9f8e76c4a3c1ba5320d186cd26",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:84ee5c69221dda653222955dd0325eb9",
+   "to": "ha_hewie:area/workshop",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:d2259006b925eb4d9bb57add3a1a8566",
+   "to": "ha_hewie:84ee5c69221dda653222955dd0325eb9",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:b7b8e1a14af7827348d7aa17f797ef6c",
+   "to": "ha_hewie:84ee5c69221dda653222955dd0325eb9",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:295a0d3ca5aed7c84398fb110977c930",
+   "to": "ha_hewie:84ee5c69221dda653222955dd0325eb9",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:8568c85b6b5e32907a5d44706654be2c",
+   "to": "ha_hewie:area/workshop",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:36120ff47e7efa65d60e3a5acd54f2d3",
+   "to": "ha_hewie:8568c85b6b5e32907a5d44706654be2c",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:76a7412e45aa67a1a9016e5231d6da10",
+   "to": "ha_hewie:area/kitchen",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:f0be93641de166c4ea9885438f792863",
+   "to": "ha_hewie:76a7412e45aa67a1a9016e5231d6da10",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:dcbf810c5ff395202f82a0fb60a764b7",
+   "to": "ha_hewie:area/living_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:e7765e0407721f6305b32c7183693cdd",
+   "to": "ha_hewie:dcbf810c5ff395202f82a0fb60a764b7",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:907f3dad3f48fb061b397b89f40cf600",
+   "to": "ha_hewie:dcbf810c5ff395202f82a0fb60a764b7",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:74cf92b43563715d7b07329db594ae07",
+   "to": "ha_hewie:area/living_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:31241207e37806063552c2d1d21538b4",
+   "to": "ha_hewie:74cf92b43563715d7b07329db594ae07",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:bc47a5ceb863efb5d10f3466d3e4ae9b",
+   "to": "ha_hewie:74cf92b43563715d7b07329db594ae07",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_hewie:a4b8070105508c15531b74c53e607c41",
+   "to": "ha_hewie:area/garage",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_hewie:f5154c2c9ebaca18e66be4dc20d1607d",
+   "to": "ha_hewie:a4b8070105508c15531b74c53e607c41",
+   "type": "part_of"
+  }
+ ]
+}

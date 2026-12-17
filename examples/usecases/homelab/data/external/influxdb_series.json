@@ -1,0 +1,933 @@
+[
+ {
+  "ref": "entity_id=lake/sensor.living_room_lamp_power",
+  "thing": "lake/sensor.living_room_lamp_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.living_room_lamp_power",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.living_room_climate_temperature",
+  "thing": "lake/sensor.living_room_climate_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.living_room_climate_temperature",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.living_room_climate_humidity",
+  "thing": "lake/sensor.living_room_climate_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.living_room_climate_humidity",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.living_room_climate_battery",
+  "thing": "lake/sensor.living_room_climate_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.living_room_climate_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.living_room_climate_signal_strength",
+  "thing": "lake/sensor.living_room_climate_signal_strength",
+  "measurement": "signal_strength",
+  "tag": "entity_id=sensor.living_room_climate_signal_strength",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.living_room_speaker_volume",
+  "thing": "lake/sensor.living_room_speaker_volume",
+  "measurement": "volume",
+  "tag": "entity_id=sensor.living_room_speaker_volume",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.kitchen_motion_occupancy",
+  "thing": "lake/sensor.kitchen_motion_occupancy",
+  "measurement": "occupancy",
+  "tag": "entity_id=sensor.kitchen_motion_occupancy",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.kitchen_motion_illuminance",
+  "thing": "lake/sensor.kitchen_motion_illuminance",
+  "measurement": "illuminance",
+  "tag": "entity_id=sensor.kitchen_motion_illuminance",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.kitchen_motion_battery",
+  "thing": "lake/sensor.kitchen_motion_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.kitchen_motion_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.kitchen_plug_power",
+  "thing": "lake/sensor.kitchen_plug_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.kitchen_plug_power",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.kitchen_plug_energy",
+  "thing": "lake/sensor.kitchen_plug_energy",
+  "measurement": "energy",
+  "tag": "entity_id=sensor.kitchen_plug_energy",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.dining_room_climate_temperature",
+  "thing": "lake/sensor.dining_room_climate_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.dining_room_climate_temperature",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.dining_room_climate_humidity",
+  "thing": "lake/sensor.dining_room_climate_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.dining_room_climate_humidity",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.dining_room_climate_battery",
+  "thing": "lake/sensor.dining_room_climate_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.dining_room_climate_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.dining_room_climate_signal_strength",
+  "thing": "lake/sensor.dining_room_climate_signal_strength",
+  "measurement": "signal_strength",
+  "tag": "entity_id=sensor.dining_room_climate_signal_strength",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.dining_room_door_contact",
+  "thing": "lake/sensor.dining_room_door_contact",
+  "measurement": "contact",
+  "tag": "entity_id=sensor.dining_room_door_contact",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.dining_room_door_battery",
+  "thing": "lake/sensor.dining_room_door_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.dining_room_door_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.office_plug_power",
+  "thing": "lake/sensor.office_plug_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.office_plug_power",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.office_plug_energy",
+  "thing": "lake/sensor.office_plug_energy",
+  "measurement": "energy",
+  "tag": "entity_id=sensor.office_plug_energy",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.office_lamp_power",
+  "thing": "lake/sensor.office_lamp_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.office_lamp_power",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.office_speaker_volume",
+  "thing": "lake/sensor.office_speaker_volume",
+  "measurement": "volume",
+  "tag": "entity_id=sensor.office_speaker_volume",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.entry_door_contact",
+  "thing": "lake/sensor.entry_door_contact",
+  "measurement": "contact",
+  "tag": "entity_id=sensor.entry_door_contact",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.entry_door_battery",
+  "thing": "lake/sensor.entry_door_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.entry_door_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.entry_motion_occupancy",
+  "thing": "lake/sensor.entry_motion_occupancy",
+  "measurement": "occupancy",
+  "tag": "entity_id=sensor.entry_motion_occupancy",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.entry_motion_illuminance",
+  "thing": "lake/sensor.entry_motion_illuminance",
+  "measurement": "illuminance",
+  "tag": "entity_id=sensor.entry_motion_illuminance",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.entry_motion_battery",
+  "thing": "lake/sensor.entry_motion_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.entry_motion_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.porch_lamp_power",
+  "thing": "lake/sensor.porch_lamp_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.porch_lamp_power",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.porch_climate_temperature",
+  "thing": "lake/sensor.porch_climate_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.porch_climate_temperature",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.porch_climate_humidity",
+  "thing": "lake/sensor.porch_climate_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.porch_climate_humidity",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.porch_climate_battery",
+  "thing": "lake/sensor.porch_climate_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.porch_climate_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.porch_climate_signal_strength",
+  "thing": "lake/sensor.porch_climate_signal_strength",
+  "measurement": "signal_strength",
+  "tag": "entity_id=sensor.porch_climate_signal_strength",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.primary_bedroom_motion_occupancy",
+  "thing": "lake/sensor.primary_bedroom_motion_occupancy",
+  "measurement": "occupancy",
+  "tag": "entity_id=sensor.primary_bedroom_motion_occupancy",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.primary_bedroom_motion_illuminance",
+  "thing": "lake/sensor.primary_bedroom_motion_illuminance",
+  "measurement": "illuminance",
+  "tag": "entity_id=sensor.primary_bedroom_motion_illuminance",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.primary_bedroom_motion_battery",
+  "thing": "lake/sensor.primary_bedroom_motion_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.primary_bedroom_motion_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.primary_bedroom_plug_power",
+  "thing": "lake/sensor.primary_bedroom_plug_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.primary_bedroom_plug_power",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.primary_bedroom_plug_energy",
+  "thing": "lake/sensor.primary_bedroom_plug_energy",
+  "measurement": "energy",
+  "tag": "entity_id=sensor.primary_bedroom_plug_energy",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.primary_bedroom_speaker_volume",
+  "thing": "lake/sensor.primary_bedroom_speaker_volume",
+  "measurement": "volume",
+  "tag": "entity_id=sensor.primary_bedroom_speaker_volume",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.guest_room_climate_temperature",
+  "thing": "lake/sensor.guest_room_climate_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.guest_room_climate_temperature",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.guest_room_climate_humidity",
+  "thing": "lake/sensor.guest_room_climate_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.guest_room_climate_humidity",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.guest_room_climate_battery",
+  "thing": "lake/sensor.guest_room_climate_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.guest_room_climate_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.guest_room_climate_signal_strength",
+  "thing": "lake/sensor.guest_room_climate_signal_strength",
+  "measurement": "signal_strength",
+  "tag": "entity_id=sensor.guest_room_climate_signal_strength",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.guest_room_door_contact",
+  "thing": "lake/sensor.guest_room_door_contact",
+  "measurement": "contact",
+  "tag": "entity_id=sensor.guest_room_door_contact",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.guest_room_door_battery",
+  "thing": "lake/sensor.guest_room_door_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.guest_room_door_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.bathroom_plug_power",
+  "thing": "lake/sensor.bathroom_plug_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.bathroom_plug_power",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.bathroom_plug_energy",
+  "thing": "lake/sensor.bathroom_plug_energy",
+  "measurement": "energy",
+  "tag": "entity_id=sensor.bathroom_plug_energy",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.bathroom_lamp_power",
+  "thing": "lake/sensor.bathroom_lamp_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.bathroom_lamp_power",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.loft_door_contact",
+  "thing": "lake/sensor.loft_door_contact",
+  "measurement": "contact",
+  "tag": "entity_id=sensor.loft_door_contact",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.loft_door_battery",
+  "thing": "lake/sensor.loft_door_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.loft_door_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.loft_motion_occupancy",
+  "thing": "lake/sensor.loft_motion_occupancy",
+  "measurement": "occupancy",
+  "tag": "entity_id=sensor.loft_motion_occupancy",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.loft_motion_illuminance",
+  "thing": "lake/sensor.loft_motion_illuminance",
+  "measurement": "illuminance",
+  "tag": "entity_id=sensor.loft_motion_illuminance",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.loft_motion_battery",
+  "thing": "lake/sensor.loft_motion_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.loft_motion_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.loft_speaker_volume",
+  "thing": "lake/sensor.loft_speaker_volume",
+  "measurement": "volume",
+  "tag": "entity_id=sensor.loft_speaker_volume",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.utility_lamp_power",
+  "thing": "lake/sensor.utility_lamp_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.utility_lamp_power",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.utility_climate_temperature",
+  "thing": "lake/sensor.utility_climate_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.utility_climate_temperature",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.utility_climate_humidity",
+  "thing": "lake/sensor.utility_climate_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.utility_climate_humidity",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.utility_climate_battery",
+  "thing": "lake/sensor.utility_climate_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.utility_climate_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.utility_climate_signal_strength",
+  "thing": "lake/sensor.utility_climate_signal_strength",
+  "measurement": "signal_strength",
+  "tag": "entity_id=sensor.utility_climate_signal_strength",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.garage_motion_occupancy",
+  "thing": "lake/sensor.garage_motion_occupancy",
+  "measurement": "occupancy",
+  "tag": "entity_id=sensor.garage_motion_occupancy",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.garage_motion_illuminance",
+  "thing": "lake/sensor.garage_motion_illuminance",
+  "measurement": "illuminance",
+  "tag": "entity_id=sensor.garage_motion_illuminance",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.garage_motion_battery",
+  "thing": "lake/sensor.garage_motion_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.garage_motion_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.rack_climate_temperature",
+  "thing": "lake/sensor.rack_climate_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.rack_climate_temperature",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.rack_climate_humidity",
+  "thing": "lake/sensor.rack_climate_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.rack_climate_humidity",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.rack_climate_battery",
+  "thing": "lake/sensor.rack_climate_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.rack_climate_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.rack_climate_signal_strength",
+  "thing": "lake/sensor.rack_climate_signal_strength",
+  "measurement": "signal_strength",
+  "tag": "entity_id=sensor.rack_climate_signal_strength",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.rack_door_contact",
+  "thing": "lake/sensor.rack_door_contact",
+  "measurement": "contact",
+  "tag": "entity_id=sensor.rack_door_contact",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.rack_door_battery",
+  "thing": "lake/sensor.rack_door_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.rack_door_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.rack_speaker_volume",
+  "thing": "lake/sensor.rack_speaker_volume",
+  "measurement": "volume",
+  "tag": "entity_id=sensor.rack_speaker_volume",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.living_room_lamp_power",
+  "thing": "hewie/sensor.living_room_lamp_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.living_room_lamp_power",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.living_room_climate_temperature",
+  "thing": "hewie/sensor.living_room_climate_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.living_room_climate_temperature",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.living_room_climate_humidity",
+  "thing": "hewie/sensor.living_room_climate_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.living_room_climate_humidity",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.living_room_climate_battery",
+  "thing": "hewie/sensor.living_room_climate_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.living_room_climate_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.living_room_climate_signal_strength",
+  "thing": "hewie/sensor.living_room_climate_signal_strength",
+  "measurement": "signal_strength",
+  "tag": "entity_id=sensor.living_room_climate_signal_strength",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.living_room_speaker_volume",
+  "thing": "hewie/sensor.living_room_speaker_volume",
+  "measurement": "volume",
+  "tag": "entity_id=sensor.living_room_speaker_volume",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.kitchen_motion_occupancy",
+  "thing": "hewie/sensor.kitchen_motion_occupancy",
+  "measurement": "occupancy",
+  "tag": "entity_id=sensor.kitchen_motion_occupancy",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.kitchen_motion_illuminance",
+  "thing": "hewie/sensor.kitchen_motion_illuminance",
+  "measurement": "illuminance",
+  "tag": "entity_id=sensor.kitchen_motion_illuminance",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.kitchen_motion_battery",
+  "thing": "hewie/sensor.kitchen_motion_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.kitchen_motion_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.kitchen_plug_power",
+  "thing": "hewie/sensor.kitchen_plug_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.kitchen_plug_power",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.kitchen_plug_energy",
+  "thing": "hewie/sensor.kitchen_plug_energy",
+  "measurement": "energy",
+  "tag": "entity_id=sensor.kitchen_plug_energy",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.office_climate_temperature",
+  "thing": "hewie/sensor.office_climate_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.office_climate_temperature",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.office_climate_humidity",
+  "thing": "hewie/sensor.office_climate_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.office_climate_humidity",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.office_climate_battery",
+  "thing": "hewie/sensor.office_climate_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.office_climate_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.office_climate_signal_strength",
+  "thing": "hewie/sensor.office_climate_signal_strength",
+  "measurement": "signal_strength",
+  "tag": "entity_id=sensor.office_climate_signal_strength",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.office_door_contact",
+  "thing": "hewie/sensor.office_door_contact",
+  "measurement": "contact",
+  "tag": "entity_id=sensor.office_door_contact",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.office_door_battery",
+  "thing": "hewie/sensor.office_door_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.office_door_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.laundry_plug_power",
+  "thing": "hewie/sensor.laundry_plug_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.laundry_plug_power",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.laundry_plug_energy",
+  "thing": "hewie/sensor.laundry_plug_energy",
+  "measurement": "energy",
+  "tag": "entity_id=sensor.laundry_plug_energy",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.laundry_lamp_power",
+  "thing": "hewie/sensor.laundry_lamp_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.laundry_lamp_power",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.laundry_speaker_volume",
+  "thing": "hewie/sensor.laundry_speaker_volume",
+  "measurement": "volume",
+  "tag": "entity_id=sensor.laundry_speaker_volume",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.patio_door_contact",
+  "thing": "hewie/sensor.patio_door_contact",
+  "measurement": "contact",
+  "tag": "entity_id=sensor.patio_door_contact",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.patio_door_battery",
+  "thing": "hewie/sensor.patio_door_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.patio_door_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.patio_motion_occupancy",
+  "thing": "hewie/sensor.patio_motion_occupancy",
+  "measurement": "occupancy",
+  "tag": "entity_id=sensor.patio_motion_occupancy",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.patio_motion_illuminance",
+  "thing": "hewie/sensor.patio_motion_illuminance",
+  "measurement": "illuminance",
+  "tag": "entity_id=sensor.patio_motion_illuminance",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.patio_motion_battery",
+  "thing": "hewie/sensor.patio_motion_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.patio_motion_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bedroom_lamp_power",
+  "thing": "hewie/sensor.bedroom_lamp_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.bedroom_lamp_power",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bedroom_climate_temperature",
+  "thing": "hewie/sensor.bedroom_climate_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.bedroom_climate_temperature",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bedroom_climate_humidity",
+  "thing": "hewie/sensor.bedroom_climate_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.bedroom_climate_humidity",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bedroom_climate_battery",
+  "thing": "hewie/sensor.bedroom_climate_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.bedroom_climate_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bedroom_climate_signal_strength",
+  "thing": "hewie/sensor.bedroom_climate_signal_strength",
+  "measurement": "signal_strength",
+  "tag": "entity_id=sensor.bedroom_climate_signal_strength",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.nursery_motion_occupancy",
+  "thing": "hewie/sensor.nursery_motion_occupancy",
+  "measurement": "occupancy",
+  "tag": "entity_id=sensor.nursery_motion_occupancy",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.nursery_motion_illuminance",
+  "thing": "hewie/sensor.nursery_motion_illuminance",
+  "measurement": "illuminance",
+  "tag": "entity_id=sensor.nursery_motion_illuminance",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.nursery_motion_battery",
+  "thing": "hewie/sensor.nursery_motion_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.nursery_motion_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.nursery_plug_power",
+  "thing": "hewie/sensor.nursery_plug_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.nursery_plug_power",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.nursery_plug_energy",
+  "thing": "hewie/sensor.nursery_plug_energy",
+  "measurement": "energy",
+  "tag": "entity_id=sensor.nursery_plug_energy",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.nursery_speaker_volume",
+  "thing": "hewie/sensor.nursery_speaker_volume",
+  "measurement": "volume",
+  "tag": "entity_id=sensor.nursery_speaker_volume",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bathroom_climate_temperature",
+  "thing": "hewie/sensor.bathroom_climate_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.bathroom_climate_temperature",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bathroom_climate_humidity",
+  "thing": "hewie/sensor.bathroom_climate_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.bathroom_climate_humidity",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bathroom_climate_battery",
+  "thing": "hewie/sensor.bathroom_climate_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.bathroom_climate_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bathroom_climate_signal_strength",
+  "thing": "hewie/sensor.bathroom_climate_signal_strength",
+  "measurement": "signal_strength",
+  "tag": "entity_id=sensor.bathroom_climate_signal_strength",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bathroom_door_contact",
+  "thing": "hewie/sensor.bathroom_door_contact",
+  "measurement": "contact",
+  "tag": "entity_id=sensor.bathroom_door_contact",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.bathroom_door_battery",
+  "thing": "hewie/sensor.bathroom_door_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.bathroom_door_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.garage_plug_power",
+  "thing": "hewie/sensor.garage_plug_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.garage_plug_power",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.garage_plug_energy",
+  "thing": "hewie/sensor.garage_plug_energy",
+  "measurement": "energy",
+  "tag": "entity_id=sensor.garage_plug_energy",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.garage_lamp_power",
+  "thing": "hewie/sensor.garage_lamp_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.garage_lamp_power",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.workshop_door_contact",
+  "thing": "hewie/sensor.workshop_door_contact",
+  "measurement": "contact",
+  "tag": "entity_id=sensor.workshop_door_contact",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.workshop_door_battery",
+  "thing": "hewie/sensor.workshop_door_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.workshop_door_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.workshop_motion_occupancy",
+  "thing": "hewie/sensor.workshop_motion_occupancy",
+  "measurement": "occupancy",
+  "tag": "entity_id=sensor.workshop_motion_occupancy",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.workshop_motion_illuminance",
+  "thing": "hewie/sensor.workshop_motion_illuminance",
+  "measurement": "illuminance",
+  "tag": "entity_id=sensor.workshop_motion_illuminance",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.workshop_motion_battery",
+  "thing": "hewie/sensor.workshop_motion_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.workshop_motion_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.workshop_speaker_volume",
+  "thing": "hewie/sensor.workshop_speaker_volume",
+  "measurement": "volume",
+  "tag": "entity_id=sensor.workshop_speaker_volume",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=lake/sensor.octopi_cpu_temperature",
+  "thing": "lake/sensor.octopi_cpu_temperature",
+  "measurement": "cpu_temperature",
+  "tag": "entity_id=sensor.octopi_cpu_temperature",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.office_printer_toner",
+  "thing": "lake/sensor.office_printer_toner",
+  "measurement": "toner",
+  "tag": "entity_id=sensor.office_printer_toner",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.adams_iphone_battery",
+  "thing": "lake/sensor.adams_iphone_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.adams_iphone_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.adams_iphone_steps",
+  "thing": "lake/sensor.adams_iphone_steps",
+  "measurement": "steps",
+  "tag": "entity_id=sensor.adams_iphone_steps",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.kitchen_speaker_volume",
+  "thing": "hewie/sensor.kitchen_speaker_volume",
+  "measurement": "volume",
+  "tag": "entity_id=sensor.kitchen_speaker_volume",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.robot_vacuum_battery",
+  "thing": "hewie/sensor.robot_vacuum_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.robot_vacuum_battery",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.robot_vacuum_status",
+  "thing": "hewie/sensor.robot_vacuum_status",
+  "measurement": "status",
+  "tag": "entity_id=sensor.robot_vacuum_status",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.garage_camera_motion",
+  "thing": "hewie/sensor.garage_camera_motion",
+  "measurement": "motion",
+  "tag": "entity_id=sensor.garage_camera_motion",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.nursery_monitor_temperature",
+  "thing": "hewie/sensor.nursery_monitor_temperature",
+  "measurement": "temperature",
+  "tag": "entity_id=sensor.nursery_monitor_temperature",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=hewie/sensor.nursery_monitor_humidity",
+  "thing": "hewie/sensor.nursery_monitor_humidity",
+  "measurement": "humidity",
+  "tag": "entity_id=sensor.nursery_monitor_humidity",
+  "house": "hewie"
+ },
+ {
+  "ref": "entity_id=lake/sensor.front_door_lock_lock",
+  "thing": "lake/sensor.front_door_lock_lock",
+  "measurement": "lock",
+  "tag": "entity_id=sensor.front_door_lock_lock",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.front_door_lock_battery",
+  "thing": "lake/sensor.front_door_lock_battery",
+  "measurement": "battery",
+  "tag": "entity_id=sensor.front_door_lock_battery",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.garage_plug_2_power",
+  "thing": "lake/sensor.garage_plug_2_power",
+  "measurement": "power",
+  "tag": "entity_id=sensor.garage_plug_2_power",
+  "house": "lake"
+ },
+ {
+  "ref": "entity_id=lake/sensor.garage_plug_2_energy",
+  "thing": "lake/sensor.garage_plug_2_energy",
+  "measurement": "energy",
+  "tag": "entity_id=sensor.garage_plug_2_energy",
+  "house": "lake"
+ }
+]

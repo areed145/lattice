@@ -1,0 +1,488 @@
+[
+ {
+  "ref": "ner:KES-2026-09-01-000#0",
+  "thing": "tag/KES21K2101B",
+  "entry": "KES-2026-09-01-000",
+  "text": "21-K-2101B isolated for maintenance; KES-01 choke opened to 40%; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-09-01-000#1",
+  "thing": "well/KES-01",
+  "entry": "KES-2026-09-01-000",
+  "text": "21-K-2101B isolated for maintenance; KES-01 choke opened to 40%; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-09-01-000#2",
+  "thing": "nil/KES-crane",
+  "entry": "KES-2026-09-01-000",
+  "text": "21-K-2101B isolated for maintenance; KES-01 choke opened to 40%; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-09-02-001#0",
+  "thing": "tag/KES20P2001A",
+  "entry": "KES-2026-09-02-001",
+  "text": "oil export pump A isolated for maintenance"
+ },
+ {
+  "ref": "ner:OSB-2026-09-03-002#0",
+  "thing": "tag/OSB43V4301",
+  "entry": "OSB-2026-09-03-002",
+  "text": "43-V-4301 running rough, monitoring"
+ },
+ {
+  "ref": "ner:OSB-2026-09-04-003#0",
+  "thing": "tag/OSB43P4302A",
+  "entry": "OSB-2026-09-04-003",
+  "text": "flare drum pmp A isolated for maintenance"
+ },
+ {
+  "ref": "ner:OSB-2026-09-05-004#0",
+  "thing": "tag/OSB62V6202",
+  "entry": "OSB-2026-09-05-004",
+  "text": "62-V-6202 back in service"
+ },
+ {
+  "ref": "ner:KES-2026-09-06-005#0",
+  "thing": "tag/KES20P2001A",
+  "entry": "KES-2026-09-06-005",
+  "text": "oil export pump A back in service; KES-03 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-09-06-005#1",
+  "thing": "well/KES-03",
+  "entry": "KES-2026-09-06-005",
+  "text": "oil export pump A back in service; KES-03 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-09-07-006#0",
+  "thing": "tag/KES20P2001B",
+  "entry": "KES-2026-09-07-006",
+  "text": "20-P-2001B isolated for maintenance"
+ },
+ {
+  "ref": "ner:OSB-2026-09-08-007#0",
+  "thing": "tag/OSB21K2101A",
+  "entry": "OSB-2026-09-08-007",
+  "text": "gas compresor A running rough, monitoring"
+ },
+ {
+  "ref": "ner:KES-2026-09-09-008#0",
+  "thing": "tag/KES21V2101",
+  "entry": "KES-2026-09-09-008",
+  "text": "21-V-2101 back in service"
+ },
+ {
+  "ref": "ner:OSB-2026-09-10-009#0",
+  "thing": "tag/OSB20FQ2010",
+  "entry": "OSB-2026-09-10-009",
+  "text": "oil export meter back in service; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:OSB-2026-09-10-009#1",
+  "thing": "nil/OSB-crane",
+  "entry": "OSB-2026-09-10-009",
+  "text": "oil export meter back in service; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-09-11-010#0",
+  "thing": "tag/KES62V6202",
+  "entry": "KES-2026-09-11-010",
+  "text": "62-V-6202 tripped on high vibration, restarted; KES-02 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-09-11-010#1",
+  "thing": "well/KES-02",
+  "entry": "KES-2026-09-11-010",
+  "text": "62-V-6202 tripped on high vibration, restarted; KES-02 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-09-12-011#0",
+  "thing": "tag/KES43P4302B",
+  "entry": "KES-2026-09-12-011",
+  "text": "flare drum pmp B alarm cleared"
+ },
+ {
+  "ref": "ner:KES-2026-09-13-012#0",
+  "thing": "tag/KES21K2101B",
+  "entry": "KES-2026-09-13-012",
+  "text": "21-K-2101B back in service"
+ },
+ {
+  "ref": "ner:KES-2026-09-14-013#0",
+  "thing": "tag/KES43P4302A",
+  "entry": "KES-2026-09-14-013",
+  "text": "flare drum pump A tripped on high vibration, restarted"
+ },
+ {
+  "ref": "ner:KES-2026-09-15-014#0",
+  "thing": "tag/KES21V2101",
+  "entry": "KES-2026-09-15-014",
+  "text": "21-V-2101 running rough, monitoring"
+ },
+ {
+  "ref": "ner:OSB-2026-09-16-015#0",
+  "thing": "tag/OSB20P2001A",
+  "entry": "OSB-2026-09-16-015",
+  "text": "oil exprot pmp A isolated for maintenance; OSB-03 choke opened to 40%"
+ },
+ {
+  "ref": "ner:OSB-2026-09-16-015#1",
+  "thing": "well/OSB-03",
+  "entry": "OSB-2026-09-16-015",
+  "text": "oil exprot pmp A isolated for maintenance; OSB-03 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-09-17-016#0",
+  "thing": "tag/KES20P2001A",
+  "entry": "KES-2026-09-17-016",
+  "text": "20-P-2001A isolated for maintenance"
+ },
+ {
+  "ref": "ner:OSB-2026-09-18-017#0",
+  "thing": "tag/OSB20FQ2010",
+  "entry": "OSB-2026-09-18-017",
+  "text": "oil export meter tripped on high vibration, restarted"
+ },
+ {
+  "ref": "ner:KES-2026-09-19-018#0",
+  "thing": "tag/KES62V6202",
+  "entry": "KES-2026-09-19-018",
+  "text": "62-V-6202 tripped on high vibration, restarted; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-09-19-018#1",
+  "thing": "nil/KES-crane",
+  "entry": "KES-2026-09-19-018",
+  "text": "62-V-6202 tripped on high vibration, restarted; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-09-20-019#0",
+  "thing": "tag/KES20P2001A",
+  "entry": "KES-2026-09-20-019",
+  "text": "oil exprot pmp A running rough, monitoring"
+ },
+ {
+  "ref": "ner:KES-2026-09-21-020#0",
+  "thing": "tag/KES62E6201",
+  "entry": "KES-2026-09-21-020",
+  "text": "62-E-6201 alarm cleared; KES-02 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-09-21-020#1",
+  "thing": "well/KES-02",
+  "entry": "KES-2026-09-21-020",
+  "text": "62-E-6201 alarm cleared; KES-02 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-09-22-021#0",
+  "thing": "tag/KES20P2001B",
+  "entry": "KES-2026-09-22-021",
+  "text": "oil export pump B tripped on high vibration, restarted"
+ },
+ {
+  "ref": "ner:OSB-2026-09-23-022#0",
+  "thing": "tag/OSB43P4302B",
+  "entry": "OSB-2026-09-23-022",
+  "text": "43-P-4302B back in service"
+ },
+ {
+  "ref": "ner:KES-2026-09-24-023#0",
+  "thing": "tag/KES20P2001A",
+  "entry": "KES-2026-09-24-023",
+  "text": "oil exprot pmp A alarm cleared"
+ },
+ {
+  "ref": "ner:KES-2026-09-25-024#0",
+  "thing": "tag/KES43P4302A",
+  "entry": "KES-2026-09-25-024",
+  "text": "43-P-4302A running rough, monitoring"
+ },
+ {
+  "ref": "ner:KES-2026-09-26-025#0",
+  "thing": "tag/KES20V2001",
+  "entry": "KES-2026-09-26-025",
+  "text": "oil export separator tripped on high vibration, restarted; KES-01 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-09-26-025#1",
+  "thing": "well/KES-01",
+  "entry": "KES-2026-09-26-025",
+  "text": "oil export separator tripped on high vibration, restarted; KES-01 choke opened to 40%"
+ },
+ {
+  "ref": "ner:OSB-2026-09-27-026#0",
+  "thing": "tag/OSB20FQ2010",
+  "entry": "OSB-2026-09-27-026",
+  "text": "20-FQ-2010 back in service"
+ },
+ {
+  "ref": "ner:OSB-2026-09-01-027#0",
+  "thing": "tag/OSB43V4301",
+  "entry": "OSB-2026-09-01-027",
+  "text": "flare knock-out drum alarm cleared; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:OSB-2026-09-01-027#1",
+  "thing": "nil/OSB-crane",
+  "entry": "OSB-2026-09-01-027",
+  "text": "flare knock-out drum alarm cleared; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:OSB-2026-09-02-028#0",
+  "thing": "tag/OSB21E2102A",
+  "entry": "OSB-2026-09-02-028",
+  "text": "21-E-2102A isolated for maintenance"
+ },
+ {
+  "ref": "ner:OSB-2026-09-03-029#0",
+  "thing": "tag/OSB20V2001",
+  "entry": "OSB-2026-09-03-029",
+  "text": "oil export separator alarm cleared"
+ },
+ {
+  "ref": "ner:KES-2026-10-04-030#0",
+  "thing": "tag/KES21K2101A",
+  "entry": "KES-2026-10-04-030",
+  "text": "21-K-2101A running rough, monitoring; KES-01 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-10-04-030#1",
+  "thing": "well/KES-01",
+  "entry": "KES-2026-10-04-030",
+  "text": "21-K-2101A running rough, monitoring; KES-01 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-10-05-031#0",
+  "thing": "tag/KES62V6202",
+  "entry": "KES-2026-10-05-031",
+  "text": "fuel gas filter isolated for maintenance"
+ },
+ {
+  "ref": "ner:OSB-2026-10-06-032#0",
+  "thing": "tag/OSB21E2102B",
+  "entry": "OSB-2026-10-06-032",
+  "text": "21-E-2102B alarm cleared"
+ },
+ {
+  "ref": "ner:OSB-2026-10-07-033#0",
+  "thing": "tag/OSB21E2102B",
+  "entry": "OSB-2026-10-07-033",
+  "text": "compressor aftercooler B isolated for maintenance"
+ },
+ {
+  "ref": "ner:OSB-2026-10-08-034#0",
+  "thing": "tag/OSB20FQ2010",
+  "entry": "OSB-2026-10-08-034",
+  "text": "20-FQ-2010 back in service"
+ },
+ {
+  "ref": "ner:OSB-2026-10-09-035#0",
+  "thing": "tag/OSB21K2101A",
+  "entry": "OSB-2026-10-09-035",
+  "text": "gas compresor A tripped on high vibration, restarted; OSB-05 choke opened to 40%"
+ },
+ {
+  "ref": "ner:OSB-2026-10-09-035#1",
+  "thing": "well/OSB-05",
+  "entry": "OSB-2026-10-09-035",
+  "text": "gas compresor A tripped on high vibration, restarted; OSB-05 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-10-10-036#0",
+  "thing": "tag/KES21V2101",
+  "entry": "KES-2026-10-10-036",
+  "text": "21-V-2101 back in service; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-10-10-036#1",
+  "thing": "nil/KES-crane",
+  "entry": "KES-2026-10-10-036",
+  "text": "21-V-2101 back in service; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:OSB-2026-10-11-037#0",
+  "thing": "tag/OSB62E6201",
+  "entry": "OSB-2026-10-11-037",
+  "text": "fuel gas heater isolated for maintenance"
+ },
+ {
+  "ref": "ner:KES-2026-10-12-038#0",
+  "thing": "tag/KES43P4302A",
+  "entry": "KES-2026-10-12-038",
+  "text": "43-P-4302A alarm cleared"
+ },
+ {
+  "ref": "ner:OSB-2026-10-13-039#0",
+  "thing": "tag/OSB21V2101",
+  "entry": "OSB-2026-10-13-039",
+  "text": "compresor suction scrubber alarm cleared"
+ },
+ {
+  "ref": "ner:OSB-2026-10-14-040#0",
+  "thing": "tag/OSB10M1001",
+  "entry": "OSB-2026-10-14-040",
+  "text": "10-M-1001 running rough, monitoring; OSB-03 choke opened to 40%"
+ },
+ {
+  "ref": "ner:OSB-2026-10-14-040#1",
+  "thing": "well/OSB-03",
+  "entry": "OSB-2026-10-14-040",
+  "text": "10-M-1001 running rough, monitoring; OSB-03 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-10-15-041#0",
+  "thing": "tag/KES20P2001A",
+  "entry": "KES-2026-10-15-041",
+  "text": "oil export pump A running rough, monitoring"
+ },
+ {
+  "ref": "ner:OSB-2026-10-16-042#0",
+  "thing": "tag/OSB21V2101",
+  "entry": "OSB-2026-10-16-042",
+  "text": "21-V-2101 tripped on high vibration, restarted"
+ },
+ {
+  "ref": "ner:KES-2026-10-17-043#0",
+  "thing": "tag/KES62V6202",
+  "entry": "KES-2026-10-17-043",
+  "text": "fuel gas filter tripped on high vibration, restarted"
+ },
+ {
+  "ref": "ner:KES-2026-10-18-044#0",
+  "thing": "tag/KES20V2001",
+  "entry": "KES-2026-10-18-044",
+  "text": "20-V-2001 tripped on high vibration, restarted"
+ },
+ {
+  "ref": "ner:KES-2026-10-19-045#0",
+  "thing": "tag/KES43P4302B",
+  "entry": "KES-2026-10-19-045",
+  "text": "flare drum pump B isolated for maintenance; KES-01 choke opened to 40%; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-10-19-045#1",
+  "thing": "well/KES-01",
+  "entry": "KES-2026-10-19-045",
+  "text": "flare drum pump B isolated for maintenance; KES-01 choke opened to 40%; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-10-19-045#2",
+  "thing": "nil/KES-crane",
+  "entry": "KES-2026-10-19-045",
+  "text": "flare drum pump B isolated for maintenance; KES-01 choke opened to 40%; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:OSB-2026-10-20-046#0",
+  "thing": "tag/OSB43P4302A",
+  "entry": "OSB-2026-10-20-046",
+  "text": "43-P-4302A isolated for maintenance"
+ },
+ {
+  "ref": "ner:OSB-2026-10-21-047#0",
+  "thing": "tag/OSB21K2101A",
+  "entry": "OSB-2026-10-21-047",
+  "text": "gas compresor A alarm cleared"
+ },
+ {
+  "ref": "ner:OSB-2026-10-22-048#0",
+  "thing": "tag/OSB20FQ2010",
+  "entry": "OSB-2026-10-22-048",
+  "text": "20-FQ-2010 alarm cleared"
+ },
+ {
+  "ref": "ner:KES-2026-10-23-049#0",
+  "thing": "tag/KES20FQ2010",
+  "entry": "KES-2026-10-23-049",
+  "text": "oil export meter running rough, monitoring"
+ },
+ {
+  "ref": "ner:OSB-2026-10-24-050#0",
+  "thing": "tag/OSB20FQ2010",
+  "entry": "OSB-2026-10-24-050",
+  "text": "20-FQ-2010 tripped on high vibration, restarted; OSB-03 choke opened to 40%"
+ },
+ {
+  "ref": "ner:OSB-2026-10-24-050#1",
+  "thing": "well/OSB-03",
+  "entry": "OSB-2026-10-24-050",
+  "text": "20-FQ-2010 tripped on high vibration, restarted; OSB-03 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-10-25-051#0",
+  "thing": "tag/KES10M1001",
+  "entry": "KES-2026-10-25-051",
+  "text": "production manifold tripped on high vibration, restarted"
+ },
+ {
+  "ref": "ner:KES-2026-10-26-052#0",
+  "thing": "tag/KES62E6201",
+  "entry": "KES-2026-10-26-052",
+  "text": "62-E-6201 tripped on high vibration, restarted"
+ },
+ {
+  "ref": "ner:OSB-2026-10-27-053#0",
+  "thing": "tag/OSB43P4302B",
+  "entry": "OSB-2026-10-27-053",
+  "text": "flare drum pump B isolated for maintenance"
+ },
+ {
+  "ref": "ner:KES-2026-10-01-054#0",
+  "thing": "tag/KES20FQ2010",
+  "entry": "KES-2026-10-01-054",
+  "text": "20-FQ-2010 isolated for maintenance; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-10-01-054#1",
+  "thing": "nil/KES-crane",
+  "entry": "KES-2026-10-01-054",
+  "text": "20-FQ-2010 isolated for maintenance; crane lift postponed for wind"
+ },
+ {
+  "ref": "ner:KES-2026-10-02-055#0",
+  "thing": "tag/KES21V2101",
+  "entry": "KES-2026-10-02-055",
+  "text": "compresor suction scrubber tripped on high vibration, restarted; KES-02 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-10-02-055#1",
+  "thing": "well/KES-02",
+  "entry": "KES-2026-10-02-055",
+  "text": "compresor suction scrubber tripped on high vibration, restarted; KES-02 choke opened to 40%"
+ },
+ {
+  "ref": "ner:KES-2026-10-03-056#0",
+  "thing": "tag/KES10M1001",
+  "entry": "KES-2026-10-03-056",
+  "text": "10-M-1001 back in service"
+ },
+ {
+  "ref": "ner:OSB-2026-10-04-057#0",
+  "thing": "tag/OSB20P2001B",
+  "entry": "OSB-2026-10-04-057",
+  "text": "oil export pump B alarm cleared"
+ },
+ {
+  "ref": "ner:KES-2026-10-05-058#0",
+  "thing": "tag/KES20V2001",
+  "entry": "KES-2026-10-05-058",
+  "text": "20-V-2001 running rough, monitoring"
+ },
+ {
+  "ref": "ner:KES-2026-10-06-059#0",
+  "thing": "tag/KES43P4302B",
+  "entry": "KES-2026-10-06-059",
+  "text": "flare drum pmp B isolated for maintenance"
+ },
+ {
+  "ref": "ner:OSB-2026-10-01-900#0",
+  "thing": "tag/OSB20P2001A",
+  "entry": "OSB-2026-10-01-900",
+  "text": "oil export pump A seal leak, pump tripped, swapped to B"
+ },
+ {
+  "ref": "ner:OSB-2026-10-01-900#1",
+  "thing": "tag/OSB20P2001B",
+  "entry": "OSB-2026-10-01-900",
+  "text": "oil export pump A seal leak, pump tripped, swapped to B"
+ }
+]

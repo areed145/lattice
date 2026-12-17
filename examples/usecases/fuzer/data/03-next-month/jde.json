@@ -1,0 +1,394 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 655000
+   },
+   "identifiers": {
+    "description": "OSB PRODUCTION MANIFOLD"
+   },
+   "key": "880200",
+   "kind": "equipment",
+   "name": "OSB PRODUCTION MANIFOLD"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 285000
+   },
+   "identifiers": {
+    "description": "OSB OIL EXP SEPARATOR"
+   },
+   "key": "880213",
+   "kind": "equipment",
+   "name": "OSB OIL EXPORT SEPARATOR"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 876000
+   },
+   "identifiers": {
+    "description": "OSB OIL EXP PUMP A",
+    "serial": "SN90504"
+   },
+   "key": "880226",
+   "kind": "equipment",
+   "name": "OSB OIL EXPORT PUMP A"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 255000
+   },
+   "identifiers": {
+    "description": "OSB OIL EXP PUMP B"
+   },
+   "key": "880239",
+   "kind": "equipment",
+   "name": "OSB OIL EXPORT PUMP B"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 803000
+   },
+   "identifiers": {
+    "description": "OSB OIL EXP METER",
+    "serial": "SN42966"
+   },
+   "key": "880252",
+   "kind": "equipment",
+   "name": "OSB OIL EXPORT METER"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 508000
+   },
+   "identifiers": {
+    "description": "OSB COMPRESSOR SUCTION SCRUBBER"
+   },
+   "key": "880265",
+   "kind": "equipment",
+   "name": "OSB COMPRESSOR SUCTION SCRUBBER"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 412000
+   },
+   "identifiers": {
+    "description": "OSB GAS COMPRESSOR A"
+   },
+   "key": "880278",
+   "kind": "equipment",
+   "name": "OSB GAS COMPRESSOR A"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 550000
+   },
+   "identifiers": {
+    "description": "OSB GAS COMPRESSOR B",
+    "serial": "SN65340"
+   },
+   "key": "880291",
+   "kind": "equipment",
+   "name": "OSB GAS COMPRESSOR B"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 577000
+   },
+   "identifiers": {
+    "description": "OSB COMPRESSOR AFTERCOOLER A"
+   },
+   "key": "880304",
+   "kind": "equipment",
+   "name": "OSB COMPRESSOR AFTERCOOLER A"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 824000
+   },
+   "identifiers": {
+    "description": "OSB COMPRESSOR AFTERCOOLER B"
+   },
+   "key": "880317",
+   "kind": "equipment",
+   "name": "OSB COMPRESSOR AFTERCOOLER B"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 521000
+   },
+   "identifiers": {
+    "description": "OSB FLARE KNOCK-OUT DRUM"
+   },
+   "key": "880330",
+   "kind": "equipment",
+   "name": "OSB FLARE KNOCK-OUT DRUM"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 730000
+   },
+   "identifiers": {
+    "description": "OSB FLARE DRUM PUMP A"
+   },
+   "key": "880343",
+   "kind": "equipment",
+   "name": "OSB FLARE DRUM PUMP A"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 601000
+   },
+   "identifiers": {
+    "description": "OSB FLARE DRUM PUMP B",
+    "serial": "SN81517"
+   },
+   "key": "880356",
+   "kind": "equipment",
+   "name": "OSB FLARE DRUM PUMP B"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 891000
+   },
+   "identifiers": {
+    "description": "OSB FUEL GAS HEATER"
+   },
+   "key": "880369",
+   "kind": "equipment",
+   "name": "OSB FUEL GAS HEATER"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 862000
+   },
+   "identifiers": {
+    "description": "OSB FUEL GAS FILTER",
+    "serial": "SN11215"
+   },
+   "key": "880382",
+   "kind": "equipment",
+   "name": "OSB FUEL GAS FILTER"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 508000
+   },
+   "identifiers": {
+    "description": "KES PRODUCTION MANIFOLD",
+    "serial": "SN83116"
+   },
+   "key": "880395",
+   "kind": "equipment",
+   "name": "KES PRODUCTION MANIFOLD"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 227000
+   },
+   "identifiers": {
+    "description": "KES OIL EXP SEPARATOR",
+    "serial": "SN67468"
+   },
+   "key": "880408",
+   "kind": "equipment",
+   "name": "KES OIL EXPORT SEPARATOR"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 419000
+   },
+   "identifiers": {
+    "description": "KES OIL EXP PUMP A",
+    "serial": "SN72802"
+   },
+   "key": "880421",
+   "kind": "equipment",
+   "name": "KES OIL EXPORT PUMP A"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 54000
+   },
+   "identifiers": {
+    "description": "KES OIL EXP PUMP B",
+    "serial": "SN35504"
+   },
+   "key": "880434",
+   "kind": "equipment",
+   "name": "KES OIL EXPORT PUMP B"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 293000
+   },
+   "identifiers": {
+    "description": "KES OIL EXP METER",
+    "serial": "SN10028"
+   },
+   "key": "880447",
+   "kind": "equipment",
+   "name": "KES OIL EXPORT METER"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 198000
+   },
+   "identifiers": {
+    "description": "KES COMPRESSOR SUCTION SCRUBBER",
+    "serial": "SN91405"
+   },
+   "key": "880460",
+   "kind": "equipment",
+   "name": "KES COMPRESSOR SUCTION SCRUBBER"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 268000
+   },
+   "identifiers": {
+    "description": "KES GAS COMPRESSOR A",
+    "serial": "SN51083"
+   },
+   "key": "880473",
+   "kind": "equipment",
+   "name": "KES GAS COMPRESSOR A"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 467000
+   },
+   "identifiers": {
+    "description": "KES GAS COMPRESSOR B"
+   },
+   "key": "880486",
+   "kind": "equipment",
+   "name": "KES GAS COMPRESSOR B"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 867000
+   },
+   "identifiers": {
+    "description": "KES COMPRESSOR AFTERCOOLER A",
+    "serial": "SN27740"
+   },
+   "key": "880499",
+   "kind": "equipment",
+   "name": "KES COMPRESSOR AFTERCOOLER A"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 148000
+   },
+   "identifiers": {
+    "description": "KES COMPRESSOR AFTERCOOLER B",
+    "serial": "SN78161"
+   },
+   "key": "880512",
+   "kind": "equipment",
+   "name": "KES COMPRESSOR AFTERCOOLER B"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 828000
+   },
+   "identifiers": {
+    "description": "KES FLARE KNOCK-OUT DRUM",
+    "serial": "SN19625"
+   },
+   "key": "880525",
+   "kind": "equipment",
+   "name": "KES FLARE KNOCK-OUT DRUM"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 739000
+   },
+   "identifiers": {
+    "description": "KES FLARE DRUM PUMP A",
+    "serial": "SN13353"
+   },
+   "key": "880538",
+   "kind": "equipment",
+   "name": "KES FLARE DRUM PUMP A"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 517000
+   },
+   "identifiers": {
+    "description": "KES FLARE DRUM PUMP B",
+    "serial": "SN69000"
+   },
+   "key": "880551",
+   "kind": "equipment",
+   "name": "KES FLARE DRUM PUMP B"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 678000
+   },
+   "identifiers": {
+    "description": "KES FUEL GAS HEATER"
+   },
+   "key": "880564",
+   "kind": "equipment",
+   "name": "KES FUEL GAS HEATER"
+  },
+  {
+   "attributes": {
+    "business_unit": "KES",
+    "cost_usd": 448000
+   },
+   "identifiers": {
+    "description": "KES FUEL GAS FILTER"
+   },
+   "key": "880577",
+   "kind": "equipment",
+   "name": "KES FUEL GAS FILTER"
+  },
+  {
+   "attributes": {
+    "business_unit": "OSB",
+    "cost_usd": 410000
+   },
+   "identifiers": {
+    "description": "OSB SPARE PUMP OIL EXP"
+   },
+   "key": "880590",
+   "kind": "equipment",
+   "name": "OSB OIL EXPORT PUMP SPARE"
+  }
+ ],
+ "relations": []
+}

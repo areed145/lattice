@@ -1,0 +1,1901 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "zoeb43@outlook.example",
+    "name": "Zoe Berg"
+   },
+   "key": "zoeb43@outlook.example",
+   "kind": "person",
+   "name": "Zoe Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mateot75@gmail.example",
+    "name": "Mateo Tanaka"
+   },
+   "key": "mateot75@gmail.example",
+   "kind": "person",
+   "name": "Mateo Tanaka"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "greta.trujillo@lucernehealth.example",
+    "name": "Greta Trujillo"
+   },
+   "key": "greta.trujillo@lucernehealth.example",
+   "kind": "person",
+   "name": "Greta Trujillo"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "nina.sato@harborlogistics.example",
+    "name": "Nina Sato"
+   },
+   "key": "nina.sato@harborlogistics.example",
+   "kind": "person",
+   "name": "Nina Sato"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "leilai77@proton.example",
+    "name": "Leila Ivanova"
+   },
+   "key": "leilai77@proton.example",
+   "kind": "person",
+   "name": "Leila Ivanova"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "hana.larsen@lamnalogistics.example",
+    "name": "Hana Larsen"
+   },
+   "key": "hana.larsen@lamnalogistics.example",
+   "kind": "person",
+   "name": "Hana Larsen"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "chloe.mendes@lamnalogistics.example",
+    "name": "Chloe Mendes"
+   },
+   "key": "chloe.mendes@lamnalogistics.example",
+   "kind": "person",
+   "name": "Chloe Mendes"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ivanf62@proton.example",
+    "name": "Ivan Fischer"
+   },
+   "key": "ivanf62@proton.example",
+   "kind": "person",
+   "name": "Ivan Fischer"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "carlos.kowalski@nimbustraders.example",
+    "name": "Carlos Kowalski"
+   },
+   "key": "carlos.kowalski@nimbustraders.example",
+   "kind": "person",
+   "name": "Carlos Kowalski"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "carlosb76@gmail.example",
+    "name": "Carlos Berg"
+   },
+   "key": "carlosb76@gmail.example",
+   "kind": "person",
+   "name": "Carlos Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "thomas.mendes@alpinelogistics.example",
+    "name": "Thomas Mendes"
+   },
+   "key": "thomas.mendes@alpinelogistics.example",
+   "kind": "person",
+   "name": "Thomas Mendes"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "raj.smith@keystonelogistics.example",
+    "name": "Raj Smith"
+   },
+   "key": "raj.smith@keystonelogistics.example",
+   "kind": "person",
+   "name": "Raj Smith"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sam.garcia@keystonelogistics.example",
+    "name": "Sam Garcia"
+   },
+   "key": "sam.garcia@keystonelogistics.example",
+   "kind": "person",
+   "name": "Sam Garcia"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ruth.hardy@keystonelogistics.example",
+    "name": "Ruth Hardy"
+   },
+   "key": "ruth.hardy@keystonelogistics.example",
+   "kind": "person",
+   "name": "Ruth Hardy"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "miat47@outlook.example",
+    "name": "Mia Trujillo"
+   },
+   "key": "miat47@outlook.example",
+   "kind": "person",
+   "name": "Mia Trujillo"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "nina.walsh@nimbusoutfitters.example",
+    "name": "Nina Walsh"
+   },
+   "key": "nina.walsh@nimbusoutfitters.example",
+   "kind": "person",
+   "name": "Nina Walsh"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mariap24@gmail.example",
+    "name": "Maria Patel"
+   },
+   "key": "mariap24@gmail.example",
+   "kind": "person",
+   "name": "Maria Patel"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "emma.costa@wingtipfoods.example",
+    "name": "Emma Costa"
+   },
+   "key": "emma.costa@wingtipfoods.example",
+   "kind": "person",
+   "name": "Emma Costa"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "kofim27@outlook.example",
+    "name": "Kofi Murphy"
+   },
+   "key": "kofim27@outlook.example",
+   "kind": "person",
+   "name": "Kofi Murphy"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "greta.larsen@contosoenergy.example",
+    "name": "Greta Larsen"
+   },
+   "key": "greta.larsen@contosoenergy.example",
+   "kind": "person",
+   "name": "Greta Larsen"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "greta.schmidt@contosoenergy.example",
+    "name": "Greta Schmidt"
+   },
+   "key": "greta.schmidt@contosoenergy.example",
+   "kind": "person",
+   "name": "Greta Schmidt"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sofiat51@gmail.example",
+    "name": "Sofia Tanaka"
+   },
+   "key": "sofiat51@gmail.example",
+   "kind": "person",
+   "name": "Sofia Tanaka"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ben.ivanova@graniteoutfitters.example",
+    "name": "Ben Ivanova"
+   },
+   "key": "ben.ivanova@graniteoutfitters.example",
+   "kind": "person",
+   "name": "Ben Ivanova"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "noah.patel@graniteoutfitters.example",
+    "name": "Noah Patel"
+   },
+   "key": "noah.patel@graniteoutfitters.example",
+   "kind": "person",
+   "name": "Noah Patel"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "jonasm90@gmail.example",
+    "name": "Jonas Mendes"
+   },
+   "key": "jonasm90@gmail.example",
+   "kind": "person",
+   "name": "Jonas Mendes"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "greta.costa@contosologistics.example",
+    "name": "Greta Costa"
+   },
+   "key": "greta.costa@contosologistics.example",
+   "kind": "person",
+   "name": "Greta Costa"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sam.okafor@summitrobotics.example",
+    "name": "Sam Okafor"
+   },
+   "key": "sam.okafor@summitrobotics.example",
+   "kind": "person",
+   "name": "Sam Okafor"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "maria.hardy@summitrobotics.example",
+    "name": "Maria Hardy"
+   },
+   "key": "maria.hardy@summitrobotics.example",
+   "kind": "person",
+   "name": "Maria Hardy"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "priya.mendes@summitrobotics.example",
+    "name": "Priya Mendes"
+   },
+   "key": "priya.mendes@summitrobotics.example",
+   "kind": "person",
+   "name": "Priya Mendes"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "danab41@outlook.example",
+    "name": "Dana Berg"
+   },
+   "key": "danab41@outlook.example",
+   "kind": "person",
+   "name": "Dana Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sarat46@proton.example",
+    "name": "Sara Trujillo"
+   },
+   "key": "sarat46@proton.example",
+   "kind": "person",
+   "name": "Sara Trujillo"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "kofi.sato@northwindenergy.example",
+    "name": "Kofi Sato"
+   },
+   "key": "kofi.sato@northwindenergy.example",
+   "kind": "person",
+   "name": "Kofi Sato"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "raji18@gmail.example",
+    "name": "Raj Ivanova"
+   },
+   "key": "raji18@gmail.example",
+   "kind": "person",
+   "name": "Raj Ivanova"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "chloe.murphy@meridianlogistics.example",
+    "name": "Chloe Murphy"
+   },
+   "key": "chloe.murphy@meridianlogistics.example",
+   "kind": "person",
+   "name": "Chloe Murphy"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sara.moreau@litwarehealth.example",
+    "name": "Sara Moreau"
+   },
+   "key": "sara.moreau@litwarehealth.example",
+   "kind": "person",
+   "name": "Sara Moreau"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "lucass67@outlook.example",
+    "name": "Lucas Schmidt"
+   },
+   "key": "lucass67@outlook.example",
+   "kind": "person",
+   "name": "Lucas Schmidt"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ivan.lopez@contosoholdings.example",
+    "name": "Ivan Lopez"
+   },
+   "key": "ivan.lopez@contosoholdings.example",
+   "kind": "person",
+   "name": "Ivan Lopez"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mateo.whitfield@contosoholdings.example",
+    "name": "Mateo Whitfield"
+   },
+   "key": "mateo.whitfield@contosoholdings.example",
+   "kind": "person",
+   "name": "Mateo Whitfield"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mateor15@gmail.example",
+    "name": "Mateo Rossi"
+   },
+   "key": "mateor15@gmail.example",
+   "kind": "person",
+   "name": "Mateo Rossi"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ava.okafor@litwareanalytics.example",
+    "name": "Ava Okafor"
+   },
+   "key": "ava.okafor@litwareanalytics.example",
+   "kind": "person",
+   "name": "Ava Okafor"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "elena.lopez@litwareanalytics.example",
+    "name": "Elena Lopez"
+   },
+   "key": "elena.lopez@litwareanalytics.example",
+   "kind": "person",
+   "name": "Elena Lopez"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "emma.fischer@litwareanalytics.example",
+    "name": "Emma Fischer"
+   },
+   "key": "emma.fischer@litwareanalytics.example",
+   "kind": "person",
+   "name": "Emma Fischer"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "anab60@proton.example",
+    "name": "Ana Berg"
+   },
+   "key": "anab60@proton.example",
+   "kind": "person",
+   "name": "Ana Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "omar.kowalski@humongoustraders.example",
+    "name": "Omar Kowalski"
+   },
+   "key": "omar.kowalski@humongoustraders.example",
+   "kind": "person",
+   "name": "Omar Kowalski"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sara.costa@cascadefoods.example",
+    "name": "Sara Costa"
+   },
+   "key": "sara.costa@cascadefoods.example",
+   "kind": "person",
+   "name": "Sara Costa"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ava.patel@cascadefoods.example",
+    "name": "Ava Patel"
+   },
+   "key": "ava.patel@cascadefoods.example",
+   "kind": "person",
+   "name": "Ava Patel"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mateos28@gmail.example",
+    "name": "Mateo Silva"
+   },
+   "key": "mateos28@gmail.example",
+   "kind": "person",
+   "name": "Mateo Silva"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ines.lopez@pinnaclehealth.example",
+    "name": "Ines Lopez"
+   },
+   "key": "ines.lopez@pinnaclehealth.example",
+   "kind": "person",
+   "name": "Ines Lopez"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sofia.nair@fourthcoffeelabs.example",
+    "name": "Sofia Nair"
+   },
+   "key": "sofia.nair@fourthcoffeelabs.example",
+   "kind": "person",
+   "name": "Sofia Nair"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "zoe.rossi@fourthcoffeelabs.example",
+    "name": "Zoe Rossi"
+   },
+   "key": "zoe.rossi@fourthcoffeelabs.example",
+   "kind": "person",
+   "name": "Zoe Rossi"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mateoc44@outlook.example",
+    "name": "Mateo Costa"
+   },
+   "key": "mateoc44@outlook.example",
+   "kind": "person",
+   "name": "Mateo Costa"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sam.novak@juniperfoods.example",
+    "name": "Sam Novak"
+   },
+   "key": "sam.novak@juniperfoods.example",
+   "kind": "person",
+   "name": "Sam Novak"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "noahw69@outlook.example",
+    "name": "Noah Whitfield"
+   },
+   "key": "noahw69@outlook.example",
+   "kind": "person",
+   "name": "Noah Whitfield"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "leila.lopez@lucernelabs.example",
+    "name": "Leila Lopez"
+   },
+   "key": "leila.lopez@lucernelabs.example",
+   "kind": "person",
+   "name": "Leila Lopez"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sam.rossi@margierobotics.example",
+    "name": "Sam Rossi"
+   },
+   "key": "sam.rossi@margierobotics.example",
+   "kind": "person",
+   "name": "Sam Rossi"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "elenan68@outlook.example",
+    "name": "Elena Nair"
+   },
+   "key": "elenan68@outlook.example",
+   "kind": "person",
+   "name": "Elena Nair"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "greta.adeyemi@keystoneanalytics.example",
+    "name": "Greta Adeyemi"
+   },
+   "key": "greta.adeyemi@keystoneanalytics.example",
+   "kind": "person",
+   "name": "Greta Adeyemi"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "hugoo19@outlook.example",
+    "name": "Hugo Okafor"
+   },
+   "key": "hugoo19@outlook.example",
+   "kind": "person",
+   "name": "Hugo Okafor"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ruth.whitfield@meridianenergy.example",
+    "name": "Ruth Whitfield"
+   },
+   "key": "ruth.whitfield@meridianenergy.example",
+   "kind": "person",
+   "name": "Ruth Whitfield"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "aisha.patel@oakridgeanalytics.example",
+    "name": "Aisha Patel"
+   },
+   "key": "aisha.patel@oakridgeanalytics.example",
+   "kind": "person",
+   "name": "Aisha Patel"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "emmat81@proton.example",
+    "name": "Emma Trujillo"
+   },
+   "key": "emmat81@proton.example",
+   "kind": "person",
+   "name": "Emma Trujillo"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "greta.berg@bellowsanalytics.example",
+    "name": "Greta Berg"
+   },
+   "key": "greta.berg@bellowsanalytics.example",
+   "kind": "person",
+   "name": "Greta Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "chloec18@gmail.example",
+    "name": "Chloe Chen"
+   },
+   "key": "chloec18@gmail.example",
+   "kind": "person",
+   "name": "Chloe Chen"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "lucas.costa@bellowsanalytics.example",
+    "name": "Lucas Costa"
+   },
+   "key": "lucas.costa@bellowsanalytics.example",
+   "kind": "person",
+   "name": "Lucas Costa"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "omar.lopez@summitholdings.example",
+    "name": "Omar Lopez"
+   },
+   "key": "omar.lopez@summitholdings.example",
+   "kind": "person",
+   "name": "Omar Lopez"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mateo.okafor@meridianhealth.example",
+    "name": "Mateo Okafor"
+   },
+   "key": "mateo.okafor@meridianhealth.example",
+   "kind": "person",
+   "name": "Mateo Okafor"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "liam.dubois@meridianhealth.example",
+    "name": "Liam Dubois"
+   },
+   "key": "liam.dubois@meridianhealth.example",
+   "kind": "person",
+   "name": "Liam Dubois"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sam.adeyemi@juniperhealth.example",
+    "name": "Sam Adeyemi"
+   },
+   "key": "sam.adeyemi@juniperhealth.example",
+   "kind": "person",
+   "name": "Sam Adeyemi"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "hana.nair@juniperhealth.example",
+    "name": "Hana Nair"
+   },
+   "key": "hana.nair@juniperhealth.example",
+   "kind": "person",
+   "name": "Hana Nair"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "thomash75@gmail.example",
+    "name": "Thomas Haddad"
+   },
+   "key": "thomash75@gmail.example",
+   "kind": "person",
+   "name": "Thomas Haddad"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "wei.rossi@fourthcoffeelogistics.example",
+    "name": "Wei Rossi"
+   },
+   "key": "wei.rossi@fourthcoffeelogistics.example",
+   "kind": "person",
+   "name": "Wei Rossi"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ivan.walsh@treyanalytics.example",
+    "name": "Ivan Walsh"
+   },
+   "key": "ivan.walsh@treyanalytics.example",
+   "kind": "person",
+   "name": "Ivan Walsh"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "liam.berg@treyanalytics.example",
+    "name": "Liam Berg"
+   },
+   "key": "liam.berg@treyanalytics.example",
+   "kind": "person",
+   "name": "Liam Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sara.dubois@harborrobotics.example",
+    "name": "Sara Dubois"
+   },
+   "key": "sara.dubois@harborrobotics.example",
+   "kind": "person",
+   "name": "Sara Dubois"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "liam.fischer@margiefoods.example",
+    "name": "Liam Fischer"
+   },
+   "key": "liam.fischer@margiefoods.example",
+   "kind": "person",
+   "name": "Liam Fischer"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "tara.rossi@redwoodanalytics.example",
+    "name": "Tara Rossi"
+   },
+   "key": "tara.rossi@redwoodanalytics.example",
+   "kind": "person",
+   "name": "Tara Rossi"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "johnh91@gmail.example",
+    "name": "John Hardy"
+   },
+   "key": "johnh91@gmail.example",
+   "kind": "person",
+   "name": "John Hardy"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "felix.murphy@lamnatraders.example",
+    "name": "Felix Murphy"
+   },
+   "key": "felix.murphy@lamnatraders.example",
+   "kind": "person",
+   "name": "Felix Murphy"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ninac73@outlook.example",
+    "name": "Nina Chen"
+   },
+   "key": "ninac73@outlook.example",
+   "kind": "person",
+   "name": "Nina Chen"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ana.okafor@cascadetraders.example",
+    "name": "Ana Okafor"
+   },
+   "key": "ana.okafor@cascadetraders.example",
+   "kind": "person",
+   "name": "Ana Okafor"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "tara.smith@cascadetraders.example",
+    "name": "Tara Smith"
+   },
+   "key": "tara.smith@cascadetraders.example",
+   "kind": "person",
+   "name": "Tara Smith"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ines.mendes@cascadetraders.example",
+    "name": "Ines Mendes"
+   },
+   "key": "ines.mendes@cascadetraders.example",
+   "kind": "person",
+   "name": "Ines Mendes"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "hanat25@outlook.example",
+    "name": "Hana Trujillo"
+   },
+   "key": "hanat25@outlook.example",
+   "kind": "person",
+   "name": "Hana Trujillo"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "olup92@proton.example",
+    "name": "Olu Patel"
+   },
+   "key": "olup92@proton.example",
+   "kind": "person",
+   "name": "Olu Patel"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mian56@gmail.example",
+    "name": "Mia Novak"
+   },
+   "key": "mian56@gmail.example",
+   "kind": "person",
+   "name": "Mia Novak"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ines.costa@treyoutfitters.example",
+    "name": "Ines Costa"
+   },
+   "key": "ines.costa@treyoutfitters.example",
+   "kind": "person",
+   "name": "Ines Costa"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "lucas.smith@lucernefoods.example",
+    "name": "Lucas Smith"
+   },
+   "key": "lucas.smith@lucernefoods.example",
+   "kind": "person",
+   "name": "Lucas Smith"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ivanc45@proton.example",
+    "name": "Ivan Chen"
+   },
+   "key": "ivanc45@proton.example",
+   "kind": "person",
+   "name": "Ivan Chen"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "elenai23@gmail.example",
+    "name": "Elena Ivanova"
+   },
+   "key": "elenai23@gmail.example",
+   "kind": "person",
+   "name": "Elena Ivanova"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "rajs51@gmail.example",
+    "name": "Raj Sato"
+   },
+   "key": "rajs51@gmail.example",
+   "kind": "person",
+   "name": "Raj Sato"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "wei.garcia@nimbushealth.example",
+    "name": "Wei Garcia"
+   },
+   "key": "wei.garcia@nimbushealth.example",
+   "kind": "person",
+   "name": "Wei Garcia"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "lucas.walsh@blueyonderrobotics.example",
+    "name": "Lucas Walsh"
+   },
+   "key": "lucas.walsh@blueyonderrobotics.example",
+   "kind": "person",
+   "name": "Lucas Walsh"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "jonas.kowalski@lakeshorerobotics.example",
+    "name": "Jonas Kowalski"
+   },
+   "key": "jonas.kowalski@lakeshorerobotics.example",
+   "kind": "person",
+   "name": "Jonas Kowalski"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "liam.okafor@lakeshorerobotics.example",
+    "name": "Liam Okafor"
+   },
+   "key": "liam.okafor@lakeshorerobotics.example",
+   "kind": "person",
+   "name": "Liam Okafor"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ninab16@proton.example",
+    "name": "Nina Berg"
+   },
+   "key": "ninab16@proton.example",
+   "kind": "person",
+   "name": "Nina Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "felix.fischer@lakeshorerobotics.example",
+    "name": "Felix Fischer"
+   },
+   "key": "felix.fischer@lakeshorerobotics.example",
+   "kind": "person",
+   "name": "Felix Fischer"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "aisha.berg@quarryenergy.example",
+    "name": "Aisha Berg"
+   },
+   "key": "aisha.berg@quarryenergy.example",
+   "kind": "person",
+   "name": "Aisha Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "zoe.nair@tailspinenergy.example",
+    "name": "Zoe Nair"
+   },
+   "key": "zoe.nair@tailspinenergy.example",
+   "kind": "person",
+   "name": "Zoe Nair"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "carloso32@outlook.example",
+    "name": "Carlos Okafor"
+   },
+   "key": "carloso32@outlook.example",
+   "kind": "person",
+   "name": "Carlos Okafor"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "diego.fischer@harborenergy.example",
+    "name": "Diego Fischer"
+   },
+   "key": "diego.fischer@harborenergy.example",
+   "kind": "person",
+   "name": "Diego Fischer"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "noah.novak@harborenergy.example",
+    "name": "Noah Novak"
+   },
+   "key": "noah.novak@harborenergy.example",
+   "kind": "person",
+   "name": "Noah Novak"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "kofi.schmidt@northwindlogistics.example",
+    "name": "Kofi Schmidt"
+   },
+   "key": "kofi.schmidt@northwindlogistics.example",
+   "kind": "person",
+   "name": "Kofi Schmidt"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ava.smith@northwindlogistics.example",
+    "name": "Ava Smith"
+   },
+   "key": "ava.smith@northwindlogistics.example",
+   "kind": "person",
+   "name": "Ava Smith"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "miao17@gmail.example",
+    "name": "Mia Okafor"
+   },
+   "key": "miao17@gmail.example",
+   "kind": "person",
+   "name": "Mia Okafor"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "danam59@gmail.example",
+    "name": "Dana Mendes"
+   },
+   "key": "danam59@gmail.example",
+   "kind": "person",
+   "name": "Dana Mendes"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "gretap84@outlook.example",
+    "name": "Greta Patel"
+   },
+   "key": "gretap84@outlook.example",
+   "kind": "person",
+   "name": "Greta Patel"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "yukio62@outlook.example",
+    "name": "Yuki Okafor"
+   },
+   "key": "yukio62@outlook.example",
+   "kind": "person",
+   "name": "Yuki Okafor"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "felix.ivanova@lamnalogistics-uk.example",
+    "name": "Felix Ivanova"
+   },
+   "key": "felix.ivanova@lamnalogistics-uk.example",
+   "kind": "person",
+   "name": "Felix Ivanova"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "thomas.smith@lamnalogistics-uk.example",
+    "name": "Thomas Smith"
+   },
+   "key": "thomas.smith@lamnalogistics-uk.example",
+   "kind": "person",
+   "name": "Thomas Smith"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "leila.larsen@lamnalogistics-uk.example",
+    "name": "Leila Larsen"
+   },
+   "key": "leila.larsen@lamnalogistics-uk.example",
+   "kind": "person",
+   "name": "Leila Larsen"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "avaf25@gmail.example",
+    "name": "Ava Fischer"
+   },
+   "key": "avaf25@gmail.example",
+   "kind": "person",
+   "name": "Ava Fischer"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "lucas.silva@northwind.example",
+    "name": "Lucas Silva"
+   },
+   "key": "lucas.silva@northwind.example",
+   "kind": "person",
+   "name": "Lucas Silva"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "nina.adeyemi6@proton.example",
+    "name": "Nina Adeyemi"
+   },
+   "key": "nina.adeyemi6@proton.example",
+   "kind": "person",
+   "name": "Nina Adeyemi"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "tara.sato6@proton.example",
+    "name": "Tara Sato"
+   },
+   "key": "tara.sato6@proton.example",
+   "kind": "person",
+   "name": "Tara Sato"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "greta.lopez7@proton.example",
+    "name": "Greta Lopez"
+   },
+   "key": "greta.lopez7@proton.example",
+   "kind": "person",
+   "name": "Greta Lopez"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ruth.haddad6@proton.example",
+    "name": "Ruth Haddad"
+   },
+   "key": "ruth.haddad6@proton.example",
+   "kind": "person",
+   "name": "Ruth Haddad"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "liam.whitfield4@gmail.example",
+    "name": "Liam Whitfield"
+   },
+   "key": "liam.whitfield4@gmail.example",
+   "kind": "person",
+   "name": "Liam Whitfield"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ruth.moreau3@outlook.example",
+    "name": "Ruth Moreau"
+   },
+   "key": "ruth.moreau3@outlook.example",
+   "kind": "person",
+   "name": "Ruth Moreau"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "carlos.trujillo7@gmail.example",
+    "name": "Carlos Trujillo"
+   },
+   "key": "carlos.trujillo7@gmail.example",
+   "kind": "person",
+   "name": "Carlos Trujillo"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "raj.dubois4@gmail.example",
+    "name": "Raj Dubois"
+   },
+   "key": "raj.dubois4@gmail.example",
+   "kind": "person",
+   "name": "Raj Dubois"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "priya.adeyemi4@gmail.example",
+    "name": "Priya Adeyemi"
+   },
+   "key": "priya.adeyemi4@gmail.example",
+   "kind": "person",
+   "name": "Priya Adeyemi"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ivan.moreau7@proton.example",
+    "name": "Ivan Moreau"
+   },
+   "key": "ivan.moreau7@proton.example",
+   "kind": "person",
+   "name": "Ivan Moreau"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mia.rossi2@proton.example",
+    "name": "Mia Rossi"
+   },
+   "key": "mia.rossi2@proton.example",
+   "kind": "person",
+   "name": "Mia Rossi"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ines.berg4@proton.example",
+    "name": "Ines Berg"
+   },
+   "key": "ines.berg4@proton.example",
+   "kind": "person",
+   "name": "Ines Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "diego.novak4@proton.example",
+    "name": "Diego Novak"
+   },
+   "key": "diego.novak4@proton.example",
+   "kind": "person",
+   "name": "Diego Novak"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "greta.walsh5@outlook.example",
+    "name": "Greta Walsh"
+   },
+   "key": "greta.walsh5@outlook.example",
+   "kind": "person",
+   "name": "Greta Walsh"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ivan.kowalski7@gmail.example",
+    "name": "Ivan Kowalski"
+   },
+   "key": "ivan.kowalski7@gmail.example",
+   "kind": "person",
+   "name": "Ivan Kowalski"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "carlos.schmidt8@gmail.example",
+    "name": "Carlos Schmidt"
+   },
+   "key": "carlos.schmidt8@gmail.example",
+   "kind": "person",
+   "name": "Carlos Schmidt"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "carlos.ivanova3@outlook.example",
+    "name": "Carlos Ivanova"
+   },
+   "key": "carlos.ivanova3@outlook.example",
+   "kind": "person",
+   "name": "Carlos Ivanova"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sara.lopez2@outlook.example",
+    "name": "Sara Lopez"
+   },
+   "key": "sara.lopez2@outlook.example",
+   "kind": "person",
+   "name": "Sara Lopez"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "leila.schmidt8@proton.example",
+    "name": "Leila Schmidt"
+   },
+   "key": "leila.schmidt8@proton.example",
+   "kind": "person",
+   "name": "Leila Schmidt"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "lucas.novak8@gmail.example",
+    "name": "Lucas Novak"
+   },
+   "key": "lucas.novak8@gmail.example",
+   "kind": "person",
+   "name": "Lucas Novak"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "noah.dubois1@gmail.example",
+    "name": "Noah Dubois"
+   },
+   "key": "noah.dubois1@gmail.example",
+   "kind": "person",
+   "name": "Noah Dubois"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "zoe.haddad4@proton.example",
+    "name": "Zoe Haddad"
+   },
+   "key": "zoe.haddad4@proton.example",
+   "kind": "person",
+   "name": "Zoe Haddad"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "liam.schmidt2@outlook.example",
+    "name": "Liam Schmidt"
+   },
+   "key": "liam.schmidt2@outlook.example",
+   "kind": "person",
+   "name": "Liam Schmidt"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "olu.smith8@outlook.example",
+    "name": "Olu Smith"
+   },
+   "key": "olu.smith8@outlook.example",
+   "kind": "person",
+   "name": "Olu Smith"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "raj.kim8@outlook.example",
+    "name": "Raj Kim"
+   },
+   "key": "raj.kim8@outlook.example",
+   "kind": "person",
+   "name": "Raj Kim"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ava.berg5@outlook.example",
+    "name": "Ava Berg"
+   },
+   "key": "ava.berg5@outlook.example",
+   "kind": "person",
+   "name": "Ava Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "liam.kim4@outlook.example",
+    "name": "Liam Kim"
+   },
+   "key": "liam.kim4@outlook.example",
+   "kind": "person",
+   "name": "Liam Kim"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "jonas.moreau1@gmail.example",
+    "name": "Jonas Moreau"
+   },
+   "key": "jonas.moreau1@gmail.example",
+   "kind": "person",
+   "name": "Jonas Moreau"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "lucas.tanaka3@outlook.example",
+    "name": "Lucas Tanaka"
+   },
+   "key": "lucas.tanaka3@outlook.example",
+   "kind": "person",
+   "name": "Lucas Tanaka"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "diego.larsen1@outlook.example",
+    "name": "Diego Larsen"
+   },
+   "key": "diego.larsen1@outlook.example",
+   "kind": "person",
+   "name": "Diego Larsen"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "wei.mendes1@proton.example",
+    "name": "Wei Mendes"
+   },
+   "key": "wei.mendes1@proton.example",
+   "kind": "person",
+   "name": "Wei Mendes"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mateo.fischer4@gmail.example",
+    "name": "Mateo Fischer"
+   },
+   "key": "mateo.fischer4@gmail.example",
+   "kind": "person",
+   "name": "Mateo Fischer"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "leila.novak1@outlook.example",
+    "name": "Leila Novak"
+   },
+   "key": "leila.novak1@outlook.example",
+   "kind": "person",
+   "name": "Leila Novak"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sam.berg8@proton.example",
+    "name": "Sam Berg"
+   },
+   "key": "sam.berg8@proton.example",
+   "kind": "person",
+   "name": "Sam Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "elena.dubois8@outlook.example",
+    "name": "Elena Dubois"
+   },
+   "key": "elena.dubois8@outlook.example",
+   "kind": "person",
+   "name": "Elena Dubois"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "elena.murphy2@gmail.example",
+    "name": "Elena Murphy"
+   },
+   "key": "elena.murphy2@gmail.example",
+   "kind": "person",
+   "name": "Elena Murphy"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mateo.ivanova5@gmail.example",
+    "name": "Mateo Ivanova"
+   },
+   "key": "mateo.ivanova5@gmail.example",
+   "kind": "person",
+   "name": "Mateo Ivanova"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sam.kowalski2@outlook.example",
+    "name": "Sam Kowalski"
+   },
+   "key": "sam.kowalski2@outlook.example",
+   "kind": "person",
+   "name": "Sam Kowalski"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "carlos.fischer2@outlook.example",
+    "name": "Carlos Fischer"
+   },
+   "key": "carlos.fischer2@outlook.example",
+   "kind": "person",
+   "name": "Carlos Fischer"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "aisha.larsen3@outlook.example",
+    "name": "Aisha Larsen"
+   },
+   "key": "aisha.larsen3@outlook.example",
+   "kind": "person",
+   "name": "Aisha Larsen"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "ben.patel1@outlook.example",
+    "name": "Ben Patel"
+   },
+   "key": "ben.patel1@outlook.example",
+   "kind": "person",
+   "name": "Ben Patel"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "jonas.okafor5@gmail.example",
+    "name": "Jonas Okafor"
+   },
+   "key": "jonas.okafor5@gmail.example",
+   "kind": "person",
+   "name": "Jonas Okafor"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "chloe.silva4@proton.example",
+    "name": "Chloe Silva"
+   },
+   "key": "chloe.silva4@proton.example",
+   "kind": "person",
+   "name": "Chloe Silva"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "sofia.berg4@outlook.example",
+    "name": "Sofia Berg"
+   },
+   "key": "sofia.berg4@outlook.example",
+   "kind": "person",
+   "name": "Sofia Berg"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "mia.dubois5@gmail.example",
+    "name": "Mia Dubois"
+   },
+   "key": "mia.dubois5@gmail.example",
+   "kind": "person",
+   "name": "Mia Dubois"
+  },
+  {
+   "attributes": {
+    "consent": "opt-in"
+   },
+   "identifiers": {
+    "email": "tara.mendes5@proton.example",
+    "name": "Tara Mendes"
+   },
+   "key": "tara.mendes5@proton.example",
+   "kind": "person",
+   "name": "Tara Mendes"
+  }
+ ],
+ "relations": []
+}

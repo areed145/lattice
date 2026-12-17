@@ -1,0 +1,1541 @@
+{
+ "records": {
+  "ec:W4250114476": "well/KES-01",
+  "ec:W4250115929": "well/KES-03",
+  "ec:W4250144093": "well/OSB-03",
+  "ec:W4250157177": "well/OSB-02",
+  "ec:W4250173644": "well/OSB-04",
+  "ec:W4250175163": "well/OSB-06",
+  "ec:W4250177012": "well/OSB-05",
+  "ec:W4250178536": "well/OSB-01",
+  "ec:W4250194833": "well/KES-02",
+  "jde:880200": "eq/OSB10M1001",
+  "jde:880213": "eq/OSB20V2001",
+  "jde:880226": "eq/OSB20P2001A",
+  "jde:880239": "eq/OSB20P2001B",
+  "jde:880252": "eq/OSB20FQ2010",
+  "jde:880265": "eq/OSB21V2101",
+  "jde:880278": "eq/OSB21K2101A",
+  "jde:880291": "eq/OSB21K2101B",
+  "jde:880304": "eq/OSB21E2102A",
+  "jde:880317": "eq/OSB21E2102B",
+  "jde:880330": "eq/OSB43V4301",
+  "jde:880343": "eq/OSB43P4302A",
+  "jde:880356": "eq/OSB43P4302B",
+  "jde:880369": "eq/OSB62E6201",
+  "jde:880382": "eq/OSB62V6202",
+  "jde:880395": "eq/KES10M1001",
+  "jde:880408": "eq/KES20V2001",
+  "jde:880421": "eq/KES20P2001A",
+  "jde:880434": "eq/KES20P2001B",
+  "jde:880447": "eq/KES20FQ2010",
+  "jde:880460": "eq/KES21V2101",
+  "jde:880473": "eq/KES21K2101A",
+  "jde:880486": "eq/KES21K2101B",
+  "jde:880499": "eq/KES21E2102A",
+  "jde:880512": "eq/KES21E2102B",
+  "jde:880525": "eq/KES43V4301",
+  "jde:880538": "eq/KES43P4302A",
+  "jde:880551": "eq/KES43P4302B",
+  "jde:880564": "eq/KES62E6201",
+  "jde:880577": "eq/KES62V6202",
+  "jde:880590": "eq/OSB-spare-pump",
+  "maximo:A-77100": "eq/OSB10M1001",
+  "maximo:A-77111": "eq/OSB20V2001",
+  "maximo:A-77122": "eq/OSB20P2001A",
+  "maximo:A-77133": "eq/OSB20P2001B",
+  "maximo:A-77144": "eq/OSB20FQ2010",
+  "maximo:A-77155": "eq/OSB21V2101",
+  "maximo:A-77166": "eq/OSB21K2101A",
+  "maximo:A-77177": "eq/OSB21K2101B",
+  "maximo:A-77188": "eq/OSB21E2102A",
+  "maximo:A-77199": "eq/OSB21E2102B",
+  "maximo:A-77210": "eq/OSB43V4301",
+  "maximo:A-77221": "eq/OSB43P4302A",
+  "maximo:A-77232": "eq/OSB43P4302B",
+  "maximo:A-77243": "eq/OSB62E6201",
+  "maximo:A-77254": "eq/OSB62V6202",
+  "maximo:A-77265": "eq/KES10M1001",
+  "maximo:A-77276": "eq/KES20V2001",
+  "maximo:A-77287": "eq/KES20P2001A",
+  "maximo:A-77298": "eq/KES20P2001B",
+  "maximo:A-77309": "eq/KES20FQ2010",
+  "maximo:A-77320": "eq/KES21V2101",
+  "maximo:A-77331": "eq/KES21K2101A",
+  "maximo:A-77342": "eq/KES21K2101B",
+  "maximo:A-77353": "eq/KES21E2102A",
+  "maximo:A-77364": "eq/KES21E2102B",
+  "maximo:A-77375": "eq/KES43V4301",
+  "maximo:A-77386": "eq/KES43P4302A",
+  "maximo:A-77397": "eq/KES43P4302B",
+  "maximo:A-77408": "eq/KES62E6201",
+  "maximo:A-77419": "eq/KES62V6202",
+  "maximo:A-77430": "eq/OSB-spare-pump",
+  "maximo:LOC/KES/10/M-1001": "tag/KES10M1001",
+  "maximo:LOC/KES/20/FQ-2010": "tag/KES20FQ2010",
+  "maximo:LOC/KES/20/P-2001A": "tag/KES20P2001A",
+  "maximo:LOC/KES/20/P-2001B": "tag/KES20P2001B",
+  "maximo:LOC/KES/20/V-2001": "tag/KES20V2001",
+  "maximo:LOC/KES/21/E-2102A": "tag/KES21E2102A",
+  "maximo:LOC/KES/21/E-2102B": "tag/KES21E2102B",
+  "maximo:LOC/KES/21/K-2101A": "tag/KES21K2101A",
+  "maximo:LOC/KES/21/K-2101B": "tag/KES21K2101B",
+  "maximo:LOC/KES/21/V-2101": "tag/KES21V2101",
+  "maximo:LOC/KES/43/P-4302A": "tag/KES43P4302A",
+  "maximo:LOC/KES/43/P-4302B": "tag/KES43P4302B",
+  "maximo:LOC/KES/43/V-4301": "tag/KES43V4301",
+  "maximo:LOC/KES/62/E-6201": "tag/KES62E6201",
+  "maximo:LOC/KES/62/E-6201A": "tag/KES62E6201",
+  "maximo:LOC/KES/62/V-6202": "tag/KES62V6202",
+  "maximo:LOC/OSB/10/M-1001": "tag/OSB10M1001",
+  "maximo:LOC/OSB/20/FQ-2010": "tag/OSB20FQ2010",
+  "maximo:LOC/OSB/20/P-2001A": "tag/OSB20P2001A",
+  "maximo:LOC/OSB/20/P-2001B": "tag/OSB20P2001B",
+  "maximo:LOC/OSB/20/V-2001": "tag/OSB20V2001",
+  "maximo:LOC/OSB/21/E-2102A": "tag/OSB21E2102A",
+  "maximo:LOC/OSB/21/E-2102B": "tag/OSB21E2102B",
+  "maximo:LOC/OSB/21/K-2101A": "tag/OSB21K2101A",
+  "maximo:LOC/OSB/21/K-2101B": "tag/OSB21K2101B",
+  "maximo:LOC/OSB/21/V-2101": "tag/OSB21V2101",
+  "maximo:LOC/OSB/43/P-4302A": "tag/OSB43P4302A",
+  "maximo:LOC/OSB/43/P-4302B": "tag/OSB43P4302B",
+  "maximo:LOC/OSB/43/V-4301": "tag/OSB43V4301",
+  "maximo:LOC/OSB/62/E-6201": "tag/OSB62E6201",
+  "maximo:LOC/OSB/62/V-6202": "tag/OSB62V6202",
+  "maximo:LOC/OSB/99/TEST-1": "tag/OSB99TEST1",
+  "ner:KES-2026-09-01-000#0": "tag/KES21K2101B",
+  "ner:KES-2026-09-01-000#1": "well/KES-01",
+  "ner:KES-2026-09-01-000#2": "nil/KES-crane",
+  "ner:KES-2026-09-02-001#0": "tag/KES20P2001A",
+  "ner:KES-2026-09-06-005#0": "tag/KES20P2001A",
+  "ner:KES-2026-09-06-005#1": "well/KES-03",
+  "ner:KES-2026-09-07-006#0": "tag/KES20P2001B",
+  "ner:KES-2026-09-09-008#0": "tag/KES21V2101",
+  "ner:KES-2026-09-11-010#0": "tag/KES62V6202",
+  "ner:KES-2026-09-11-010#1": "well/KES-02",
+  "ner:KES-2026-09-12-011#0": "tag/KES43P4302B",
+  "ner:KES-2026-09-13-012#0": "tag/KES21K2101B",
+  "ner:KES-2026-09-14-013#0": "tag/KES43P4302A",
+  "ner:KES-2026-09-15-014#0": "tag/KES21V2101",
+  "ner:KES-2026-09-17-016#0": "tag/KES20P2001A",
+  "ner:KES-2026-09-19-018#0": "tag/KES62V6202",
+  "ner:KES-2026-09-19-018#1": "nil/KES-crane",
+  "ner:KES-2026-09-20-019#0": "tag/KES20P2001A",
+  "ner:KES-2026-09-21-020#0": "tag/KES62E6201",
+  "ner:KES-2026-09-21-020#1": "well/KES-02",
+  "ner:KES-2026-09-22-021#0": "tag/KES20P2001B",
+  "ner:KES-2026-09-24-023#0": "tag/KES20P2001A",
+  "ner:KES-2026-09-25-024#0": "tag/KES43P4302A",
+  "ner:KES-2026-09-26-025#0": "tag/KES20V2001",
+  "ner:KES-2026-09-26-025#1": "well/KES-01",
+  "ner:KES-2026-10-01-054#0": "tag/KES20FQ2010",
+  "ner:KES-2026-10-01-054#1": "nil/KES-crane",
+  "ner:KES-2026-10-02-055#0": "tag/KES21V2101",
+  "ner:KES-2026-10-02-055#1": "well/KES-02",
+  "ner:KES-2026-10-03-056#0": "tag/KES10M1001",
+  "ner:KES-2026-10-04-030#0": "tag/KES21K2101A",
+  "ner:KES-2026-10-04-030#1": "well/KES-01",
+  "ner:KES-2026-10-05-031#0": "tag/KES62V6202",
+  "ner:KES-2026-10-05-058#0": "tag/KES20V2001",
+  "ner:KES-2026-10-06-059#0": "tag/KES43P4302B",
+  "ner:KES-2026-10-10-036#0": "tag/KES21V2101",
+  "ner:KES-2026-10-10-036#1": "nil/KES-crane",
+  "ner:KES-2026-10-12-038#0": "tag/KES43P4302A",
+  "ner:KES-2026-10-15-041#0": "tag/KES20P2001A",
+  "ner:KES-2026-10-17-043#0": "tag/KES62V6202",
+  "ner:KES-2026-10-18-044#0": "tag/KES20V2001",
+  "ner:KES-2026-10-19-045#0": "tag/KES43P4302B",
+  "ner:KES-2026-10-19-045#1": "well/KES-01",
+  "ner:KES-2026-10-19-045#2": "nil/KES-crane",
+  "ner:KES-2026-10-23-049#0": "tag/KES20FQ2010",
+  "ner:KES-2026-10-25-051#0": "tag/KES10M1001",
+  "ner:KES-2026-10-26-052#0": "tag/KES62E6201",
+  "ner:OSB-2026-09-01-027#0": "tag/OSB43V4301",
+  "ner:OSB-2026-09-01-027#1": "nil/OSB-crane",
+  "ner:OSB-2026-09-02-028#0": "tag/OSB21E2102A",
+  "ner:OSB-2026-09-03-002#0": "tag/OSB43V4301",
+  "ner:OSB-2026-09-03-029#0": "tag/OSB20V2001",
+  "ner:OSB-2026-09-04-003#0": "tag/OSB43P4302A",
+  "ner:OSB-2026-09-05-004#0": "tag/OSB62V6202",
+  "ner:OSB-2026-09-08-007#0": "tag/OSB21K2101A",
+  "ner:OSB-2026-09-10-009#0": "tag/OSB20FQ2010",
+  "ner:OSB-2026-09-10-009#1": "nil/OSB-crane",
+  "ner:OSB-2026-09-16-015#0": "tag/OSB20P2001A",
+  "ner:OSB-2026-09-16-015#1": "well/OSB-03",
+  "ner:OSB-2026-09-18-017#0": "tag/OSB20FQ2010",
+  "ner:OSB-2026-09-23-022#0": "tag/OSB43P4302B",
+  "ner:OSB-2026-09-27-026#0": "tag/OSB20FQ2010",
+  "ner:OSB-2026-10-01-900#0": "tag/OSB20P2001A",
+  "ner:OSB-2026-10-01-900#1": "tag/OSB20P2001B",
+  "ner:OSB-2026-10-04-057#0": "tag/OSB20P2001B",
+  "ner:OSB-2026-10-06-032#0": "tag/OSB21E2102B",
+  "ner:OSB-2026-10-07-033#0": "tag/OSB21E2102B",
+  "ner:OSB-2026-10-08-034#0": "tag/OSB20FQ2010",
+  "ner:OSB-2026-10-09-035#0": "tag/OSB21K2101A",
+  "ner:OSB-2026-10-09-035#1": "well/OSB-05",
+  "ner:OSB-2026-10-11-037#0": "tag/OSB62E6201",
+  "ner:OSB-2026-10-13-039#0": "tag/OSB21V2101",
+  "ner:OSB-2026-10-14-040#0": "tag/OSB10M1001",
+  "ner:OSB-2026-10-14-040#1": "well/OSB-03",
+  "ner:OSB-2026-10-16-042#0": "tag/OSB21V2101",
+  "ner:OSB-2026-10-20-046#0": "tag/OSB43P4302A",
+  "ner:OSB-2026-10-21-047#0": "tag/OSB21K2101A",
+  "ner:OSB-2026-10-22-048#0": "tag/OSB20FQ2010",
+  "ner:OSB-2026-10-24-050#0": "tag/OSB20FQ2010",
+  "ner:OSB-2026-10-24-050#1": "well/OSB-03",
+  "ner:OSB-2026-10-27-053#0": "tag/OSB43P4302B",
+  "pi:KES.10PT1001.PV": "tag/KES10PT1001",
+  "pi:KES.20FT2001A.PV": "tag/KES20FT2001A",
+  "pi:KES.20FT2001B.PV": "tag/KES20FT2001B",
+  "pi:KES.20FT2010.PV": "tag/KES20FT2010",
+  "pi:KES.20LT2001.PV": "tag/KES20LT2001",
+  "pi:KES.20PT2001.PV": "tag/KES20PT2001",
+  "pi:KES.20PT2001A.PV": "tag/KES20PT2001A",
+  "pi:KES.20PT2001B.PV": "tag/KES20PT2001B",
+  "pi:KES.21LT2101.PV": "tag/KES21LT2101",
+  "pi:KES.21PT2101A.PV": "tag/KES21PT2101A",
+  "pi:KES.21PT2101B.PV": "tag/KES21PT2101B",
+  "pi:KES.21TT2101A.PV": "tag/KES21TT2101A",
+  "pi:KES.21TT2101B.PV": "tag/KES21TT2101B",
+  "pi:KES.21TT2102A.PV": "tag/KES21TT2102A",
+  "pi:KES.21TT2102B.PV": "tag/KES21TT2102B",
+  "pi:KES.21VT2101A.PV": "tag/KES21VT2101A",
+  "pi:KES.21VT2101B.PV": "tag/KES21VT2101B",
+  "pi:KES.43LT4301.PV": "tag/KES43LT4301",
+  "pi:KES.43PT4302A.PV": "tag/KES43PT4302A",
+  "pi:KES.43PT4302B.PV": "tag/KES43PT4302B",
+  "pi:KES.62PDT6202.PV": "tag/KES62PDT6202",
+  "pi:KES.62TT6201.PV": "tag/KES62TT6201",
+  "pi:OSB.10PT1001.PV": "tag/OSB10PT1001",
+  "pi:OSB.20FT2001A.PV": "tag/OSB20FT2001A",
+  "pi:OSB.20FT2001B.PV": "tag/OSB20FT2001B",
+  "pi:OSB.20FT2010.PV": "tag/OSB20FT2010",
+  "pi:OSB.20LT2001.PV": "tag/OSB20LT2001",
+  "pi:OSB.20PT2001.PV": "tag/OSB20PT2001",
+  "pi:OSB.20PT2001A.PV": "tag/OSB20PT2001A",
+  "pi:OSB.20PT2001B.PV": "tag/OSB20PT2001B",
+  "pi:OSB.20TT2099.PV": "tag/OSB20TT2099",
+  "pi:OSB.21LT2101.PV": "tag/OSB21LT2101",
+  "pi:OSB.21PT2101A.PV": "tag/OSB21PT2101A",
+  "pi:OSB.21PT2101B.PV": "tag/OSB21PT2101B",
+  "pi:OSB.21TT2101A.PV": "tag/OSB21TT2101A",
+  "pi:OSB.21TT2101B.PV": "tag/OSB21TT2101B",
+  "pi:OSB.21TT2102A.PV": "tag/OSB21TT2102A",
+  "pi:OSB.21TT2102B.PV": "tag/OSB21TT2102B",
+  "pi:OSB.21VT2101A.PV": "tag/OSB21VT2101A",
+  "pi:OSB.21VT2101B.PV": "tag/OSB21VT2101B",
+  "pi:OSB.43LT4301.PV": "tag/OSB43LT4301",
+  "pi:OSB.43PT4302A.PV": "tag/OSB43PT4302A",
+  "pi:OSB.43PT4302B.PV": "tag/OSB43PT4302B",
+  "pi:OSB.62PDT6202.PV": "tag/OSB62PDT6202",
+  "pi:OSB.62TT6201.PV": "tag/OSB62TT6201",
+  "pid:KES-PID-10-001": "dwg/KES-PID-10-001",
+  "pid:KES-PID-10-001/10-M-1001": "tag/KES10M1001",
+  "pid:KES-PID-10-001/10-PT-1001": "tag/KES10PT1001",
+  "pid:KES-PID-20-001": "dwg/KES-PID-20-001",
+  "pid:KES-PID-20-001/20-FQ-2010": "tag/KES20FQ2010",
+  "pid:KES-PID-20-001/20-FT-2001A": "tag/KES20FT2001A",
+  "pid:KES-PID-20-001/20-FT-2001B": "tag/KES20FT2001B",
+  "pid:KES-PID-20-001/20-FT-2010": "tag/KES20FT2010",
+  "pid:KES-PID-20-001/20-LT-2001": "tag/KES20LT2001",
+  "pid:KES-PID-20-001/20-P-2001A": "tag/KES20P2001A",
+  "pid:KES-PID-20-001/20-P-2001B": "tag/KES20P2001B",
+  "pid:KES-PID-20-001/20-PT-2001": "tag/KES20PT2001",
+  "pid:KES-PID-20-001/20-PT-2001A": "tag/KES20PT2001A",
+  "pid:KES-PID-20-001/20-PT-2001B": "tag/KES20PT2001B",
+  "pid:KES-PID-20-001/20-V-2001": "tag/KES20V2001",
+  "pid:KES-PID-21-001": "dwg/KES-PID-21-001",
+  "pid:KES-PID-21-001/21-E-2102A": "tag/KES21E2102A",
+  "pid:KES-PID-21-001/21-E-2102B": "tag/KES21E2102B",
+  "pid:KES-PID-21-001/21-K-2101A": "tag/KES21K2101A",
+  "pid:KES-PID-21-001/21-K-2101B": "tag/KES21K2101B",
+  "pid:KES-PID-21-001/21-LT-2101": "tag/KES21LT2101",
+  "pid:KES-PID-21-001/21-PT-2101A": "tag/KES21PT2101A",
+  "pid:KES-PID-21-001/21-PT-2101B": "tag/KES21PT2101B",
+  "pid:KES-PID-21-001/21-TT-2101A": "tag/KES21TT2101A",
+  "pid:KES-PID-21-001/21-TT-2101B": "tag/KES21TT2101B",
+  "pid:KES-PID-21-001/21-TT-2102A": "tag/KES21TT2102A",
+  "pid:KES-PID-21-001/21-TT-2102B": "tag/KES21TT2102B",
+  "pid:KES-PID-21-001/21-V-2101": "tag/KES21V2101",
+  "pid:KES-PID-21-001/21-VT-2101A": "tag/KES21VT2101A",
+  "pid:KES-PID-21-001/21-VT-2101B": "tag/KES21VT2101B",
+  "pid:KES-PID-43-001": "dwg/KES-PID-43-001",
+  "pid:KES-PID-43-001/43-LT-4301": "tag/KES43LT4301",
+  "pid:KES-PID-43-001/43-P-4302A": "tag/KES43P4302A",
+  "pid:KES-PID-43-001/43-P-4302B": "tag/KES43P4302B",
+  "pid:KES-PID-43-001/43-PT-4302A": "tag/KES43PT4302A",
+  "pid:KES-PID-43-001/43-PT-4302B": "tag/KES43PT4302B",
+  "pid:KES-PID-43-001/43-V-4301": "tag/KES43V4301",
+  "pid:KES-PID-62-001": "dwg/KES-PID-62-001",
+  "pid:KES-PID-62-001/62-E-6201": "tag/KES62E6201",
+  "pid:KES-PID-62-001/62-E-6201A": "tag/KES62E6201",
+  "pid:KES-PID-62-001/62-PDT-6202": "tag/KES62PDT6202",
+  "pid:KES-PID-62-001/62-TT-6201": "tag/KES62TT6201",
+  "pid:KES-PID-62-001/62-V-6202": "tag/KES62V6202",
+  "pid:OSB-PID-10-001": "dwg/OSB-PID-10-001",
+  "pid:OSB-PID-10-001/10-M-1001": "tag/OSB10M1001",
+  "pid:OSB-PID-10-001/10-PT-1001": "tag/OSB10PT1001",
+  "pid:OSB-PID-20-001": "dwg/OSB-PID-20-001",
+  "pid:OSB-PID-20-001/20-FQ-2010": "tag/OSB20FQ2010",
+  "pid:OSB-PID-20-001/20-FT-2001A": "tag/OSB20FT2001A",
+  "pid:OSB-PID-20-001/20-FT-2001B": "tag/OSB20FT2001B",
+  "pid:OSB-PID-20-001/20-FT-2010": "tag/OSB20FT2010",
+  "pid:OSB-PID-20-001/20-LT-2001": "tag/OSB20LT2001",
+  "pid:OSB-PID-20-001/20-P-2001A": "tag/OSB20P2001A",
+  "pid:OSB-PID-20-001/20-P-2001B": "tag/OSB20P2001B",
+  "pid:OSB-PID-20-001/20-PT-2001": "tag/OSB20PT2001",
+  "pid:OSB-PID-20-001/20-PT-2001A": "tag/OSB20PT2001A",
+  "pid:OSB-PID-20-001/20-PT-2001B": "tag/OSB20PT2001B",
+  "pid:OSB-PID-20-001/20-V-2001": "tag/OSB20V2001",
+  "pid:OSB-PID-21-001": "dwg/OSB-PID-21-001",
+  "pid:OSB-PID-21-001/21-E-2102A": "tag/OSB21E2102A",
+  "pid:OSB-PID-21-001/21-E-2102B": "tag/OSB21E2102B",
+  "pid:OSB-PID-21-001/21-K-2101A": "tag/OSB21K2101A",
+  "pid:OSB-PID-21-001/21-K-2101B": "tag/OSB21K2101B",
+  "pid:OSB-PID-21-001/21-LT-2101": "tag/OSB21LT2101",
+  "pid:OSB-PID-21-001/21-PT-2101A": "tag/OSB21PT2101A",
+  "pid:OSB-PID-21-001/21-PT-2101B": "tag/OSB21PT2101B",
+  "pid:OSB-PID-21-001/21-TT-2101A": "tag/OSB21TT2101A",
+  "pid:OSB-PID-21-001/21-TT-2101B": "tag/OSB21TT2101B",
+  "pid:OSB-PID-21-001/21-TT-2102A": "tag/OSB21TT2102A",
+  "pid:OSB-PID-21-001/21-TT-2102B": "tag/OSB21TT2102B",
+  "pid:OSB-PID-21-001/21-V-2101": "tag/OSB21V2101",
+  "pid:OSB-PID-21-001/21-VT-2101A": "tag/OSB21VT2101A",
+  "pid:OSB-PID-21-001/21-VT-2101B": "tag/OSB21VT2101B",
+  "pid:OSB-PID-43-001": "dwg/OSB-PID-43-001",
+  "pid:OSB-PID-43-001/43-LT-4301": "tag/OSB43LT4301",
+  "pid:OSB-PID-43-001/43-P-4302A": "tag/OSB43P4302A",
+  "pid:OSB-PID-43-001/43-P-4302B": "tag/OSB43P4302B",
+  "pid:OSB-PID-43-001/43-PT-4302A": "tag/OSB43PT4302A",
+  "pid:OSB-PID-43-001/43-PT-4302B": "tag/OSB43PT4302B",
+  "pid:OSB-PID-43-001/43-V-4301": "tag/OSB43V4301",
+  "pid:OSB-PID-62-001": "dwg/OSB-PID-62-001",
+  "pid:OSB-PID-62-001/62-E-6201": "tag/OSB62E6201",
+  "pid:OSB-PID-62-001/62-PDT-6202": "tag/OSB62PDT6202",
+  "pid:OSB-PID-62-001/62-TT-6201": "tag/OSB62TT6201",
+  "pid:OSB-PID-62-001/62-V-6202": "tag/OSB62V6202",
+  "sap:EQ/10004700": "eq/OSB10M1001",
+  "sap:EQ/10004707": "eq/OSB20V2001",
+  "sap:EQ/10004714": "eq/OSB20P2001A",
+  "sap:EQ/10004721": "eq/OSB20P2001B",
+  "sap:EQ/10004728": "eq/OSB20FQ2010",
+  "sap:EQ/10004735": "eq/OSB21V2101",
+  "sap:EQ/10004742": "eq/OSB21K2101A",
+  "sap:EQ/10004749": "eq/OSB21K2101B",
+  "sap:EQ/10004756": "eq/OSB21E2102A",
+  "sap:EQ/10004763": "eq/OSB21E2102B",
+  "sap:EQ/10004770": "eq/OSB43V4301",
+  "sap:EQ/10004777": "eq/OSB43P4302A",
+  "sap:EQ/10004784": "eq/OSB43P4302B",
+  "sap:EQ/10004791": "eq/OSB62E6201",
+  "sap:EQ/10004798": "eq/OSB62V6202",
+  "sap:EQ/10004805": "eq/KES10M1001",
+  "sap:EQ/10004812": "eq/KES20V2001",
+  "sap:EQ/10004819": "eq/KES20P2001A",
+  "sap:EQ/10004826": "eq/KES20P2001B",
+  "sap:EQ/10004833": "eq/KES20FQ2010",
+  "sap:EQ/10004840": "eq/KES21V2101",
+  "sap:EQ/10004847": "eq/KES21K2101A",
+  "sap:EQ/10004854": "eq/KES21K2101B",
+  "sap:EQ/10004861": "eq/KES21E2102A",
+  "sap:EQ/10004868": "eq/KES21E2102B",
+  "sap:EQ/10004875": "eq/KES43V4301",
+  "sap:EQ/10004882": "eq/KES43P4302A",
+  "sap:EQ/10004889": "eq/KES43P4302B",
+  "sap:EQ/10004896": "eq/KES62E6201",
+  "sap:EQ/10004903": "eq/KES62V6202",
+  "sap:EQ/10004910": "eq/OSB-spare-pump",
+  "sap:FL/KES": "fac/KES",
+  "sap:FL/KES-01": "well/KES-01",
+  "sap:FL/KES-02": "well/KES-02",
+  "sap:FL/KES-03": "well/KES-03",
+  "sap:FL/KES-10": "sys/KES10",
+  "sap:FL/KES-10-M-1001": "tag/KES10M1001",
+  "sap:FL/KES-10-PT-1001": "tag/KES10PT1001",
+  "sap:FL/KES-20": "sys/KES20",
+  "sap:FL/KES-20-FQ-2010": "tag/KES20FQ2010",
+  "sap:FL/KES-20-FT-2001A": "tag/KES20FT2001A",
+  "sap:FL/KES-20-FT-2001B": "tag/KES20FT2001B",
+  "sap:FL/KES-20-FT-2010": "tag/KES20FT2010",
+  "sap:FL/KES-20-LT-2001": "tag/KES20LT2001",
+  "sap:FL/KES-20-P-2001A": "tag/KES20P2001A",
+  "sap:FL/KES-20-P-2001B": "tag/KES20P2001B",
+  "sap:FL/KES-20-PT-2001": "tag/KES20PT2001",
+  "sap:FL/KES-20-PT-2001A": "tag/KES20PT2001A",
+  "sap:FL/KES-20-PT-2001B": "tag/KES20PT2001B",
+  "sap:FL/KES-20-V-2001": "tag/KES20V2001",
+  "sap:FL/KES-21": "sys/KES21",
+  "sap:FL/KES-21-E-2102A": "tag/KES21E2102A",
+  "sap:FL/KES-21-E-2102B": "tag/KES21E2102B",
+  "sap:FL/KES-21-K-2101A": "tag/KES21K2101A",
+  "sap:FL/KES-21-K-2101B": "tag/KES21K2101B",
+  "sap:FL/KES-21-LT-2101": "tag/KES21LT2101",
+  "sap:FL/KES-21-PT-2101A": "tag/KES21PT2101A",
+  "sap:FL/KES-21-PT-2101B": "tag/KES21PT2101B",
+  "sap:FL/KES-21-TT-2101A": "tag/KES21TT2101A",
+  "sap:FL/KES-21-TT-2101B": "tag/KES21TT2101B",
+  "sap:FL/KES-21-TT-2102A": "tag/KES21TT2102A",
+  "sap:FL/KES-21-TT-2102B": "tag/KES21TT2102B",
+  "sap:FL/KES-21-V-2101": "tag/KES21V2101",
+  "sap:FL/KES-21-VT-2101A": "tag/KES21VT2101A",
+  "sap:FL/KES-21-VT-2101B": "tag/KES21VT2101B",
+  "sap:FL/KES-43": "sys/KES43",
+  "sap:FL/KES-43-LT-4301": "tag/KES43LT4301",
+  "sap:FL/KES-43-P-4302A": "tag/KES43P4302A",
+  "sap:FL/KES-43-P-4302B": "tag/KES43P4302B",
+  "sap:FL/KES-43-PT-4302A": "tag/KES43PT4302A",
+  "sap:FL/KES-43-PT-4302B": "tag/KES43PT4302B",
+  "sap:FL/KES-43-V-4301": "tag/KES43V4301",
+  "sap:FL/KES-62": "sys/KES62",
+  "sap:FL/KES-62-E-6201": "tag/KES62E6201",
+  "sap:FL/KES-62-E-6201A": "tag/KES62E6201",
+  "sap:FL/KES-62-PDT-6202": "tag/KES62PDT6202",
+  "sap:FL/KES-62-TT-6201": "tag/KES62TT6201",
+  "sap:FL/KES-62-V-6202": "tag/KES62V6202",
+  "sap:FL/KES-WH": "store/KES",
+  "sap:FL/OSB": "fac/OSB",
+  "sap:FL/OSB-01": "well/OSB-01",
+  "sap:FL/OSB-02": "well/OSB-02",
+  "sap:FL/OSB-03": "well/OSB-03",
+  "sap:FL/OSB-04": "well/OSB-04",
+  "sap:FL/OSB-05": "well/OSB-05",
+  "sap:FL/OSB-06": "well/OSB-06",
+  "sap:FL/OSB-10": "sys/OSB10",
+  "sap:FL/OSB-10-M-1001": "tag/OSB10M1001",
+  "sap:FL/OSB-10-PT-1001": "tag/OSB10PT1001",
+  "sap:FL/OSB-20": "sys/OSB20",
+  "sap:FL/OSB-20-FQ-2010": "tag/OSB20FQ2010",
+  "sap:FL/OSB-20-FT-2001A": "tag/OSB20FT2001A",
+  "sap:FL/OSB-20-FT-2001B": "tag/OSB20FT2001B",
+  "sap:FL/OSB-20-FT-2010": "tag/OSB20FT2010",
+  "sap:FL/OSB-20-LT-2001": "tag/OSB20LT2001",
+  "sap:FL/OSB-20-P-2001A": "tag/OSB20P2001A",
+  "sap:FL/OSB-20-P-2001B": "tag/OSB20P2001B",
+  "sap:FL/OSB-20-PT-2001": "tag/OSB20PT2001",
+  "sap:FL/OSB-20-PT-2001A": "tag/OSB20PT2001A",
+  "sap:FL/OSB-20-PT-2001B": "tag/OSB20PT2001B",
+  "sap:FL/OSB-20-V-2001": "tag/OSB20V2001",
+  "sap:FL/OSB-21": "sys/OSB21",
+  "sap:FL/OSB-21-E-2102A": "tag/OSB21E2102A",
+  "sap:FL/OSB-21-E-2102B": "tag/OSB21E2102B",
+  "sap:FL/OSB-21-K-2101A": "tag/OSB21K2101A",
+  "sap:FL/OSB-21-K-2101B": "tag/OSB21K2101B",
+  "sap:FL/OSB-21-LT-2101": "tag/OSB21LT2101",
+  "sap:FL/OSB-21-PT-2101A": "tag/OSB21PT2101A",
+  "sap:FL/OSB-21-PT-2101B": "tag/OSB21PT2101B",
+  "sap:FL/OSB-21-TT-2101A": "tag/OSB21TT2101A",
+  "sap:FL/OSB-21-TT-2101B": "tag/OSB21TT2101B",
+  "sap:FL/OSB-21-TT-2102A": "tag/OSB21TT2102A",
+  "sap:FL/OSB-21-TT-2102B": "tag/OSB21TT2102B",
+  "sap:FL/OSB-21-V-2101": "tag/OSB21V2101",
+  "sap:FL/OSB-21-VT-2101A": "tag/OSB21VT2101A",
+  "sap:FL/OSB-21-VT-2101B": "tag/OSB21VT2101B",
+  "sap:FL/OSB-43": "sys/OSB43",
+  "sap:FL/OSB-43-LT-4301": "tag/OSB43LT4301",
+  "sap:FL/OSB-43-P-4302A": "tag/OSB43P4302A",
+  "sap:FL/OSB-43-P-4302B": "tag/OSB43P4302B",
+  "sap:FL/OSB-43-PT-4302A": "tag/OSB43PT4302A",
+  "sap:FL/OSB-43-PT-4302B": "tag/OSB43PT4302B",
+  "sap:FL/OSB-43-V-4301": "tag/OSB43V4301",
+  "sap:FL/OSB-62": "sys/OSB62",
+  "sap:FL/OSB-62-E-6201": "tag/OSB62E6201",
+  "sap:FL/OSB-62-PDT-6202": "tag/OSB62PDT6202",
+  "sap:FL/OSB-62-TT-6201": "tag/OSB62TT6201",
+  "sap:FL/OSB-62-V-6202": "tag/OSB62V6202",
+  "sap:FL/OSB-WH": "store/OSB"
+ },
+ "relations": {
+  "ec|flows_to|well_key=42-501-14476|tag_key=KES10M1001": [
+   "well/KES-01",
+   "tag/KES10M1001"
+  ],
+  "ec|flows_to|well_key=42-501-15929|tag_key=KES10M1001": [
+   "well/KES-03",
+   "tag/KES10M1001"
+  ],
+  "ec|flows_to|well_key=42-501-44093|tag_key=OSB10M1001": [
+   "well/OSB-03",
+   "tag/OSB10M1001"
+  ],
+  "ec|flows_to|well_key=42-501-57177|tag_key=OSB10M1001": [
+   "well/OSB-02",
+   "tag/OSB10M1001"
+  ],
+  "ec|flows_to|well_key=42-501-73644|tag_key=OSB10M1001": [
+   "well/OSB-04",
+   "tag/OSB10M1001"
+  ],
+  "ec|flows_to|well_key=42-501-75163|tag_key=OSB10M1001": [
+   "well/OSB-06",
+   "tag/OSB10M1001"
+  ],
+  "ec|flows_to|well_key=42-501-77012|tag_key=OSB10M1001": [
+   "well/OSB-05",
+   "tag/OSB10M1001"
+  ],
+  "ec|flows_to|well_key=42-501-78536|tag_key=OSB10M1001": [
+   "well/OSB-01",
+   "tag/OSB10M1001"
+  ],
+  "ec|flows_to|well_key=42-501-94833|tag_key=KES10M1001": [
+   "well/KES-02",
+   "tag/KES10M1001"
+  ],
+  "maximo|installed_at|maximo:A-77100|maximo:LOC/OSB/10/M-1001": [
+   "eq/OSB10M1001",
+   "tag/OSB10M1001"
+  ],
+  "maximo|installed_at|maximo:A-77111|maximo:LOC/OSB/20/V-2001": [
+   "eq/OSB20V2001",
+   "tag/OSB20V2001"
+  ],
+  "maximo|installed_at|maximo:A-77122|maximo:LOC/OSB/20/P-2001A": [
+   "eq/OSB20P2001A",
+   "tag/OSB20P2001A"
+  ],
+  "maximo|installed_at|maximo:A-77133|maximo:LOC/OSB/20/P-2001B": [
+   "eq/OSB20P2001B",
+   "tag/OSB20P2001B"
+  ],
+  "maximo|installed_at|maximo:A-77144|maximo:LOC/OSB/20/FQ-2010": [
+   "eq/OSB20FQ2010",
+   "tag/OSB20FQ2010"
+  ],
+  "maximo|installed_at|maximo:A-77155|maximo:LOC/OSB/21/V-2101": [
+   "eq/OSB21V2101",
+   "tag/OSB21V2101"
+  ],
+  "maximo|installed_at|maximo:A-77166|maximo:LOC/OSB/21/K-2101A": [
+   "eq/OSB21K2101A",
+   "tag/OSB21K2101A"
+  ],
+  "maximo|installed_at|maximo:A-77177|maximo:LOC/OSB/21/K-2101B": [
+   "eq/OSB21K2101B",
+   "tag/OSB21K2101B"
+  ],
+  "maximo|installed_at|maximo:A-77188|maximo:LOC/OSB/21/E-2102A": [
+   "eq/OSB21E2102A",
+   "tag/OSB21E2102A"
+  ],
+  "maximo|installed_at|maximo:A-77199|maximo:LOC/OSB/21/E-2102B": [
+   "eq/OSB21E2102B",
+   "tag/OSB21E2102B"
+  ],
+  "maximo|installed_at|maximo:A-77210|maximo:LOC/OSB/43/V-4301": [
+   "eq/OSB43V4301",
+   "tag/OSB43V4301"
+  ],
+  "maximo|installed_at|maximo:A-77221|maximo:LOC/OSB/43/P-4302A": [
+   "eq/OSB43P4302A",
+   "tag/OSB43P4302A"
+  ],
+  "maximo|installed_at|maximo:A-77232|maximo:LOC/OSB/43/P-4302B": [
+   "eq/OSB43P4302B",
+   "tag/OSB43P4302B"
+  ],
+  "maximo|installed_at|maximo:A-77243|maximo:LOC/OSB/62/E-6201": [
+   "eq/OSB62E6201",
+   "tag/OSB62E6201"
+  ],
+  "maximo|installed_at|maximo:A-77254|maximo:LOC/OSB/62/V-6202": [
+   "eq/OSB62V6202",
+   "tag/OSB62V6202"
+  ],
+  "maximo|installed_at|maximo:A-77265|maximo:LOC/KES/10/M-1001": [
+   "eq/KES10M1001",
+   "tag/KES10M1001"
+  ],
+  "maximo|installed_at|maximo:A-77276|maximo:LOC/KES/20/V-2001": [
+   "eq/KES20V2001",
+   "tag/KES20V2001"
+  ],
+  "maximo|installed_at|maximo:A-77287|maximo:LOC/KES/20/P-2001A": [
+   "eq/KES20P2001A",
+   "tag/KES20P2001A"
+  ],
+  "maximo|installed_at|maximo:A-77298|maximo:LOC/KES/20/P-2001B": [
+   "eq/KES20P2001B",
+   "tag/KES20P2001B"
+  ],
+  "maximo|installed_at|maximo:A-77309|maximo:LOC/KES/20/FQ-2010": [
+   "eq/KES20FQ2010",
+   "tag/KES20FQ2010"
+  ],
+  "maximo|installed_at|maximo:A-77320|maximo:LOC/KES/21/V-2101": [
+   "eq/KES21V2101",
+   "tag/KES21V2101"
+  ],
+  "maximo|installed_at|maximo:A-77331|maximo:LOC/KES/21/K-2101A": [
+   "eq/KES21K2101A",
+   "tag/KES21K2101A"
+  ],
+  "maximo|installed_at|maximo:A-77342|maximo:LOC/KES/21/K-2101B": [
+   "eq/KES21K2101B",
+   "tag/KES21K2101B"
+  ],
+  "maximo|installed_at|maximo:A-77353|maximo:LOC/KES/21/E-2102A": [
+   "eq/KES21E2102A",
+   "tag/KES21E2102A"
+  ],
+  "maximo|installed_at|maximo:A-77364|maximo:LOC/KES/21/E-2102B": [
+   "eq/KES21E2102B",
+   "tag/KES21E2102B"
+  ],
+  "maximo|installed_at|maximo:A-77375|maximo:LOC/KES/43/V-4301": [
+   "eq/KES43V4301",
+   "tag/KES43V4301"
+  ],
+  "maximo|installed_at|maximo:A-77386|maximo:LOC/KES/43/P-4302A": [
+   "eq/KES43P4302A",
+   "tag/KES43P4302A"
+  ],
+  "maximo|installed_at|maximo:A-77397|maximo:LOC/KES/43/P-4302B": [
+   "eq/KES43P4302B",
+   "tag/KES43P4302B"
+  ],
+  "maximo|installed_at|maximo:A-77408|maximo:LOC/KES/62/E-6201": [
+   "eq/KES62E6201",
+   "tag/KES62E6201"
+  ],
+  "maximo|installed_at|maximo:A-77408|maximo:LOC/KES/62/E-6201A": [
+   "eq/KES62E6201",
+   "tag/KES62E6201"
+  ],
+  "maximo|installed_at|maximo:A-77419|maximo:LOC/KES/62/V-6202": [
+   "eq/KES62V6202",
+   "tag/KES62V6202"
+  ],
+  "maximo|installed_at|maximo:A-77430|maximo:LOC/OSB/20/P-2001A": [
+   "eq/OSB-spare-pump",
+   "tag/OSB20P2001A"
+  ],
+  "pid|flows_to|tag_key=KES10M1001|tag_key=KES20V2001": [
+   "tag/KES10M1001",
+   "tag/KES20V2001"
+  ],
+  "pid|flows_to|tag_key=KES20P2001A|tag_key=KES20FQ2010": [
+   "tag/KES20P2001A",
+   "tag/KES20FQ2010"
+  ],
+  "pid|flows_to|tag_key=KES20P2001B|tag_key=KES20FQ2010": [
+   "tag/KES20P2001B",
+   "tag/KES20FQ2010"
+  ],
+  "pid|flows_to|tag_key=KES20V2001|tag_key=KES20P2001A": [
+   "tag/KES20V2001",
+   "tag/KES20P2001A"
+  ],
+  "pid|flows_to|tag_key=KES20V2001|tag_key=KES20P2001B": [
+   "tag/KES20V2001",
+   "tag/KES20P2001B"
+  ],
+  "pid|flows_to|tag_key=KES21K2101A|tag_key=KES21E2102A": [
+   "tag/KES21K2101A",
+   "tag/KES21E2102A"
+  ],
+  "pid|flows_to|tag_key=KES21K2101B|tag_key=KES21E2102B": [
+   "tag/KES21K2101B",
+   "tag/KES21E2102B"
+  ],
+  "pid|flows_to|tag_key=KES21V2101|tag_key=KES21K2101A": [
+   "tag/KES21V2101",
+   "tag/KES21K2101A"
+  ],
+  "pid|flows_to|tag_key=KES21V2101|tag_key=KES21K2101B": [
+   "tag/KES21V2101",
+   "tag/KES21K2101B"
+  ],
+  "pid|flows_to|tag_key=KES43V4301|tag_key=KES43P4302A": [
+   "tag/KES43V4301",
+   "tag/KES43P4302A"
+  ],
+  "pid|flows_to|tag_key=KES43V4301|tag_key=KES43P4302B": [
+   "tag/KES43V4301",
+   "tag/KES43P4302B"
+  ],
+  "pid|flows_to|tag_key=KES62E6201A|tag_key=KES62V6202": [
+   "tag/KES62E6201",
+   "tag/KES62V6202"
+  ],
+  "pid|flows_to|tag_key=KES62E6201|tag_key=KES62V6202": [
+   "tag/KES62E6201",
+   "tag/KES62V6202"
+  ],
+  "pid|flows_to|tag_key=OSB10M1001|tag_key=OSB20V2001": [
+   "tag/OSB10M1001",
+   "tag/OSB20V2001"
+  ],
+  "pid|flows_to|tag_key=OSB20P2001A|tag_key=OSB20FQ2010": [
+   "tag/OSB20P2001A",
+   "tag/OSB20FQ2010"
+  ],
+  "pid|flows_to|tag_key=OSB20P2001B|tag_key=OSB20FQ2010": [
+   "tag/OSB20P2001B",
+   "tag/OSB20FQ2010"
+  ],
+  "pid|flows_to|tag_key=OSB20V2001|tag_key=OSB20P2001A": [
+   "tag/OSB20V2001",
+   "tag/OSB20P2001A"
+  ],
+  "pid|flows_to|tag_key=OSB20V2001|tag_key=OSB20P2001B": [
+   "tag/OSB20V2001",
+   "tag/OSB20P2001B"
+  ],
+  "pid|flows_to|tag_key=OSB21K2101A|tag_key=OSB21E2102A": [
+   "tag/OSB21K2101A",
+   "tag/OSB21E2102A"
+  ],
+  "pid|flows_to|tag_key=OSB21K2101B|tag_key=OSB21E2102B": [
+   "tag/OSB21K2101B",
+   "tag/OSB21E2102B"
+  ],
+  "pid|flows_to|tag_key=OSB21V2101|tag_key=OSB21K2101A": [
+   "tag/OSB21V2101",
+   "tag/OSB21K2101A"
+  ],
+  "pid|flows_to|tag_key=OSB21V2101|tag_key=OSB21K2101B": [
+   "tag/OSB21V2101",
+   "tag/OSB21K2101B"
+  ],
+  "pid|flows_to|tag_key=OSB43V4301|tag_key=OSB43P4302A": [
+   "tag/OSB43V4301",
+   "tag/OSB43P4302A"
+  ],
+  "pid|flows_to|tag_key=OSB43V4301|tag_key=OSB43P4302B": [
+   "tag/OSB43V4301",
+   "tag/OSB43P4302B"
+  ],
+  "pid|flows_to|tag_key=OSB62E6201|tag_key=OSB62V6202": [
+   "tag/OSB62E6201",
+   "tag/OSB62V6202"
+  ],
+  "pid|shown_on|pid:KES-PID-10-001/10-M-1001|pid:KES-PID-10-001": [
+   "tag/KES10M1001",
+   "dwg/KES-PID-10-001"
+  ],
+  "pid|shown_on|pid:KES-PID-10-001/10-PT-1001|pid:KES-PID-10-001": [
+   "tag/KES10PT1001",
+   "dwg/KES-PID-10-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-FQ-2010|pid:KES-PID-20-001": [
+   "tag/KES20FQ2010",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-FT-2001A|pid:KES-PID-20-001": [
+   "tag/KES20FT2001A",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-FT-2001B|pid:KES-PID-20-001": [
+   "tag/KES20FT2001B",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-FT-2010|pid:KES-PID-20-001": [
+   "tag/KES20FT2010",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-LT-2001|pid:KES-PID-20-001": [
+   "tag/KES20LT2001",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-P-2001A|pid:KES-PID-20-001": [
+   "tag/KES20P2001A",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-P-2001B|pid:KES-PID-20-001": [
+   "tag/KES20P2001B",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-PT-2001A|pid:KES-PID-20-001": [
+   "tag/KES20PT2001A",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-PT-2001B|pid:KES-PID-20-001": [
+   "tag/KES20PT2001B",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-PT-2001|pid:KES-PID-20-001": [
+   "tag/KES20PT2001",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-20-001/20-V-2001|pid:KES-PID-20-001": [
+   "tag/KES20V2001",
+   "dwg/KES-PID-20-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-E-2102A|pid:KES-PID-21-001": [
+   "tag/KES21E2102A",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-E-2102B|pid:KES-PID-21-001": [
+   "tag/KES21E2102B",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-K-2101A|pid:KES-PID-21-001": [
+   "tag/KES21K2101A",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-K-2101B|pid:KES-PID-21-001": [
+   "tag/KES21K2101B",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-LT-2101|pid:KES-PID-21-001": [
+   "tag/KES21LT2101",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-PT-2101A|pid:KES-PID-21-001": [
+   "tag/KES21PT2101A",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-PT-2101B|pid:KES-PID-21-001": [
+   "tag/KES21PT2101B",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-TT-2101A|pid:KES-PID-21-001": [
+   "tag/KES21TT2101A",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-TT-2101B|pid:KES-PID-21-001": [
+   "tag/KES21TT2101B",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-TT-2102A|pid:KES-PID-21-001": [
+   "tag/KES21TT2102A",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-TT-2102B|pid:KES-PID-21-001": [
+   "tag/KES21TT2102B",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-V-2101|pid:KES-PID-21-001": [
+   "tag/KES21V2101",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-VT-2101A|pid:KES-PID-21-001": [
+   "tag/KES21VT2101A",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-21-001/21-VT-2101B|pid:KES-PID-21-001": [
+   "tag/KES21VT2101B",
+   "dwg/KES-PID-21-001"
+  ],
+  "pid|shown_on|pid:KES-PID-43-001/43-LT-4301|pid:KES-PID-43-001": [
+   "tag/KES43LT4301",
+   "dwg/KES-PID-43-001"
+  ],
+  "pid|shown_on|pid:KES-PID-43-001/43-P-4302A|pid:KES-PID-43-001": [
+   "tag/KES43P4302A",
+   "dwg/KES-PID-43-001"
+  ],
+  "pid|shown_on|pid:KES-PID-43-001/43-P-4302B|pid:KES-PID-43-001": [
+   "tag/KES43P4302B",
+   "dwg/KES-PID-43-001"
+  ],
+  "pid|shown_on|pid:KES-PID-43-001/43-PT-4302A|pid:KES-PID-43-001": [
+   "tag/KES43PT4302A",
+   "dwg/KES-PID-43-001"
+  ],
+  "pid|shown_on|pid:KES-PID-43-001/43-PT-4302B|pid:KES-PID-43-001": [
+   "tag/KES43PT4302B",
+   "dwg/KES-PID-43-001"
+  ],
+  "pid|shown_on|pid:KES-PID-43-001/43-V-4301|pid:KES-PID-43-001": [
+   "tag/KES43V4301",
+   "dwg/KES-PID-43-001"
+  ],
+  "pid|shown_on|pid:KES-PID-62-001/62-E-6201A|pid:KES-PID-62-001": [
+   "tag/KES62E6201",
+   "dwg/KES-PID-62-001"
+  ],
+  "pid|shown_on|pid:KES-PID-62-001/62-E-6201|pid:KES-PID-62-001": [
+   "tag/KES62E6201",
+   "dwg/KES-PID-62-001"
+  ],
+  "pid|shown_on|pid:KES-PID-62-001/62-PDT-6202|pid:KES-PID-62-001": [
+   "tag/KES62PDT6202",
+   "dwg/KES-PID-62-001"
+  ],
+  "pid|shown_on|pid:KES-PID-62-001/62-TT-6201|pid:KES-PID-62-001": [
+   "tag/KES62TT6201",
+   "dwg/KES-PID-62-001"
+  ],
+  "pid|shown_on|pid:KES-PID-62-001/62-V-6202|pid:KES-PID-62-001": [
+   "tag/KES62V6202",
+   "dwg/KES-PID-62-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-10-001/10-M-1001|pid:OSB-PID-10-001": [
+   "tag/OSB10M1001",
+   "dwg/OSB-PID-10-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-10-001/10-PT-1001|pid:OSB-PID-10-001": [
+   "tag/OSB10PT1001",
+   "dwg/OSB-PID-10-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-FQ-2010|pid:OSB-PID-20-001": [
+   "tag/OSB20FQ2010",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-FT-2001A|pid:OSB-PID-20-001": [
+   "tag/OSB20FT2001A",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-FT-2001B|pid:OSB-PID-20-001": [
+   "tag/OSB20FT2001B",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-FT-2010|pid:OSB-PID-20-001": [
+   "tag/OSB20FT2010",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-LT-2001|pid:OSB-PID-20-001": [
+   "tag/OSB20LT2001",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-P-2001A|pid:OSB-PID-20-001": [
+   "tag/OSB20P2001A",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-P-2001B|pid:OSB-PID-20-001": [
+   "tag/OSB20P2001B",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-PT-2001A|pid:OSB-PID-20-001": [
+   "tag/OSB20PT2001A",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-PT-2001B|pid:OSB-PID-20-001": [
+   "tag/OSB20PT2001B",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-PT-2001|pid:OSB-PID-20-001": [
+   "tag/OSB20PT2001",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-20-001/20-V-2001|pid:OSB-PID-20-001": [
+   "tag/OSB20V2001",
+   "dwg/OSB-PID-20-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-E-2102A|pid:OSB-PID-21-001": [
+   "tag/OSB21E2102A",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-E-2102B|pid:OSB-PID-21-001": [
+   "tag/OSB21E2102B",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-K-2101A|pid:OSB-PID-21-001": [
+   "tag/OSB21K2101A",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-K-2101B|pid:OSB-PID-21-001": [
+   "tag/OSB21K2101B",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-LT-2101|pid:OSB-PID-21-001": [
+   "tag/OSB21LT2101",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-PT-2101A|pid:OSB-PID-21-001": [
+   "tag/OSB21PT2101A",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-PT-2101B|pid:OSB-PID-21-001": [
+   "tag/OSB21PT2101B",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-TT-2101A|pid:OSB-PID-21-001": [
+   "tag/OSB21TT2101A",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-TT-2101B|pid:OSB-PID-21-001": [
+   "tag/OSB21TT2101B",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-TT-2102A|pid:OSB-PID-21-001": [
+   "tag/OSB21TT2102A",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-TT-2102B|pid:OSB-PID-21-001": [
+   "tag/OSB21TT2102B",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-V-2101|pid:OSB-PID-21-001": [
+   "tag/OSB21V2101",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-VT-2101A|pid:OSB-PID-21-001": [
+   "tag/OSB21VT2101A",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-21-001/21-VT-2101B|pid:OSB-PID-21-001": [
+   "tag/OSB21VT2101B",
+   "dwg/OSB-PID-21-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-43-001/43-LT-4301|pid:OSB-PID-43-001": [
+   "tag/OSB43LT4301",
+   "dwg/OSB-PID-43-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-43-001/43-P-4302A|pid:OSB-PID-43-001": [
+   "tag/OSB43P4302A",
+   "dwg/OSB-PID-43-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-43-001/43-P-4302B|pid:OSB-PID-43-001": [
+   "tag/OSB43P4302B",
+   "dwg/OSB-PID-43-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-43-001/43-PT-4302A|pid:OSB-PID-43-001": [
+   "tag/OSB43PT4302A",
+   "dwg/OSB-PID-43-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-43-001/43-PT-4302B|pid:OSB-PID-43-001": [
+   "tag/OSB43PT4302B",
+   "dwg/OSB-PID-43-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-43-001/43-V-4301|pid:OSB-PID-43-001": [
+   "tag/OSB43V4301",
+   "dwg/OSB-PID-43-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-62-001/62-E-6201|pid:OSB-PID-62-001": [
+   "tag/OSB62E6201",
+   "dwg/OSB-PID-62-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-62-001/62-PDT-6202|pid:OSB-PID-62-001": [
+   "tag/OSB62PDT6202",
+   "dwg/OSB-PID-62-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-62-001/62-TT-6201|pid:OSB-PID-62-001": [
+   "tag/OSB62TT6201",
+   "dwg/OSB-PID-62-001"
+  ],
+  "pid|shown_on|pid:OSB-PID-62-001/62-V-6202|pid:OSB-PID-62-001": [
+   "tag/OSB62V6202",
+   "dwg/OSB-PID-62-001"
+  ],
+  "pi|part_of|pi:OSB.20TT2099.PV|tag_key=OSB20P2001A": [
+   "tag/OSB20TT2099",
+   "tag/OSB20P2001A"
+  ],
+  "sap|installed_at|sap:EQ/10004700|sap:FL/OSB-10-M-1001": [
+   "eq/OSB10M1001",
+   "tag/OSB10M1001"
+  ],
+  "sap|installed_at|sap:EQ/10004707|sap:FL/OSB-20-V-2001": [
+   "eq/OSB20V2001",
+   "tag/OSB20V2001"
+  ],
+  "sap|installed_at|sap:EQ/10004714|sap:FL/OSB-20-P-2001A": [
+   "eq/OSB20P2001A",
+   "tag/OSB20P2001A"
+  ],
+  "sap|installed_at|sap:EQ/10004721|sap:FL/OSB-20-P-2001B": [
+   "eq/OSB20P2001B",
+   "tag/OSB20P2001B"
+  ],
+  "sap|installed_at|sap:EQ/10004728|sap:FL/OSB-20-FQ-2010": [
+   "eq/OSB20FQ2010",
+   "tag/OSB20FQ2010"
+  ],
+  "sap|installed_at|sap:EQ/10004735|sap:FL/OSB-21-V-2101": [
+   "eq/OSB21V2101",
+   "tag/OSB21V2101"
+  ],
+  "sap|installed_at|sap:EQ/10004742|sap:FL/OSB-21-K-2101A": [
+   "eq/OSB21K2101A",
+   "tag/OSB21K2101A"
+  ],
+  "sap|installed_at|sap:EQ/10004749|sap:FL/OSB-21-K-2101B": [
+   "eq/OSB21K2101B",
+   "tag/OSB21K2101B"
+  ],
+  "sap|installed_at|sap:EQ/10004756|sap:FL/OSB-21-E-2102A": [
+   "eq/OSB21E2102A",
+   "tag/OSB21E2102A"
+  ],
+  "sap|installed_at|sap:EQ/10004763|sap:FL/OSB-21-E-2102B": [
+   "eq/OSB21E2102B",
+   "tag/OSB21E2102B"
+  ],
+  "sap|installed_at|sap:EQ/10004770|sap:FL/OSB-43-V-4301": [
+   "eq/OSB43V4301",
+   "tag/OSB43V4301"
+  ],
+  "sap|installed_at|sap:EQ/10004777|sap:FL/OSB-43-P-4302A": [
+   "eq/OSB43P4302A",
+   "tag/OSB43P4302A"
+  ],
+  "sap|installed_at|sap:EQ/10004784|sap:FL/OSB-43-P-4302B": [
+   "eq/OSB43P4302B",
+   "tag/OSB43P4302B"
+  ],
+  "sap|installed_at|sap:EQ/10004791|sap:FL/OSB-62-E-6201": [
+   "eq/OSB62E6201",
+   "tag/OSB62E6201"
+  ],
+  "sap|installed_at|sap:EQ/10004798|sap:FL/OSB-62-V-6202": [
+   "eq/OSB62V6202",
+   "tag/OSB62V6202"
+  ],
+  "sap|installed_at|sap:EQ/10004805|sap:FL/KES-10-M-1001": [
+   "eq/KES10M1001",
+   "tag/KES10M1001"
+  ],
+  "sap|installed_at|sap:EQ/10004812|sap:FL/KES-20-V-2001": [
+   "eq/KES20V2001",
+   "tag/KES20V2001"
+  ],
+  "sap|installed_at|sap:EQ/10004819|sap:FL/KES-20-P-2001A": [
+   "eq/KES20P2001A",
+   "tag/KES20P2001A"
+  ],
+  "sap|installed_at|sap:EQ/10004826|sap:FL/KES-20-P-2001B": [
+   "eq/KES20P2001B",
+   "tag/KES20P2001B"
+  ],
+  "sap|installed_at|sap:EQ/10004833|sap:FL/KES-20-FQ-2010": [
+   "eq/KES20FQ2010",
+   "tag/KES20FQ2010"
+  ],
+  "sap|installed_at|sap:EQ/10004840|sap:FL/KES-21-V-2101": [
+   "eq/KES21V2101",
+   "tag/KES21V2101"
+  ],
+  "sap|installed_at|sap:EQ/10004847|sap:FL/KES-21-K-2101A": [
+   "eq/KES21K2101A",
+   "tag/KES21K2101A"
+  ],
+  "sap|installed_at|sap:EQ/10004854|sap:FL/KES-21-K-2101B": [
+   "eq/KES21K2101B",
+   "tag/KES21K2101B"
+  ],
+  "sap|installed_at|sap:EQ/10004861|sap:FL/KES-21-E-2102A": [
+   "eq/KES21E2102A",
+   "tag/KES21E2102A"
+  ],
+  "sap|installed_at|sap:EQ/10004868|sap:FL/KES-21-E-2102B": [
+   "eq/KES21E2102B",
+   "tag/KES21E2102B"
+  ],
+  "sap|installed_at|sap:EQ/10004875|sap:FL/KES-43-V-4301": [
+   "eq/KES43V4301",
+   "tag/KES43V4301"
+  ],
+  "sap|installed_at|sap:EQ/10004882|sap:FL/KES-43-P-4302A": [
+   "eq/KES43P4302A",
+   "tag/KES43P4302A"
+  ],
+  "sap|installed_at|sap:EQ/10004889|sap:FL/KES-43-P-4302B": [
+   "eq/KES43P4302B",
+   "tag/KES43P4302B"
+  ],
+  "sap|installed_at|sap:EQ/10004896|sap:FL/KES-62-E-6201": [
+   "eq/KES62E6201",
+   "tag/KES62E6201"
+  ],
+  "sap|installed_at|sap:EQ/10004896|sap:FL/KES-62-E-6201A": [
+   "eq/KES62E6201",
+   "tag/KES62E6201"
+  ],
+  "sap|installed_at|sap:EQ/10004903|sap:FL/KES-62-V-6202": [
+   "eq/KES62V6202",
+   "tag/KES62V6202"
+  ],
+  "sap|installed_at|sap:EQ/10004910|sap:FL/OSB-20-P-2001A": [
+   "eq/OSB-spare-pump",
+   "tag/OSB20P2001A"
+  ],
+  "sap|part_of|sap:FL/KES-01|sap:FL/KES": [
+   "well/KES-01",
+   "fac/KES"
+  ],
+  "sap|part_of|sap:FL/KES-02|sap:FL/KES": [
+   "well/KES-02",
+   "fac/KES"
+  ],
+  "sap|part_of|sap:FL/KES-03|sap:FL/KES": [
+   "well/KES-03",
+   "fac/KES"
+  ],
+  "sap|part_of|sap:FL/KES-10-M-1001|sap:FL/KES-10": [
+   "tag/KES10M1001",
+   "sys/KES10"
+  ],
+  "sap|part_of|sap:FL/KES-10-PT-1001|sap:FL/KES-10-M-1001": [
+   "tag/KES10PT1001",
+   "tag/KES10M1001"
+  ],
+  "sap|part_of|sap:FL/KES-10|sap:FL/KES": [
+   "sys/KES10",
+   "fac/KES"
+  ],
+  "sap|part_of|sap:FL/KES-20-FQ-2010|sap:FL/KES-20": [
+   "tag/KES20FQ2010",
+   "sys/KES20"
+  ],
+  "sap|part_of|sap:FL/KES-20-FT-2001A|sap:FL/KES-20-P-2001A": [
+   "tag/KES20FT2001A",
+   "tag/KES20P2001A"
+  ],
+  "sap|part_of|sap:FL/KES-20-FT-2001B|sap:FL/KES-20-P-2001B": [
+   "tag/KES20FT2001B",
+   "tag/KES20P2001B"
+  ],
+  "sap|part_of|sap:FL/KES-20-FT-2010|sap:FL/KES-20-FQ-2010": [
+   "tag/KES20FT2010",
+   "tag/KES20FQ2010"
+  ],
+  "sap|part_of|sap:FL/KES-20-LT-2001|sap:FL/KES-20-V-2001": [
+   "tag/KES20LT2001",
+   "tag/KES20V2001"
+  ],
+  "sap|part_of|sap:FL/KES-20-P-2001A|sap:FL/KES-20": [
+   "tag/KES20P2001A",
+   "sys/KES20"
+  ],
+  "sap|part_of|sap:FL/KES-20-P-2001B|sap:FL/KES-20": [
+   "tag/KES20P2001B",
+   "sys/KES20"
+  ],
+  "sap|part_of|sap:FL/KES-20-PT-2001A|sap:FL/KES-20-P-2001A": [
+   "tag/KES20PT2001A",
+   "tag/KES20P2001A"
+  ],
+  "sap|part_of|sap:FL/KES-20-PT-2001B|sap:FL/KES-20-P-2001B": [
+   "tag/KES20PT2001B",
+   "tag/KES20P2001B"
+  ],
+  "sap|part_of|sap:FL/KES-20-PT-2001|sap:FL/KES-20-V-2001": [
+   "tag/KES20PT2001",
+   "tag/KES20V2001"
+  ],
+  "sap|part_of|sap:FL/KES-20-V-2001|sap:FL/KES-20": [
+   "tag/KES20V2001",
+   "sys/KES20"
+  ],
+  "sap|part_of|sap:FL/KES-20|sap:FL/KES": [
+   "sys/KES20",
+   "fac/KES"
+  ],
+  "sap|part_of|sap:FL/KES-21-E-2102A|sap:FL/KES-21": [
+   "tag/KES21E2102A",
+   "sys/KES21"
+  ],
+  "sap|part_of|sap:FL/KES-21-E-2102B|sap:FL/KES-21": [
+   "tag/KES21E2102B",
+   "sys/KES21"
+  ],
+  "sap|part_of|sap:FL/KES-21-K-2101A|sap:FL/KES-21": [
+   "tag/KES21K2101A",
+   "sys/KES21"
+  ],
+  "sap|part_of|sap:FL/KES-21-K-2101B|sap:FL/KES-21": [
+   "tag/KES21K2101B",
+   "sys/KES21"
+  ],
+  "sap|part_of|sap:FL/KES-21-LT-2101|sap:FL/KES-21-V-2101": [
+   "tag/KES21LT2101",
+   "tag/KES21V2101"
+  ],
+  "sap|part_of|sap:FL/KES-21-PT-2101A|sap:FL/KES-21-K-2101A": [
+   "tag/KES21PT2101A",
+   "tag/KES21K2101A"
+  ],
+  "sap|part_of|sap:FL/KES-21-PT-2101B|sap:FL/KES-21-K-2101B": [
+   "tag/KES21PT2101B",
+   "tag/KES21K2101B"
+  ],
+  "sap|part_of|sap:FL/KES-21-TT-2101A|sap:FL/KES-21-K-2101A": [
+   "tag/KES21TT2101A",
+   "tag/KES21K2101A"
+  ],
+  "sap|part_of|sap:FL/KES-21-TT-2101B|sap:FL/KES-21-K-2101B": [
+   "tag/KES21TT2101B",
+   "tag/KES21K2101B"
+  ],
+  "sap|part_of|sap:FL/KES-21-TT-2102A|sap:FL/KES-21-E-2102A": [
+   "tag/KES21TT2102A",
+   "tag/KES21E2102A"
+  ],
+  "sap|part_of|sap:FL/KES-21-TT-2102B|sap:FL/KES-21-E-2102B": [
+   "tag/KES21TT2102B",
+   "tag/KES21E2102B"
+  ],
+  "sap|part_of|sap:FL/KES-21-V-2101|sap:FL/KES-21": [
+   "tag/KES21V2101",
+   "sys/KES21"
+  ],
+  "sap|part_of|sap:FL/KES-21-VT-2101A|sap:FL/KES-21-K-2101A": [
+   "tag/KES21VT2101A",
+   "tag/KES21K2101A"
+  ],
+  "sap|part_of|sap:FL/KES-21-VT-2101B|sap:FL/KES-21-K-2101B": [
+   "tag/KES21VT2101B",
+   "tag/KES21K2101B"
+  ],
+  "sap|part_of|sap:FL/KES-21|sap:FL/KES": [
+   "sys/KES21",
+   "fac/KES"
+  ],
+  "sap|part_of|sap:FL/KES-43-LT-4301|sap:FL/KES-43-V-4301": [
+   "tag/KES43LT4301",
+   "tag/KES43V4301"
+  ],
+  "sap|part_of|sap:FL/KES-43-P-4302A|sap:FL/KES-43": [
+   "tag/KES43P4302A",
+   "sys/KES43"
+  ],
+  "sap|part_of|sap:FL/KES-43-P-4302B|sap:FL/KES-43": [
+   "tag/KES43P4302B",
+   "sys/KES43"
+  ],
+  "sap|part_of|sap:FL/KES-43-PT-4302A|sap:FL/KES-43-P-4302A": [
+   "tag/KES43PT4302A",
+   "tag/KES43P4302A"
+  ],
+  "sap|part_of|sap:FL/KES-43-PT-4302B|sap:FL/KES-43-P-4302B": [
+   "tag/KES43PT4302B",
+   "tag/KES43P4302B"
+  ],
+  "sap|part_of|sap:FL/KES-43-V-4301|sap:FL/KES-43": [
+   "tag/KES43V4301",
+   "sys/KES43"
+  ],
+  "sap|part_of|sap:FL/KES-43|sap:FL/KES": [
+   "sys/KES43",
+   "fac/KES"
+  ],
+  "sap|part_of|sap:FL/KES-62-E-6201A|sap:FL/KES-62": [
+   "tag/KES62E6201",
+   "sys/KES62"
+  ],
+  "sap|part_of|sap:FL/KES-62-E-6201|sap:FL/KES-62": [
+   "tag/KES62E6201",
+   "sys/KES62"
+  ],
+  "sap|part_of|sap:FL/KES-62-PDT-6202|sap:FL/KES-62-V-6202": [
+   "tag/KES62PDT6202",
+   "tag/KES62V6202"
+  ],
+  "sap|part_of|sap:FL/KES-62-TT-6201|sap:FL/KES-62-E-6201": [
+   "tag/KES62TT6201",
+   "tag/KES62E6201"
+  ],
+  "sap|part_of|sap:FL/KES-62-TT-6201|sap:FL/KES-62-E-6201A": [
+   "tag/KES62TT6201",
+   "tag/KES62E6201"
+  ],
+  "sap|part_of|sap:FL/KES-62-V-6202|sap:FL/KES-62": [
+   "tag/KES62V6202",
+   "sys/KES62"
+  ],
+  "sap|part_of|sap:FL/KES-62|sap:FL/KES": [
+   "sys/KES62",
+   "fac/KES"
+  ],
+  "sap|part_of|sap:FL/KES-WH|sap:FL/KES": [
+   "store/KES",
+   "fac/KES"
+  ],
+  "sap|part_of|sap:FL/OSB-01|sap:FL/OSB": [
+   "well/OSB-01",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-02|sap:FL/OSB": [
+   "well/OSB-02",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-03|sap:FL/OSB": [
+   "well/OSB-03",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-04|sap:FL/OSB": [
+   "well/OSB-04",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-05|sap:FL/OSB": [
+   "well/OSB-05",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-06|sap:FL/OSB": [
+   "well/OSB-06",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-10-M-1001|sap:FL/OSB-10": [
+   "tag/OSB10M1001",
+   "sys/OSB10"
+  ],
+  "sap|part_of|sap:FL/OSB-10-PT-1001|sap:FL/OSB-10-M-1001": [
+   "tag/OSB10PT1001",
+   "tag/OSB10M1001"
+  ],
+  "sap|part_of|sap:FL/OSB-10|sap:FL/OSB": [
+   "sys/OSB10",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-20-FQ-2010|sap:FL/OSB-20": [
+   "tag/OSB20FQ2010",
+   "sys/OSB20"
+  ],
+  "sap|part_of|sap:FL/OSB-20-FT-2001A|sap:FL/OSB-20-P-2001A": [
+   "tag/OSB20FT2001A",
+   "tag/OSB20P2001A"
+  ],
+  "sap|part_of|sap:FL/OSB-20-FT-2001B|sap:FL/OSB-20-P-2001B": [
+   "tag/OSB20FT2001B",
+   "tag/OSB20P2001B"
+  ],
+  "sap|part_of|sap:FL/OSB-20-FT-2010|sap:FL/OSB-20-FQ-2010": [
+   "tag/OSB20FT2010",
+   "tag/OSB20FQ2010"
+  ],
+  "sap|part_of|sap:FL/OSB-20-LT-2001|sap:FL/OSB-20-V-2001": [
+   "tag/OSB20LT2001",
+   "tag/OSB20V2001"
+  ],
+  "sap|part_of|sap:FL/OSB-20-P-2001A|sap:FL/OSB-20": [
+   "tag/OSB20P2001A",
+   "sys/OSB20"
+  ],
+  "sap|part_of|sap:FL/OSB-20-P-2001B|sap:FL/OSB-20": [
+   "tag/OSB20P2001B",
+   "sys/OSB20"
+  ],
+  "sap|part_of|sap:FL/OSB-20-PT-2001A|sap:FL/OSB-20-P-2001A": [
+   "tag/OSB20PT2001A",
+   "tag/OSB20P2001A"
+  ],
+  "sap|part_of|sap:FL/OSB-20-PT-2001B|sap:FL/OSB-20-P-2001B": [
+   "tag/OSB20PT2001B",
+   "tag/OSB20P2001B"
+  ],
+  "sap|part_of|sap:FL/OSB-20-PT-2001|sap:FL/OSB-20-V-2001": [
+   "tag/OSB20PT2001",
+   "tag/OSB20V2001"
+  ],
+  "sap|part_of|sap:FL/OSB-20-V-2001|sap:FL/OSB-20": [
+   "tag/OSB20V2001",
+   "sys/OSB20"
+  ],
+  "sap|part_of|sap:FL/OSB-20|sap:FL/OSB": [
+   "sys/OSB20",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-21-E-2102A|sap:FL/OSB-21": [
+   "tag/OSB21E2102A",
+   "sys/OSB21"
+  ],
+  "sap|part_of|sap:FL/OSB-21-E-2102B|sap:FL/OSB-21": [
+   "tag/OSB21E2102B",
+   "sys/OSB21"
+  ],
+  "sap|part_of|sap:FL/OSB-21-K-2101A|sap:FL/OSB-21": [
+   "tag/OSB21K2101A",
+   "sys/OSB21"
+  ],
+  "sap|part_of|sap:FL/OSB-21-K-2101B|sap:FL/OSB-21": [
+   "tag/OSB21K2101B",
+   "sys/OSB21"
+  ],
+  "sap|part_of|sap:FL/OSB-21-LT-2101|sap:FL/OSB-21-V-2101": [
+   "tag/OSB21LT2101",
+   "tag/OSB21V2101"
+  ],
+  "sap|part_of|sap:FL/OSB-21-PT-2101A|sap:FL/OSB-21-K-2101A": [
+   "tag/OSB21PT2101A",
+   "tag/OSB21K2101A"
+  ],
+  "sap|part_of|sap:FL/OSB-21-PT-2101B|sap:FL/OSB-21-K-2101B": [
+   "tag/OSB21PT2101B",
+   "tag/OSB21K2101B"
+  ],
+  "sap|part_of|sap:FL/OSB-21-TT-2101A|sap:FL/OSB-21-K-2101A": [
+   "tag/OSB21TT2101A",
+   "tag/OSB21K2101A"
+  ],
+  "sap|part_of|sap:FL/OSB-21-TT-2101B|sap:FL/OSB-21-K-2101B": [
+   "tag/OSB21TT2101B",
+   "tag/OSB21K2101B"
+  ],
+  "sap|part_of|sap:FL/OSB-21-TT-2102A|sap:FL/OSB-21-E-2102A": [
+   "tag/OSB21TT2102A",
+   "tag/OSB21E2102A"
+  ],
+  "sap|part_of|sap:FL/OSB-21-TT-2102B|sap:FL/OSB-21-E-2102B": [
+   "tag/OSB21TT2102B",
+   "tag/OSB21E2102B"
+  ],
+  "sap|part_of|sap:FL/OSB-21-V-2101|sap:FL/OSB-21": [
+   "tag/OSB21V2101",
+   "sys/OSB21"
+  ],
+  "sap|part_of|sap:FL/OSB-21-VT-2101A|sap:FL/OSB-21-K-2101A": [
+   "tag/OSB21VT2101A",
+   "tag/OSB21K2101A"
+  ],
+  "sap|part_of|sap:FL/OSB-21-VT-2101B|sap:FL/OSB-21-K-2101B": [
+   "tag/OSB21VT2101B",
+   "tag/OSB21K2101B"
+  ],
+  "sap|part_of|sap:FL/OSB-21|sap:FL/OSB": [
+   "sys/OSB21",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-43-LT-4301|sap:FL/OSB-43-V-4301": [
+   "tag/OSB43LT4301",
+   "tag/OSB43V4301"
+  ],
+  "sap|part_of|sap:FL/OSB-43-P-4302A|sap:FL/OSB-43": [
+   "tag/OSB43P4302A",
+   "sys/OSB43"
+  ],
+  "sap|part_of|sap:FL/OSB-43-P-4302B|sap:FL/OSB-43": [
+   "tag/OSB43P4302B",
+   "sys/OSB43"
+  ],
+  "sap|part_of|sap:FL/OSB-43-PT-4302A|sap:FL/OSB-43-P-4302A": [
+   "tag/OSB43PT4302A",
+   "tag/OSB43P4302A"
+  ],
+  "sap|part_of|sap:FL/OSB-43-PT-4302B|sap:FL/OSB-43-P-4302B": [
+   "tag/OSB43PT4302B",
+   "tag/OSB43P4302B"
+  ],
+  "sap|part_of|sap:FL/OSB-43-V-4301|sap:FL/OSB-43": [
+   "tag/OSB43V4301",
+   "sys/OSB43"
+  ],
+  "sap|part_of|sap:FL/OSB-43|sap:FL/OSB": [
+   "sys/OSB43",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-62-E-6201|sap:FL/OSB-62": [
+   "tag/OSB62E6201",
+   "sys/OSB62"
+  ],
+  "sap|part_of|sap:FL/OSB-62-PDT-6202|sap:FL/OSB-62-V-6202": [
+   "tag/OSB62PDT6202",
+   "tag/OSB62V6202"
+  ],
+  "sap|part_of|sap:FL/OSB-62-TT-6201|sap:FL/OSB-62-E-6201": [
+   "tag/OSB62TT6201",
+   "tag/OSB62E6201"
+  ],
+  "sap|part_of|sap:FL/OSB-62-V-6202|sap:FL/OSB-62": [
+   "tag/OSB62V6202",
+   "sys/OSB62"
+  ],
+  "sap|part_of|sap:FL/OSB-62|sap:FL/OSB": [
+   "sys/OSB62",
+   "fac/OSB"
+  ],
+  "sap|part_of|sap:FL/OSB-WH|sap:FL/OSB": [
+   "store/OSB",
+   "fac/OSB"
+  ],
+  "sap|stored_at|sap:EQ/10004714|sap:FL/OSB-WH": [
+   "eq/OSB20P2001A",
+   "store/OSB"
+  ],
+  "sap|stored_at|sap:EQ/10004910|sap:FL/OSB-WH": [
+   "eq/OSB-spare-pump",
+   "store/OSB"
+  ]
+ }
+}

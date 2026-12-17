@@ -32,12 +32,15 @@ Every decision is listed under the suggestions, newest first, with **Undo**.
 
 | Issue | What it means | What to do |
 |---|---|---|
-| **Not joined** | Two records share an `exact` identifier, but a `unique` one disagrees (two serial numbers), or a "different" decision stands between them. | Usually the data is wrong in one source: fix it there, and the next sync clears the issue. If they really are different things, the shared identifier isn't as strong as the ontology says. |
+| **Not joined** | Two records share an `exact` identifier, but a `unique` one disagrees (two serial numbers). | Usually the data is wrong in one source: fix it there, and the next sync clears the issue. If they really are different things (a subsidiary using its parent's website), decide **Different**: the issue is settled, and the shared identifier may not be as strong as the ontology says. |
 | **Relation end not found** | A relation points at a record or identifier no entity has, or that more than one has. | Often a timing gap (the other source hasn't synced yet) and it clears itself. If it doesn't, the reference is wrong in the source that wrote the relation. |
 
 !!! note "Fix at the source"
     Lattice keeps records as their sources send them. A correction made in the source system survives every sync,
     while a workaround in Lattice can hide the next mistake from the same place.
+
+A refusal that a "different" decision explains isn't listed: the decision is doing its job, and it's on the
+decisions list. `GET /issues?decided=true` shows those too.
 
 ## Conflicts and overrides
 

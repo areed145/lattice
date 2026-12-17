@@ -1,0 +1,2232 @@
+{
+ "records": [
+  {
+   "identifiers": {
+    "area": "lake/floor/main"
+   },
+   "key": "floor/main",
+   "kind": "floor",
+   "name": "lake/Main"
+  },
+  {
+   "identifiers": {
+    "area": "lake/living_room"
+   },
+   "key": "area/living_room",
+   "kind": "area",
+   "name": "lake/Living Room"
+  },
+  {
+   "identifiers": {
+    "area": "lake/kitchen"
+   },
+   "key": "area/kitchen",
+   "kind": "area",
+   "name": "lake/Kitchen"
+  },
+  {
+   "identifiers": {
+    "area": "lake/dining_room"
+   },
+   "key": "area/dining_room",
+   "kind": "area",
+   "name": "lake/Dining Room"
+  },
+  {
+   "identifiers": {
+    "area": "lake/office"
+   },
+   "key": "area/office",
+   "kind": "area",
+   "name": "lake/Office"
+  },
+  {
+   "identifiers": {
+    "area": "lake/entry"
+   },
+   "key": "area/entry",
+   "kind": "area",
+   "name": "lake/Entry"
+  },
+  {
+   "identifiers": {
+    "area": "lake/porch"
+   },
+   "key": "area/porch",
+   "kind": "area",
+   "name": "lake/Porch"
+  },
+  {
+   "identifiers": {
+    "area": "lake/floor/upstairs"
+   },
+   "key": "floor/upstairs",
+   "kind": "floor",
+   "name": "lake/Upstairs"
+  },
+  {
+   "identifiers": {
+    "area": "lake/primary_bedroom"
+   },
+   "key": "area/primary_bedroom",
+   "kind": "area",
+   "name": "lake/Primary Bedroom"
+  },
+  {
+   "identifiers": {
+    "area": "lake/guest_room"
+   },
+   "key": "area/guest_room",
+   "kind": "area",
+   "name": "lake/Guest Room"
+  },
+  {
+   "identifiers": {
+    "area": "lake/bathroom"
+   },
+   "key": "area/bathroom",
+   "kind": "area",
+   "name": "lake/Bathroom"
+  },
+  {
+   "identifiers": {
+    "area": "lake/loft"
+   },
+   "key": "area/loft",
+   "kind": "area",
+   "name": "lake/Loft"
+  },
+  {
+   "identifiers": {
+    "area": "lake/floor/basement"
+   },
+   "key": "floor/basement",
+   "kind": "floor",
+   "name": "lake/Basement"
+  },
+  {
+   "identifiers": {
+    "area": "lake/utility"
+   },
+   "key": "area/utility",
+   "kind": "area",
+   "name": "lake/Utility"
+  },
+  {
+   "identifiers": {
+    "area": "lake/garage"
+   },
+   "key": "area/garage",
+   "kind": "area",
+   "name": "lake/Garage"
+  },
+  {
+   "identifiers": {
+    "area": "lake/rack"
+   },
+   "key": "area/rack",
+   "kind": "area",
+   "name": "lake/Rack"
+  },
+  {
+   "attributes": {
+    "area": "Living Room",
+    "category": "light",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "Signify Netherlands B.V.",
+    "model": "LCA001"
+   },
+   "identifiers": {
+    "name": "lake/Living Room Lamp",
+    "zigbee": "0xd800e10ca4f08c39"
+   },
+   "key": "eaa9f1f024b45dce104611275d7d0cce",
+   "kind": "device",
+   "name": "lake/Living Room Lamp"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "lake",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.living_room_lamp_power"
+   },
+   "key": "6f6b026f85023331e39de70f1dab30f9",
+   "kind": "sensor",
+   "name": "lake/Living Room Lamp power"
+  },
+  {
+   "attributes": {
+    "area": "Living Room",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "WSDCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Living Room Climate",
+    "zigbee": "0x875f1ea2e317888d"
+   },
+   "key": "73952e4eaf3e8ea5b5e413c7316c2901",
+   "kind": "device",
+   "name": "lake/Living Room Climate"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "lake",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.living_room_climate_temperature"
+   },
+   "key": "3ff59ce8bf0a5b434903854370a8f699",
+   "kind": "sensor",
+   "name": "lake/Living Room Climate temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "humidity",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.living_room_climate_humidity"
+   },
+   "key": "f7efb4b734cc9c759d769ff0326c89a5",
+   "kind": "sensor",
+   "name": "lake/Living Room Climate humidity"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.living_room_climate_battery"
+   },
+   "key": "5a077a86b7def8cba9773d872c9d251d",
+   "kind": "sensor",
+   "name": "lake/Living Room Climate battery"
+  },
+  {
+   "attributes": {
+    "area": "Living Room",
+    "category": "media",
+    "house": "lake",
+    "integration": "network",
+    "manufacturer": "Sonos",
+    "model": "One SL"
+   },
+   "identifiers": {
+    "mac": [
+     "5c:aa:fd:82:cc:5f"
+    ],
+    "name": "lake/Living Room Speaker"
+   },
+   "key": "c6c4498c4a1e5650e58e41cdc0ee0342",
+   "kind": "device",
+   "name": "lake/Living Room Speaker"
+  },
+  {
+   "attributes": {
+    "device_class": "volume",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.living_room_speaker_volume"
+   },
+   "key": "d08a5f5f61c12e01bdd8387fcfad88f2",
+   "kind": "sensor",
+   "name": "lake/Living Room Speaker volume"
+  },
+  {
+   "attributes": {
+    "area": "Kitchen",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "RTCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Kitchen Motion",
+    "zigbee": "0xa503fb135b1a6816"
+   },
+   "key": "3ca27ca76b94a7f533b577064eb30b24",
+   "kind": "device",
+   "name": "lake/Kitchen Motion"
+  },
+  {
+   "attributes": {
+    "device_class": "occupancy",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.kitchen_motion_occupancy"
+   },
+   "key": "fdac5c28cc934c04c374848e1fa16ef1",
+   "kind": "sensor",
+   "name": "lake/Kitchen Motion occupancy"
+  },
+  {
+   "attributes": {
+    "device_class": "illuminance",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.kitchen_motion_illuminance"
+   },
+   "key": "75c63f4f1b84a4bbb0b094e17ff79f36",
+   "kind": "sensor",
+   "name": "lake/Kitchen Motion illuminance"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.kitchen_motion_battery"
+   },
+   "key": "cf12fa35065f5fee5a214dd1163b49c0",
+   "kind": "sensor",
+   "name": "lake/Kitchen Motion battery"
+  },
+  {
+   "attributes": {
+    "area": "Kitchen",
+    "category": "switch",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "IKEA of Sweden",
+    "model": "E1603"
+   },
+   "identifiers": {
+    "name": "lake/Kitchen Plug",
+    "zigbee": "0xe0ddea9fdfb0cd07"
+   },
+   "key": "72b71d4f876f45ee524a8ad07ffd8e5c",
+   "kind": "device",
+   "name": "lake/Kitchen Plug"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "lake",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.kitchen_plug_power"
+   },
+   "key": "8372082057d0f998aa2218be7c7ed86b",
+   "kind": "sensor",
+   "name": "lake/Kitchen Plug power"
+  },
+  {
+   "attributes": {
+    "device_class": "energy",
+    "house": "lake",
+    "unit": "kWh"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.kitchen_plug_energy"
+   },
+   "key": "d3983f72c68344011c4a57522b746e82",
+   "kind": "sensor",
+   "name": "lake/Kitchen Plug energy"
+  },
+  {
+   "attributes": {
+    "area": "Dining Room",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "WSDCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Dining Room Climate",
+    "zigbee": "0x49c796dc709c7383"
+   },
+   "key": "800af34043a81eb8b469def7563f1ae8",
+   "kind": "device",
+   "name": "lake/Dining Room Climate"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "lake",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.dining_room_climate_temperature"
+   },
+   "key": "b3b679e46cce09f8b02c696b1844f1e5",
+   "kind": "sensor",
+   "name": "lake/Dining Room Climate temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "humidity",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.dining_room_climate_humidity"
+   },
+   "key": "c2a74bade2bfb91f2cc149d2e6c25b5c",
+   "kind": "sensor",
+   "name": "lake/Dining Room Climate humidity"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.dining_room_climate_battery"
+   },
+   "key": "b751e3fbebd056e7b114bba469579736",
+   "kind": "sensor",
+   "name": "lake/Dining Room Climate battery"
+  },
+  {
+   "attributes": {
+    "area": "Dining Room",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "MCCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Dining Room Door",
+    "zigbee": "0x16c3ca752c73d1e8"
+   },
+   "key": "c57929cb8c626fcfca823240eb24fc0e",
+   "kind": "device",
+   "name": "lake/Dining Room Door"
+  },
+  {
+   "attributes": {
+    "device_class": "contact",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.dining_room_door_contact"
+   },
+   "key": "bf12758d2c9ad4b00ed1cbfdc225e902",
+   "kind": "sensor",
+   "name": "lake/Dining Room Door contact"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.dining_room_door_battery"
+   },
+   "key": "a37c16d554d797d932f19c3503512f18",
+   "kind": "sensor",
+   "name": "lake/Dining Room Door battery"
+  },
+  {
+   "attributes": {
+    "area": "Office",
+    "category": "switch",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "IKEA of Sweden",
+    "model": "E1603"
+   },
+   "identifiers": {
+    "name": "lake/Office Plug",
+    "zigbee": "0xd19a0a5df16cac81"
+   },
+   "key": "0652340d617cfe9abb84da6471bb3bec",
+   "kind": "device",
+   "name": "lake/Office Plug"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "lake",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.office_plug_power"
+   },
+   "key": "cb59489a9434dd4e09ed8f954a256b96",
+   "kind": "sensor",
+   "name": "lake/Office Plug power"
+  },
+  {
+   "attributes": {
+    "device_class": "energy",
+    "house": "lake",
+    "unit": "kWh"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.office_plug_energy"
+   },
+   "key": "e28da95e04aa51d9b9a2ba56bdb4430c",
+   "kind": "sensor",
+   "name": "lake/Office Plug energy"
+  },
+  {
+   "attributes": {
+    "area": "Office",
+    "category": "light",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "Signify Netherlands B.V.",
+    "model": "LCA001"
+   },
+   "identifiers": {
+    "name": "lake/Office Lamp",
+    "zigbee": "0x20d67a1215050cb9"
+   },
+   "key": "17d392293c954f8331f05d8d220692a4",
+   "kind": "device",
+   "name": "lake/Office Lamp"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "lake",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.office_lamp_power"
+   },
+   "key": "81cbd6c2a1235b2b99c79ca79b704085",
+   "kind": "sensor",
+   "name": "lake/Office Lamp power"
+  },
+  {
+   "attributes": {
+    "area": "Office",
+    "category": "media",
+    "house": "lake",
+    "integration": "network",
+    "manufacturer": "Sonos",
+    "model": "One SL"
+   },
+   "identifiers": {
+    "mac": [
+     "5c:aa:fd:67:ca:23"
+    ],
+    "name": "lake/Office Speaker"
+   },
+   "key": "8a0d38c0ab2af9175469769b5ee2e41e",
+   "kind": "device",
+   "name": "lake/Office Speaker"
+  },
+  {
+   "attributes": {
+    "device_class": "volume",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.office_speaker_volume"
+   },
+   "key": "fd7707ac7a1fc69012258fc94fed7aa0",
+   "kind": "sensor",
+   "name": "lake/Office Speaker volume"
+  },
+  {
+   "attributes": {
+    "area": "Entry",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "MCCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Entry Door",
+    "zigbee": "0x763176a7707feb2b"
+   },
+   "key": "f32ce73bde3cc84b84680ba5642d726b",
+   "kind": "device",
+   "name": "lake/Entry Door"
+  },
+  {
+   "attributes": {
+    "device_class": "contact",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.entry_door_contact"
+   },
+   "key": "2fb8c6691c547d167723c996e0786b79",
+   "kind": "sensor",
+   "name": "lake/Entry Door contact"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.entry_door_battery"
+   },
+   "key": "86807e331f32bf3c7861cea476825d54",
+   "kind": "sensor",
+   "name": "lake/Entry Door battery"
+  },
+  {
+   "attributes": {
+    "area": "Entry",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "RTCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Entry Motion",
+    "zigbee": "0xd723d85f52cb900a"
+   },
+   "key": "2322a4c57def4024044471e38eeb0972",
+   "kind": "device",
+   "name": "lake/Entry Motion"
+  },
+  {
+   "attributes": {
+    "device_class": "occupancy",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.entry_motion_occupancy"
+   },
+   "key": "0678d1abcccb1769374185fa78100454",
+   "kind": "sensor",
+   "name": "lake/Entry Motion occupancy"
+  },
+  {
+   "attributes": {
+    "device_class": "illuminance",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.entry_motion_illuminance"
+   },
+   "key": "1d8d3e4a8a819f86511760715e295118",
+   "kind": "sensor",
+   "name": "lake/Entry Motion illuminance"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.entry_motion_battery"
+   },
+   "key": "9c4e5954dcfb3618191aee0c20582574",
+   "kind": "sensor",
+   "name": "lake/Entry Motion battery"
+  },
+  {
+   "attributes": {
+    "area": "Porch",
+    "category": "light",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "Signify Netherlands B.V.",
+    "model": "LCA001"
+   },
+   "identifiers": {
+    "name": "lake/Porch Lamp",
+    "zigbee": "0xa0470ef0fd0632be"
+   },
+   "key": "a2b894196646d7a41211bad4e1559ab5",
+   "kind": "device",
+   "name": "lake/Porch Lamp"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "lake",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.porch_lamp_power"
+   },
+   "key": "184f11873fa562324f3275a0b8392fc6",
+   "kind": "sensor",
+   "name": "lake/Porch Lamp power"
+  },
+  {
+   "attributes": {
+    "area": "Porch",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "WSDCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Porch Climate",
+    "zigbee": "0x29841be1bf69e5cf"
+   },
+   "key": "6f70210e954094ce0b053ba93ab8c9ed",
+   "kind": "device",
+   "name": "lake/Porch Climate"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "lake",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.porch_climate_temperature"
+   },
+   "key": "960e0e1450c6d47e5ba3c1d718c484b3",
+   "kind": "sensor",
+   "name": "lake/Porch Climate temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "humidity",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.porch_climate_humidity"
+   },
+   "key": "c7f1a759eb0f5a7b6ae40376ada262dc",
+   "kind": "sensor",
+   "name": "lake/Porch Climate humidity"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.porch_climate_battery"
+   },
+   "key": "e941f09dec6d7a01e8f69b74541e170f",
+   "kind": "sensor",
+   "name": "lake/Porch Climate battery"
+  },
+  {
+   "attributes": {
+    "area": "Primary Bedroom",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "RTCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Primary Bedroom Motion",
+    "zigbee": "0x3aa7263c7074800e"
+   },
+   "key": "75e00aba97381557ccbb04a6c64e98db",
+   "kind": "device",
+   "name": "lake/Primary Bedroom Motion"
+  },
+  {
+   "attributes": {
+    "device_class": "occupancy",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.primary_bedroom_motion_occupancy"
+   },
+   "key": "3dd85b891b6855b2e4585e3fe72c9b7f",
+   "kind": "sensor",
+   "name": "lake/Primary Bedroom Motion occupancy"
+  },
+  {
+   "attributes": {
+    "device_class": "illuminance",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.primary_bedroom_motion_illuminance"
+   },
+   "key": "307678bc064a179a5bc1e1c1f1ba191d",
+   "kind": "sensor",
+   "name": "lake/Primary Bedroom Motion illuminance"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.primary_bedroom_motion_battery"
+   },
+   "key": "1335122c9ff3efb1548fc103864ce417",
+   "kind": "sensor",
+   "name": "lake/Primary Bedroom Motion battery"
+  },
+  {
+   "attributes": {
+    "area": "Primary Bedroom",
+    "category": "switch",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "IKEA of Sweden",
+    "model": "E1603"
+   },
+   "identifiers": {
+    "name": "lake/Primary Bedroom Plug",
+    "zigbee": "0xb27cb039c2f26363"
+   },
+   "key": "358a71bb2a64f7ed1cbc0844a64975d9",
+   "kind": "device",
+   "name": "lake/Primary Bedroom Plug"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "lake",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.primary_bedroom_plug_power"
+   },
+   "key": "5f3966d8e575b13d4f48fe09373efed9",
+   "kind": "sensor",
+   "name": "lake/Primary Bedroom Plug power"
+  },
+  {
+   "attributes": {
+    "device_class": "energy",
+    "house": "lake",
+    "unit": "kWh"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.primary_bedroom_plug_energy"
+   },
+   "key": "1655df9d4e8dd70d5868fa905fc56375",
+   "kind": "sensor",
+   "name": "lake/Primary Bedroom Plug energy"
+  },
+  {
+   "attributes": {
+    "area": "Primary Bedroom",
+    "category": "media",
+    "house": "lake",
+    "integration": "network",
+    "manufacturer": "Sonos",
+    "model": "One SL"
+   },
+   "identifiers": {
+    "mac": [
+     "5c:aa:fd:f3:ca:b2"
+    ],
+    "name": "lake/Primary Bedroom Speaker"
+   },
+   "key": "407b177d99eca36aac26654a10bdd293",
+   "kind": "device",
+   "name": "lake/Primary Bedroom Speaker"
+  },
+  {
+   "attributes": {
+    "device_class": "volume",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.primary_bedroom_speaker_volume"
+   },
+   "key": "ca42b11a7309c72291452b773254ceb1",
+   "kind": "sensor",
+   "name": "lake/Primary Bedroom Speaker volume"
+  },
+  {
+   "attributes": {
+    "area": "Guest Room",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "WSDCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Guest Room Climate",
+    "zigbee": "0x95023854777cd5cc"
+   },
+   "key": "ea87ab10b6c2de7b8e1a5114251c1272",
+   "kind": "device",
+   "name": "lake/Guest Room Climate"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "lake",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.guest_room_climate_temperature"
+   },
+   "key": "f1770c3b097e6e5b5b9be702892867c4",
+   "kind": "sensor",
+   "name": "lake/Guest Room Climate temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "humidity",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.guest_room_climate_humidity"
+   },
+   "key": "d95b41dbd3d1c3f5cc132655ad8c0b8b",
+   "kind": "sensor",
+   "name": "lake/Guest Room Climate humidity"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.guest_room_climate_battery"
+   },
+   "key": "fceedbdcd5286112c1901e027dac782e",
+   "kind": "sensor",
+   "name": "lake/Guest Room Climate battery"
+  },
+  {
+   "attributes": {
+    "area": "Guest Room",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "MCCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Guest Room Door",
+    "zigbee": "0xfc7217a4286da219"
+   },
+   "key": "a3b0eed72a3945af9fa22237e479d3ba",
+   "kind": "device",
+   "name": "lake/Guest Room Door"
+  },
+  {
+   "attributes": {
+    "device_class": "contact",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.guest_room_door_contact"
+   },
+   "key": "e8d046a806a818e9b3cc69d5347db98b",
+   "kind": "sensor",
+   "name": "lake/Guest Room Door contact"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.guest_room_door_battery"
+   },
+   "key": "fb754af32756bdb5f718cb6e9bdda38d",
+   "kind": "sensor",
+   "name": "lake/Guest Room Door battery"
+  },
+  {
+   "attributes": {
+    "area": "Bathroom",
+    "category": "switch",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "IKEA of Sweden",
+    "model": "E1603"
+   },
+   "identifiers": {
+    "name": "lake/Bathroom Plug",
+    "zigbee": "0xcf2e36f619508047"
+   },
+   "key": "67dff542e3dc152137f0ffef1aa0f56f",
+   "kind": "device",
+   "name": "lake/Bathroom Plug"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "lake",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.bathroom_plug_power"
+   },
+   "key": "f12e6f3914288977ed616342da817340",
+   "kind": "sensor",
+   "name": "lake/Bathroom Plug power"
+  },
+  {
+   "attributes": {
+    "device_class": "energy",
+    "house": "lake",
+    "unit": "kWh"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.bathroom_plug_energy"
+   },
+   "key": "68bcdb7e64518077b566375bb2b13f81",
+   "kind": "sensor",
+   "name": "lake/Bathroom Plug energy"
+  },
+  {
+   "attributes": {
+    "area": "Bathroom",
+    "category": "light",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "Signify Netherlands B.V.",
+    "model": "LCA001"
+   },
+   "identifiers": {
+    "name": "lake/Bathroom Lamp",
+    "zigbee": "0x268548f372f30c3a"
+   },
+   "key": "9a5c3e05fee6ee94e2fefda8f078e4a7",
+   "kind": "device",
+   "name": "lake/Bathroom Lamp"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "lake",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.bathroom_lamp_power"
+   },
+   "key": "5210e878f824e28fbf8d96c1a300714b",
+   "kind": "sensor",
+   "name": "lake/Bathroom Lamp power"
+  },
+  {
+   "attributes": {
+    "area": "Loft",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "MCCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Loft Door",
+    "zigbee": "0x766d845733274941"
+   },
+   "key": "5a7a71d9fb87dcb3320c64d4c9e356d1",
+   "kind": "device",
+   "name": "lake/Loft Door"
+  },
+  {
+   "attributes": {
+    "device_class": "contact",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.loft_door_contact"
+   },
+   "key": "a9f5bd5839e68d01843112589270810d",
+   "kind": "sensor",
+   "name": "lake/Loft Door contact"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.loft_door_battery"
+   },
+   "key": "1922f650fcee76d70a9071534e85d47f",
+   "kind": "sensor",
+   "name": "lake/Loft Door battery"
+  },
+  {
+   "attributes": {
+    "area": "Loft",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "RTCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Loft Motion",
+    "zigbee": "0xd8400fefbe48e87a"
+   },
+   "key": "9a1e3dfeed22c2589ea2f2a9818428cf",
+   "kind": "device",
+   "name": "lake/Loft Motion"
+  },
+  {
+   "attributes": {
+    "device_class": "occupancy",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.loft_motion_occupancy"
+   },
+   "key": "f9a4d1783f8d373f4d69ef75ae9370c7",
+   "kind": "sensor",
+   "name": "lake/Loft Motion occupancy"
+  },
+  {
+   "attributes": {
+    "device_class": "illuminance",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.loft_motion_illuminance"
+   },
+   "key": "78d5c6be71e181ba6201e3150d7c413d",
+   "kind": "sensor",
+   "name": "lake/Loft Motion illuminance"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.loft_motion_battery"
+   },
+   "key": "7f4c1cd43232c5839ecbefd9a071bda7",
+   "kind": "sensor",
+   "name": "lake/Loft Motion battery"
+  },
+  {
+   "attributes": {
+    "area": "Loft",
+    "category": "media",
+    "house": "lake",
+    "integration": "network",
+    "manufacturer": "Sonos",
+    "model": "One SL"
+   },
+   "identifiers": {
+    "mac": [
+     "5c:aa:fd:b4:f8:f2"
+    ],
+    "name": "lake/Loft Speaker"
+   },
+   "key": "c3bf6f49a308f3957d5efdae8256b268",
+   "kind": "device",
+   "name": "lake/Loft Speaker"
+  },
+  {
+   "attributes": {
+    "device_class": "volume",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.loft_speaker_volume"
+   },
+   "key": "dfd5f493522527200b272de7cf0a39a9",
+   "kind": "sensor",
+   "name": "lake/Loft Speaker volume"
+  },
+  {
+   "attributes": {
+    "area": "Utility",
+    "category": "light",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "Signify Netherlands B.V.",
+    "model": "LCA001"
+   },
+   "identifiers": {
+    "name": "lake/Utility Lamp",
+    "zigbee": "0x1a4c18aa82532093"
+   },
+   "key": "35bf209f9216a915c13e11b4c4fa8934",
+   "kind": "device",
+   "name": "lake/Utility Lamp"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "lake",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.utility_lamp_power"
+   },
+   "key": "0afc2e4f2ac734ef1be31487dc8923de",
+   "kind": "sensor",
+   "name": "lake/Utility Lamp power"
+  },
+  {
+   "attributes": {
+    "area": "Utility",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "WSDCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Utility Climate",
+    "zigbee": "0x395c1d029c3ab390"
+   },
+   "key": "021069d6ef412e1c52edb5d94b444ad3",
+   "kind": "device",
+   "name": "lake/Utility Climate"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "lake",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.utility_climate_temperature"
+   },
+   "key": "c5ae57ff63adb39fedbe53190a4ebdf7",
+   "kind": "sensor",
+   "name": "lake/Utility Climate temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "humidity",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.utility_climate_humidity"
+   },
+   "key": "f8ec1f0e65a7b249d82ef59b240ea27e",
+   "kind": "sensor",
+   "name": "lake/Utility Climate humidity"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.utility_climate_battery"
+   },
+   "key": "d0170dc868834a98e478408339934e7b",
+   "kind": "sensor",
+   "name": "lake/Utility Climate battery"
+  },
+  {
+   "attributes": {
+    "area": "Garage",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "RTCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Garage Motion",
+    "zigbee": "0x3534c5df7c7b8728"
+   },
+   "key": "c23bb177db87f2e10e14f5a35e5baca6",
+   "kind": "device",
+   "name": "lake/Garage Motion"
+  },
+  {
+   "attributes": {
+    "device_class": "occupancy",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.garage_motion_occupancy"
+   },
+   "key": "3e4f3b81e14b8c4af2546c5e2d16e7d7",
+   "kind": "sensor",
+   "name": "lake/Garage Motion occupancy"
+  },
+  {
+   "attributes": {
+    "device_class": "illuminance",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.garage_motion_illuminance"
+   },
+   "key": "7e9970a8866c288440d9b802771fc945",
+   "kind": "sensor",
+   "name": "lake/Garage Motion illuminance"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.garage_motion_battery"
+   },
+   "key": "6614d3d85d1cd3fb5a2553f7a13b7020",
+   "kind": "sensor",
+   "name": "lake/Garage Motion battery"
+  },
+  {
+   "attributes": {
+    "area": "Rack",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "WSDCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Rack Climate",
+    "zigbee": "0x084646d0fd71122b"
+   },
+   "key": "ad69c209afc3108f7464189f166ba453",
+   "kind": "device",
+   "name": "lake/Rack Climate"
+  },
+  {
+   "attributes": {
+    "device_class": "temperature",
+    "house": "lake",
+    "unit": "\u00b0F"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.rack_climate_temperature"
+   },
+   "key": "5899b71e8a46e908f074878e8c3dc16b",
+   "kind": "sensor",
+   "name": "lake/Rack Climate temperature"
+  },
+  {
+   "attributes": {
+    "device_class": "humidity",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.rack_climate_humidity"
+   },
+   "key": "b008ca41c3e67cf6bf319366cfd405cf",
+   "kind": "sensor",
+   "name": "lake/Rack Climate humidity"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.rack_climate_battery"
+   },
+   "key": "012ebfb2aa55d7f7bedabd0c24615713",
+   "kind": "sensor",
+   "name": "lake/Rack Climate battery"
+  },
+  {
+   "attributes": {
+    "area": "Rack",
+    "category": "sensor",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "LUMI",
+    "model": "MCCGQ11LM"
+   },
+   "identifiers": {
+    "name": "lake/Rack Door",
+    "zigbee": "0x88259ede629f58bf"
+   },
+   "key": "f1eda86230169baa35644aa12f7cb65c",
+   "kind": "device",
+   "name": "lake/Rack Door"
+  },
+  {
+   "attributes": {
+    "device_class": "contact",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.rack_door_contact"
+   },
+   "key": "2f303953960e3881e724ff0cf6ec3326",
+   "kind": "sensor",
+   "name": "lake/Rack Door contact"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.rack_door_battery"
+   },
+   "key": "37286da88e8d209d02dfcedfa0495a0e",
+   "kind": "sensor",
+   "name": "lake/Rack Door battery"
+  },
+  {
+   "attributes": {
+    "area": "Rack",
+    "category": "media",
+    "house": "lake",
+    "integration": "network",
+    "manufacturer": "Sonos",
+    "model": "One SL"
+   },
+   "identifiers": {
+    "mac": [
+     "5c:aa:fd:67:ef:1e"
+    ],
+    "name": "lake/Rack Speaker"
+   },
+   "key": "b1f6fee4dfd4f2770151021cd8ce5a4b",
+   "kind": "device",
+   "name": "lake/Rack Speaker"
+  },
+  {
+   "attributes": {
+    "device_class": "volume",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.rack_speaker_volume"
+   },
+   "key": "b4a2b24f8a6e7aeb3d561ca502f4e63a",
+   "kind": "sensor",
+   "name": "lake/Rack Speaker volume"
+  },
+  {
+   "attributes": {
+    "area": "Utility",
+    "category": "computer",
+    "house": "lake",
+    "integration": "network",
+    "manufacturer": "Raspberry Pi",
+    "model": "Pi 4B"
+   },
+   "identifiers": {
+    "mac": [
+     "dc:a6:32:86:ac:c9",
+     "dc:a6:32:3a:f7:5a"
+    ],
+    "name": "lake/OctoPi"
+   },
+   "key": "cd678b447a320adc67d5cf47a05b0512",
+   "kind": "device",
+   "name": "lake/OctoPi"
+  },
+  {
+   "attributes": {
+    "device_class": "cpu_temperature",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.octopi_cpu_temperature"
+   },
+   "key": "48cba9f400283036b577f88b64a00a9e",
+   "kind": "sensor",
+   "name": "lake/OctoPi cpu temperature"
+  },
+  {
+   "attributes": {
+    "area": "Office",
+    "category": "printer",
+    "house": "lake",
+    "integration": "network",
+    "manufacturer": "Brother",
+    "model": "HL-L2350DW"
+   },
+   "identifiers": {
+    "name": "lake/Office Printer"
+   },
+   "key": "754215821b426b425fe6f36b8efb7b18",
+   "kind": "device",
+   "name": "lake/Office Printer"
+  },
+  {
+   "attributes": {
+    "device_class": "toner",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.office_printer_toner"
+   },
+   "key": "c8ab5bd9af0229bcfee1d143476505fc",
+   "kind": "sensor",
+   "name": "lake/Office Printer toner"
+  },
+  {
+   "attributes": {
+    "area": "",
+    "category": "phone",
+    "house": "lake",
+    "integration": "network",
+    "manufacturer": "Apple",
+    "model": "iPhone15,2"
+   },
+   "identifiers": {
+    "name": "lake/Adam's iPhone"
+   },
+   "key": "ffdf225b48a71c54913780a921b4fd50",
+   "kind": "device",
+   "name": "lake/Adam's iPhone"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.adams_iphone_battery"
+   },
+   "key": "3a5fd064440a0005168d1a58db0d167e",
+   "kind": "sensor",
+   "name": "lake/Adam's iPhone battery"
+  },
+  {
+   "attributes": {
+    "device_class": "steps",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.adams_iphone_steps"
+   },
+   "key": "f510548a9e98ace3114ec94efca69830",
+   "kind": "sensor",
+   "name": "lake/Adam's iPhone steps"
+  },
+  {
+   "attributes": {
+    "area": "Entry",
+    "category": "lock",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "Yale",
+    "model": "YRD256"
+   },
+   "identifiers": {
+    "name": "lake/Front Door Lock",
+    "zigbee": "0x5b2c45dab227de33"
+   },
+   "key": "bbf46cddcafc94e225ace1d0b7776e7b",
+   "kind": "device",
+   "name": "lake/Front Door Lock"
+  },
+  {
+   "attributes": {
+    "device_class": "lock",
+    "house": "lake",
+    "unit": null
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.front_door_lock_lock"
+   },
+   "key": "efc84f673de563caea4003d70068c655",
+   "kind": "sensor",
+   "name": "lake/Front Door Lock lock"
+  },
+  {
+   "attributes": {
+    "device_class": "battery",
+    "house": "lake",
+    "unit": "%"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.front_door_lock_battery"
+   },
+   "key": "027b9c5b75470bea24e4fb8537ee9c61",
+   "kind": "sensor",
+   "name": "lake/Front Door Lock battery"
+  },
+  {
+   "attributes": {
+    "area": "Garage",
+    "category": "switch",
+    "house": "lake",
+    "integration": "zha",
+    "manufacturer": "IKEA of Sweden",
+    "model": "E1603"
+   },
+   "identifiers": {
+    "name": "lake/Garage Plug",
+    "zigbee": "0xa1e2acafb250ab4c"
+   },
+   "key": "9068fa2990cff7e40f986e93eac0dab7",
+   "kind": "device",
+   "name": "lake/Garage Plug"
+  },
+  {
+   "attributes": {
+    "device_class": "power",
+    "house": "lake",
+    "unit": "W"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.garage_plug_2_power"
+   },
+   "key": "9573bfe961abbe4b684cdb6def5345cf",
+   "kind": "sensor",
+   "name": "lake/Garage Plug power"
+  },
+  {
+   "attributes": {
+    "device_class": "energy",
+    "house": "lake",
+    "unit": "kWh"
+   },
+   "identifiers": {
+    "entity_id": "lake/sensor.garage_plug_2_energy"
+   },
+   "key": "bba98dfea4359abec3080f3d87e9d798",
+   "kind": "sensor",
+   "name": "lake/Garage Plug energy"
+  }
+ ],
+ "relations": [
+  {
+   "from": "ha_lake:floor/main",
+   "to": "manual:site/lake",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/living_room",
+   "to": "ha_lake:floor/main",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/kitchen",
+   "to": "ha_lake:floor/main",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/dining_room",
+   "to": "ha_lake:floor/main",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/office",
+   "to": "ha_lake:floor/main",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/entry",
+   "to": "ha_lake:floor/main",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/porch",
+   "to": "ha_lake:floor/main",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:floor/upstairs",
+   "to": "manual:site/lake",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/primary_bedroom",
+   "to": "ha_lake:floor/upstairs",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/guest_room",
+   "to": "ha_lake:floor/upstairs",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/bathroom",
+   "to": "ha_lake:floor/upstairs",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/loft",
+   "to": "ha_lake:floor/upstairs",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:floor/basement",
+   "to": "manual:site/lake",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/utility",
+   "to": "ha_lake:floor/basement",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/garage",
+   "to": "ha_lake:floor/basement",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:area/rack",
+   "to": "ha_lake:floor/basement",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:eaa9f1f024b45dce104611275d7d0cce",
+   "to": "ha_lake:area/living_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:6f6b026f85023331e39de70f1dab30f9",
+   "to": "ha_lake:eaa9f1f024b45dce104611275d7d0cce",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:73952e4eaf3e8ea5b5e413c7316c2901",
+   "to": "ha_lake:area/living_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:3ff59ce8bf0a5b434903854370a8f699",
+   "to": "ha_lake:73952e4eaf3e8ea5b5e413c7316c2901",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:f7efb4b734cc9c759d769ff0326c89a5",
+   "to": "ha_lake:73952e4eaf3e8ea5b5e413c7316c2901",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:5a077a86b7def8cba9773d872c9d251d",
+   "to": "ha_lake:73952e4eaf3e8ea5b5e413c7316c2901",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:c6c4498c4a1e5650e58e41cdc0ee0342",
+   "to": "ha_lake:area/living_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:d08a5f5f61c12e01bdd8387fcfad88f2",
+   "to": "ha_lake:c6c4498c4a1e5650e58e41cdc0ee0342",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:3ca27ca76b94a7f533b577064eb30b24",
+   "to": "ha_lake:area/kitchen",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:fdac5c28cc934c04c374848e1fa16ef1",
+   "to": "ha_lake:3ca27ca76b94a7f533b577064eb30b24",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:75c63f4f1b84a4bbb0b094e17ff79f36",
+   "to": "ha_lake:3ca27ca76b94a7f533b577064eb30b24",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:cf12fa35065f5fee5a214dd1163b49c0",
+   "to": "ha_lake:3ca27ca76b94a7f533b577064eb30b24",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:72b71d4f876f45ee524a8ad07ffd8e5c",
+   "to": "ha_lake:area/kitchen",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:8372082057d0f998aa2218be7c7ed86b",
+   "to": "ha_lake:72b71d4f876f45ee524a8ad07ffd8e5c",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:d3983f72c68344011c4a57522b746e82",
+   "to": "ha_lake:72b71d4f876f45ee524a8ad07ffd8e5c",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:800af34043a81eb8b469def7563f1ae8",
+   "to": "ha_lake:area/dining_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:b3b679e46cce09f8b02c696b1844f1e5",
+   "to": "ha_lake:800af34043a81eb8b469def7563f1ae8",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:c2a74bade2bfb91f2cc149d2e6c25b5c",
+   "to": "ha_lake:800af34043a81eb8b469def7563f1ae8",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:b751e3fbebd056e7b114bba469579736",
+   "to": "ha_lake:800af34043a81eb8b469def7563f1ae8",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:c57929cb8c626fcfca823240eb24fc0e",
+   "to": "ha_lake:area/dining_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:bf12758d2c9ad4b00ed1cbfdc225e902",
+   "to": "ha_lake:c57929cb8c626fcfca823240eb24fc0e",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:a37c16d554d797d932f19c3503512f18",
+   "to": "ha_lake:c57929cb8c626fcfca823240eb24fc0e",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:0652340d617cfe9abb84da6471bb3bec",
+   "to": "ha_lake:area/office",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:cb59489a9434dd4e09ed8f954a256b96",
+   "to": "ha_lake:0652340d617cfe9abb84da6471bb3bec",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:e28da95e04aa51d9b9a2ba56bdb4430c",
+   "to": "ha_lake:0652340d617cfe9abb84da6471bb3bec",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:17d392293c954f8331f05d8d220692a4",
+   "to": "ha_lake:area/office",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:81cbd6c2a1235b2b99c79ca79b704085",
+   "to": "ha_lake:17d392293c954f8331f05d8d220692a4",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:8a0d38c0ab2af9175469769b5ee2e41e",
+   "to": "ha_lake:area/office",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:fd7707ac7a1fc69012258fc94fed7aa0",
+   "to": "ha_lake:8a0d38c0ab2af9175469769b5ee2e41e",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:f32ce73bde3cc84b84680ba5642d726b",
+   "to": "ha_lake:area/entry",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:2fb8c6691c547d167723c996e0786b79",
+   "to": "ha_lake:f32ce73bde3cc84b84680ba5642d726b",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:86807e331f32bf3c7861cea476825d54",
+   "to": "ha_lake:f32ce73bde3cc84b84680ba5642d726b",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:2322a4c57def4024044471e38eeb0972",
+   "to": "ha_lake:area/entry",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:0678d1abcccb1769374185fa78100454",
+   "to": "ha_lake:2322a4c57def4024044471e38eeb0972",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:1d8d3e4a8a819f86511760715e295118",
+   "to": "ha_lake:2322a4c57def4024044471e38eeb0972",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:9c4e5954dcfb3618191aee0c20582574",
+   "to": "ha_lake:2322a4c57def4024044471e38eeb0972",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:a2b894196646d7a41211bad4e1559ab5",
+   "to": "ha_lake:area/porch",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:184f11873fa562324f3275a0b8392fc6",
+   "to": "ha_lake:a2b894196646d7a41211bad4e1559ab5",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:6f70210e954094ce0b053ba93ab8c9ed",
+   "to": "ha_lake:area/porch",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:960e0e1450c6d47e5ba3c1d718c484b3",
+   "to": "ha_lake:6f70210e954094ce0b053ba93ab8c9ed",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:c7f1a759eb0f5a7b6ae40376ada262dc",
+   "to": "ha_lake:6f70210e954094ce0b053ba93ab8c9ed",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:e941f09dec6d7a01e8f69b74541e170f",
+   "to": "ha_lake:6f70210e954094ce0b053ba93ab8c9ed",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:75e00aba97381557ccbb04a6c64e98db",
+   "to": "ha_lake:area/primary_bedroom",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:3dd85b891b6855b2e4585e3fe72c9b7f",
+   "to": "ha_lake:75e00aba97381557ccbb04a6c64e98db",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:307678bc064a179a5bc1e1c1f1ba191d",
+   "to": "ha_lake:75e00aba97381557ccbb04a6c64e98db",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:1335122c9ff3efb1548fc103864ce417",
+   "to": "ha_lake:75e00aba97381557ccbb04a6c64e98db",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:358a71bb2a64f7ed1cbc0844a64975d9",
+   "to": "ha_lake:area/primary_bedroom",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:5f3966d8e575b13d4f48fe09373efed9",
+   "to": "ha_lake:358a71bb2a64f7ed1cbc0844a64975d9",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:1655df9d4e8dd70d5868fa905fc56375",
+   "to": "ha_lake:358a71bb2a64f7ed1cbc0844a64975d9",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:407b177d99eca36aac26654a10bdd293",
+   "to": "ha_lake:area/primary_bedroom",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:ca42b11a7309c72291452b773254ceb1",
+   "to": "ha_lake:407b177d99eca36aac26654a10bdd293",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:ea87ab10b6c2de7b8e1a5114251c1272",
+   "to": "ha_lake:area/guest_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:f1770c3b097e6e5b5b9be702892867c4",
+   "to": "ha_lake:ea87ab10b6c2de7b8e1a5114251c1272",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:d95b41dbd3d1c3f5cc132655ad8c0b8b",
+   "to": "ha_lake:ea87ab10b6c2de7b8e1a5114251c1272",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:fceedbdcd5286112c1901e027dac782e",
+   "to": "ha_lake:ea87ab10b6c2de7b8e1a5114251c1272",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:a3b0eed72a3945af9fa22237e479d3ba",
+   "to": "ha_lake:area/guest_room",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:e8d046a806a818e9b3cc69d5347db98b",
+   "to": "ha_lake:a3b0eed72a3945af9fa22237e479d3ba",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:fb754af32756bdb5f718cb6e9bdda38d",
+   "to": "ha_lake:a3b0eed72a3945af9fa22237e479d3ba",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:67dff542e3dc152137f0ffef1aa0f56f",
+   "to": "ha_lake:area/bathroom",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:f12e6f3914288977ed616342da817340",
+   "to": "ha_lake:67dff542e3dc152137f0ffef1aa0f56f",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:68bcdb7e64518077b566375bb2b13f81",
+   "to": "ha_lake:67dff542e3dc152137f0ffef1aa0f56f",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:9a5c3e05fee6ee94e2fefda8f078e4a7",
+   "to": "ha_lake:area/bathroom",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:5210e878f824e28fbf8d96c1a300714b",
+   "to": "ha_lake:9a5c3e05fee6ee94e2fefda8f078e4a7",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:5a7a71d9fb87dcb3320c64d4c9e356d1",
+   "to": "ha_lake:area/loft",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:a9f5bd5839e68d01843112589270810d",
+   "to": "ha_lake:5a7a71d9fb87dcb3320c64d4c9e356d1",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:1922f650fcee76d70a9071534e85d47f",
+   "to": "ha_lake:5a7a71d9fb87dcb3320c64d4c9e356d1",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:9a1e3dfeed22c2589ea2f2a9818428cf",
+   "to": "ha_lake:area/loft",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:f9a4d1783f8d373f4d69ef75ae9370c7",
+   "to": "ha_lake:9a1e3dfeed22c2589ea2f2a9818428cf",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:78d5c6be71e181ba6201e3150d7c413d",
+   "to": "ha_lake:9a1e3dfeed22c2589ea2f2a9818428cf",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:7f4c1cd43232c5839ecbefd9a071bda7",
+   "to": "ha_lake:9a1e3dfeed22c2589ea2f2a9818428cf",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:c3bf6f49a308f3957d5efdae8256b268",
+   "to": "ha_lake:area/loft",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:dfd5f493522527200b272de7cf0a39a9",
+   "to": "ha_lake:c3bf6f49a308f3957d5efdae8256b268",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:35bf209f9216a915c13e11b4c4fa8934",
+   "to": "ha_lake:area/utility",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:0afc2e4f2ac734ef1be31487dc8923de",
+   "to": "ha_lake:35bf209f9216a915c13e11b4c4fa8934",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:021069d6ef412e1c52edb5d94b444ad3",
+   "to": "ha_lake:area/utility",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:c5ae57ff63adb39fedbe53190a4ebdf7",
+   "to": "ha_lake:021069d6ef412e1c52edb5d94b444ad3",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:f8ec1f0e65a7b249d82ef59b240ea27e",
+   "to": "ha_lake:021069d6ef412e1c52edb5d94b444ad3",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:d0170dc868834a98e478408339934e7b",
+   "to": "ha_lake:021069d6ef412e1c52edb5d94b444ad3",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:c23bb177db87f2e10e14f5a35e5baca6",
+   "to": "ha_lake:area/garage",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:3e4f3b81e14b8c4af2546c5e2d16e7d7",
+   "to": "ha_lake:c23bb177db87f2e10e14f5a35e5baca6",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:7e9970a8866c288440d9b802771fc945",
+   "to": "ha_lake:c23bb177db87f2e10e14f5a35e5baca6",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:6614d3d85d1cd3fb5a2553f7a13b7020",
+   "to": "ha_lake:c23bb177db87f2e10e14f5a35e5baca6",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:ad69c209afc3108f7464189f166ba453",
+   "to": "ha_lake:area/rack",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:5899b71e8a46e908f074878e8c3dc16b",
+   "to": "ha_lake:ad69c209afc3108f7464189f166ba453",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:b008ca41c3e67cf6bf319366cfd405cf",
+   "to": "ha_lake:ad69c209afc3108f7464189f166ba453",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:012ebfb2aa55d7f7bedabd0c24615713",
+   "to": "ha_lake:ad69c209afc3108f7464189f166ba453",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:f1eda86230169baa35644aa12f7cb65c",
+   "to": "ha_lake:area/rack",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:2f303953960e3881e724ff0cf6ec3326",
+   "to": "ha_lake:f1eda86230169baa35644aa12f7cb65c",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:37286da88e8d209d02dfcedfa0495a0e",
+   "to": "ha_lake:f1eda86230169baa35644aa12f7cb65c",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:b1f6fee4dfd4f2770151021cd8ce5a4b",
+   "to": "ha_lake:area/rack",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:b4a2b24f8a6e7aeb3d561ca502f4e63a",
+   "to": "ha_lake:b1f6fee4dfd4f2770151021cd8ce5a4b",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:cd678b447a320adc67d5cf47a05b0512",
+   "to": "ha_lake:area/utility",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:48cba9f400283036b577f88b64a00a9e",
+   "to": "ha_lake:cd678b447a320adc67d5cf47a05b0512",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:754215821b426b425fe6f36b8efb7b18",
+   "to": "ha_lake:area/office",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:c8ab5bd9af0229bcfee1d143476505fc",
+   "to": "ha_lake:754215821b426b425fe6f36b8efb7b18",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:3a5fd064440a0005168d1a58db0d167e",
+   "to": "ha_lake:ffdf225b48a71c54913780a921b4fd50",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:f510548a9e98ace3114ec94efca69830",
+   "to": "ha_lake:ffdf225b48a71c54913780a921b4fd50",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:bbf46cddcafc94e225ace1d0b7776e7b",
+   "to": "ha_lake:area/entry",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:efc84f673de563caea4003d70068c655",
+   "to": "ha_lake:bbf46cddcafc94e225ace1d0b7776e7b",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:027b9c5b75470bea24e4fb8537ee9c61",
+   "to": "ha_lake:bbf46cddcafc94e225ace1d0b7776e7b",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:9068fa2990cff7e40f986e93eac0dab7",
+   "to": "ha_lake:area/garage",
+   "type": "located_in"
+  },
+  {
+   "from": "ha_lake:9573bfe961abbe4b684cdb6def5345cf",
+   "to": "ha_lake:9068fa2990cff7e40f986e93eac0dab7",
+   "type": "part_of"
+  },
+  {
+   "from": "ha_lake:bba98dfea4359abec3080f3d87e9d798",
+   "to": "ha_lake:9068fa2990cff7e40f986e93eac0dab7",
+   "type": "part_of"
+  }
+ ]
+}

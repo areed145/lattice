@@ -1,0 +1,36 @@
+# The homelab namespace: what the homelab connector sends, and what its words mean. Kept in the homelab repository
+# beside the connector; this copy drives the use case run.
+label: Homelab
+description: Devices, sensors, servers and the network in the Lake and Hewie houses.
+strict: true
+
+kinds:
+  site:    {label: House, color: "#8e7cc3"}
+  floor:   {label: Floor}
+  area:    {label: Area, description: A room or zone, as Home Assistant names it}
+  device:  {label: Device, description: Anything on the network or the Zigbee mesh, color: "#5b8fe0"}
+  sensor:  {label: Sensor, description: One Home Assistant entity on a device, color: "#3fb6a8"}
+  network: {label: Network gear, description: Modems, gateways, switches and access points, color: "#e0a03a"}
+  server:  {label: Server, description: A Proxmox node, color: "#d0605e"}
+  guest:   {label: Guest, description: A VM or container on a Proxmox node, color: "#c27ba0"}
+
+relations:
+  part_of:     {label: Part of, from: [sensor, area, floor], to: [device, floor, site]}
+  located_in:  {label: Located in, from: [device, network, server], to: [area, site]}
+  connects_to: {label: Connects to, description: Its uplink, wired, Wi-Fi or Zigbee, from: [device, network, server, guest], to: [device, network]}
+  runs_on:     {label: Runs on, from: [guest], to: [server]}
+
+identifiers:
+  mac:       {match: exact, normalize: [lower, alnum], unique: true, across_kinds: true}   # proves, whatever a source calls it
+  zigbee:    {match: exact, normalize: [lower, ["^0x", ""]], unique: true, across_kinds: true}
+  serial:    {match: exact, normalize: [upper, alnum], unique: true}
+  entity_id: {match: exact}                                   # house-qualified by the connector
+  area:      {match: exact, normalize: [lower]}
+  name:      {match: suggest, normalize: [lower, [":21068$", ""], alnum]}   # house-qualified; HomeKit's port stripped
+  ip:        {match: lookup}                                  # moves with DHCP: find by it, never join on it
+
+fields:
+  kind:         {priority: [proxmox, manual, ha_lake, ha_hewie, z2m_lake, z2m_hewie, unifi]}
+  manufacturer: {priority: [z2m_lake, z2m_hewie, ha_lake, ha_hewie]}
+  model:        {priority: [z2m_lake, z2m_hewie, ha_lake, ha_hewie, unifi]}
+source_priority: [ha_lake, ha_hewie, manual, proxmox, z2m_lake, z2m_hewie, unifi]

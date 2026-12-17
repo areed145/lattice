@@ -47,7 +47,7 @@ source_priority: [sap, maximo, jde]
 |---|---|---|
 | `match` | `exact` | `exact`: the same value joins records. `suggest`: the same value raises a suggestion. `similar`: values within `threshold` raise a suggestion. `lookup`: never matched, only used to find an entity. |
 | `normalize` | `[trim]` | Steps applied to a value before it's compared: `trim`, `lower`, `upper`, `alnum` (letters and digits only), `collapse` (runs of spaces to one), `digits`, or `[pattern, replacement]` (a regular expression). |
-| `unique` | `false` | An entity can't hold two different values: a match that would is refused and reported. |
+| `unique` | `false` | A thing has one value: a match between two sides whose values don't overlap (two serial numbers) is refused and reported. A record that lists several values (a device with two network cards, both MACs) says they belong together, so either joins it. |
 | `across_kinds` | `false` | Match records of different kinds too. |
 | `threshold` | `0.88` | For `similar`: the lowest difflib ratio that counts as close. |
 

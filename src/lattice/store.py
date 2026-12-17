@@ -119,6 +119,13 @@ class Store:
         self.lock = threading.RLock()
         self._onto: dict[str, Ontology] = {}
         self._suggest: dict[str, list] = {}
+        self._refs: dict[str, dict] = {}          # ns -> {ref: [entity ids]}, until the next write that moves things
+        self._idents: dict[str, dict] = {}        # ns -> {(scheme, normalized value): {entity ids}}
+
+    def _changed(self, ns: str) -> None:
+        """forget what was worked out from the records: they, the ontology or the crosswalk changed"""
+        self._refs.pop(ns, None)
+        self._idents.pop(ns, None)
 
     # ------------------------------------------------------------------ helpers
     def q(self, sql, *args):
@@ -170,6 +177,7 @@ class Store:
             self.ensure_ns(ns)
             self.db.execute("UPDATE namespace SET ontology=? WHERE name=?", (_j(doc or {}), ns))
             self._onto[ns] = o
+            self._changed(ns)
             if resolve:
                 self.resolve(ns)
         return o.doc
@@ -267,6 +275,8 @@ class Store:
                         self.db.execute("DELETE FROM record WHERE ns=? AND source=? AND key=?", (ns, source, r["key"]))
                         removed += 1
         out = {"added": added, "updated": updated, "unchanged": unchanged, "removed": removed}
+        if added or updated or removed:
+            self._changed(ns)
         if resolve and (added or updated or removed):
             out["resolve"] = self.resolve(ns)
         return out
@@ -276,6 +286,7 @@ class Store:
             n = self.db.execute("DELETE FROM record WHERE ns=? AND source=? AND key=?", (ns, source, key)).rowcount
             if not n:
                 raise NotFound(f"no record {source}:{key}")
+            self._changed(ns)
             return {"removed": n, **({"resolve": self.resolve(ns)} if resolve else {})}
 
     def _canon_key(self, ns, source, key):
@@ -322,6 +333,21 @@ class Store:
     def lookup(self, ns: str, ref) -> list[str]:
         """a reference -> the live entity ids it names (several when an identifier is shared)"""
         ref = ref_string(ref)
+        cache = self._refs.setdefault(ns, {})
+        if ref not in cache:
+            cache[ref] = self._lookup(ns, ref)
+        return list(cache[ref])
+
+    def _identifier_index(self, ns: str) -> dict:
+        if ns not in self._idents:
+            onto, idx = self.ontology(ns), {}
+            for r in self.q("SELECT entity, identifiers FROM record WHERE ns=? AND entity IS NOT NULL", ns):
+                for s, x in json.loads(r["identifiers"]):
+                    idx.setdefault((s, onto.normalize(s, x)), set()).add(r["entity"])
+            self._idents[ns] = idx
+        return self._idents[ns]
+
+    def _lookup(self, ns: str, ref: str) -> list[str]:
         if ENTITY_ID.match(ref):
             e = self.follow(ns, ref)
             return [e] if e else []
@@ -332,13 +358,8 @@ class Store:
             return [r[0]["entity"]] if r and r[0]["entity"] else []
         m = IDENT_REF.match(ref)
         if m:
-            onto = self.ontology(ns)
-            s, v = m.group(1), onto.normalize(m.group(1), m.group(2))
-            out = set()
-            for r in self.q("SELECT entity, identifiers FROM record WHERE ns=? AND identifiers LIKE ?", ns, f'%"{s}"%'):
-                if any(sc == s and onto.normalize(s, x) == v for sc, x in json.loads(r["identifiers"])):
-                    out.add(r["entity"])
-            return sorted(x for x in out if x)
+            s = m.group(1)
+            return sorted(self._identifier_index(ns).get((s, self.ontology(ns).normalize(s, m.group(2))), ()))
         raise Invalid(f"reference {ref!r}: an entity id, 'source:key' or 'scheme=value'")
 
     def resolve_one(self, ns: str, ref) -> str | None:
@@ -383,7 +404,8 @@ class Store:
             for r in self.q("SELECT entity, field, value FROM override WHERE ns=?", ns):
                 overrides.setdefault(r["entity"], {})[r["field"]] = json.loads(r["value"])
             decisions = self._decisions(ns)
-            res = engine.resolve(recs, self.ontology(ns), decisions, previous, history, overrides)
+            alive = [r["id"] for r in self.q("SELECT id FROM entity WHERE ns=? AND merged_into IS NULL AND retired=0", ns)]
+            res = engine.resolve(recs, self.ontology(ns), decisions, previous, history, overrides, alive=alive)
             now = time.time()
             for ref, eid in res["crosswalk"].items():
                 if previous.get(ref) != eid:
@@ -412,6 +434,7 @@ class Store:
             self.db.execute("DELETE FROM issue WHERE ns=?", (ns,))
             for i in res["issues"]:
                 self.db.execute("INSERT INTO issue (ns, detail) VALUES (?,?)", (ns, _j(i)))
+            self._changed(ns)
             self._suggest[ns] = engine.suggestions(recs, res["crosswalk"], self.ontology(ns), decisions, res["entities"])
         counts = {}
         for ev in res["events"]:
@@ -513,8 +536,11 @@ class Store:
                 out.append({**s, "a_name": a[0]["name"], "b_name": b[0]["name"], "a_kind": a[0]["kind"], "b_kind": b[0]["kind"]})
         return out
 
-    def issues(self, ns: str) -> list[dict]:
-        out = [json.loads(r["detail"]) for r in self.q("SELECT detail FROM issue WHERE ns=?", ns)]
+    def issues(self, ns: str, decided=False) -> list[dict]:
+        """refused joins and relation ends that name nothing. A refusal a "different" decision explains is the
+        decision working, not something to look at: it's left out unless decided=True."""
+        out = [d for d in (json.loads(r["detail"]) for r in self.q("SELECT detail FROM issue WHERE ns=?", ns))
+               if decided or not d.get("decided")]
         dangling = [r for r in self.relations(ns, limit=100000)["relations"] if not (r["from_entity"] and r["to_entity"])]
         out += [{"type": "dangling", "relation": r["id"], "rel_type": r["type"],
                  "ref": r["from"] if not r["from_entity"] else r["to"]} for r in dangling[:500]]

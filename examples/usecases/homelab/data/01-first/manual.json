@@ -1,0 +1,304 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "category": "modem",
+    "house": "lake"
+   },
+   "identifiers": {
+    "mac": "00:1d:d5:b4:b6:48"
+   },
+   "key": "lake/modem",
+   "kind": "network",
+   "name": "lake/Modem"
+  },
+  {
+   "attributes": {
+    "category": "router",
+    "house": "lake"
+   },
+   "identifiers": {
+    "mac": "24:5a:4c:8f:ed:85"
+   },
+   "key": "lake/gateway",
+   "kind": "network",
+   "name": "lake/Gateway"
+  },
+  {
+   "attributes": {
+    "category": "switch",
+    "house": "lake"
+   },
+   "identifiers": {
+    "mac": "24:5a:4c:8c:8b:f8"
+   },
+   "key": "lake/switch",
+   "kind": "network",
+   "name": "lake/Core Switch"
+  },
+  {
+   "attributes": {
+    "category": "ap",
+    "house": "lake"
+   },
+   "identifiers": {
+    "mac": "24:5a:4c:fb:35:31"
+   },
+   "key": "lake/ap-main",
+   "kind": "network",
+   "name": "lake/AP Main"
+  },
+  {
+   "attributes": {
+    "category": "ap",
+    "house": "lake"
+   },
+   "identifiers": {
+    "mac": "24:5a:4c:ab:01:43"
+   },
+   "key": "lake/ap-upper",
+   "kind": "network",
+   "name": "lake/AP Upper"
+  },
+  {
+   "attributes": {
+    "category": "modem",
+    "house": "hewie"
+   },
+   "identifiers": {
+    "mac": "00:1d:d5:de:ca:02"
+   },
+   "key": "hewie/modem",
+   "kind": "network",
+   "name": "hewie/Modem"
+  },
+  {
+   "attributes": {
+    "category": "router",
+    "house": "hewie"
+   },
+   "identifiers": {
+    "mac": "24:5a:4c:e7:72:e6"
+   },
+   "key": "hewie/gateway",
+   "kind": "network",
+   "name": "hewie/Gateway"
+  },
+  {
+   "attributes": {
+    "category": "switch",
+    "house": "hewie"
+   },
+   "identifiers": {
+    "mac": "24:5a:4c:28:c8:e3"
+   },
+   "key": "hewie/switch",
+   "kind": "network",
+   "name": "hewie/Core Switch"
+  },
+  {
+   "attributes": {
+    "category": "ap",
+    "house": "hewie"
+   },
+   "identifiers": {
+    "mac": "24:5a:4c:21:c7:6b"
+   },
+   "key": "hewie/ap-main",
+   "kind": "network",
+   "name": "hewie/AP Main"
+  },
+  {
+   "attributes": {
+    "category": "ap",
+    "house": "hewie"
+   },
+   "identifiers": {
+    "mac": "24:5a:4c:5a:09:ac"
+   },
+   "key": "hewie/ap-upper",
+   "kind": "network",
+   "name": "hewie/AP Upper"
+  },
+  {
+   "attributes": {
+    "subnet": "10.1.0.0/16"
+   },
+   "key": "site/lake",
+   "kind": "site",
+   "name": "Lake"
+  },
+  {
+   "attributes": {
+    "subnet": "10.2.0.0/16"
+   },
+   "key": "site/hewie",
+   "kind": "site",
+   "name": "Hewie"
+  },
+  {
+   "attributes": {
+    "house": "lake",
+    "purchased": "2022-11-04",
+    "rack": "Rack"
+   },
+   "identifiers": {
+    "mac": "a8:a1:59:36:8d:0f",
+    "serial": "J301XKZA"
+   },
+   "key": "lake/pve1",
+   "kind": "server",
+   "name": "lake/pve1"
+  },
+  {
+   "attributes": {
+    "house": "lake",
+    "purchased": "2022-11-04",
+    "rack": "Rack"
+   },
+   "identifiers": {
+    "mac": "a8:a1:59:9c:29:de",
+    "serial": "J301XK7Q"
+   },
+   "key": "lake/pve2",
+   "kind": "server",
+   "name": "lake/pve2"
+  },
+  {
+   "attributes": {
+    "house": "hewie",
+    "purchased": "2022-11-04",
+    "rack": "Workshop"
+   },
+   "identifiers": {
+    "mac": "a8:a1:59:60:38:55",
+    "serial": "MXQ4120B"
+   },
+   "key": "hewie/pve3",
+   "kind": "server",
+   "name": "hewie/pve3"
+  }
+ ],
+ "relations": [
+  {
+   "from": "manual:lake/modem",
+   "to": "manual:site/lake",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:lake/gateway",
+   "to": "manual:site/lake",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:lake/gateway",
+   "to": "manual:lake/modem",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:lake/switch",
+   "to": "manual:site/lake",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:lake/switch",
+   "to": "manual:lake/gateway",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:lake/ap-main",
+   "to": "manual:site/lake",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:lake/ap-main",
+   "to": "manual:lake/switch",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:lake/ap-upper",
+   "to": "manual:site/lake",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:lake/ap-upper",
+   "to": "manual:lake/switch",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:hewie/modem",
+   "to": "manual:site/hewie",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:hewie/gateway",
+   "to": "manual:site/hewie",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:hewie/gateway",
+   "to": "manual:hewie/modem",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:hewie/switch",
+   "to": "manual:site/hewie",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:hewie/switch",
+   "to": "manual:hewie/gateway",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:hewie/ap-main",
+   "to": "manual:site/hewie",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:hewie/ap-main",
+   "to": "manual:hewie/switch",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:hewie/ap-upper",
+   "to": "manual:site/hewie",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:hewie/ap-upper",
+   "to": "manual:hewie/switch",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:lake/pve1",
+   "to": "manual:lake/switch",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:lake/pve1",
+   "to": "manual:site/lake",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:lake/pve2",
+   "to": "manual:lake/switch",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:lake/pve2",
+   "to": "manual:site/lake",
+   "type": "located_in"
+  },
+  {
+   "from": "manual:hewie/pve3",
+   "to": "manual:hewie/switch",
+   "type": "connects_to"
+  },
+  {
+   "from": "manual:hewie/pve3",
+   "to": "manual:site/hewie",
+   "type": "located_in"
+  }
+ ]
+}
