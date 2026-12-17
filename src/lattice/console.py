@@ -235,13 +235,28 @@ def _evidence(reason: dict) -> str:
     return f"{reason['identifier']}: {v!r} on both"
 
 
+def weights_text(s: dict) -> Text:
+    """a probabilistic suggestion's evidence, strongest first: green for, red against"""
+    out = Text()
+    for i, e in enumerate(s.get("evidence") or []):
+        if i:
+            out.append("  ")
+        out.append(f"{e['identifier']} {e['level']} ")
+        out.append(f"{e['weight']:+.1f}", style=GOOD if e["weight"] > 0 else BAD)
+    return out
+
+
 def suggestions_table(sugs: list[dict]) -> Group:
     if not sugs:
         return Group(Text("No suggestions: nothing is waiting for a decision.", style=DIM))
     t = _table("score", "a", "b", "evidence")
     for s in sugs:
+        ev = Text("\n".join(_evidence(r) for r in s["reasons"]))
+        if s.get("evidence"):
+            ev.append("\n")
+            ev.append_text(weights_text(s))
         t.add_row(f"{s['score']:.2f}", Text.assemble((s.get("a_name") or "", INK), "\n", (s["a"], ACCENT)),
-                  Text.assemble((s.get("b_name") or "", INK), "\n", (s["b"], ACCENT)), "\n".join(_evidence(r) for r in s["reasons"]))
+                  Text.assemble((s.get("b_name") or "", INK), "\n", (s["b"], ACCENT)), ev)
     return Group(t, Text(f"{len(sugs)} suggestion{'s' * (len(sugs) != 1)}. Settle them with `lattice review`.", style=DIM))
 
 
@@ -272,7 +287,11 @@ def pair_view(s: dict, a: dict, b: dict, pos: str = "") -> Panel:
         t.add_row(k, Text("" if va is None else str(va), style=WARN if diff else ""), Text("" if vb is None else str(vb), style=WARN if diff else ""))
     t.add_row("records", "\n".join(m["ref"] for m in a.get("members") or []), "\n".join(m["ref"] for m in b.get("members") or []))
     ev = Text.assemble(("Evidence  ", DIM), "; ".join(_evidence(r) for r in s["reasons"]))
-    title = Text.assemble(("Same thing? ", f"bold {INK}"), (f"score {s['score']:.2f}", ACCENT), (f"   {pos}" if pos else "", DIM))
+    if s.get("evidence"):
+        ev.append("\n")
+        ev.append_text(Text.assemble(("Weights   ", DIM), weights_text(s)))
+    label = f"match probability {s['score']:.0%}" if s.get("model") == "probabilistic" else f"score {s['score']:.2f}"
+    title = Text.assemble(("Same thing? ", f"bold {INK}"), (label, ACCENT), (f"   {pos}" if pos else "", DIM))
     return Panel(Group(t, ev), title=title, title_align="left", border_style=RAMP[3], padding=(0, 1))
 
 
@@ -359,3 +378,22 @@ def join_view(e: dict, pos: str = "") -> Panel:
     title = Text.assemble(("Right join? ", f"bold {INK}"), (e.get("name") or e["id"], INK), ("  ", ""), (e["id"], ACCENT),
                           (f"  {e.get('kind') or ''}", DIM), (f"   {pos}" if pos else "", DIM))
     return Panel(Group(t, note), title=title, title_align="left", border_style=RAMP[3], padding=(0, 1))
+
+
+def scoring_view(m: dict, ns: str) -> Group:
+    if m.get("model") != "probabilistic":
+        return Group(Text(f"{ns} scores suggestions by rules. Set scoring: {{model: probabilistic}} in its ontology to "
+                          "score each pair on all its evidence.", style=DIM))
+    head = Text.assemble(("Probabilistic scoring", f"bold {INK}"), (f"  {ns}", ACCENT),
+                         (f"   prior {m['prior']:.3f} · {m['pairs']} candidate pairs · {m['labeled']} decisions learned from · "
+                          f"{m['random_pairs']} random pairs", DIM))
+    t = _table("identifier", "level", "m (same thing)", "u (not)", "weight")
+    last = None
+    for w in m["weights"]:
+        t.add_row(w["identifier"] if w["identifier"] != last else "", w["level"], f"{w['m']:.4f}", f"{w['u']:.4f}",
+                  Text(f"{w['weight']:+.2f}", style=GOOD if w["weight"] > 0 else BAD))
+        last = w["identifier"]
+    tail = Text(f"Pairs below {m.get('suggest_above')} aren't suggested. " +
+                (f"Pairs at {m['auto_join']} or above are joined automatically." if m.get("auto_join") else "Nothing is joined automatically."),
+                style=DIM)
+    return Group(head, t, tail)

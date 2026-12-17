@@ -114,8 +114,9 @@ and a batch with `replace: true` is that source's full set, as for records.
 ## Suggestions and decisions
 
 Pairs that may be one thing are **suggestions**: they share a value of a `suggest` scheme, or have values of a
-`similar` scheme within its threshold. Pairs decided different, and pairs a `unique` scheme keeps apart, aren't
-suggested. People answer them in the UI; a client with its own scorer (Fuzer's, say) can post decisions directly:
+`similar` scheme within its threshold. Each has a score: by rules, or, with
+[probabilistic scoring](ontology.md#scoring), a match probability that weighs all the evidence between the two.
+Pairs decided different, and pairs a `unique` scheme keeps apart, aren't suggested. People answer them in the UI; a client with its own scorer (Fuzer's, say) can post decisions directly:
 
 ```json
 {"a": "jde:880211", "b": "maximo:OSB/20/P-1001A", "same": true, "by": "fuzer", "why": "score 0.93"}

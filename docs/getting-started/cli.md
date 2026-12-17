@@ -27,6 +27,7 @@ lattice review                                   # settle suggested matches one 
 | `neighbors REF` | The entities around one, through its relations. |
 | `review` | Walks through the suggestions and records each answer. With `--joins`, checks joined entities instead. |
 | `suggestions` | Lists pairs that may be one thing, with their evidence. |
+| `scoring` | Shows what each identifier's agreement is worth, with [probabilistic scoring](../how-it-works/ontology.md#scoring). |
 | `same A B` / `different A B` | Records a decision. |
 | `split REF RECORD` | Splits a record off an entity it doesn't belong to. |
 | `decisions` / `decisions undo ID` | Lists decisions, or takes one back. |
@@ -157,7 +158,9 @@ these questions.
 
 Each answer is a decision, stored by `--by` (your user name by default) with `--why` (default `lattice review`).
 Undo takes back the decision and any value you picked with it. After the last pair, review offers one more undo
-before it ends. `--min-score` leaves out weaker pairs and `--limit` stops after that many answers. Review needs a
+before it ends. `--min-score` leaves out weaker pairs and `--limit` stops after that many answers. With
+[probabilistic scoring](../how-it-works/ontology.md#scoring), each pair shows its match probability and the weight of
+each piece of evidence, and `--uncertain` puts the hard cases first: the pairs nearest an even chance. Review needs a
 terminal; in a script, use `suggestions --json` with `same` and `different`:
 
 ```bash

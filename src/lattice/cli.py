@@ -370,7 +370,9 @@ def cmd_decisions(a) -> int:
         if a.json:
             _dump(res)
         else:
-            _console().print(f"Decision {a.arg} removed.")
+            _console().print(f"Decision {a.arg} removed." + (
+                f" It was an automatic join, so the pair is now recorded as different (decision {res['replaced_by']}), "
+                "or the next resolve would join it again." if res.get("replaced_by") else ""))
         return 0
     ds = lt.decisions()
     if a.json:
@@ -378,6 +380,17 @@ def cmd_decisions(a) -> int:
         return 0
     from .console import decisions_table
     _console().print(decisions_table(ds))
+    return 0
+
+
+def cmd_scoring(a) -> int:
+    lt = _client(a)
+    m = lt.scoring()
+    if a.json:
+        _dump(m)
+        return 0
+    from .console import scoring_view
+    _console().print(scoring_view(m, lt.ns))
     return 0
 
 
@@ -514,6 +527,8 @@ def review_pairs(lt, a) -> int:
     by = _who(a)
     while True:
         sugs = [s for s in lt.suggestions(limit=1000) if _pair(s["a"], s["b"]) not in skipped and s["score"] >= a.min_score]
+        if a.uncertain:                  # the hard cases first: the pairs nearest an even chance
+            sugs.sort(key=lambda s: abs(s["score"] - 0.5))
         if not sugs or (a.limit and sum(done.values()) >= a.limit):
             last = _last_chance(lt, con, stack)
             if last:
@@ -906,6 +921,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--source", help="with --joins, only entities with a record from this source")
     p.add_argument("--no-pick", dest="pick", action="store_false",
                    help="after a join, don't ask which value wins where the two sides disagree")
+    p.add_argument("--uncertain", action="store_true",
+                   help="hardest first: the pairs whose score is nearest 0.5 (most useful with probabilistic scoring)")
     p.add_argument("--min-score", type=float, default=0.0, help="only pairs scoring at least this")
     p.add_argument("--limit", type=int, default=0, help="stop after this many answers")
     p.add_argument("--by", help="who is deciding (default: your user name)")
@@ -970,6 +987,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("import", "load a Lattice export into an empty namespace, keeping its ids", (conn, out))
     p.add_argument("file", help="a file from `lattice export` (json)")
     p.set_defaults(fn=cmd_import)
+
+    add("scoring", "the probabilistic model's weights: what each identifier's agreement is worth", (conn, out)).set_defaults(fn=cmd_scoring)
 
     add("issues", "refused joins and relations that point at nothing", (conn, out)).set_defaults(fn=cmd_issues)
 

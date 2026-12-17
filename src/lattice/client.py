@@ -143,6 +143,10 @@ class Lattice:
     def suggestions(self, limit: int = 100):
         return self._call("GET", "/suggestions", params={"limit": limit})["suggestions"]
 
+    def scoring(self):
+        """the probabilistic model's prior and per-identifier weights, as fitted at the last resolve"""
+        return self._call("GET", "/scoring")
+
     def issues(self):
         return self._call("GET", "/issues")["issues"]
 

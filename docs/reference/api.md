@@ -68,6 +68,7 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 | Method and path | Body | Returns |
 |---|---|---|
 | `GET /api/ns/<ns>/suggestions` | | `{suggestions: [{a, b, score, reasons, a_name, b_name, ...}]}`. |
+| `GET /api/ns/<ns>/scoring` | | With probabilistic scoring, the fitted prior and each identifier's weights. |
 | `POST /api/ns/<ns>/decisions` | `{a, b, same, by, why}` | Records a decision and resolves again. With `same: true`, `entity` is the result. |
 | `GET /api/ns/<ns>/decisions` | | Every decision, with the entity each side is in now. |
 | `DELETE /api/ns/<ns>/decisions/<id>` | | Undoes one. |
@@ -95,7 +96,7 @@ lt.decide("crm:0031x", "billing:C-2207", same=True, by="review")
 
 It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_report`, `sources`, `records`,
 `record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `relations`, `graph`, `suggestions`, `decisions`,
-`issues`, `events` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
+`scoring`, `issues`, `events` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
 `delete_relation`, `resolve`, `decide`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The
 [command line](../getting-started/cli.md) is built on it.
 

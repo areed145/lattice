@@ -201,6 +201,9 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     async def suggestions(request, ns):
         return {"suggestions": S.suggestions(known(ns), limit=_int(request, "limit", 100, hi=10000))}
 
+    async def scoring(request, ns):
+        return S.scoring_model(known(ns))
+
     async def decisions(request, ns):
         if request.method == "POST":
             b = await _body(request)
@@ -280,6 +283,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         Route(N + "/relations/{id:int}", h(relation), methods=["DELETE"]),
         Route(N + "/graph", h(graph)),
         Route(N + "/suggestions", h(suggestions)),
+        Route(N + "/scoring", h(scoring)),
         Route(N + "/decisions", h(decisions), methods=["GET", "POST"]),
         Route(N + "/decisions/{id:int}", h(decision), methods=["DELETE"]),
         Route(N + "/issues", h(issues)),

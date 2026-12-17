@@ -108,6 +108,9 @@ def ref_string(r) -> str:
     raise Invalid(f"reference {r!r}: an entity id, 'source:key', 'scheme=value' or one of {{entity}}, {{source, key}}, {{scheme, value}}")
 
 
+AUTO = "lattice (auto_join)"          # who an automatic join's decision is by
+
+
 class Store:
     def __init__(self, path: str):
         if path != ":memory:":
@@ -119,6 +122,7 @@ class Store:
         self.lock = threading.RLock()
         self._onto: dict[str, Ontology] = {}
         self._suggest: dict[str, list] = {}
+        self._model: dict[str, dict] = {}         # the fitted probabilistic model, per namespace
 
     # ------------------------------------------------------------------ helpers
     def q(self, sql, *args):
@@ -372,7 +376,7 @@ class Store:
     def _decisions(self, ns):
         return [(r["a"], r["b"], bool(r["same"])) for r in self.q("SELECT a, b, same FROM decision WHERE ns=? ORDER BY id", ns)]
 
-    def resolve(self, ns: str) -> dict:
+    def resolve(self, ns: str, _depth: int = 0) -> dict:
         """re-resolve a namespace: -> counts and the id events it caused"""
         with self._tx():
             self.ensure_ns(ns)
@@ -413,11 +417,55 @@ class Store:
             self.db.execute("DELETE FROM issue WHERE ns=?", (ns,))
             for i in res["issues"]:
                 self.db.execute("INSERT INTO issue (ns, detail) VALUES (?,?)", (ns, _j(i)))
-            self._suggest[ns] = engine.suggestions(recs, res["crosswalk"], self.ontology(ns), decisions, res["entities"])
+            model: dict = {}
+            self._suggest[ns] = engine.suggestions(recs, res["crosswalk"], self.ontology(ns), decisions, res["entities"],
+                                                   model_out=model)
+            self._model[ns] = model
         counts = {}
         for ev in res["events"]:
             counts[ev["type"]] = counts.get(ev["type"], 0) + 1
-        return {"entities": len(res["entities"]), "changed": changed, "events": counts, "issues": len(res["issues"])}
+        out = {"entities": len(res["entities"]), "changed": changed, "events": counts, "issues": len(res["issues"])}
+        joined = self._auto_join(ns, res) if _depth < 3 else 0
+        if joined:
+            again = self.resolve(ns, _depth + 1)
+            again["auto_joined"] = joined + again.get("auto_joined", 0)
+            again["changed"] += changed
+            for k, n in counts.items():
+                again["events"][k] = again["events"].get(k, 0) + n
+            return again
+        return out
+
+    def _auto_join(self, ns: str, res: dict) -> int:
+        """With scoring.auto_join, record a "same" decision for each suggestion at least that likely. Decisions are
+        kept on records like anyone's, so they show in the list, hold through syncs, and can be undone."""
+        th = self.ontology(ns).scoring.get("auto_join")
+        if not th:
+            return 0
+        first: dict = {}
+        for ref, eid in sorted(res["crosswalk"].items()):
+            first.setdefault(eid, ref)
+        n = 0
+        with self.lock:
+            for sg in self._suggest.get(ns, []):
+                if sg["score"] < th or sg["a"] not in first or sg["b"] not in first:
+                    continue
+                why = f"match probability {sg['score']:.4f}: " + ", ".join(
+                    f"{e['identifier']} {e['level']} ({e['weight']:+.1f})" for e in sg.get("evidence", []))
+                self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
+                                (ns, first[sg["a"]], first[sg["b"]], 1, AUTO, why, time.time()))
+                n += 1
+        return n
+
+    def scoring_model(self, ns: str) -> dict:
+        """the probabilistic model fitted at the last resolve, with its weights (empty with rules scoring)"""
+        from . import scoring
+        if ns not in self._model:
+            self.resolve(ns)
+        m = self._model.get(ns) or {}
+        if not m:
+            return {"model": self.ontology(ns).scoring["model"]}
+        return {"model": "probabilistic", "prior": round(m["prior"], 4), "pairs": m["pairs"], "labeled": m["labeled"],
+                "random_pairs": m["random_pairs"], "weights": scoring.weights_table(m), **{k: self.ontology(ns).scoring[k] for k in ("suggest_above", "auto_join")}}
 
     # ------------------------------------------------------------------ entities
     def _entity_row(self, r) -> dict:
@@ -499,10 +547,19 @@ class Store:
                 for r in self.q("SELECT * FROM decision WHERE ns=? ORDER BY id", ns)]
 
     def undecide(self, ns: str, did: int, resolve=True) -> dict:
+        """Remove a decision. Undoing an automatic join (scoring.auto_join) records "different" in its place,
+        or the next resolve would make the same join again."""
         with self.lock:
-            if not self.db.execute("DELETE FROM decision WHERE ns=? AND id=?", (ns, did)).rowcount:
+            row = self.q("SELECT * FROM decision WHERE ns=? AND id=?", ns, did)
+            if not row:
                 raise NotFound(f"no decision {did}")
-            return {"removed": 1, **({"resolve": self.resolve(ns)} if resolve else {})}
+            self.db.execute("DELETE FROM decision WHERE ns=? AND id=?", (ns, did))
+            out = {"removed": 1}
+            if row[0]["by"] == AUTO and row[0]["same"]:
+                cur = self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
+                                      (ns, row[0]["a"], row[0]["b"], 0, AUTO + " undone", f"decision {did} undone", time.time()))
+                out["replaced_by"] = cur.lastrowid
+            return {**out, **({"resolve": self.resolve(ns)} if resolve else {})}
 
     def suggestions(self, ns: str, limit=100) -> list[dict]:
         if ns not in self._suggest:

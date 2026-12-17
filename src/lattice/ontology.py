@@ -17,6 +17,10 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
     fields:                             # which source wins for an attribute
       manufacturer: {priority: [sap, maximo, jde]}
     source_priority: [sap, maximo, jde] # the default order for every field (and for name and kind)
+    scoring:                            # how suggestions are scored (see scoring.py)
+      model: probabilistic              # rules (the default) or probabilistic: one match probability per pair
+      suggest_above: 0.05               # leave out pairs less likely than this
+      auto_join: 0.99                   # join pairs at least this likely, as a decision anyone can undo (off by default)
 
 Identifier match modes:
   exact    records with the same value are one entity (the default for a scheme nobody declared)
@@ -35,7 +39,9 @@ import re
 MATCH_MODES = ("exact", "suggest", "similar", "lookup")
 NORMALIZERS = ("trim", "lower", "upper", "alnum", "collapse", "digits")
 NAME = re.compile(r"^[A-Za-z][\w.-]{0,63}$")
-KEYS = {"strict", "kinds", "relations", "identifiers", "fields", "source_priority", "label", "description"}
+KEYS = {"strict", "kinds", "relations", "identifiers", "fields", "source_priority", "label", "description", "scoring"}
+SCORING_MODELS = ("rules", "probabilistic")
+DEFAULT_SCORING = {"model": "rules", "suggest_above": 0.05, "auto_join": None}
 DEFAULT_SCHEME = {"match": "exact", "normalize": ["trim"], "unique": False, "across_kinds": False}
 
 
@@ -84,6 +90,22 @@ def validate(o) -> list[str]:
             errs.append(f"fields.{name}.priority: a list of sources")
     if o.get("source_priority") is not None and not isinstance(o["source_priority"], list):
         errs.append("source_priority: a list of sources")
+    sc = o.get("scoring")
+    if sc is not None:
+        if not isinstance(sc, dict):
+            errs.append("scoring: a mapping")
+        else:
+            errs += [f"scoring: unknown key {k}" for k in sc if k not in DEFAULT_SCORING]
+            if sc.get("model", "rules") not in SCORING_MODELS:
+                errs.append(f"scoring.model: one of {', '.join(SCORING_MODELS)}")
+            v = sc.get("suggest_above")
+            if v is not None and not (isinstance(v, (int, float)) and 0 <= v < 1):
+                errs.append("scoring.suggest_above: a probability from 0, below 1")
+            v = sc.get("auto_join")
+            if v is not None and not (isinstance(v, (int, float)) and 0.5 < v < 1):
+                errs.append("scoring.auto_join: a probability above 0.5 and below 1 (or leave it out)")
+            if v is not None and sc.get("model", "rules") != "probabilistic":
+                errs.append("scoring.auto_join: needs model: probabilistic")
     return errs
 
 
@@ -102,6 +124,7 @@ class Ontology:
         self.identifiers = {k: {**DEFAULT_SCHEME, **(v or {})} for k, v in (doc.get("identifiers") or {}).items()}
         self.fields = {k: v or {} for k, v in (doc.get("fields") or {}).items()}
         self.source_priority = list(doc.get("source_priority") or [])
+        self.scoring = {**DEFAULT_SCORING, **(doc.get("scoring") or {})}
 
     def scheme(self, name: str) -> dict:
         return self.identifiers.get(name) or DEFAULT_SCHEME

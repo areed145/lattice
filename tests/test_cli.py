@@ -346,3 +346,30 @@ def test_delete(loaded):
     assert loaded("delete", "record", "billing:O-9")[0] == 0
     assert loaded("show", "billing:O-9")[0] == 1
     assert loaded("delete", "record", "nocolon")[0] == 2
+
+
+def test_scoring_and_uncertain_review(run, monkeypatch):
+    import sys
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
+    from test_scoring import ONTO, people
+    onto = run.tmp / "o.json"
+    onto.write_text(json.dumps({**ONTO, "scoring": {"model": "probabilistic"}}))    # YAML is a superset of JSON
+    assert run("ontology", "apply", onto, "-n", "p")[0] == 0
+    crm, bill = people()
+    for src, rows in (("crm", crm), ("billing", bill)):
+        f = run.tmp / f"{src}.json"
+        f.write_text(json.dumps(rows))
+        assert run("push", "records", src, f, "-n", "p")[0] == 0
+    code, out, _ = run("scoring", "-n", "p")
+    assert code == 0 and "Probabilistic scoring" in out and "phone" in out
+    m = json.loads(run("scoring", "-n", "p", "--json")[1])
+    assert m["model"] == "probabilistic" and m["weights"]
+    sugs = json.loads(run("suggestions", "-n", "p", "--json", "--limit", "1000")[1])
+    nearest = min(sugs, key=lambda s: abs(s["score"] - 0.5))
+    _answers(monkeypatch, "q")
+    out = run("review", "-n", "p", "--uncertain")[1]
+    assert "match probability" in out and nearest["a"] in out and "Weights" in out
+    plain = run.tmp / "plain.yaml"
+    plain.write_text(ONTOLOGY)
+    run("ontology", "apply", plain, "-n", "r")
+    assert "by rules" in run("scoring", "-n", "r")[1]
