@@ -2,7 +2,8 @@ site_name: Lattice
 site_description: "Entity resolution for homelabs: one graph of your devices, guests and hand-made things, and how they connect."
 repo_url: https://github.com/areed145/lattice
 repo_name: areed145/lattice
-edit_uri: edit/main/docs/
+site_url: https://areed145.github.io/lattice/
+edit_uri: edit/HEAD/docs/
 docs_dir: docs
 
 theme:
