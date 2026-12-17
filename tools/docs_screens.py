@@ -9,7 +9,8 @@ It starts a throwaway Lattice on a free port, loads a small, made-up asset regis
 part of the picture), and writes:
 
     docs/assets/screens/<screen>-light.png and -dark.png
-    docs/assets/cli/banner.svg
+    docs/assets/cli/banner.svg, and a capture of each of: status, show, review, review-joins,
+    ontology-check and issues (.svg)
 
 The data is generic on purpose: Lattice serves any domain, so the screenshots don't lean on one.
 """
@@ -202,21 +203,55 @@ def screens(url: str) -> None:
         browser.close()
 
 
-def banner() -> None:
+def _terminal(name: str, title: str, *renderables) -> None:
+    """save what a command prints as docs/assets/cli/<name>.svg, on the docs' dark surface"""
     from rich.console import Console
     from rich.terminal_theme import TerminalTheme
-
-    from lattice.console import banner as make
 
     # Grafana dark grays (the areed145 dark tokens), so the capture sits on the docs' dark surface.
     theme = TerminalTheme((24, 27, 31), (243, 241, 238),
                           [(17, 18, 23), (248, 113, 113), (74, 222, 128), (251, 191, 36), (54, 232, 255),
                            (241, 122, 166), (79, 194, 142), (243, 241, 238)])
     CLI.mkdir(parents=True, exist_ok=True)
-    con = Console(record=True, width=80, force_terminal=True, color_system="truecolor", file=open(os.devnull, "w"))
-    con.print(make())
-    con.save_svg(str(CLI / "banner.svg"), title="lattice", theme=theme)
-    print("   banner")
+    con = Console(record=True, width=92, force_terminal=True, color_system="truecolor", highlight=False,
+                  file=open(os.devnull, "w"))
+    for r in renderables:
+        con.print(r)
+    con.save_svg(str(CLI / f"{name}.svg"), title=title, theme=theme)
+    print(f"   {name}")
+
+
+def banner() -> None:
+    from lattice.console import banner as make
+
+    _terminal("banner", "lattice", make())
+
+
+def terminal(url: str) -> None:
+    """the CLI's views, from the same data as the screenshots (before any decision is made)"""
+    import yaml
+    from rich.text import Text
+
+    from lattice import cli, console as v
+    from lattice.client import Lattice
+
+    lt = Lattice(url, NS)
+    svc = lt.service()
+    _terminal("status", "lattice status", v.status_view("http://localhost:8095", svc, [lt.info()]))   # not the throwaway port
+    _terminal("show", "lattice show serial=SN-40123", v.entity_view(lt.entity(entity_id(url, "erp:EQ-1001"))))
+    sugs = lt.suggestions()
+    s = sugs[0]
+    _terminal("review", "lattice review", v.pair_view(s, lt.entity(s["a"]), lt.entity(s["b"]), f"1 of {len(sugs)}"),
+              Text("[s]ame thing  [d]ifferent  s[k]ip  [u]ndo  [q]uit > "))
+    pump = lt.entity(entity_id(url, "erp:EQ-1001"))
+    _terminal("review-joins", "lattice review --joins", v.join_view(pump, "1 of 3"),
+              Text("[k]eep together  [x N] split record N off  [u]ndo  [q]uit > "))
+    trial = {**ONTOLOGY, "strict": True, "kinds": {k: v_ for k, v_ in ONTOLOGY["kinds"].items() if k != "vendor"}}
+    out = cli.check_ontology(lt, yaml.safe_load(yaml.safe_dump(trial)))
+    _terminal("ontology-check", "lattice ontology check trial.yaml",
+              v.report_view({k: out["report"][k] for k in ("kinds",)}, "Trying trial.yaml on assets"),
+              Text("\n".join(f"  • {p}" for p in out["problems"][:3]), style="#f87171"))
+    _terminal("issues", "lattice issues", v.issues_table(lt.issues()))
 
 
 def main() -> None:
@@ -224,6 +259,7 @@ def main() -> None:
         proc, url = start(data)
         try:
             load(url)
+            terminal(url)
             screens(url)
         finally:
             proc.terminate()

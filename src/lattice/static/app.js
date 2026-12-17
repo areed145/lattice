@@ -297,6 +297,8 @@ async function suggestionsPage(main) {
       h("div", { class: "pair" }, entLink(s.a, s.a_name), h("span", { class: "kind" }, kindLabel(s.a_kind)), h("span", { class: "x" }, "and"),
         entLink(s.b, s.b_name), h("span", { class: "kind" }, kindLabel(s.b_kind)), h("span", { class: "score" }, Math.round(s.score * 100) + "%")),
       h("div", { class: "reasons" }, s.reasons.map((r) => r.match === "same" ? `same ${r.identifier}: ${r.value}` : `close ${r.identifier}: ${r.value.join(" / ")} (${r.ratio})`).join(" · ")),
+      s.evidence ? h("div", { class: "reasons", title: "Match weights from the probabilistic model: positive is evidence for, negative against" },
+        s.evidence.map((e) => `${e.identifier} ${e.level} ${e.weight > 0 ? "+" : ""}${e.weight.toFixed(1)}`).join(" · ")) : null,
       h("div", { class: "actions" }, h("button", { class: "b primary", onclick: decide(s, true) }, "Same thing"),
         h("button", { class: "b", onclick: decide(s, false) }, "Different"))))
       : [h("div", { class: "card empty" }, "No suggestions.")]),

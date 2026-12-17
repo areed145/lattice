@@ -28,9 +28,11 @@ Connectors are not part of Lattice: they live with the project that needs them.
 
 ```bash
 pip install "git+https://github.com/areed145/lattice"
-LATTICE_DATA_DIR=./data lattice &
+LATTICE_DATA_DIR=./data lattice serve &
 python examples/demo.py http://localhost:8095      # a crm and a plant namespace
 # open http://localhost:8095
+lattice status
+lattice -n crm review                              # settle suggested matches in the terminal
 ```
 
 ```bash
@@ -42,7 +44,7 @@ curl 'localhost:8095/api/ns/demo/lookup?ref=serial=SN40123'
 ## Docs
 
 - [Overview](docs/index.md)
-- [Getting started](docs/getting-started/index.md) · [Install](docs/getting-started/install.md) · [Configuration](docs/getting-started/configuration.md)
+- [Getting started](docs/getting-started/index.md) · [Install](docs/getting-started/install.md) · [Configuration](docs/getting-started/configuration.md) · [Command line](docs/getting-started/cli.md)
 - [How it works](docs/how-it-works/index.md) · [The ontology](docs/how-it-works/ontology.md)
 - [Writing a client](docs/clients/index.md) · [Homelab](docs/clients/homelab.md) · [Fuzer](docs/clients/fuzer.md)
 - [HTTP API and Python client](docs/reference/api.md)
