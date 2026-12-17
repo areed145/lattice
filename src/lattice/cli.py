@@ -409,53 +409,242 @@ def cmd_events(a) -> int:
             time.sleep(a.interval)
 
 
-# the answers `lattice review` takes, and what they mean
-REVIEW_KEYS = {"s": "same", "d": "different", "k": "skip", "q": "quit"}
-
-
 def _ask(prompt: str) -> str:
     return input(prompt)
 
 
+_ASK_DEFAULT = _ask
+
+
+def _pair(a, b) -> frozenset:
+    return frozenset((a, b))
+
+
+def _value_choices(e: dict, field: str) -> list[tuple]:
+    """an entity's conflicting values for one field -> [(value, [sources])], in the order the sources gave them"""
+    out: dict = {}
+    for c in (e.get("conflicts") or {}).get(field) or []:
+        out.setdefault(json.dumps(c["value"], sort_keys=True, default=str), (c["value"], []))[1].append(c["source"])
+    return list(out.values())
+
+
+def _current(e: dict, field: str):
+    return e.get(field) if field in ("name", "kind") else (e.get("attributes") or {}).get(field)
+
+
+def pick_values(lt, con, eid: str, fields: list[str], by: str, before: dict | None = None) -> dict:
+    """After a join: for each field the two sides disagreed on, show the values and let the person pick the one
+    that wins. Enter keeps the one the ontology's priorities chose. -> {field: the override it replaced, or None}
+    for each one set, which is what undoing it puts back."""
+    e = lt.entity(eid)
+    chosen = {}
+    for f in fields:
+        opts = _value_choices(e, f)
+        if len(opts) < 2:
+            continue
+        now = _current(e, f)
+        con.print(f"  [bold]{f}[/]  " + "   ".join(f"[bold]{i}[/] {v} [dim]({', '.join(srcs)})[/]" for i, (v, srcs) in enumerate(opts, 1)))
+        while True:
+            ans = _ask(f"  which {f} wins? 1-{len(opts)}, or Enter to keep {now!s} > ").strip()
+            if not ans:
+                break
+            if ans.isdigit() and 1 <= int(ans) <= len(opts):
+                chosen[f] = opts[int(ans) - 1][0]
+                break
+            con.print(f"  [dim]a number from 1 to {len(opts)}, or Enter[/]")
+    if chosen:
+        lt.set_overrides(eid, chosen, by=by)
+        con.print("  [dim]set by hand:[/] " + ", ".join(f"{k} = {v}" for k, v in chosen.items()))
+    before = (e.get("overrides") or {}) if before is None else before     # the entity's own, from before the join
+    return {k: before[k]["value"] if k in before else None for k in chosen}
+
+
+def _differing(a: dict, b: dict) -> list[str]:
+    """the fields both sides have, with different values: the ones a join leaves in conflict"""
+    out = [f for f in ("name",) if a.get(f) and b.get(f) and a[f] != b[f]]
+    aa, ba = a.get("attributes") or {}, b.get("attributes") or {}
+    return out + sorted(k for k in set(aa) & set(ba) if aa[k] != ba[k])
+
+
+def _undo(lt, con, stack: list) -> dict | None:
+    if not stack:
+        con.print("[dim]Nothing to undo in this review.[/]")
+        return None
+    last = stack.pop()
+    if last.get("overrides"):
+        try:
+            lt.set_overrides(last["entity"], last["overrides"], by=last["by"])     # what was there before
+        except Exception:  # the entity is gone; its overrides went with it
+            pass
+    lt.undecide(last["decision"])
+    con.print(f"[dim]Undid decision {last['decision']}.[/]")
+    return last
+
+
+def _last_chance(lt, con, stack: list) -> dict | None:
+    """at the end of a review, a chance to undo the last answer before leaving"""
+    if not stack:
+        return None
+    while True:
+        ans = _ask("That's all. [u]ndo the last answer, or [q]uit > ").strip().lower()[:1]
+        if ans == "u":
+            return _undo(lt, con, stack)
+        if ans in ("q", ""):
+            return None
+
+
 def cmd_review(a) -> int:
-    """Walk through the suggestions, best first: show both sides and the evidence, and record each answer."""
     lt = _client(a)
-    con = _console()
-    if not a.json and not sys.stdin.isatty() and _ask is _ASK_DEFAULT:
+    if not sys.stdin.isatty() and _ask is _ASK_DEFAULT:
         raise Fail("review asks a question for each pair, so it needs a terminal. "
                    "Use `lattice suggestions` and `lattice same A B` / `lattice different A B` in scripts.")
+    return review_joins(lt, a) if a.joins else review_pairs(lt, a)
+
+
+def review_pairs(lt, a) -> int:
+    """Walk through the suggestions, best first: show both sides and the evidence, and record each answer."""
+    con = _console()
     from .console import pair_view
     skipped: set = set()
+    stack: list = []                     # this review's decisions, for [u]ndo
     done = {"same": 0, "different": 0, "skip": 0}
     by = _who(a)
     while True:
-        sugs = [s for s in lt.suggestions(limit=1000) if frozenset((s["a"], s["b"])) not in skipped and s["score"] >= a.min_score]
+        sugs = [s for s in lt.suggestions(limit=1000) if _pair(s["a"], s["b"]) not in skipped and s["score"] >= a.min_score]
         if not sugs or (a.limit and sum(done.values()) >= a.limit):
+            last = _last_chance(lt, con, stack)
+            if last:
+                done[last["act"]] -= 1
+                continue
             break
         s = sugs[0]
         ea, eb = lt.entity(s["a"]), lt.entity(s["b"])
         con.print(pair_view(s, ea, eb, f"{sum(done.values()) + 1} of {sum(done.values()) + len(sugs)}"))
         while True:
-            ans = _ask("[s]ame thing  [d]ifferent  s[k]ip  [q]uit > ").strip().lower()[:1]
-            if ans in REVIEW_KEYS:
+            ans = _ask("[s]ame thing  [d]ifferent  s[k]ip  [u]ndo  [q]uit > ").strip().lower()[:1]
+            if ans in ("s", "d", "k", "q"):
                 break
-            con.print("[dim]s, d, k or q[/]")
-        act = REVIEW_KEYS[ans]
-        if act == "quit":
+            if ans == "u":
+                last = _undo(lt, con, stack)
+                if last:
+                    done[last["act"]] -= 1
+                    ans = "again"
+                    break
+                continue
+            con.print("[dim]s, d, k, u or q[/]")
+        if ans == "again":
+            continue
+        if ans == "q":
             break
-        if act == "skip":
-            skipped.add(frozenset((s["a"], s["b"])))
+        if ans == "k":
+            skipped.add(_pair(s["a"], s["b"]))
+            done["skip"] += 1
+            continue
+        same = ans == "s"
+        res = lt.decide(s["a"], s["b"], same=same, by=by, why=a.why or "lattice review")
+        entry = {"decision": res["id"], "act": "same" if same else "different", "by": by}
+        if same:
+            con.print(f"[dim]Decision {res['id']}:[/] joined, now {res['entity']}")
+            if a.pick:
+                own = next((x.get("overrides") or {} for x in (ea, eb) if x["id"] == res["entity"]), {})
+                entry["entity"], entry["overrides"] = res["entity"], pick_values(lt, con, res["entity"], _differing(ea, eb), by, own)
         else:
-            res = lt.decide(s["a"], s["b"], same=act == "same", by=by, why=a.why or "lattice review")
-            con.print(f"[dim]Decision {res['id']}:[/] " + (f"joined, now {res['entity']}" if res["same"] else "kept apart"))
-        done[act] += 1
+            con.print(f"[dim]Decision {res['id']}:[/] kept apart")
+        stack.append(entry)
+        done[entry["act"]] += 1
     left = len(lt.suggestions(limit=10 ** 4))
     con.print(f"\n{done['same']} joined, {done['different']} kept apart, {done['skip']} skipped. "
               + (f"{left} suggestion{'s' * (left != 1)} left." if left else "No suggestions left."))
     return 0
 
 
-_ASK_DEFAULT = _ask
+def _join_candidates(lt, a) -> list[dict]:
+    """entities of more than one record, where the sources disagree first (most conflicts first)"""
+    es = [e for e in lt.entities(kind=a.kind, source=a.source, limit=100000)["entities"] if e.get("records", 0) > 1]
+    if not a.all:
+        es = [e for e in es if e.get("conflicts")]
+    return sorted(es, key=lambda e: (-len(e.get("conflicts") or []), -len(e.get("sources") or []), e.get("name") or ""))
+
+
+def review_joins(lt, a) -> int:
+    """Walk through joined entities whose sources disagree: keep each together, or split a record off."""
+    con = _console()
+    from .console import join_view
+    seen: set = set()
+    stack: list = []
+    done = {"kept": 0, "split": 0}
+    by = _who(a)
+    while True:
+        cands = [e for e in _join_candidates(lt, a) if e["id"] not in seen]
+        if not cands or (a.limit and sum(done.values()) >= a.limit):
+            last = _last_chance(lt, con, stack)
+            if last:
+                done["split"] -= 1
+                seen.discard(last["entity"])
+                continue
+            break
+        e = lt.entity(cands[0]["id"])
+        members = e.get("members") or []
+        con.print(join_view(e, f"{sum(done.values()) + 1} of {sum(done.values()) + len(cands)}"))
+        while True:
+            ans = _ask("[k]eep together  [x N] split record N off  [u]ndo  [q]uit > ").strip().lower()
+            if ans[:1] in ("k", "q"):
+                break
+            if ans[:1] == "x":
+                n = ans[1:].strip()
+                if n.isdigit() and 1 <= int(n) <= len(members):
+                    break
+                con.print(f"[dim]x and a record number from 1 to {len(members)}, such as x 2[/]")
+                continue
+            if ans[:1] == "u":                  # undoes the last split (keeping one together records nothing)
+                last = _undo(lt, con, stack)
+                if last:
+                    done["split"] -= 1
+                    seen.discard(last["entity"])
+                    ans = "again"
+                    break
+                continue
+            con.print("[dim]k, x N, u or q[/]")
+        if ans == "again":
+            continue
+        if ans[:1] == "q":
+            break
+        seen.add(e["id"])
+        if ans[:1] == "k":
+            done["kept"] += 1
+            continue
+        rec = members[int(ans[1:].strip()) - 1]
+        res = split(lt, e, rec["ref"], by, a.why or "lattice review --joins")
+        con.print(f"[dim]Decision {res['id']}:[/] {rec['ref']} split off" + (f", now {res['entity']}" if res.get("entity") else ""))
+        stack.append({"decision": res["id"], "entity": e["id"], "by": by})
+        done["split"] += 1
+    con.print(f"\n{done['kept']} kept together, {done['split']} split.")
+    return 0
+
+
+def split(lt, e: dict, ref: str, by: str, why: str) -> dict:
+    """split one record off an entity: a "different" decision between it and another of the entity's records,
+    which (like the page's "Not this thing") keeps it apart from the whole entity"""
+    members = [m["ref"] for m in e.get("members") or []]
+    if ref not in members:
+        raise Fail(f"{ref} isn't one of {e['id']}'s records: {', '.join(members)}", 1)
+    if len(members) < 2:
+        raise Fail(f"{e['id']} has only one record: there's nothing to split it from", 1)
+    other = next(m for m in members if m != ref)
+    res = lt.decide(ref, other, same=False, by=by, why=why)
+    res["entity"] = lt.lookup(ref)
+    return res
+
+
+def cmd_split(a) -> int:
+    lt = _client(a)
+    e = lt.entity(_entity_id(lt, a.ref))
+    res = split(lt, e, a.record, _who(a), a.why or "split from the command line")
+    if a.json:
+        _dump(res)
+        return 0
+    _console().print(f"Decision {res['id']}: {a.record} split off {e['id']}" + (f", now {res['entity']}." if res.get("entity") else "."))
+    return 0
 
 
 # ---------------------------------------------------------------------------------------------- parser
@@ -567,7 +756,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--direction", choices=["both", "out", "in"], default="both")
     p.set_defaults(fn=cmd_neighbors)
 
-    p = add("review", "settle suggested matches one at a time: same thing, different, or skip", (conn,))
+    p = add("review", "settle suggested matches one at a time: same thing, different, or skip", (conn,),
+            description="Settle suggested matches one at a time: same thing, different, skip, or undo the last answer. "
+                        "With --joins, check entities whose sources disagree instead, and split off records that "
+                        "don't belong.")
+    p.add_argument("--joins", action="store_true", help="review joined entities whose sources disagree, instead of suggestions")
+    p.add_argument("--all", action="store_true", help="with --joins, every entity of more than one record, not just those with conflicts")
+    p.add_argument("--kind", help="with --joins, only this kind")
+    p.add_argument("--source", help="with --joins, only entities with a record from this source")
+    p.add_argument("--no-pick", dest="pick", action="store_false",
+                   help="after a join, don't ask which value wins where the two sides disagree")
     p.add_argument("--min-score", type=float, default=0.0, help="only pairs scoring at least this")
     p.add_argument("--limit", type=int, default=0, help="stop after this many answers")
     p.add_argument("--by", help="who is deciding (default: your user name)")
@@ -586,6 +784,13 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--by", help="who decided (default: your user name)")
         p.add_argument("--why", help="a note stored with the decision")
         p.set_defaults(fn=cmd_decide)
+
+    p = add("split", "split a record off an entity it doesn't belong to", (conn, out))
+    p.add_argument("ref", help="the entity: its id, source:key, or scheme=value")
+    p.add_argument("record", help="the record to split off, as source:key")
+    p.add_argument("--by", help="who decided (default: your user name)")
+    p.add_argument("--why", help="a note stored with the decision")
+    p.set_defaults(fn=cmd_split)
 
     p = add("decisions", "list decisions, or undo one", (conn, out))
     p.add_argument("action", nargs="?", choices=["list", "undo"], default="list")

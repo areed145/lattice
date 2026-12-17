@@ -25,9 +25,10 @@ lattice review                                   # settle suggested matches one 
 | `find [TEXT]` | Searches entities by name, `--kind` or `--source`. |
 | `show REF` | One entity: its values, conflicts, records and relations. |
 | `neighbors REF` | The entities around one, through its relations. |
-| `review` | Walks through the suggestions and records each answer. |
+| `review` | Walks through the suggestions and records each answer. With `--joins`, checks joined entities instead. |
 | `suggestions` | Lists pairs that may be one thing, with their evidence. |
 | `same A B` / `different A B` | Records a decision. |
+| `split REF RECORD` | Splits a record off an entity it doesn't belong to. |
 | `decisions` / `decisions undo ID` | Lists decisions, or takes one back. |
 | `issues` | Lists refused joins and relations that point at nothing. |
 | `events [--since N] [-f]` | Prints the history, and with `-f` keeps printing new events. |
@@ -141,16 +142,45 @@ both sides next to each other, with the identifiers that are the evidence in gre
 | `s` | Same thing: they join. |
 | `d` | Different: they stay apart for good. |
 | `k` | Skip: ask again next time. |
+| `u` | Undo the last answer, and show that pair again. |
 | `q` | Quit. |
 
+When you join two things that disagree on a value (a name, a manufacturer), review lists each source's value and
+asks which one wins. Your pick is set on the entity as an override, so it holds through later syncs and wins over
+the ontology's source priorities. Press Enter to keep the value those priorities chose, or pass `--no-pick` to skip
+these questions.
+
 Each answer is a decision, stored by `--by` (your user name by default) with `--why` (default `lattice review`).
-`--min-score` leaves out weaker pairs and `--limit` stops after that many answers. Review needs a terminal; in a
-script, use `suggestions --json` with `same` and `different`:
+Undo takes back the decision and any value you picked with it. After the last pair, review offers one more undo
+before it ends. `--min-score` leaves out weaker pairs and `--limit` stops after that many answers. Review needs a
+terminal; in a script, use `suggestions --json` with `same` and `different`:
 
 ```bash
 lattice same erp:EQ-1005 inventory:INV-5540 --why "same nameplate"
 lattice decisions                       # newest first, with ids
 lattice decisions undo 7
+```
+
+### Wrong joins
+
+`lattice review --joins` goes the other way: it walks through entities that hold more than one record and whose
+sources disagree, most disagreements first. Each one lists its records, numbered, with the values in conflict.
+
+![lattice review --joins: a pump's two records, numbered, with the manufacturer and name they disagree on](../assets/cli/review-joins.svg)
+
+| Key | Answer |
+|---|---|
+| `k` | Keep together: the join is right. |
+| `x N` | Split record `N` off: it isn't this thing. |
+| `u` | Undo the last split. |
+| `q` | Quit. |
+
+A split is a "different" decision between that record and the rest of the entity, the same as **Not this thing**
+on the page, so it holds through every later sync. `--all` includes entities whose sources agree, and `--kind` and
+`--source` narrow the list. Outside review, `lattice split REF RECORD` does the same for one record:
+
+```bash
+lattice split serial=SN-40123 cmms:P-17 --why "different pump, same tag"
 ```
 
 `lattice issues` lists the joins Lattice refused and the relations that point at nothing:

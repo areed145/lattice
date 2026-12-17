@@ -337,3 +337,25 @@ def report_view(rep: dict, title: str = "Ontology report") -> Group:
             t.add_row(str(x["id"]), x["type"], x["from_kind"] or "", x["to_kind"] or "")
         parts.append(t)
     return Group(Text(title, style=f"bold {INK}"), *parts)
+
+
+def join_view(e: dict, pos: str = "") -> Panel:
+    """one joined entity and its records, numbered, with the values its sources disagree on, for `lattice review --joins`"""
+    conflicts = e.get("conflicts") or {}
+    fields = [f for f in conflicts if f not in ("name", "kind")][:4]
+    t = Table(box=box.SIMPLE_HEAD, header_style=f"bold {INK}", pad_edge=False, expand=True)
+    t.add_column("#", style=f"bold {ACCENT}", no_wrap=True)
+    t.add_column("record", no_wrap=True)
+    t.add_column("name", ratio=1)
+    t.add_column("identifiers", ratio=2)
+    for f in fields:
+        t.add_column(f, ratio=1, style=WARN)
+    for i, m in enumerate(e.get("members") or [], 1):
+        attrs = m.get("attributes") or {}
+        t.add_row(str(i), Text(m["ref"], style=ACCENT), Text(m.get("name") or "", style=WARN if "name" in conflicts else ""),
+                  ", ".join(f"{s}={v.strip()}" for s, v in m.get("identifiers") or []),
+                  *("" if attrs.get(f) is None else str(attrs[f]) for f in fields))
+    note = Text("Sources disagree on " + ", ".join(conflicts) + "." if conflicts else "The sources agree on every value.", style=DIM)
+    title = Text.assemble(("Right join? ", f"bold {INK}"), (e.get("name") or e["id"], INK), ("  ", ""), (e["id"], ACCENT),
+                          (f"  {e.get('kind') or ''}", DIM), (f"   {pos}" if pos else "", DIM))
+    return Panel(Group(t, note), title=title, title_align="left", border_style=RAMP[3], padding=(0, 1))

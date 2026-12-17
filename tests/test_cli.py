@@ -154,21 +154,92 @@ def test_same_different_and_undo(loaded):
     assert json.loads(loaded("find", "--json")[1])["total"] == 3
 
 
+def _answers(monkeypatch, *answers):
+    """script review's prompts; fails if it asks more than expected"""
+    it = iter(answers)
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        return next(it)
+    monkeypatch.setattr(cli, "_ask", ask)
+    return asked
+
+
 def test_review_walks_the_suggestions(loaded, monkeypatch):
-    answers = iter(["?", "s"])
-    monkeypatch.setattr(cli, "_ask", lambda prompt: next(answers))
+    asked = _answers(monkeypatch, "?", "s", "", "q")       # junk, same, keep the name, leave
     code, out, _ = loaded("review", "--by", "tester")
     assert code == 0 and "Same thing?" in out and "Evidence" in out and "1 joined" in out and "No suggestions left" in out
+    assert any("which name wins" in p for p in asked) and "That's all" in asked[-1]
     assert json.loads(loaded("decisions", "--json")[1])[0]["by"] == "tester"
 
 
+def test_review_picks_the_winning_value(loaded, monkeypatch):
+    _answers(monkeypatch, "s", "2", "q")                     # the second name: billing's "northwind"
+    loaded("review", "--by", "tester")
+    e = json.loads(loaded("show", "crm:C-1", "--json")[1])
+    assert e["name"] == "northwind" and e["overrides"]["name"]["by"] == "tester"
+    _answers(monkeypatch, "s", "q")
+    assert "which name wins" not in loaded("review")[1]      # nothing left to ask about
+
+
+def test_review_no_pick(loaded, monkeypatch):
+    asked = _answers(monkeypatch, "s", "q")
+    loaded("review", "--no-pick")
+    assert not any("wins" in p for p in asked)
+    assert json.loads(loaded("show", "crm:C-1", "--json")[1])["overrides"] == {}
+
+
+def test_review_undo(loaded, monkeypatch):
+    _answers(monkeypatch, "s", "2", "u", "d", "u", "k", "q")   # join and pick, undo; different, undo; skip
+    code, out, _ = loaded("review")
+    assert code == 0 and out.count("Undid decision") == 2 and "1 skipped" in out
+    assert json.loads(loaded("decisions", "--json")[1]) == []
+    e = json.loads(loaded("show", "crm:C-1", "--json")[1])
+    assert e["overrides"] == {} and e["records"] == 1             # apart again, and the picked name is gone
+
+
+def test_review_undo_puts_an_earlier_override_back(loaded, monkeypatch):
+    eid = json.loads(loaded("show", "crm:C-1", "--json")[1])["id"]
+    client.Lattice("http://testserver", "crm").set_overrides(eid, {"name": "Northwind Ltd"}, by="earlier")
+    _answers(monkeypatch, "s", "1", "u", "q")
+    loaded("review")
+    e = json.loads(loaded("show", "crm:C-1", "--json")[1])
+    assert e["name"] == "Northwind Ltd" and e["records"] == 1      # the earlier override is back on its own
+    assert json.loads(loaded("show", "billing:O-9", "--json")[1])["name"] == "northwind"
+
+
 def test_review_skip_and_quit(loaded, monkeypatch):
-    monkeypatch.setattr(cli, "_ask", lambda prompt: "k")
+    _answers(monkeypatch, "k")
     code, out, _ = loaded("review")
     assert code == 0 and "1 skipped" in out and "1 suggestion left" in out
-    monkeypatch.setattr(cli, "_ask", lambda prompt: "q")
+    _answers(monkeypatch, "q")
     assert "0 joined" in loaded("review")[1]
     assert json.loads(loaded("decisions", "--json")[1]) == []
+
+
+def test_review_joins_split_and_undo(loaded, monkeypatch):
+    _answers(monkeypatch, "x 9", "x 2", "u", "k", "q")          # out of range, split billing's record, undo, keep
+    code, out, _ = loaded("review", "--joins")
+    assert code == 0 and "Right join?" in out and "Undid decision" in out and "1 kept together, 0 split" in out
+    assert json.loads(loaded("show", "crm:P-1", "--json")[1])["records"] == 2
+    _answers(monkeypatch, "x 2", "q")
+    out = loaded("review", "--joins")[1]
+    assert "1 split" in out
+    assert json.loads(loaded("show", "crm:P-1", "--json")[1])["records"] == 1
+    _answers(monkeypatch)                                         # nothing left to review, so no questions
+    assert "0 kept together, 0 split" in loaded("review", "--joins")[1]
+
+
+def test_split(loaded):
+    code, out, _ = loaded("split", "email=ana@example.com", "billing:U-5", "--why", "not her")
+    assert code == 0 and "split off" in out
+    assert json.loads(loaded("show", "billing:U-5", "--json")[1])["records"] == 1
+    assert json.loads(loaded("decisions", "--json")[1])[0]["why"] == "not her"
+    code, _, err = loaded("split", "crm:P-1", "crm:C-1")
+    assert code == 1 and "isn't one of" in err
+    code, _, err = loaded("split", "crm:P-1", "crm:P-1")
+    assert code == 1 and "only one record" in err
 
 
 def test_review_needs_a_terminal(loaded, monkeypatch):

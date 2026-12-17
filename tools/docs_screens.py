@@ -9,8 +9,8 @@ It starts a throwaway Lattice on a free port, loads a small, made-up asset regis
 part of the picture), and writes:
 
     docs/assets/screens/<screen>-light.png and -dark.png
-    docs/assets/cli/banner.svg, and a capture of each of: status, show, review, ontology-check
-    and issues (.svg)
+    docs/assets/cli/banner.svg, and a capture of each of: status, show, review, review-joins,
+    ontology-check and issues (.svg)
 
 The data is generic on purpose: Lattice serves any domain, so the screenshots don't lean on one.
 """
@@ -242,7 +242,10 @@ def terminal(url: str) -> None:
     sugs = lt.suggestions()
     s = sugs[0]
     _terminal("review", "lattice review", v.pair_view(s, lt.entity(s["a"]), lt.entity(s["b"]), f"1 of {len(sugs)}"),
-              Text("[s]ame thing  [d]ifferent  s[k]ip  [q]uit > "))
+              Text("[s]ame thing  [d]ifferent  s[k]ip  [u]ndo  [q]uit > "))
+    pump = lt.entity(entity_id(url, "erp:EQ-1001"))
+    _terminal("review-joins", "lattice review --joins", v.join_view(pump, "1 of 3"),
+              Text("[k]eep together  [x N] split record N off  [u]ndo  [q]uit > "))
     trial = {**ONTOLOGY, "strict": True, "kinds": {k: v_ for k, v_ in ONTOLOGY["kinds"].items() if k != "vendor"}}
     out = cli.check_ontology(lt, yaml.safe_load(yaml.safe_dump(trial)))
     _terminal("ontology-check", "lattice ontology check trial.yaml",
