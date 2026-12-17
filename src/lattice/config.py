@@ -1,8 +1,11 @@
 """Lattice's settings: where it keeps its data, who may write, and what its page links to.
 
 Settings come from a YAML file ($LATTICE_CONFIG, default /etc/lattice/config.yaml). Secrets never go in that file:
-it names the environment variable that holds the API token (auth.token_env), which comes from an env file or the
-environment. Without a config file, the environment alone: LATTICE_DATA_DIR, PORT, LATTICE_TOKEN.
+it names the environment variables that hold the tokens, which come from an env file or the environment.
+
+Tokens: auth.token_env names the admin token (every namespace, read and write). auth.clients gives each project its
+own token, scoped to the namespaces it lists (names or patterns such as "fuzer-*") with read or write access, so one
+Lattice can serve several projects without one reaching another's data. Without a config file, the environment alone: LATTICE_DATA_DIR, PORT, LATTICE_TOKEN.
 
 Nothing here is about any domain. Namespaces and their ontologies are created by clients over the API, or listed
 here with an ontology file kept in Git, which is applied at start-up.
@@ -11,7 +14,9 @@ See docs/getting-started/configuration.md for every key.
 """
 from __future__ import annotations
 
+import fnmatch
 import os
+import re
 from dataclasses import dataclass, field
 
 import yaml
@@ -28,13 +33,50 @@ class UI:
     entity_links: dict = field(default_factory=dict)   # {namespace: {label, url}}: "{id}", "{name}", "{kind}" filled in
 
 
+ACCESS = ("read", "write")
+
+
+@dataclass
+class Client:
+    name: str
+    token_env: str
+    namespaces: list            # names or fnmatch patterns
+    access: str = "write"       # read | write
+
+    @property
+    def token(self) -> str:
+        return os.environ.get(self.token_env, "")
+
+    def covers(self, ns: str) -> bool:
+        return any(fnmatch.fnmatchcase(ns, p) for p in self.namespaces)
+
+
+@dataclass
+class Who:
+    """who a request is: the admin, one client, or nobody (no or unknown token)"""
+    admin: bool = False
+    client: Client | None = None
+
+    @property
+    def name(self) -> str:
+        return "admin" if self.admin else self.client.name if self.client else ""
+
+    def can(self, ns: str, need: str) -> bool:
+        if self.admin:
+            return True
+        if not self.client or not self.client.covers(ns):
+            return False
+        return need == "read" or self.client.access == "write"
+
+
 @dataclass
 class Config:
     data_dir: str = "/var/lib/lattice"
     host: str = "0.0.0.0"
     port: int = 8095
     token_env: str = "LATTICE_TOKEN"
-    protect_reads: bool = False                   # true: reads need the token too
+    protect_reads: bool | None = None             # true: reads need a token too (default: true when clients are set)
+    clients: list = field(default_factory=list)   # [Client]
     ui: UI = field(default_factory=UI)
     namespaces: dict = field(default_factory=dict)  # {name: {ontology_file}}
 
@@ -43,13 +85,42 @@ class Config:
         return os.environ.get(self.token_env, "")
 
     @property
+    def auth_on(self) -> bool:
+        return bool(self.token or any(c.token for c in self.clients))
+
+    @property
+    def reads_protected(self) -> bool:
+        return self.protect_reads if self.protect_reads is not None else bool(self.clients)
+
+    def who(self, header: str) -> Who:
+        """an Authorization header -> who sent it"""
+        import secrets
+        got = header[7:] if header.startswith("Bearer ") else ""
+        if not got:
+            return Who()
+        if self.token and secrets.compare_digest(got, self.token):
+            return Who(admin=True)
+        for c in self.clients:
+            if c.token and secrets.compare_digest(got, c.token):
+                return Who(client=c)
+        return Who()
+
+    def can(self, who: Who, ns: str, need: str) -> bool:
+        """may this caller do this to that namespace?"""
+        if not self.auth_on:
+            return True
+        if need == "read" and not self.reads_protected:
+            return True
+        return who.can(ns, need)
+
+    @property
     def db_path(self) -> str:
         return os.path.join(self.data_dir, "lattice.db")
 
     def public(self) -> dict:
         """what the page needs to know (no secrets)"""
         return {"title": self.ui.title, "nav": self.ui.nav, "default_namespace": self.ui.default_namespace,
-                "entity_links": self.ui.entity_links, "auth": bool(self.token)}
+                "entity_links": self.ui.entity_links, "auth": self.auth_on, "protect_reads": self.auth_on and self.reads_protected}
 
 
 def _env(name, default=""):
@@ -77,11 +148,41 @@ def parse(d: dict) -> Config:
         errs.append("namespaces: {name: {ontology_file}}")
         nss = {}
     auth = d.get("auth") or {}
+    if not isinstance(auth, dict) or set(auth) - {"token_env", "protect_reads", "clients"}:
+        errs.append("auth: {token_env, protect_reads, clients}")
+        auth = {}
+    clients = []
+    cin = auth.get("clients") or {}
+    if not isinstance(cin, dict):
+        errs.append("auth.clients: {name: {token_env, namespaces, access}}")
+        cin = {}
+    envs = {auth.get("token_env") or "LATTICE_TOKEN"}
+    for name, c in cin.items():
+        c = c or {}
+        where = f"auth.clients.{name}"
+        if not isinstance(c, dict) or set(c) - {"token_env", "namespaces", "access"}:
+            errs.append(f"{where}: {{token_env, namespaces, access}}")
+            continue
+        env = c.get("token_env") or f"LATTICE_{re.sub(r'[^A-Za-z0-9]', '_', str(name)).upper()}_TOKEN"
+        nss_ = c.get("namespaces")
+        if not isinstance(nss_, list) or not nss_ or not all(isinstance(x, str) and x for x in nss_):
+            errs.append(f"{where}.namespaces: a list of namespace names or patterns (\"fuzer-*\")")
+            continue
+        access = c.get("access") or "write"
+        if access not in ACCESS:
+            errs.append(f"{where}.access: read or write")
+            continue
+        if env in envs:
+            errs.append(f"{where}.token_env: {env} is already another token's")
+            continue
+        envs.add(env)
+        clients.append(Client(name=str(name), token_env=env, namespaces=nss_, access=access))
     if errs:
         raise ValueError("; ".join(errs))
     return Config(data_dir=d.get("data_dir") or _env("LATTICE_DATA_DIR", "/var/lib/lattice"),
                   host=d.get("host") or "0.0.0.0", port=int(d.get("port") or _env("PORT", "8095")),
-                  token_env=auth.get("token_env") or "LATTICE_TOKEN", protect_reads=bool(auth.get("protect_reads")),
+                  token_env=auth.get("token_env") or "LATTICE_TOKEN",
+                  protect_reads=None if auth.get("protect_reads") is None else bool(auth["protect_reads"]), clients=clients,
                   ui=UI(title=ui.get("title") or "Lattice", nav=nav, default_namespace=ui.get("default_namespace") or "",
                         entity_links=links),
                   namespaces=nss)

@@ -1,13 +1,17 @@
 # Lattice config: copy to /etc/lattice/config.yaml (or point LATTICE_CONFIG at it). Every key is optional.
-# No secrets here: the API token is read from the environment variable named by auth.token_env.
+# No secrets here: each token is read from the environment variable its token_env names.
 
 # data_dir: /var/lib/lattice         # lattice.db lives here
 # host: 0.0.0.0
 # port: 8095
 
 auth:
-  token_env: LATTICE_TOKEN           # set it, and every write needs "Authorization: Bearer <token>"
-  protect_reads: false               # true: reads need the token too
+  token_env: LATTICE_TOKEN           # the admin token: every namespace, read and write
+  # protect_reads: true              # reads need a token too (the default once clients are listed)
+  clients:                           # one token per project, scoped to its namespaces
+    crm_sync: {token_env: LATTICE_CRM_TOKEN, namespaces: [crm]}                 # access: write (the default)
+    asset_register: {token_env: LATTICE_ASSETS_TOKEN, namespaces: [plant, "plant-*"]}
+    dashboards: {token_env: LATTICE_DASHBOARDS_TOKEN, namespaces: [crm, plant], access: read}
 
 namespaces:                          # optional: ontologies kept in Git, applied at start-up
   crm: {ontology_file: /etc/lattice/crm.yaml}

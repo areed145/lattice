@@ -32,7 +32,7 @@ function toast(msg, err) {
 function headers(write) {
   const hd = write ? { "Content-Type": "application/json" } : {};
   const tok = localStorage.getItem("lattice-token");
-  if (tok && (write || (st.cfg && st.cfg.auth))) hd.Authorization = "Bearer " + tok;
+  if (tok) hd.Authorization = "Bearer " + tok;
   return hd;
 }
 
@@ -73,6 +73,19 @@ function places() {
   const nav = $("places");
   nav.replaceChildren(h("a", { href: "/", class: "on", "aria-current": "page" }, st.cfg.title || "Lattice"),
     ...(st.cfg.nav || []).map((n) => h("a", { href: n.url }, n.label)));
+  const who = $("who");
+  if (!st.cfg.auth) { who.hidden = true; return; }
+  who.hidden = false;
+  who.replaceChildren(...(st.you ? [h("span", { class: "muted" }, st.you.name)] : []),
+    h("button", { class: "b", onclick: st.you ? () => { localStorage.removeItem("lattice-token"); location.reload(); } : askToken },
+      st.you ? "Forget token" : "Use a token"));
+}
+
+function askToken() {
+  const tok = prompt("API token for this Lattice (kept in this browser only):");
+  if (!tok) return;
+  localStorage.setItem("lattice-token", tok.trim());
+  location.reload();
 }
 
 function nsPicker() {
@@ -114,6 +127,11 @@ async function render() {
   parseHash();
   tabs();
   const main = $("main");
+  if (!st.ns && st.cfg.protect_reads && !st.you) {
+    main.replaceChildren(h("div", { class: "card empty" }, h("p", {}, "This Lattice needs a token to read."),
+      h("button", { class: "b primary", onclick: askToken }, "Use a token")));
+    return;
+  }
   if (!st.ns) {
     main.replaceChildren(h("div", { class: "card empty" }, h("p", {}, "No namespaces yet."),
       h("p", {}, "A client creates one when it first writes: ", h("code", {}, "POST /api/ns/<name>/records"), ". See the docs for the API.")));
@@ -347,7 +365,9 @@ async function eventsPage(main) {
 async function start() {
   const root = await api("/api/");
   st.cfg = root.config;
+  st.you = root.you && root.you.name ? root.you : null;
   st.nss = root.namespaces;
+  if (localStorage.getItem("lattice-token") && st.cfg.auth && !st.you) toast("The saved token isn't valid here: use another", true);
   const saved = localStorage.getItem("lattice-ns");
   const names = st.nss.map((n) => n.name);
   st.ns = names.includes(saved) ? saved : names.includes(st.cfg.default_namespace) ? st.cfg.default_namespace : names[0] || "";
