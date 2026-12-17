@@ -24,6 +24,15 @@ asset register can sit side by side in one Lattice, each in its own namespace.
 
 Connectors are not part of Lattice: they live with the project that needs them.
 
+## The guiding principle
+
+> **Lattice owns identity and relationships:** what things exist, which records are the same thing, and how they
+> connect. **It owns nothing about what those things do over time.**
+
+Everything built into Lattice respects that boundary. Readings, metrics, state, alerts and workflows belong to the
+systems around it, which use Lattice's ids and events. See
+[Principle and scope](docs/how-it-works/scope.md) for what's in and what's out.
+
 ## Quick start
 
 ```bash
