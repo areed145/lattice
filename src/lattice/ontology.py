@@ -6,14 +6,14 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
 
     strict: false                       # true: reject kinds, relation types and schemes that aren't declared
     kinds:                              # what entities can be
-      device: {label: Device, description: ..., color: "#5b8fe0"}
+      person: {label: Person, description: ..., color: "#5b8fe0"}
     relations:                          # how entities connect
-      connects_to: {label: Connects to, from: [device], to: [device, network], dated: false}
+      works_at: {label: Works at, from: [person], to: [organization], dated: true}
     identifiers:                        # how records name the thing they describe
       serial: {match: exact, normalize: [trim, upper], unique: true}
       name:   {match: suggest, normalize: [lower, alnum]}
       label:  {match: similar, threshold: 0.9}
-      ip:     {match: lookup}
+      phone:  {match: lookup}
     fields:                             # which source wins for an attribute
       manufacturer: {priority: [sap, maximo, jde]}
     source_priority: [sap, maximo, jde] # the default order for every field (and for name and kind)
@@ -22,7 +22,7 @@ Identifier match modes:
   exact    records with the same value are one entity (the default for a scheme nobody declared)
   suggest  records with the same value are listed as a suggestion, for a person or a client to decide
   similar  records whose values are close (difflib ratio >= threshold, default 0.88) are suggested
-  lookup   never matched; only used to find an entity (GET /resolve?scheme=ip&value=...)
+  lookup   never matched; only used to find an entity (GET /lookup?scheme=phone&value=...)
 
 Two records only match on an identifier when their kinds agree (or one has none), unless the scheme says
 ``across_kinds: true``. A ``unique`` scheme can't hold two different values in one entity: a match that would

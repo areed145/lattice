@@ -2,11 +2,11 @@
 
     from lattice.client import Lattice
 
-    lt = Lattice("http://lattice.local:8095", "homelab", token=os.environ.get("LATTICE_TOKEN"))
+    lt = Lattice("http://lattice.local:8095", "crm", token=os.environ.get("LATTICE_TOKEN"))
     lt.put_ontology(yaml.safe_load(open("ontology.yaml")))
-    lt.put_records("ha", records, replace=True)          # this source's full set: records not in it are removed
-    lt.put_relations("ha", relations, replace=True)
-    eid = lt.lookup("mac=aa:bb:cc:dd:ee:ff")
+    lt.put_records("crm", records, replace=True)         # this source's full set: records not in it are removed
+    lt.put_relations("crm", relations, replace=True)
+    eid = lt.lookup("email=ana@northwind.example")
     lt.neighbors(eid, depth=2)
 
 Every method returns the API's JSON. An error from Lattice raises LatticeError with its message.

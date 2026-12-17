@@ -10,8 +10,8 @@
 Lattice is a generic entity resolution and relationship service. Clients push **records** (what one source says
 about one thing) and **relations** (how things connect) into a namespace. Lattice resolves the records into
 **entities** with stable ids and serves the graph back over HTTP. It knows no domain: each namespace's **ontology**
-says which identifiers match, which kinds and relation types exist, and which source wins. Homelab's devices and
-Fuzer's asset register can sit side by side in one Lattice.
+says which identifiers match, which kinds and relation types exist, and which source wins. A customer register and an
+asset register can sit side by side in one Lattice, each in its own namespace.
 
 - **Resolves** records that share an `exact` identifier, refuses merges a `unique` one or a "different" decision
   forbids, and says why.
@@ -29,7 +29,7 @@ Connectors are not part of Lattice: they live with the project that needs them.
 ```bash
 pip install "git+https://github.com/areed145/lattice"
 LATTICE_DATA_DIR=./data lattice &
-python examples/demo.py http://localhost:8095      # a homelab and a plant namespace
+python examples/demo.py http://localhost:8095      # a crm and a plant namespace
 # open http://localhost:8095
 ```
 
@@ -58,4 +58,4 @@ pytest -q
 ```
 
 Lattice began as the entity service in [areed145/homelab](https://github.com/areed145/homelab). Since 0.2 it knows no
-domain; the Home Assistant and Proxmox reading moves into a homelab connector.
+domain.

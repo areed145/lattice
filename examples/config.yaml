@@ -10,13 +10,13 @@ auth:
   protect_reads: false               # true: reads need the token too
 
 namespaces:                          # optional: ontologies kept in Git, applied at start-up
-  homelab: {ontology_file: /etc/lattice/homelab.yaml}
+  crm: {ontology_file: /etc/lattice/crm.yaml}
   # plant: {ontology_file: /etc/lattice/plant.yaml}
 
 ui:
   title: Lattice
-  default_namespace: homelab
+  default_namespace: crm
   nav:                               # pills in the header, after Lattice itself
-    - {label: Grafana, url: https://grafana.example.net}
+    - {label: Wiki, url: https://wiki.example.net}
   entity_links:                      # a link on each entity's page: {id}, {name} and {kind} are filled in
-    homelab: {label: Device page in Grafana, url: "https://grafana.example.net/d/device/device?var-device={name}"}
+    crm: {label: Open in the CRM, url: "https://crm.example.net/search?q={name}"}
