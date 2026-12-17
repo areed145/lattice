@@ -74,6 +74,7 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 | `GET /api/ns/<ns>/issues` | | Refused joins (with the reason) and relation ends that name no entity. |
 | `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. |
 | `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk. |
+| `GET /api/ns/<ns>/export?format=<f>` | | The namespace in another tool's format: `crosswalk.csv`, `entities.csv`, `entities.jsonl`, `relations.csv`, `graphml` or `neo4j` (a zip). See [Export and import](../getting-started/cli.md#export-and-import). |
 | `POST /api/ns/<ns>/import` | an export | Loads it into an empty namespace, keeping the entity ids. |
 
 ## The Python client

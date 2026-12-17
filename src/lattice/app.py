@@ -21,7 +21,7 @@ from starlette.responses import JSONResponse, PlainTextResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from . import __version__, config
+from . import __version__, config, formats
 from .console import print_banner
 from .store import Invalid, NotFound, Store
 
@@ -219,7 +219,15 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return {"events": S.events(known(ns), since=_int(request, "since", 0), limit=_int(request, "limit", 500, hi=10000))}
 
     async def export(request, ns):
-        return S.export(ns)
+        fmt = request.query_params.get("format", "json")
+        if fmt == "json":
+            return S.export(ns)
+        if fmt not in formats.FORMATS:
+            raise Invalid(f"format: one of {', '.join(formats.FORMATS)}")
+        media, ext, _ = formats.FORMATS[fmt]
+        name = f"{ns}-{fmt.split('.')[0]}.{ext}"
+        return Response(formats.render(fmt, S, known(ns)), media_type=media,
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
     async def import_(request, ns):
         return S.import_(ns, await _body(request))

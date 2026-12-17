@@ -41,7 +41,7 @@ class Fail(Exception):
 
 # ---------------------------------------------------------------------------------------------- input files
 
-def read_rows(path: str, kind: str, fmt: str | None = None) -> list[dict]:
+def read_rows(path: str, kind: str, fmt: str | None = None, raw_csv: bool = False) -> list[dict]:
     """A file of records or relations -> a list of them. JSON (a list, or {"records": [...]}), JSON Lines, or CSV.
     "-" reads standard input. In CSV, ``id.<scheme>`` columns are identifiers, ``attr.<name>`` and any other
     column that isn't a field are attributes, and empty cells are left out."""
@@ -57,7 +57,8 @@ def read_rows(path: str, kind: str, fmt: str | None = None) -> list[dict]:
                   "yaml" if name.endswith((".yaml", ".yml")) else "json")
     try:
         if fmt == "csv":
-            return [_csv_row(r, kind) for r in csv.DictReader(io.StringIO(text))]
+            rows = csv.DictReader(io.StringIO(text))
+            return [{k.strip(): v for k, v in r.items() if k} for r in rows] if raw_csv else [_csv_row(r, kind) for r in rows]
         if fmt == "jsonl":
             return [json.loads(ln) for ln in text.splitlines() if ln.strip()]
         if fmt == "yaml":
@@ -93,9 +94,9 @@ def _csv_row(row: dict, kind: str) -> dict:
 
 # ---------------------------------------------------------------------------------------------- helpers
 
-def _console():
+def _console(stderr: bool = False):
     from rich.console import Console
-    return Console(highlight=False, soft_wrap=False)
+    return Console(highlight=False, soft_wrap=False, stderr=stderr)
 
 
 def _dump(obj) -> None:
@@ -362,12 +363,14 @@ def cmd_decide(a) -> int:
 
 def cmd_decisions(a) -> int:
     lt = _client(a)
+    if a.action == "import":
+        return cmd_decisions_import(argparse.Namespace(**{**vars(a), "file": a.arg}))
     if a.action == "undo":
-        res = lt.undecide(a.id)
+        res = lt.undecide(int(a.arg))
         if a.json:
             _dump(res)
         else:
-            _console().print(f"Decision {a.id} removed.")
+            _console().print(f"Decision {a.arg} removed.")
         return 0
     ds = lt.decisions()
     if a.json:
@@ -647,6 +650,143 @@ def cmd_split(a) -> int:
     return 0
 
 
+def cmd_export(a) -> int:
+    from .formats import FORMATS
+    lt = _client(a)
+    fmt = a.format or _format_from_name(a.output) or "json"
+    if fmt not in FORMATS:
+        raise Fail(f"format: one of {', '.join(FORMATS)}")
+    if fmt == "neo4j" and not a.output and sys.stdout.isatty():
+        raise Fail("neo4j is a zip: pass -o FILE.zip")
+    body = lt.export(fmt)
+    data = (json.dumps(body, indent=2, default=str) + "\n").encode() if fmt == "json" else body
+    if a.output:
+        with open(a.output, "wb") as f:
+            f.write(data)
+        _console(stderr=True).print(f"[dim]{lt.ns} as {fmt}:[/] {a.output} ({len(data):,} bytes)")
+    else:
+        sys.stdout.buffer.write(data)
+        sys.stdout.flush()
+    return 0
+
+
+def _format_from_name(path: str | None) -> str | None:
+    """guess a format from an output file's name: crosswalk.csv, entities.jsonl, x.graphml, x.zip, ..."""
+    if not path:
+        return None
+    name = os.path.basename(path).lower()
+    for f in ("crosswalk.csv", "entities.csv", "entities.jsonl", "relations.csv"):
+        if name.endswith(f) or name.endswith(f.replace(".", "-")):
+            return f
+    return {".graphml": "graphml", ".zip": "neo4j", ".json": "json"}.get(os.path.splitext(name)[1])
+
+
+def cmd_import(a) -> int:
+    lt = _client(a)
+    try:
+        with open(a.file) as f:
+            doc = json.load(f)
+    except OSError as e:
+        raise Fail(f"can't read {a.file}: {e.strerror}")
+    except ValueError as e:
+        raise Fail(f"{a.file}: not valid JSON: {e}")
+    if not isinstance(doc, dict) or "records" not in doc:
+        raise Fail(f"{a.file} isn't a Lattice export (from `lattice export`). To load a source, use `lattice push records`.")
+    res = lt.import_(doc)
+    if a.json:
+        _dump(res)
+    else:
+        _console().print(f"Imported {a.file} into [bold]{lt.ns}[/]: {res['entities']} entities, {len(doc.get('records') or [])} records, "
+                         f"{len(doc.get('decisions') or [])} decisions.")
+    return 0
+
+
+def _truthy(v) -> bool:
+    if isinstance(v, bool):
+        return v
+    s = str(v).strip().lower()
+    if s in ("true", "yes", "y", "1", "same"):
+        return True
+    if s in ("false", "no", "n", "0", "different"):
+        return False
+    raise ValueError(f"same: {v!r} isn't true or false")
+
+
+def cmd_decisions_import(a) -> int:
+    """decisions from a file: a, b, same (true/false, yes/no, same/different), and optionally by and why"""
+    lt = _client(a)
+    rows = read_rows(a.file, "decisions", a.format, raw_csv=True)
+    made, failed = 0, []
+    for i, r in enumerate(rows, 1):
+        try:
+            if not r.get("a") or not r.get("b") or "same" not in r:
+                raise ValueError("needs a, b and same")
+            lt.decide(r["a"], r["b"], same=_truthy(r["same"]), by=r.get("by") or _who(a), why=r.get("why") or a.why or "")
+            made += 1
+        except Exception as e:  # report every bad row, not just the first
+            failed.append({"row": i, "a": r.get("a"), "b": r.get("b"), "error": str(e)})
+    if a.json:
+        _dump({"decided": made, "failed": failed})
+    else:
+        con = _console()
+        con.print(f"{made} decision{'s' * (made != 1)} recorded" + (f", {len(failed)} failed:" if failed else "."))
+        for f in failed:
+            con.print(f"  [#f87171]row {f['row']}[/] {f['a']} / {f['b']}: {f['error']}")
+    return 1 if failed else 0
+
+
+def cmd_set(a) -> int:
+    """set values on an entity by hand (overrides), or clear them"""
+    lt = _client(a)
+    eid = _entity_id(lt, a.ref)
+    fields = {}
+    for kv in a.values:
+        if "=" not in kv:
+            raise Fail(f"{kv}: use field=value")
+        k, v = kv.split("=", 1)
+        fields[k.strip()] = _parse_value(v)
+    for k in a.clear or []:
+        fields[k] = None
+    if not fields:
+        raise Fail("nothing to set: give field=value, or --clear field")
+    e = lt.set_overrides(eid, fields, by=_who(a))
+    if a.json:
+        _dump(e)
+        return 0
+    from .console import entity_view
+    _console().print(entity_view(e))
+    return 0
+
+
+def _parse_value(v: str):
+    """a value from the command line: JSON when it parses as a number, true/false, null, a list or a mapping;
+    otherwise the text as given"""
+    try:
+        x = json.loads(v)
+    except ValueError:
+        return v
+    return x if not isinstance(x, str) else v
+
+
+def cmd_delete(a) -> int:
+    lt = _client(a)
+    if a.what == "record":
+        src, _, key = a.target.partition(":")
+        if not key:
+            raise Fail(f"{a.target}: a record is source:key")
+        res = lt.delete_record(src, key)
+    else:
+        if not a.target.isdigit():
+            raise Fail(f"{a.target}: a relation's id is a number (see `lattice show`)")
+        res = lt.delete_relation(int(a.target))
+    if a.json:
+        _dump(res)
+    else:
+        _console().print(f"Deleted {a.what} {a.target}." + ("" if a.what == "relation" else
+                         " Its source will send it again on its next sync unless it's gone there too."))
+    return 0
+
+
 # ---------------------------------------------------------------------------------------------- parser
 
 def _formatter():
@@ -792,10 +932,44 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--why", help="a note stored with the decision")
     p.set_defaults(fn=cmd_split)
 
-    p = add("decisions", "list decisions, or undo one", (conn, out))
-    p.add_argument("action", nargs="?", choices=["list", "undo"], default="list")
-    p.add_argument("id", nargs="?", type=int, help="with undo: the decision's id")
+    p = add("decisions", "list decisions, undo one, or import them from a file", (conn, out),
+            description="List decisions, undo one by id, or import them from a file (CSV, JSON or JSON Lines with "
+                        "a, b and same, and optionally by and why), such as an old system's alias list.")
+    p.add_argument("action", nargs="?", choices=["list", "undo", "import"], default="list")
+    p.add_argument("arg", nargs="?", help="undo: the decision's id; import: the file")
+    p.add_argument("--format", choices=["json", "jsonl", "yaml", "csv"], help="with import: the file's format (default: from its extension)")
+    p.add_argument("--by", help="with import: who decided, where a row doesn't say (default: your user name)")
+    p.add_argument("--why", help="with import: a note, where a row doesn't have one")
     p.set_defaults(fn=cmd_decisions)
+
+    p = add("set", "set an entity's values by hand, overriding every source", (conn, out))
+    p.add_argument("ref", help="an entity id, source:key, or scheme=value")
+    p.add_argument("values", nargs="*", metavar="field=value", help="values to set (JSON numbers, true/false and lists are kept as such)")
+    p.add_argument("--clear", action="append", metavar="FIELD", help="remove an override, so the sources' value is back (repeatable)")
+    p.add_argument("--by", help="who set it (default: your user name)")
+    p.set_defaults(fn=cmd_set)
+
+    p = add("delete", "delete one record or relation", (conn, out),
+            description="Delete one record (source:key) or relation (its id). A source that still has it sends it "
+                        "again on its next sync: fix it there for good.")
+    p.add_argument("what", choices=["record", "relation"])
+    p.add_argument("target", help="source:key, or the relation's id")
+    p.set_defaults(fn=cmd_delete)
+
+    from .formats import FORMATS
+    p = add("export", "save the namespace: a backup, or a format other tools read", (conn,),
+            description="Save the namespace. json is Lattice's own export, for a backup or a move to another server "
+                        "(`lattice import` reads it). crosswalk.csv (each record's entity), entities.csv and "
+                        "entities.jsonl (the merged entities), relations.csv, graphml (Gephi, yEd, NetworkX) and "
+                        "neo4j (a zip for neo4j-admin database import) are for reading elsewhere.")
+    p.add_argument("-f", "--format", choices=list(FORMATS), metavar="FORMAT",
+                   help=f"{', '.join(FORMATS)} (default: from -o's name, then json)")
+    p.add_argument("-o", "--output", help="write here instead of standard output")
+    p.set_defaults(fn=cmd_export)
+
+    p = add("import", "load a Lattice export into an empty namespace, keeping its ids", (conn, out))
+    p.add_argument("file", help="a file from `lattice export` (json)")
+    p.set_defaults(fn=cmd_import)
 
     add("issues", "refused joins and relations that point at nothing", (conn, out)).set_defaults(fn=cmd_issues)
 
@@ -812,8 +986,10 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     ap = build_parser()
     a = ap.parse_args(argv)
-    if a.cmd == "decisions" and a.action == "undo" and a.id is None:
+    if a.cmd == "decisions" and a.action == "undo" and not (a.arg or "").isdigit():
         ap.error("decisions undo needs the decision's id")
+    if a.cmd == "decisions" and a.action == "import" and not a.arg:
+        ap.error("decisions import needs a file")
     if not a.cmd:                 # a bare `lattice` runs the service, as it always has
         return cmd_serve(argparse.Namespace(config=None, host=None, port=None, data_dir=None))
     import requests

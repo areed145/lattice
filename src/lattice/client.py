@@ -41,7 +41,7 @@ class Lattice:
             except ValueError:
                 msg = r.text
             raise LatticeError(r.status_code, msg)
-        return r.text if raw else r.json()
+        return (r.content if raw == "bytes" else r.text) if raw else r.json()
 
     def _call(self, method: str, path: str, json=None, params=None, raw=False):
         return self._request(method, f"{self.url}/api/ns/{quote(self.ns, safe='')}{path}", json=json, params=params, raw=raw)
@@ -149,8 +149,12 @@ class Lattice:
     def events(self, since: int = 0, limit: int = 500):
         return self._call("GET", "/events", params={"since": since, "limit": limit})["events"]
 
-    def export(self):
-        return self._call("GET", "/export")
+    def export(self, format: str = "json"):
+        """Lattice's own JSON export (a dict), or bytes in another format: crosswalk.csv, entities.csv,
+        entities.jsonl, relations.csv, graphml or neo4j (a zip)"""
+        if format == "json":
+            return self._call("GET", "/export")
+        return self._call("GET", "/export", params={"format": format}, raw="bytes")
 
     def import_(self, doc: dict):
         """load an export into an empty namespace, keeping its entity ids"""

@@ -30,6 +30,11 @@ lattice review                                   # settle suggested matches one 
 | `same A B` / `different A B` | Records a decision. |
 | `split REF RECORD` | Splits a record off an entity it doesn't belong to. |
 | `decisions` / `decisions undo ID` | Lists decisions, or takes one back. |
+| `decisions import FILE` | Records decisions from a file, such as an old system's alias list. |
+| `set REF field=value` | Sets an entity's value by hand, overriding every source. `--clear field` removes it. |
+| `delete record SOURCE:KEY` / `delete relation ID` | Deletes one record or relation. |
+| `export [-f FORMAT] [-o FILE]` | Saves the namespace: a backup, or a format other tools read. |
+| `import FILE` | Loads a backup into an empty namespace, keeping its ids. |
 | `issues` | Lists refused joins and relations that point at nothing. |
 | `events [--since N] [-f]` | Prints the history, and with `-f` keeps printing new events. |
 
@@ -186,6 +191,51 @@ lattice split serial=SN-40123 cmms:P-17 --why "different pump, same tag"
 `lattice issues` lists the joins Lattice refused and the relations that point at nothing:
 
 ![lattice issues: a refused join and a relation end that names no entity](../assets/cli/issues.svg)
+
+### Decisions from elsewhere
+
+When pairs were already matched somewhere else, `decisions import` records them all at once. The file is CSV, JSON
+or JSON Lines, with `a`, `b` and `same` (`true`/`false`, `yes`/`no` or `same`/`different`), and optionally `by`
+and `why`. Every row that fails is listed, and the command exits `1` if any did.
+
+```text
+a,b,same,why
+erp:EQ-1003,inventory:INV-5531,yes,old alias list
+```
+
+### Values by hand
+
+`lattice set REF field=value ...` sets values on an entity, the same as an override over the API. They win over
+every source and carry over when the entity merges. `--clear field` removes one, so the sources' value is back.
+Numbers, `true`/`false` and JSON lists are kept as such.
+
+## Export and import
+
+`lattice export` saves a namespace to standard output, or to `-o FILE`. The format comes from `-f`, or from the
+file's name, and is `json` otherwise.
+
+| Format | What it holds | Read by |
+|---|---|---|
+| `json` | Everything: ontology, records, relations, decisions, overrides, and the ids. | `lattice import`, for a backup or a move |
+| `crosswalk.csv` | One row per record: `source`, `key` and its `entity`. | Any system that stores Lattice ids next to its own keys |
+| `entities.csv` | One row per entity: its values, sources, and `id.<scheme>` columns. | Spreadsheets, BI tools, `lattice push` |
+| `entities.jsonl` | The same, one JSON object per line, with conflicts. | Data pipelines, `jq` |
+| `relations.csv` | One row per relation between two entities. | Spreadsheets, BI tools |
+| `graphml` | The graph: entities as nodes, relations as directed edges. | Gephi, yEd, NetworkX, Cytoscape |
+| `neo4j` | A zip of `nodes.csv` and `relationships.csv`. | `neo4j-admin database import` |
+
+```bash
+lattice export -o crm-backup.json
+lattice export -o crm-crosswalk.csv
+lattice export -o crm.graphml
+lattice export -f entities.jsonl | jq -r 'select(.conflicts | length > 0) | .name'
+```
+
+In the Neo4j files, every node has the label `Entity` plus its kind in PascalCase (`pump_station` becomes
+`PumpStation`), and relation types are in UPPER_SNAKE_CASE (`located_in` becomes `LOCATED_IN`).
+
+`lattice import FILE` loads a `json` export into a namespace that has no records yet, and keeps every entity id, so
+links to the old server still resolve. The same formats are at `GET /api/ns/<ns>/export?format=...`.
 
 ## Follow the history
 

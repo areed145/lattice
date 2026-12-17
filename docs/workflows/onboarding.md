@@ -124,7 +124,8 @@ as [decisions](review.md#suggestions) before going live, so nobody answers the s
 lt.decide("erp:EQ-1003", "inventory:INV-5531", same=True, by="migration", why="old alias list")
 ```
 
-Or, from a terminal: `lattice same erp:EQ-1003 inventory:INV-5531 --by migration --why "old alias list"`.
+Or, from a terminal: `lattice same erp:EQ-1003 inventory:INV-5531 --by migration --why "old alias list"`, or a
+whole list at once with `lattice decisions import pairs.csv --by migration`.
 
 Decisions are stored against records, so they hold through every later sync.
 

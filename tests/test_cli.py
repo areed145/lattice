@@ -298,3 +298,51 @@ def test_help_lists_every_command(capsys):
     out = capsys.readouterr().out
     for c in ("serve", "status", "ontology", "push", "review", "suggestions", "same", "different", "issues", "events"):
         assert c in out
+
+
+def test_export_formats_and_import(loaded):
+    out = loaded.tmp / "crm-crosswalk.csv"
+    assert loaded("export", "-o", out)[0] == 0
+    assert out.read_text().startswith("source,key,entity,kind,name")
+    assert loaded("export", "-o", loaded.tmp / "g.graphml")[0] == 0 and "<graphml" in (loaded.tmp / "g.graphml").read_text()
+    code, out, _ = loaded("export", "-f", "entities.jsonl")
+    assert code == 0 and len(out.splitlines()) == 3
+    backup = loaded.tmp / "backup.json"
+    loaded("export", "-o", backup)
+    code, out, _ = loaded("import", backup, "-n", "copy")
+    assert code == 0 and "Imported" in out
+    a, b = (json.loads(loaded("find", "--json", "-n", ns)[1]) for ns in ("crm", "copy"))
+    assert {e["id"] for e in a["entities"]} == {e["id"] for e in b["entities"]}        # ids survive the move
+    code, _, err = loaded("import", backup, "-n", "copy")
+    assert code == 2 and "already has records" in err
+    notexport = loaded.tmp / "x.json"
+    notexport.write_text("[]")
+    assert "isn't a Lattice export" in loaded("import", notexport, "-n", "other")[2]
+
+
+def test_decisions_import(loaded):
+    f = loaded.tmp / "pairs.csv"
+    f.write_text("a,b,same,why\ncrm:C-1,billing:O-9,yes,alias list\ncrm:nope,billing:O-9,no,\ncrm:P-1,billing:O-9,maybe,\n")
+    code, out, _ = loaded("decisions", "import", f, "--by", "migration")
+    assert code == 1 and "1 decision recorded, 2 failed" in out and "maybe" in out
+    (d,) = json.loads(loaded("decisions", "--json")[1])
+    assert d["same"] and d["by"] == "migration" and d["why"] == "alias list"
+
+
+def test_set_and_clear(loaded):
+    code, out, _ = loaded("set", "crm:P-1", "title=Lead buyer", "rank=3")
+    assert code == 0 and "set by hand" in out
+    e = json.loads(loaded("show", "crm:P-1", "--json")[1])
+    assert e["attributes"]["title"] == "Lead buyer" and e["attributes"]["rank"] == 3
+    e = json.loads(loaded("set", "crm:P-1", "--clear", "title", "--clear", "rank", "--json")[1])
+    assert e["overrides"] == {} and e["attributes"]["title"] == "Buyer"
+    assert loaded("set", "crm:P-1")[0] == 2
+
+
+def test_delete(loaded):
+    rel = json.loads(loaded("show", "crm:P-1", "--json")[1])["relations"][0]["id"]
+    assert loaded("delete", "relation", rel)[0] == 0
+    assert json.loads(loaded("show", "crm:P-1", "--json")[1])["relations"] == []
+    assert loaded("delete", "record", "billing:O-9")[0] == 0
+    assert loaded("show", "billing:O-9")[0] == 1
+    assert loaded("delete", "record", "nocolon")[0] == 2
