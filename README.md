@@ -31,12 +31,13 @@ For more than one site, Proxmox, publishing to InfluxDB, systemd and Docker, see
 ## Docs
 
 - [Overview](docs/index.md)
-- [Install](docs/install.md)
-- [Configuration](docs/configuration.md)
-- [The model](docs/model.md)
-- [How it works](docs/how-it-works.md)
-- [Data in InfluxDB](docs/influxdb.md)
-- [HTTP API](docs/api.md)
+- [Getting started](docs/getting-started/index.md)
+- [Install](docs/getting-started/install.md)
+- [Configuration](docs/getting-started/configuration.md)
+- [The model](docs/how-it-works/model.md)
+- [How it works](docs/how-it-works/index.md)
+- [Data in InfluxDB](docs/reference/influxdb.md)
+- [HTTP API](docs/reference/api.md)
 - [Moving homelab to Lattice](docs/homelab.md)
 
 Run `mkdocs serve` for the styled site.

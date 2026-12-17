@@ -1,54 +1,82 @@
 site_name: Lattice
-site_description: Entity resolution for homelabs
+site_description: "Entity resolution for homelabs: one graph of your devices, guests and hand-made things, and how they connect."
 repo_url: https://github.com/areed145/lattice
 repo_name: areed145/lattice
 edit_uri: edit/main/docs/
-
-nav:
-  - Overview: index.md
-  - Install: install.md
-  - Configuration: configuration.md
-  - The model: model.md
-  - How it works: how-it-works.md
-  - Data in InfluxDB: influxdb.md
-  - HTTP API: api.md
-  - Moving homelab to Lattice: homelab.md
+docs_dir: docs
 
 theme:
   name: material
   custom_dir: overrides
+  # Brand: these two files, docs/assets/logo/mark-*.svg (the home page hero) and docs/stylesheets/brand.css.
   logo: assets/logo.svg
   favicon: assets/favicon.png
   font:
     text: DM Sans
     code: JetBrains Mono
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: custom
-      accent: custom
-      toggle: {icon: material/weather-night, name: Dark}
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: custom
       accent: custom
-      toggle: {icon: material/weather-sunny, name: Light}
+      toggle: { icon: material/weather-sunny, name: Light mode }
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Dark mode }
   features:
+    - navigation.tabs
     - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
     - content.code.copy
+    - content.tabs.link
     - search.highlight
 
+extra_javascript:
+  - javascripts/vendor/svg-pan-zoom.min.js
+  - javascripts/diagrams.js
+
 extra_css:
+  - stylesheets/brand.css
   - stylesheets/extra.css
 
 markdown_extensions:
   - admonition
   - attr_list
+  - md_in_html
   - tables
-  - toc: {permalink: true}
+  - footnotes
+  - toc: { permalink: true }
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed: { alternate_style: true }
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
-          class: mermaid
+          class: diagram
           format: !!python/name:pymdownx.superfences.fence_code_format
-  - pymdownx.highlight
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - getting-started/index.md
+      - Install: getting-started/install.md
+      - Configuration: getting-started/configuration.md
+  - How it works:
+      - how-it-works/index.md
+      - The model: how-it-works/model.md
+  - Reference:
+      - reference/index.md
+      - HTTP API: reference/api.md
+      - Data in InfluxDB: reference/influxdb.md
+  - Homelab: homelab.md
+
+validation:
+  anchors: warn
