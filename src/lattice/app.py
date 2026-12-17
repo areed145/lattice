@@ -218,7 +218,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return S.undecide(known(ns), int(request.path_params["id"]))
 
     async def issues(request, ns):
-        return {"issues": S.issues(known(ns))}
+        return {"issues": S.issues(known(ns), decided=_flag(request, "decided", False))}
 
     async def events(request, ns):
         return {"events": S.events(known(ns), since=_int(request, "since", 0), limit=_int(request, "limit", 500, hi=10000))}

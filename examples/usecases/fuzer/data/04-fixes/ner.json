@@ -1,0 +1,977 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-01-000"
+   },
+   "identifiers": {
+    "tag_key": "KES21K2101B"
+   },
+   "key": "KES-2026-09-01-000#0",
+   "name": "21-K-2101B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "KES-2026-09-01-000"
+   },
+   "identifiers": {
+    "well_name": "KES-01"
+   },
+   "key": "KES-2026-09-01-000#1",
+   "name": "KES-01"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-01-000"
+   },
+   "identifiers": {
+    "description": "KES crane"
+   },
+   "key": "KES-2026-09-01-000#2",
+   "name": "crane"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-02-001"
+   },
+   "identifiers": {
+    "description": "KES oil export pump A"
+   },
+   "key": "KES-2026-09-02-001#0",
+   "name": "oil export pump A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-03-002"
+   },
+   "identifiers": {
+    "tag_key": "OSB43V4301"
+   },
+   "key": "OSB-2026-09-03-002#0",
+   "name": "43-V-4301"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-04-003"
+   },
+   "identifiers": {
+    "description": "OSB flare drum pmp A"
+   },
+   "key": "OSB-2026-09-04-003#0",
+   "name": "flare drum pmp A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-05-004"
+   },
+   "identifiers": {
+    "tag_key": "OSB62V6202"
+   },
+   "key": "OSB-2026-09-05-004#0",
+   "name": "62-V-6202"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-06-005"
+   },
+   "identifiers": {
+    "description": "KES oil export pump A"
+   },
+   "key": "KES-2026-09-06-005#0",
+   "name": "oil export pump A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "KES-2026-09-06-005"
+   },
+   "identifiers": {
+    "well_name": "KES-03"
+   },
+   "key": "KES-2026-09-06-005#1",
+   "name": "KES-03"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-07-006"
+   },
+   "identifiers": {
+    "tag_key": "KES20P2001B"
+   },
+   "key": "KES-2026-09-07-006#0",
+   "name": "20-P-2001B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-08-007"
+   },
+   "identifiers": {
+    "description": "OSB gas compresor A"
+   },
+   "key": "OSB-2026-09-08-007#0",
+   "name": "gas compresor A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-09-008"
+   },
+   "identifiers": {
+    "tag_key": "KES21V2101"
+   },
+   "key": "KES-2026-09-09-008#0",
+   "name": "21-V-2101"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-10-009"
+   },
+   "identifiers": {
+    "description": "OSB oil export meter"
+   },
+   "key": "OSB-2026-09-10-009#0",
+   "name": "oil export meter"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-10-009"
+   },
+   "identifiers": {
+    "description": "OSB crane"
+   },
+   "key": "OSB-2026-09-10-009#1",
+   "name": "crane"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-11-010"
+   },
+   "identifiers": {
+    "tag_key": "KES62V6202"
+   },
+   "key": "KES-2026-09-11-010#0",
+   "name": "62-V-6202"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "KES-2026-09-11-010"
+   },
+   "identifiers": {
+    "well_name": "KES-02"
+   },
+   "key": "KES-2026-09-11-010#1",
+   "name": "KES-02"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-12-011"
+   },
+   "identifiers": {
+    "description": "KES flare drum pmp B"
+   },
+   "key": "KES-2026-09-12-011#0",
+   "name": "flare drum pmp B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-13-012"
+   },
+   "identifiers": {
+    "tag_key": "KES21K2101B"
+   },
+   "key": "KES-2026-09-13-012#0",
+   "name": "21-K-2101B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-14-013"
+   },
+   "identifiers": {
+    "description": "KES flare drum pump A"
+   },
+   "key": "KES-2026-09-14-013#0",
+   "name": "flare drum pump A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-15-014"
+   },
+   "identifiers": {
+    "tag_key": "KES21V2101"
+   },
+   "key": "KES-2026-09-15-014#0",
+   "name": "21-V-2101"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-16-015"
+   },
+   "identifiers": {
+    "description": "OSB oil exprot pmp A"
+   },
+   "key": "OSB-2026-09-16-015#0",
+   "name": "oil exprot pmp A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "OSB-2026-09-16-015"
+   },
+   "identifiers": {
+    "well_name": "OSB-03"
+   },
+   "key": "OSB-2026-09-16-015#1",
+   "name": "OSB-03"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-17-016"
+   },
+   "identifiers": {
+    "tag_key": "KES20P2001A"
+   },
+   "key": "KES-2026-09-17-016#0",
+   "name": "20-P-2001A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-18-017"
+   },
+   "identifiers": {
+    "description": "OSB oil export meter"
+   },
+   "key": "OSB-2026-09-18-017#0",
+   "name": "oil export meter"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-19-018"
+   },
+   "identifiers": {
+    "tag_key": "KES62V6202"
+   },
+   "key": "KES-2026-09-19-018#0",
+   "name": "62-V-6202"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-19-018"
+   },
+   "identifiers": {
+    "description": "KES crane"
+   },
+   "key": "KES-2026-09-19-018#1",
+   "name": "crane"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-20-019"
+   },
+   "identifiers": {
+    "description": "KES oil exprot pmp A"
+   },
+   "key": "KES-2026-09-20-019#0",
+   "name": "oil exprot pmp A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-21-020"
+   },
+   "identifiers": {
+    "tag_key": "KES62E6201"
+   },
+   "key": "KES-2026-09-21-020#0",
+   "name": "62-E-6201"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "KES-2026-09-21-020"
+   },
+   "identifiers": {
+    "well_name": "KES-02"
+   },
+   "key": "KES-2026-09-21-020#1",
+   "name": "KES-02"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-22-021"
+   },
+   "identifiers": {
+    "description": "KES oil export pump B"
+   },
+   "key": "KES-2026-09-22-021#0",
+   "name": "oil export pump B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-23-022"
+   },
+   "identifiers": {
+    "tag_key": "OSB43P4302B"
+   },
+   "key": "OSB-2026-09-23-022#0",
+   "name": "43-P-4302B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-24-023"
+   },
+   "identifiers": {
+    "description": "KES oil exprot pmp A"
+   },
+   "key": "KES-2026-09-24-023#0",
+   "name": "oil exprot pmp A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-25-024"
+   },
+   "identifiers": {
+    "tag_key": "KES43P4302A"
+   },
+   "key": "KES-2026-09-25-024#0",
+   "name": "43-P-4302A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-09-26-025"
+   },
+   "identifiers": {
+    "description": "KES oil export separator"
+   },
+   "key": "KES-2026-09-26-025#0",
+   "name": "oil export separator"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "KES-2026-09-26-025"
+   },
+   "identifiers": {
+    "well_name": "KES-01"
+   },
+   "key": "KES-2026-09-26-025#1",
+   "name": "KES-01"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-27-026"
+   },
+   "identifiers": {
+    "tag_key": "OSB20FQ2010"
+   },
+   "key": "OSB-2026-09-27-026#0",
+   "name": "20-FQ-2010"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-01-027"
+   },
+   "identifiers": {
+    "description": "OSB flare knock-out drum"
+   },
+   "key": "OSB-2026-09-01-027#0",
+   "name": "flare knock-out drum"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-01-027"
+   },
+   "identifiers": {
+    "description": "OSB crane"
+   },
+   "key": "OSB-2026-09-01-027#1",
+   "name": "crane"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-02-028"
+   },
+   "identifiers": {
+    "tag_key": "OSB21E2102A"
+   },
+   "key": "OSB-2026-09-02-028#0",
+   "name": "21-E-2102A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-09-03-029"
+   },
+   "identifiers": {
+    "description": "OSB oil export separator"
+   },
+   "key": "OSB-2026-09-03-029#0",
+   "name": "oil export separator"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-04-030"
+   },
+   "identifiers": {
+    "tag_key": "KES21K2101A"
+   },
+   "key": "KES-2026-10-04-030#0",
+   "name": "21-K-2101A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "KES-2026-10-04-030"
+   },
+   "identifiers": {
+    "well_name": "KES-01"
+   },
+   "key": "KES-2026-10-04-030#1",
+   "name": "KES-01"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-05-031"
+   },
+   "identifiers": {
+    "description": "KES fuel gas filter"
+   },
+   "key": "KES-2026-10-05-031#0",
+   "name": "fuel gas filter"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-06-032"
+   },
+   "identifiers": {
+    "tag_key": "OSB21E2102B"
+   },
+   "key": "OSB-2026-10-06-032#0",
+   "name": "21-E-2102B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-07-033"
+   },
+   "identifiers": {
+    "description": "OSB compressor aftercooler B"
+   },
+   "key": "OSB-2026-10-07-033#0",
+   "name": "compressor aftercooler B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-08-034"
+   },
+   "identifiers": {
+    "tag_key": "OSB20FQ2010"
+   },
+   "key": "OSB-2026-10-08-034#0",
+   "name": "20-FQ-2010"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-09-035"
+   },
+   "identifiers": {
+    "description": "OSB gas compresor A"
+   },
+   "key": "OSB-2026-10-09-035#0",
+   "name": "gas compresor A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "OSB-2026-10-09-035"
+   },
+   "identifiers": {
+    "well_name": "OSB-05"
+   },
+   "key": "OSB-2026-10-09-035#1",
+   "name": "OSB-05"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-10-036"
+   },
+   "identifiers": {
+    "tag_key": "KES21V2101"
+   },
+   "key": "KES-2026-10-10-036#0",
+   "name": "21-V-2101"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-10-036"
+   },
+   "identifiers": {
+    "description": "KES crane"
+   },
+   "key": "KES-2026-10-10-036#1",
+   "name": "crane"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-11-037"
+   },
+   "identifiers": {
+    "description": "OSB fuel gas heater"
+   },
+   "key": "OSB-2026-10-11-037#0",
+   "name": "fuel gas heater"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-12-038"
+   },
+   "identifiers": {
+    "tag_key": "KES43P4302A"
+   },
+   "key": "KES-2026-10-12-038#0",
+   "name": "43-P-4302A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-13-039"
+   },
+   "identifiers": {
+    "description": "OSB compresor suction scrubber"
+   },
+   "key": "OSB-2026-10-13-039#0",
+   "name": "compresor suction scrubber"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-14-040"
+   },
+   "identifiers": {
+    "tag_key": "OSB10M1001"
+   },
+   "key": "OSB-2026-10-14-040#0",
+   "name": "10-M-1001"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "OSB-2026-10-14-040"
+   },
+   "identifiers": {
+    "well_name": "OSB-03"
+   },
+   "key": "OSB-2026-10-14-040#1",
+   "name": "OSB-03"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-15-041"
+   },
+   "identifiers": {
+    "description": "KES oil export pump A"
+   },
+   "key": "KES-2026-10-15-041#0",
+   "name": "oil export pump A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-16-042"
+   },
+   "identifiers": {
+    "tag_key": "OSB21V2101"
+   },
+   "key": "OSB-2026-10-16-042#0",
+   "name": "21-V-2101"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-17-043"
+   },
+   "identifiers": {
+    "description": "KES fuel gas filter"
+   },
+   "key": "KES-2026-10-17-043#0",
+   "name": "fuel gas filter"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-18-044"
+   },
+   "identifiers": {
+    "tag_key": "KES20V2001"
+   },
+   "key": "KES-2026-10-18-044#0",
+   "name": "20-V-2001"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-19-045"
+   },
+   "identifiers": {
+    "description": "KES flare drum pump B"
+   },
+   "key": "KES-2026-10-19-045#0",
+   "name": "flare drum pump B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "KES-2026-10-19-045"
+   },
+   "identifiers": {
+    "well_name": "KES-01"
+   },
+   "key": "KES-2026-10-19-045#1",
+   "name": "KES-01"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-19-045"
+   },
+   "identifiers": {
+    "description": "KES crane"
+   },
+   "key": "KES-2026-10-19-045#2",
+   "name": "crane"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-20-046"
+   },
+   "identifiers": {
+    "tag_key": "OSB43P4302A"
+   },
+   "key": "OSB-2026-10-20-046#0",
+   "name": "43-P-4302A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-21-047"
+   },
+   "identifiers": {
+    "description": "OSB gas compresor A"
+   },
+   "key": "OSB-2026-10-21-047#0",
+   "name": "gas compresor A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-22-048"
+   },
+   "identifiers": {
+    "tag_key": "OSB20FQ2010"
+   },
+   "key": "OSB-2026-10-22-048#0",
+   "name": "20-FQ-2010"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-23-049"
+   },
+   "identifiers": {
+    "description": "KES oil export meter"
+   },
+   "key": "KES-2026-10-23-049#0",
+   "name": "oil export meter"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-24-050"
+   },
+   "identifiers": {
+    "tag_key": "OSB20FQ2010"
+   },
+   "key": "OSB-2026-10-24-050#0",
+   "name": "20-FQ-2010"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "OSB-2026-10-24-050"
+   },
+   "identifiers": {
+    "well_name": "OSB-03"
+   },
+   "key": "OSB-2026-10-24-050#1",
+   "name": "OSB-03"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-25-051"
+   },
+   "identifiers": {
+    "description": "KES production manifold"
+   },
+   "key": "KES-2026-10-25-051#0",
+   "name": "production manifold"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-26-052"
+   },
+   "identifiers": {
+    "tag_key": "KES62E6201"
+   },
+   "key": "KES-2026-10-26-052#0",
+   "name": "62-E-6201"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-27-053"
+   },
+   "identifiers": {
+    "description": "OSB flare drum pump B"
+   },
+   "key": "OSB-2026-10-27-053#0",
+   "name": "flare drum pump B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-01-054"
+   },
+   "identifiers": {
+    "tag_key": "KES20FQ2010"
+   },
+   "key": "KES-2026-10-01-054#0",
+   "name": "20-FQ-2010"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-01-054"
+   },
+   "identifiers": {
+    "description": "KES crane"
+   },
+   "key": "KES-2026-10-01-054#1",
+   "name": "crane"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-02-055"
+   },
+   "identifiers": {
+    "description": "KES compresor suction scrubber"
+   },
+   "key": "KES-2026-10-02-055#0",
+   "name": "compresor suction scrubber"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "WELL",
+    "log_entry": "KES-2026-10-02-055"
+   },
+   "identifiers": {
+    "well_name": "KES-02"
+   },
+   "key": "KES-2026-10-02-055#1",
+   "name": "KES-02"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-03-056"
+   },
+   "identifiers": {
+    "tag_key": "KES10M1001"
+   },
+   "key": "KES-2026-10-03-056#0",
+   "name": "10-M-1001"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-04-057"
+   },
+   "identifiers": {
+    "description": "OSB oil export pump B"
+   },
+   "key": "OSB-2026-10-04-057#0",
+   "name": "oil export pump B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-05-058"
+   },
+   "identifiers": {
+    "tag_key": "KES20V2001"
+   },
+   "key": "KES-2026-10-05-058#0",
+   "name": "20-V-2001"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "KES-2026-10-06-059"
+   },
+   "identifiers": {
+    "description": "KES flare drum pmp B"
+   },
+   "key": "KES-2026-10-06-059#0",
+   "name": "flare drum pmp B"
+  },
+  {
+   "attributes": {
+    "confidence": 0.71,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-01-900"
+   },
+   "identifiers": {
+    "description": "OSB oil export pump A"
+   },
+   "key": "OSB-2026-10-01-900#0",
+   "name": "oil export pump A"
+  },
+  {
+   "attributes": {
+    "confidence": 0.97,
+    "label": "EQUIPMENT",
+    "log_entry": "OSB-2026-10-01-900"
+   },
+   "identifiers": {
+    "tag_key": "OSB20P2001B"
+   },
+   "key": "OSB-2026-10-01-900#1",
+   "name": "20-P-2001B"
+  }
+ ],
+ "relations": []
+}

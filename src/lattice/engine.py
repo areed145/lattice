@@ -54,7 +54,7 @@ class Groups:
     def __init__(self, refs, forbid=(), unique=None):
         self.parent = {r: r for r in refs}
         self.members = {r: {r} for r in refs}
-        self.unique = {r: dict(v) for r, v in (unique or {}).items()}      # root -> {scheme: value}
+        self.unique = {r: {s: set(vs) for s, vs in v.items()} for r, v in (unique or {}).items()}   # root -> {scheme: {values}}
         self.apart = {}                                                    # ref -> refs it may never join
         for a, b in forbid:
             if a in self.parent and b in self.parent:
@@ -78,8 +78,8 @@ class Groups:
                     return f"decided different: {x} and {y}"
         ua, ub = self.unique.get(ra, {}), self.unique.get(rb, {})
         for s, v in ua.items():
-            if s in ub and ub[s] != v:
-                return f"two {s} values: {v} and {ub[s]}"
+            if s in ub and not v & ub[s]:
+                return f"two {s} values: {', '.join(sorted(v))} and {', '.join(sorted(ub[s]))}"
         return None
 
     def union(self, a, b, force=False) -> str | None:
@@ -97,7 +97,7 @@ class Groups:
         self.members[ra] |= self.members.pop(rb)
         merged = self.unique.pop(rb, {})
         for s, v in merged.items():
-            self.unique.setdefault(ra, {}).setdefault(s, v)
+            self.unique.setdefault(ra, {}).setdefault(s, set()).update(v)
         return None
 
     def clusters(self) -> list[set]:
@@ -165,7 +165,7 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
     for r in records:
         for s, v in r.identifiers:
             if onto.scheme(s).get("unique"):
-                unique.setdefault(r.ref, {}).setdefault(s, onto.normalize(s, v))
+                unique.setdefault(r.ref, {}).setdefault(s, set()).add(onto.normalize(s, v))
     forbid = [(a, b) for a, b, same in decisions if not same]
     G = Groups(by_ref, forbid, unique)
     issues = []
@@ -191,7 +191,8 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
                 if across or kinds_agree(q.kind, r.kind):
                     why = G.union(q.ref, r.ref)
                     if why:
-                        issues.append({"type": "refused", "a": q.ref, "b": r.ref, "identifier": [s, nv], "why": why})
+                        issues.append({"type": "refused", "a": q.ref, "b": r.ref, "identifier": [s, nv], "why": why,
+                                       "decided": why.startswith("decided different")})
                     break
 
     def live(i):
@@ -201,6 +202,10 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
             i = history[i]
         return i
 
+    former_overrides: dict[str, list] = {}           # live id -> merged ids whose overrides it carries
+    for i in overrides:
+        if live(i) != i:
+            former_overrides.setdefault(live(i), []).append(i)
     clusters = sorted(G.clusters(), key=lambda c: (-len(c), min(by_ref[r].seq for r in c)))
     taken, crosswalk, entities, events = set(), {}, {}, []
     old_live = {live(i) for i in previous.values()} | {i for i in (live_ids or ()) if live(i) == i}
@@ -226,8 +231,8 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
             crosswalk[r] = eid
         members = sorted((by_ref[r] for r in c), key=lambda r: r.seq)
         ov = {}
-        for i in sorted((i for i in history if live(i) == eid and i != eid), reverse=True):
-            ov.update(overrides.get(i) or {})
+        for i in sorted(former_overrides.get(eid, ()), reverse=True):
+            ov.update(overrides[i])
         ov.update(overrides.get(eid) or {})
         g = golden(members, onto, ov)
         entities[eid] = {"id": eid, **g, "members": [r.ref for r in members]}
@@ -271,7 +276,7 @@ def suggestions(records: list[Record], crosswalk: dict, onto: Ontology, decision
         for r in rs:
             for s, v in r.identifiers:
                 if onto.scheme(s).get("unique"):
-                    uniq.setdefault(e, {}).setdefault(s, onto.normalize(s, v))
+                    uniq.setdefault(e, {}).setdefault(s, set()).add(onto.normalize(s, v))
 
     def ok(a, b, scheme):
         if a == b or frozenset((a, b)) in apart:
@@ -279,7 +284,7 @@ def suggestions(records: list[Record], crosswalk: dict, onto: Ontology, decision
         if not (onto.scheme(scheme).get("across_kinds") or kinds_agree(kind[a], kind[b])):
             return False
         ua, ub = uniq.get(a, {}), uniq.get(b, {})
-        return not any(s in ub and ub[s] != v for s, v in ua.items())
+        return not any(s in ub and not v & ub[s] for s, v in ua.items())
 
     found: dict[frozenset, dict] = {}
 

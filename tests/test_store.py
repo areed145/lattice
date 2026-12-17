@@ -175,13 +175,38 @@ def test_bad_input_says_what_is_wrong(store):
         store.set_ontology("crm", {"identifiers": {"email": {"match": "maybe"}}})
 
 
+def test_removing_every_record_retires_the_entity(store):
+    store.put_records("h", [{"key": "1"}, {"key": "2"}], source="a", replace=True)
+    gone = store.lookup("h", "a:2")[0]
+    store.put_records("h", [{"key": "1"}], source="a", replace=True)
+    assert store.lookup("h", gone) == [] and store.entities("h")["total"] == 1
+    assert [e["type"] for e in store.events("h") if e["id"] == gone] == ["mint", "retire"]
+
+
+def test_lookups_follow_writes(store):
+    store.set_ontology("h", {"identifiers": {"mac": {"normalize": ["lower"]}}})
+    store.put_records("h", [{"key": "1", "identifiers": {"mac": "AA"}}], source="a")
+    one = store.lookup("h", "mac=aa")
+    store.put_records("h", [{"key": "2", "identifiers": {"mac": "aa"}}], source="b")
+    assert store.lookup("h", "b:2") == one
+    store.put_records("h", [{"key": "1", "identifiers": {"mac": "cc"}}], source="a")
+    assert store.lookup("h", "mac=AA") == store.lookup("h", "b:2") != store.lookup("h", "a:1")
+
+
+def test_issues_leave_out_refusals_a_decision_explains(store):
+    store.put_records("h", [{"key": "1", "identifiers": {"tag": "P1"}}], source="a")
+    store.put_records("h", [{"key": "2", "identifiers": {"tag": "P1"}}], source="b")
+    store.decide("h", "a:1", "b:2", same=False)
+    assert store.issues("h") == [] and store.issues("h", decided=True)[0]["type"] == "refused"
+
+
 def test_the_example_ontologies_are_valid(store):
     import os
     import yaml
     root = os.path.join(os.path.dirname(__file__), "..", "examples")
-    for name in ("crm", "plant"):
+    for name in ("crm", "plant", "usecases/homelab", "usecases/fuzer", "usecases/customers"):
         with open(os.path.join(root, name, "ontology.yaml")) as f:
-            store.set_ontology(name, yaml.safe_load(f))
+            store.set_ontology(name.split("/")[-1], yaml.safe_load(f))
 
 
 def test_an_entity_whose_last_record_is_removed_retires(store):

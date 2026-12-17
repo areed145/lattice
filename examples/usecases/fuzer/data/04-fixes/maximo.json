@@ -1,0 +1,979 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB10M1001"
+   },
+   "key": "LOC/OSB/10/M-1001",
+   "kind": "tag",
+   "name": "PRODUCTION MANIFOLD"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB20V2001"
+   },
+   "key": "LOC/OSB/20/V-2001",
+   "kind": "tag",
+   "name": "OIL EXPORT SEPARATOR"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB20P2001A"
+   },
+   "key": "LOC/OSB/20/P-2001A",
+   "kind": "tag",
+   "name": "OIL EXPORT PUMP A"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB20P2001B"
+   },
+   "key": "LOC/OSB/20/P-2001B",
+   "kind": "tag",
+   "name": "OIL EXPORT PUMP B"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB20FQ2010"
+   },
+   "key": "LOC/OSB/20/FQ-2010",
+   "kind": "tag",
+   "name": "OIL EXPORT METER"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB21V2101"
+   },
+   "key": "LOC/OSB/21/V-2101",
+   "kind": "tag",
+   "name": "COMPRESSOR SUCTION SCRUBBER"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB21K2101A"
+   },
+   "key": "LOC/OSB/21/K-2101A",
+   "kind": "tag",
+   "name": "GAS COMPRESSOR A"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB21K2101B"
+   },
+   "key": "LOC/OSB/21/K-2101B",
+   "kind": "tag",
+   "name": "GAS COMPRESSOR B"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB21E2102A"
+   },
+   "key": "LOC/OSB/21/E-2102A",
+   "kind": "tag",
+   "name": "COMPRESSOR AFTERCOOLER A"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB21E2102B"
+   },
+   "key": "LOC/OSB/21/E-2102B",
+   "kind": "tag",
+   "name": "COMPRESSOR AFTERCOOLER B"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB43V4301"
+   },
+   "key": "LOC/OSB/43/V-4301",
+   "kind": "tag",
+   "name": "FLARE KNOCK-OUT DRUM"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB43P4302A"
+   },
+   "key": "LOC/OSB/43/P-4302A",
+   "kind": "tag",
+   "name": "FLARE DRUM PUMP A"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB43P4302B"
+   },
+   "key": "LOC/OSB/43/P-4302B",
+   "kind": "tag",
+   "name": "FLARE DRUM PUMP B"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB62E6201"
+   },
+   "key": "LOC/OSB/62/E-6201",
+   "kind": "tag",
+   "name": "FUEL GAS HEATER"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "OSB",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "OSB62V6202"
+   },
+   "key": "LOC/OSB/62/V-6202",
+   "kind": "tag",
+   "name": "FUEL GAS FILTER"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES10M1001"
+   },
+   "key": "LOC/KES/10/M-1001",
+   "kind": "tag",
+   "name": "PRODUCTION MANIFOLD"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES20V2001"
+   },
+   "key": "LOC/KES/20/V-2001",
+   "kind": "tag",
+   "name": "OIL EXPORT SEPARATOR"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES20P2001A"
+   },
+   "key": "LOC/KES/20/P-2001A",
+   "kind": "tag",
+   "name": "OIL EXPORT PUMP A"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES20P2001B"
+   },
+   "key": "LOC/KES/20/P-2001B",
+   "kind": "tag",
+   "name": "OIL EXPORT PUMP B"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES20FQ2010"
+   },
+   "key": "LOC/KES/20/FQ-2010",
+   "kind": "tag",
+   "name": "OIL EXPORT METER"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES21V2101"
+   },
+   "key": "LOC/KES/21/V-2101",
+   "kind": "tag",
+   "name": "COMPRESSOR SUCTION SCRUBBER"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES21K2101A"
+   },
+   "key": "LOC/KES/21/K-2101A",
+   "kind": "tag",
+   "name": "GAS COMPRESSOR A"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES21K2101B"
+   },
+   "key": "LOC/KES/21/K-2101B",
+   "kind": "tag",
+   "name": "GAS COMPRESSOR B"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES21E2102A"
+   },
+   "key": "LOC/KES/21/E-2102A",
+   "kind": "tag",
+   "name": "COMPRESSOR AFTERCOOLER A"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES21E2102B"
+   },
+   "key": "LOC/KES/21/E-2102B",
+   "kind": "tag",
+   "name": "COMPRESSOR AFTERCOOLER B"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "KES",
+    "status": "DECOMMISSIONED"
+   },
+   "identifiers": {
+    "tag_key": "KES43V4301"
+   },
+   "key": "LOC/KES/43/V-4301",
+   "kind": "tag",
+   "name": "FLARE KNOCK-OUT DRUM"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES43P4302A"
+   },
+   "key": "LOC/KES/43/P-4302A",
+   "kind": "tag",
+   "name": "FLARE DRUM PUMP A"
+  },
+  {
+   "attributes": {
+    "criticality": "1",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES43P4302B"
+   },
+   "key": "LOC/KES/43/P-4302B",
+   "kind": "tag",
+   "name": "FLARE DRUM PUMP B"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES62E6201A"
+   },
+   "key": "LOC/KES/62/E-6201A",
+   "kind": "tag",
+   "name": "FUEL GAS HEATER"
+  },
+  {
+   "attributes": {
+    "criticality": "3",
+    "site": "KES",
+    "status": "OPERATING"
+   },
+   "identifiers": {
+    "tag_key": "KES62V6202"
+   },
+   "key": "LOC/KES/62/V-6202",
+   "kind": "tag",
+   "name": "FUEL GAS FILTER"
+  },
+  {
+   "attributes": {
+    "manufacturer": "CAMERON INTL",
+    "model": "6-slot"
+   },
+   "identifiers": {
+    "sap_equnr": "10004700",
+    "serial": "SN51875"
+   },
+   "key": "A-77100",
+   "kind": "equipment",
+   "name": "PRODUCTION MANIFOLD"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SOONER PIPE",
+    "model": "48in x 15ft"
+   },
+   "identifiers": {
+    "serial": "SN85047"
+   },
+   "key": "A-77111",
+   "kind": "equipment",
+   "name": "OIL EXPORT SEPARATOR"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SULZER PUMPS",
+    "model": "MSD-D 4x6x11"
+   },
+   "identifiers": {
+    "sap_equnr": "10004714",
+    "serial": "SN90504"
+   },
+   "key": "A-77122",
+   "kind": "equipment",
+   "name": "OIL EXPORT PUMP A"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SULZER PUMPS",
+    "model": "MSD-D 4x6x11"
+   },
+   "identifiers": {
+    "sap_equnr": "10004721",
+    "serial": "SN68937"
+   },
+   "key": "A-77133",
+   "kind": "equipment",
+   "name": "OIL EXPORT PUMP B"
+  },
+  {
+   "attributes": {
+    "manufacturer": "EMERSON PROCESS",
+    "model": "Micro Motion CMF300"
+   },
+   "identifiers": {
+    "sap_equnr": "10004728",
+    "serial": "SN42966"
+   },
+   "key": "A-77144",
+   "kind": "equipment",
+   "name": "OIL EXPORT METER"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SOONER PIPE",
+    "model": "48in x 15ft"
+   },
+   "identifiers": {
+    "serial": "SN54616"
+   },
+   "key": "A-77155",
+   "kind": "equipment",
+   "name": "COMPRESSOR SUCTION SCRUBBER"
+  },
+  {
+   "attributes": {
+    "manufacturer": "ARIEL CORPORATION",
+    "model": "JGK/4"
+   },
+   "identifiers": {
+    "sap_equnr": "10004742",
+    "serial": "SN94514"
+   },
+   "key": "A-77166",
+   "kind": "equipment",
+   "name": "GAS COMPRESSOR A"
+  },
+  {
+   "attributes": {
+    "manufacturer": "ARIEL CORPORATION",
+    "model": "JGK/4"
+   },
+   "identifiers": {
+    "sap_equnr": "10004749",
+    "serial": "SN65340"
+   },
+   "key": "A-77177",
+   "kind": "equipment",
+   "name": "GAS COMPRESSOR B"
+  },
+  {
+   "attributes": {
+    "manufacturer": "ALFA LAVAL INC",
+    "model": "T20"
+   },
+   "identifiers": {
+    "sap_equnr": "10004756",
+    "serial": "SN65763"
+   },
+   "key": "A-77188",
+   "kind": "equipment",
+   "name": "COMPRESSOR AFTERCOOLER A"
+  },
+  {
+   "attributes": {
+    "manufacturer": "ALFA LAVAL INC",
+    "model": "T20"
+   },
+   "identifiers": {
+    "sap_equnr": "10004763",
+    "serial": "SN65045"
+   },
+   "key": "A-77199",
+   "kind": "equipment",
+   "name": "COMPRESSOR AFTERCOOLER B"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SOONER PIPE",
+    "model": "48in x 15ft"
+   },
+   "identifiers": {
+    "serial": "SN16407"
+   },
+   "key": "A-77210",
+   "kind": "equipment",
+   "name": "FLARE KNOCK-OUT DRUM"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SULZER PUMPS",
+    "model": "MSD-D 4x6x11"
+   },
+   "identifiers": {
+    "sap_equnr": "10004777",
+    "serial": "SN73191"
+   },
+   "key": "A-77221",
+   "kind": "equipment",
+   "name": "FLARE DRUM PUMP A"
+  },
+  {
+   "attributes": {
+    "manufacturer": "FLOWSERVE CORP",
+    "model": "HPX 3x4"
+   },
+   "identifiers": {
+    "sap_equnr": "10004784",
+    "serial": "SN81517"
+   },
+   "key": "A-77232",
+   "kind": "equipment",
+   "name": "FLARE DRUM PUMP B"
+  },
+  {
+   "attributes": {
+    "manufacturer": "ALFA LAVAL INC",
+    "model": "T20"
+   },
+   "identifiers": {
+    "sap_equnr": "10004791",
+    "serial": "SN62684"
+   },
+   "key": "A-77243",
+   "kind": "equipment",
+   "name": "FUEL GAS HEATER"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SOONER PIPE",
+    "model": "48in x 15ft"
+   },
+   "identifiers": {
+    "serial": "SN11215"
+   },
+   "key": "A-77254",
+   "kind": "equipment",
+   "name": "FUEL GAS FILTER"
+  },
+  {
+   "attributes": {
+    "manufacturer": "CAMERON INTL",
+    "model": "6-slot"
+   },
+   "identifiers": {
+    "sap_equnr": "10004805",
+    "serial": "SN83116"
+   },
+   "key": "A-77265",
+   "kind": "equipment",
+   "name": "PRODUCTION MANIFOLD"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SOONER PIPE",
+    "model": "48in x 15ft"
+   },
+   "identifiers": {
+    "serial": "SN67468"
+   },
+   "key": "A-77276",
+   "kind": "equipment",
+   "name": "OIL EXPORT SEPARATOR"
+  },
+  {
+   "attributes": {
+    "manufacturer": "FLOWSERVE CORP",
+    "model": "HPX 3x4"
+   },
+   "identifiers": {
+    "sap_equnr": "10004819",
+    "serial": "SN72802"
+   },
+   "key": "A-77287",
+   "kind": "equipment",
+   "name": "OIL EXPORT PUMP A"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SULZER PUMPS",
+    "model": "MSD-D 4x6x11"
+   },
+   "identifiers": {
+    "sap_equnr": "10004826",
+    "serial": "SN35504"
+   },
+   "key": "A-77298",
+   "kind": "equipment",
+   "name": "OIL EXPORT PUMP B"
+  },
+  {
+   "attributes": {
+    "manufacturer": "EMERSON PROCESS",
+    "model": "Micro Motion CMF300"
+   },
+   "identifiers": {
+    "sap_equnr": "10004833",
+    "serial": "SN10028"
+   },
+   "key": "A-77309",
+   "kind": "equipment",
+   "name": "OIL EXPORT METER"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SOONER PIPE",
+    "model": "48in x 15ft"
+   },
+   "identifiers": {
+    "serial": "SN91405"
+   },
+   "key": "A-77320",
+   "kind": "equipment",
+   "name": "COMPRESSOR SUCTION SCRUBBER"
+  },
+  {
+   "attributes": {
+    "manufacturer": "ARIEL CORPORATION",
+    "model": "JGK/4"
+   },
+   "identifiers": {
+    "sap_equnr": "10004847",
+    "serial": "SN51083"
+   },
+   "key": "A-77331",
+   "kind": "equipment",
+   "name": "GAS COMPRESSOR A"
+  },
+  {
+   "attributes": {
+    "manufacturer": "ARIEL CORPORATION",
+    "model": "JGK/4"
+   },
+   "identifiers": {
+    "sap_equnr": "10004854",
+    "serial": "SN87061"
+   },
+   "key": "A-77342",
+   "kind": "equipment",
+   "name": "GAS COMPRESSOR B"
+  },
+  {
+   "attributes": {
+    "manufacturer": "ALFA LAVAL INC",
+    "model": "T20"
+   },
+   "identifiers": {
+    "sap_equnr": "10004861",
+    "serial": "SN27740"
+   },
+   "key": "A-77353",
+   "kind": "equipment",
+   "name": "COMPRESSOR AFTERCOOLER A"
+  },
+  {
+   "attributes": {
+    "manufacturer": "ALFA LAVAL INC",
+    "model": "T20"
+   },
+   "identifiers": {
+    "sap_equnr": "10004868",
+    "serial": "SN78161"
+   },
+   "key": "A-77364",
+   "kind": "equipment",
+   "name": "COMPRESSOR AFTERCOOLER B"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SOONER PIPE",
+    "model": "48in x 15ft"
+   },
+   "identifiers": {
+    "serial": "SN19625"
+   },
+   "key": "A-77375",
+   "kind": "equipment",
+   "name": "FLARE KNOCK-OUT DRUM"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SULZER PUMPS",
+    "model": "MSD-D 4x6x11"
+   },
+   "identifiers": {
+    "sap_equnr": "10004882",
+    "serial": "SN13353"
+   },
+   "key": "A-77386",
+   "kind": "equipment",
+   "name": "FLARE DRUM PUMP A"
+  },
+  {
+   "attributes": {
+    "manufacturer": "FLOWSERVE CORP",
+    "model": "HPX 3x4"
+   },
+   "identifiers": {
+    "sap_equnr": "10004889",
+    "serial": "SN69000"
+   },
+   "key": "A-77397",
+   "kind": "equipment",
+   "name": "FLARE DRUM PUMP B"
+  },
+  {
+   "attributes": {
+    "manufacturer": "ALFA LAVAL INC",
+    "model": "T20"
+   },
+   "identifiers": {
+    "sap_equnr": "10004896",
+    "serial": "SN30170"
+   },
+   "key": "A-77408",
+   "kind": "equipment",
+   "name": "FUEL GAS HEATER"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SOONER PIPE",
+    "model": "48in x 15ft"
+   },
+   "identifiers": {
+    "serial": "SN70138"
+   },
+   "key": "A-77419",
+   "kind": "equipment",
+   "name": "FUEL GAS FILTER"
+  },
+  {
+   "attributes": {
+    "manufacturer": "SULZER PUMPS",
+    "model": "MSD-D 4x6x11"
+   },
+   "identifiers": {
+    "sap_equnr": "10004910",
+    "serial": "SN22394"
+   },
+   "key": "A-77430",
+   "kind": "equipment",
+   "name": "OIL EXPORT PUMP SPARE"
+  }
+ ],
+ "relations": [
+  {
+   "from": "maximo:A-77100",
+   "to": "maximo:LOC/OSB/10/M-1001",
+   "type": "installed_at",
+   "valid_from": "2023-02-13"
+  },
+  {
+   "from": "maximo:A-77111",
+   "to": "maximo:LOC/OSB/20/V-2001",
+   "type": "installed_at",
+   "valid_from": "2023-08-17"
+  },
+  {
+   "from": "maximo:A-77122",
+   "to": "maximo:LOC/OSB/20/P-2001A",
+   "type": "installed_at",
+   "valid_from": "2016-02-14",
+   "valid_to": "2026-10-02"
+  },
+  {
+   "from": "maximo:A-77133",
+   "to": "maximo:LOC/OSB/20/P-2001B",
+   "type": "installed_at",
+   "valid_from": "2015-08-15"
+  },
+  {
+   "from": "maximo:A-77144",
+   "to": "maximo:LOC/OSB/20/FQ-2010",
+   "type": "installed_at",
+   "valid_from": "2020-06-16"
+  },
+  {
+   "from": "maximo:A-77155",
+   "to": "maximo:LOC/OSB/21/V-2101",
+   "type": "installed_at",
+   "valid_from": "2016-05-14"
+  },
+  {
+   "from": "maximo:A-77166",
+   "to": "maximo:LOC/OSB/21/K-2101A",
+   "type": "installed_at",
+   "valid_from": "2019-01-15"
+  },
+  {
+   "from": "maximo:A-77177",
+   "to": "maximo:LOC/OSB/21/K-2101B",
+   "type": "installed_at",
+   "valid_from": "2016-07-18"
+  },
+  {
+   "from": "maximo:A-77188",
+   "to": "maximo:LOC/OSB/21/E-2102A",
+   "type": "installed_at",
+   "valid_from": "2023-08-16"
+  },
+  {
+   "from": "maximo:A-77199",
+   "to": "maximo:LOC/OSB/21/E-2102B",
+   "type": "installed_at",
+   "valid_from": "2022-01-13"
+  },
+  {
+   "from": "maximo:A-77210",
+   "to": "maximo:LOC/OSB/43/V-4301",
+   "type": "installed_at",
+   "valid_from": "2023-02-16"
+  },
+  {
+   "from": "maximo:A-77221",
+   "to": "maximo:LOC/OSB/43/P-4302A",
+   "type": "installed_at",
+   "valid_from": "2018-02-17"
+  },
+  {
+   "from": "maximo:A-77232",
+   "to": "maximo:LOC/OSB/43/P-4302B",
+   "type": "installed_at",
+   "valid_from": "2019-07-14"
+  },
+  {
+   "from": "maximo:A-77243",
+   "to": "maximo:LOC/OSB/62/E-6201",
+   "type": "installed_at",
+   "valid_from": "2021-04-14"
+  },
+  {
+   "from": "maximo:A-77254",
+   "to": "maximo:LOC/OSB/62/V-6202",
+   "type": "installed_at",
+   "valid_from": "2015-03-17"
+  },
+  {
+   "from": "maximo:A-77265",
+   "to": "maximo:LOC/KES/10/M-1001",
+   "type": "installed_at",
+   "valid_from": "2015-05-15"
+  },
+  {
+   "from": "maximo:A-77276",
+   "to": "maximo:LOC/KES/20/V-2001",
+   "type": "installed_at",
+   "valid_from": "2023-05-17"
+  },
+  {
+   "from": "maximo:A-77287",
+   "to": "maximo:LOC/KES/20/P-2001A",
+   "type": "installed_at",
+   "valid_from": "2016-05-17"
+  },
+  {
+   "from": "maximo:A-77298",
+   "to": "maximo:LOC/KES/20/P-2001B",
+   "type": "installed_at",
+   "valid_from": "2021-03-17"
+  },
+  {
+   "from": "maximo:A-77309",
+   "to": "maximo:LOC/KES/20/FQ-2010",
+   "type": "installed_at",
+   "valid_from": "2022-02-13"
+  },
+  {
+   "from": "maximo:A-77320",
+   "to": "maximo:LOC/KES/21/V-2101",
+   "type": "installed_at",
+   "valid_from": "2015-05-15"
+  },
+  {
+   "from": "maximo:A-77331",
+   "to": "maximo:LOC/KES/21/K-2101A",
+   "type": "installed_at",
+   "valid_from": "2022-03-18"
+  },
+  {
+   "from": "maximo:A-77342",
+   "to": "maximo:LOC/KES/21/K-2101B",
+   "type": "installed_at",
+   "valid_from": "2017-05-11"
+  },
+  {
+   "from": "maximo:A-77353",
+   "to": "maximo:LOC/KES/21/E-2102A",
+   "type": "installed_at",
+   "valid_from": "2019-07-16"
+  },
+  {
+   "from": "maximo:A-77364",
+   "to": "maximo:LOC/KES/21/E-2102B",
+   "type": "installed_at",
+   "valid_from": "2018-07-10"
+  },
+  {
+   "from": "maximo:A-77375",
+   "to": "maximo:LOC/KES/43/V-4301",
+   "type": "installed_at",
+   "valid_from": "2015-06-15",
+   "valid_to": "2026-10-05"
+  },
+  {
+   "from": "maximo:A-77386",
+   "to": "maximo:LOC/KES/43/P-4302A",
+   "type": "installed_at",
+   "valid_from": "2023-08-15"
+  },
+  {
+   "from": "maximo:A-77397",
+   "to": "maximo:LOC/KES/43/P-4302B",
+   "type": "installed_at",
+   "valid_from": "2020-02-17"
+  },
+  {
+   "from": "maximo:A-77408",
+   "to": "maximo:LOC/KES/62/E-6201A",
+   "type": "installed_at",
+   "valid_from": "2023-04-16"
+  },
+  {
+   "from": "maximo:A-77419",
+   "to": "maximo:LOC/KES/62/V-6202",
+   "type": "installed_at",
+   "valid_from": "2018-02-18"
+  },
+  {
+   "from": "maximo:A-77430",
+   "to": "maximo:LOC/OSB/20/P-2001A",
+   "type": "installed_at",
+   "valid_from": "2026-10-02"
+  }
+ ]
+}

@@ -1,0 +1,260 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "cpus": 16,
+    "memory_gb": 64,
+    "pve_version": "8.3.2"
+   },
+   "identifiers": {
+    "mac": "a8:a1:59:36:8d:0f",
+    "name": "lake/pve1",
+    "serial": "J301XK2A"
+   },
+   "key": "lake/pve1",
+   "kind": "server",
+   "name": "lake/pve1"
+  },
+  {
+   "attributes": {
+    "cpus": 16,
+    "memory_gb": 64,
+    "pve_version": "8.3.2"
+   },
+   "identifiers": {
+    "mac": "a8:a1:59:9c:29:de",
+    "name": "lake/pve2",
+    "serial": "J301XK7Q"
+   },
+   "key": "lake/pve2",
+   "kind": "server",
+   "name": "lake/pve2"
+  },
+  {
+   "attributes": {
+    "cpus": 16,
+    "memory_gb": 64,
+    "pve_version": "8.3.2"
+   },
+   "identifiers": {
+    "mac": "a8:a1:59:60:38:55",
+    "name": "hewie/pve3",
+    "serial": "MXQ4120B"
+   },
+   "key": "hewie/pve3",
+   "kind": "server",
+   "name": "hewie/pve3"
+  },
+  {
+   "attributes": {
+    "node": "pve1",
+    "type": "vm",
+    "vmid": 100
+   },
+   "identifiers": {
+    "mac": "bc:24:11:5a:65:88",
+    "name": "lake/homeassistant"
+   },
+   "key": "lake/100",
+   "kind": "guest",
+   "name": "lake/homeassistant"
+  },
+  {
+   "attributes": {
+    "node": "pve1",
+    "type": "lxc",
+    "vmid": 101
+   },
+   "identifiers": {
+    "mac": "bc:24:11:7b:28:0d",
+    "name": "lake/influxdb"
+   },
+   "key": "lake/101",
+   "kind": "guest",
+   "name": "lake/influxdb"
+  },
+  {
+   "attributes": {
+    "node": "pve1",
+    "type": "lxc",
+    "vmid": 102
+   },
+   "identifiers": {
+    "mac": "bc:24:11:bf:ef:2e",
+    "name": "lake/grafana"
+   },
+   "key": "lake/102",
+   "kind": "guest",
+   "name": "lake/grafana"
+  },
+  {
+   "attributes": {
+    "node": "pve1",
+    "type": "lxc",
+    "vmid": 103
+   },
+   "identifiers": {
+    "mac": "bc:24:11:11:31:1e",
+    "name": "lake/unifi"
+   },
+   "key": "lake/103",
+   "kind": "guest",
+   "name": "lake/unifi"
+  },
+  {
+   "attributes": {
+    "node": "pve2",
+    "type": "lxc",
+    "vmid": 110
+   },
+   "identifiers": {
+    "mac": "bc:24:11:f4:0d:0f",
+    "name": "lake/zigbee2mqtt"
+   },
+   "key": "lake/110",
+   "kind": "guest",
+   "name": "lake/zigbee2mqtt"
+  },
+  {
+   "attributes": {
+    "node": "pve2",
+    "type": "lxc",
+    "vmid": 111
+   },
+   "identifiers": {
+    "mac": "bc:24:11:9e:b3:ca",
+    "name": "lake/lattice"
+   },
+   "key": "lake/111",
+   "kind": "guest",
+   "name": "lake/lattice"
+  },
+  {
+   "attributes": {
+    "node": "pve2",
+    "type": "vm",
+    "vmid": 112
+   },
+   "identifiers": {
+    "mac": "bc:24:11:0a:4d:dc",
+    "name": "lake/plex"
+   },
+   "key": "lake/112",
+   "kind": "guest",
+   "name": "lake/plex"
+  },
+  {
+   "attributes": {
+    "node": "pve3",
+    "type": "vm",
+    "vmid": 200
+   },
+   "identifiers": {
+    "mac": "bc:24:11:a4:a9:b1",
+    "name": "hewie/homeassistant"
+   },
+   "key": "hewie/200",
+   "kind": "guest",
+   "name": "hewie/homeassistant"
+  },
+  {
+   "attributes": {
+    "node": "pve3",
+    "type": "lxc",
+    "vmid": 201
+   },
+   "identifiers": {
+    "mac": "bc:24:11:31:5b:52",
+    "name": "hewie/zigbee2mqtt"
+   },
+   "key": "hewie/201",
+   "kind": "guest",
+   "name": "hewie/zigbee2mqtt"
+  },
+  {
+   "attributes": {
+    "node": "pve3",
+    "type": "lxc",
+    "vmid": 202
+   },
+   "identifiers": {
+    "mac": "bc:24:11:30:60:42",
+    "name": "hewie/pihole"
+   },
+   "key": "hewie/202",
+   "kind": "guest",
+   "name": "hewie/pihole"
+  },
+  {
+   "attributes": {
+    "node": "pve3",
+    "type": "lxc",
+    "vmid": 203
+   },
+   "identifiers": {
+    "mac": "bc:24:11:30:60:42",
+    "name": "hewie/pihole-test"
+   },
+   "key": "hewie/203",
+   "kind": "guest",
+   "name": "hewie/pihole-test"
+  }
+ ],
+ "relations": [
+  {
+   "from": "proxmox:lake/100",
+   "to": "proxmox:lake/pve1",
+   "type": "runs_on"
+  },
+  {
+   "from": "proxmox:lake/101",
+   "to": "proxmox:lake/pve1",
+   "type": "runs_on"
+  },
+  {
+   "from": "proxmox:lake/102",
+   "to": "proxmox:lake/pve1",
+   "type": "runs_on"
+  },
+  {
+   "from": "proxmox:lake/103",
+   "to": "proxmox:lake/pve1",
+   "type": "runs_on"
+  },
+  {
+   "from": "proxmox:lake/110",
+   "to": "proxmox:lake/pve2",
+   "type": "runs_on"
+  },
+  {
+   "from": "proxmox:lake/111",
+   "to": "proxmox:lake/pve2",
+   "type": "runs_on"
+  },
+  {
+   "from": "proxmox:lake/112",
+   "to": "proxmox:lake/pve2",
+   "type": "runs_on"
+  },
+  {
+   "from": "proxmox:hewie/200",
+   "to": "proxmox:hewie/pve3",
+   "type": "runs_on"
+  },
+  {
+   "from": "proxmox:hewie/201",
+   "to": "proxmox:hewie/pve3",
+   "type": "runs_on"
+  },
+  {
+   "from": "proxmox:hewie/202",
+   "to": "proxmox:hewie/pve3",
+   "type": "runs_on"
+  },
+  {
+   "from": "proxmox:hewie/203",
+   "to": "proxmox:hewie/pve3",
+   "type": "runs_on"
+  }
+ ]
+}

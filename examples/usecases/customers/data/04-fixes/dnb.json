@@ -1,0 +1,1011 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 2538,
+    "legal_name": "Coho Health Inc."
+   },
+   "identifiers": {
+    "duns": "322440814",
+    "name": "Coho Health Inc.",
+    "tax_id": "41-2429841"
+   },
+   "key": "322440814",
+   "kind": "organization",
+   "name": "COHO HEALTH INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3951,
+    "legal_name": "Oakridge Foods LLC"
+   },
+   "identifiers": {
+    "duns": "170460823",
+    "name": "Oakridge Foods LLC",
+    "tax_id": "20-5150039"
+   },
+   "key": "170460823",
+   "kind": "organization",
+   "name": "OAKRIDGE FOODS LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1213,
+    "legal_name": "Relecloud Outfitters Corp."
+   },
+   "identifiers": {
+    "duns": "617131797",
+    "name": "Relecloud Outfitters Corp.",
+    "tax_id": "27-7433126"
+   },
+   "key": "617131797",
+   "kind": "organization",
+   "name": "RELECLOUD OUTFITTERS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1004,
+    "legal_name": "Lucerne Health Ltd"
+   },
+   "identifiers": {
+    "duns": "313769257",
+    "name": "Lucerne Health Ltd",
+    "tax_id": "56-5942185"
+   },
+   "key": "313769257",
+   "kind": "organization",
+   "name": "LUCERNE HEALTH LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 2350,
+    "legal_name": "Harbor Logistics Co."
+   },
+   "identifiers": {
+    "duns": "562539927",
+    "name": "Harbor Logistics Co.",
+    "tax_id": "93-4376263"
+   },
+   "key": "562539927",
+   "kind": "organization",
+   "name": "HARBOR LOGISTICS CO."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 2891,
+    "legal_name": "Lamna Logistics Inc."
+   },
+   "identifiers": {
+    "duns": "267067679",
+    "name": "Lamna Logistics Inc.",
+    "tax_id": "89-9927814"
+   },
+   "key": "267067679",
+   "kind": "organization",
+   "name": "LAMNA LOGISTICS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3874,
+    "legal_name": "Nimbus Traders LLC"
+   },
+   "identifiers": {
+    "duns": "433839986",
+    "name": "Nimbus Traders LLC",
+    "tax_id": "53-6542867"
+   },
+   "key": "433839986",
+   "kind": "organization",
+   "name": "NIMBUS TRADERS LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 430,
+    "legal_name": "Ironwood Logistics Corp."
+   },
+   "identifiers": {
+    "duns": "712930233",
+    "name": "Ironwood Logistics Corp.",
+    "tax_id": "12-8095957"
+   },
+   "key": "712930233",
+   "kind": "organization",
+   "name": "IRONWOOD LOGISTICS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 4804,
+    "legal_name": "Litware Foods Ltd"
+   },
+   "identifiers": {
+    "duns": "963159995",
+    "name": "Litware Foods Ltd",
+    "tax_id": "57-2069598"
+   },
+   "key": "963159995",
+   "kind": "organization",
+   "name": "LITWARE FOODS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3563,
+    "legal_name": "Keystone Logistics Inc."
+   },
+   "identifiers": {
+    "duns": "889670385",
+    "name": "Keystone Logistics Inc.",
+    "tax_id": "44-1150572"
+   },
+   "key": "889670385",
+   "kind": "organization",
+   "name": "KEYSTONE LOGISTICS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3705,
+    "legal_name": "Nimbus Outfitters LLC"
+   },
+   "identifiers": {
+    "duns": "360014976",
+    "name": "Nimbus Outfitters LLC",
+    "tax_id": "45-8438678"
+   },
+   "key": "360014976",
+   "kind": "organization",
+   "name": "NIMBUS OUTFITTERS LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 4275,
+    "legal_name": "Wingtip Foods Corp."
+   },
+   "identifiers": {
+    "duns": "863048608",
+    "name": "Wingtip Foods Corp.",
+    "tax_id": "97-1498320"
+   },
+   "key": "863048608",
+   "kind": "organization",
+   "name": "WINGTIP FOODS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1201,
+    "legal_name": "Pinnacle Logistics Ltd"
+   },
+   "identifiers": {
+    "duns": "679741596",
+    "name": "Pinnacle Logistics Ltd",
+    "tax_id": "48-1085479"
+   },
+   "key": "679741596",
+   "kind": "organization",
+   "name": "PINNACLE LOGISTICS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1397,
+    "legal_name": "Graphic Labs Inc."
+   },
+   "identifiers": {
+    "duns": "407609259",
+    "name": "Graphic Labs Inc.",
+    "tax_id": "69-3129510"
+   },
+   "key": "407609259",
+   "kind": "organization",
+   "name": "GRAPHIC LABS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 2496,
+    "legal_name": "Contoso Energy LLC"
+   },
+   "identifiers": {
+    "duns": "237494329",
+    "name": "Contoso Energy LLC",
+    "tax_id": "94-4371311"
+   },
+   "key": "237494329",
+   "kind": "organization",
+   "name": "CONTOSO ENERGY LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 4740,
+    "legal_name": "Granite Outfitters Corp."
+   },
+   "identifiers": {
+    "duns": "545975130",
+    "name": "Granite Outfitters Corp.",
+    "tax_id": "42-5899479"
+   },
+   "key": "545975130",
+   "kind": "organization",
+   "name": "GRANITE OUTFITTERS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 786,
+    "legal_name": "Contoso Logistics Ltd"
+   },
+   "identifiers": {
+    "duns": "374359716",
+    "name": "Contoso Logistics Ltd",
+    "tax_id": "60-2598902"
+   },
+   "key": "374359716",
+   "kind": "organization",
+   "name": "CONTOSO LOGISTICS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 223,
+    "legal_name": "Lakeshore Holdings Inc."
+   },
+   "identifiers": {
+    "duns": "540515569",
+    "name": "Lakeshore Holdings Inc.",
+    "tax_id": "56-2376788"
+   },
+   "key": "540515569",
+   "kind": "organization",
+   "name": "LAKESHORE HOLDINGS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1190,
+    "legal_name": "Northwind Energy LLC"
+   },
+   "identifiers": {
+    "duns": "774919300",
+    "name": "Northwind Energy LLC",
+    "tax_id": "49-9156485"
+   },
+   "key": "774919300",
+   "kind": "organization",
+   "name": "NORTHWIND ENERGY LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3675,
+    "legal_name": "Meridian Logistics Corp."
+   },
+   "identifiers": {
+    "duns": "799218437",
+    "name": "Meridian Logistics Corp.",
+    "tax_id": "97-7476026"
+   },
+   "key": "799218437",
+   "kind": "organization",
+   "name": "MERIDIAN LOGISTICS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3310,
+    "legal_name": "Litware Health Ltd"
+   },
+   "identifiers": {
+    "duns": "386638775",
+    "name": "Litware Health Ltd",
+    "tax_id": "30-3744169"
+   },
+   "key": "386638775",
+   "kind": "organization",
+   "name": "LITWARE HEALTH LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 4237,
+    "legal_name": "Fabrikam Analytics Inc."
+   },
+   "identifiers": {
+    "duns": "471421127",
+    "name": "Fabrikam Analytics Inc.",
+    "tax_id": "39-3117604"
+   },
+   "key": "471421127",
+   "kind": "organization",
+   "name": "FABRIKAM ANALYTICS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 2298,
+    "legal_name": "Litware Analytics LLC"
+   },
+   "identifiers": {
+    "duns": "238739579",
+    "name": "Litware Analytics LLC",
+    "tax_id": "21-8368100"
+   },
+   "key": "238739579",
+   "kind": "organization",
+   "name": "LITWARE ANALYTICS LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 4793,
+    "legal_name": "Humongous Traders Corp."
+   },
+   "identifiers": {
+    "duns": "236875026",
+    "name": "Humongous Traders Corp.",
+    "tax_id": "15-4186416"
+   },
+   "key": "236875026",
+   "kind": "organization",
+   "name": "HUMONGOUS TRADERS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1914,
+    "legal_name": "Cascade Foods Ltd"
+   },
+   "identifiers": {
+    "duns": "646979130",
+    "name": "Cascade Foods Ltd",
+    "tax_id": "60-5451430"
+   },
+   "key": "646979130",
+   "kind": "organization",
+   "name": "CASCADE FOODS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1963,
+    "legal_name": "Fourth Coffee Labs Inc."
+   },
+   "identifiers": {
+    "duns": "492342950",
+    "name": "Fourth Coffee Labs Inc.",
+    "tax_id": "18-2311337"
+   },
+   "key": "492342950",
+   "kind": "organization",
+   "name": "FOURTH COFFEE LABS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 804,
+    "legal_name": "Juniper Foods LLC"
+   },
+   "identifiers": {
+    "duns": "656054459",
+    "name": "Juniper Foods LLC",
+    "tax_id": "70-9096940"
+   },
+   "key": "656054459",
+   "kind": "organization",
+   "name": "JUNIPER FOODS LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1979,
+    "legal_name": "Humongous Holdings Corp."
+   },
+   "identifiers": {
+    "duns": "898970396",
+    "name": "Humongous Holdings Corp.",
+    "tax_id": "28-8030852"
+   },
+   "key": "898970396",
+   "kind": "organization",
+   "name": "HUMONGOUS HOLDINGS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1592,
+    "legal_name": "Quarry Labs Ltd"
+   },
+   "identifiers": {
+    "duns": "586198922",
+    "name": "Quarry Labs Ltd",
+    "tax_id": "23-2423428"
+   },
+   "key": "586198922",
+   "kind": "organization",
+   "name": "QUARRY LABS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1989,
+    "legal_name": "Lucerne Labs Inc."
+   },
+   "identifiers": {
+    "duns": "595798026",
+    "name": "Lucerne Labs Inc.",
+    "tax_id": "47-3333304"
+   },
+   "key": "595798026",
+   "kind": "organization",
+   "name": "LUCERNE LABS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 4988,
+    "legal_name": "Margie Robotics LLC"
+   },
+   "identifiers": {
+    "duns": "745424365",
+    "name": "Margie Robotics LLC",
+    "tax_id": "18-2225326"
+   },
+   "key": "745424365",
+   "kind": "organization",
+   "name": "MARGIE ROBOTICS LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1456,
+    "legal_name": "Granite Health Corp."
+   },
+   "identifiers": {
+    "duns": "818167976",
+    "name": "Granite Health Corp.",
+    "tax_id": "41-1376692"
+   },
+   "key": "818167976",
+   "kind": "organization",
+   "name": "GRANITE HEALTH CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3394,
+    "legal_name": "Keystone Analytics Ltd"
+   },
+   "identifiers": {
+    "duns": "546038159",
+    "name": "Keystone Analytics Ltd",
+    "tax_id": "46-3947948"
+   },
+   "key": "546038159",
+   "kind": "organization",
+   "name": "KEYSTONE ANALYTICS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1144,
+    "legal_name": "Oakridge Analytics Inc."
+   },
+   "identifiers": {
+    "duns": "301702654",
+    "name": "Oakridge Analytics Inc.",
+    "tax_id": "44-7451287"
+   },
+   "key": "301702654",
+   "kind": "organization",
+   "name": "OAKRIDGE ANALYTICS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1393,
+    "legal_name": "Bellows Analytics LLC"
+   },
+   "identifiers": {
+    "duns": "751914036",
+    "name": "Bellows Analytics LLC",
+    "tax_id": "76-8443016"
+   },
+   "key": "751914036",
+   "kind": "organization",
+   "name": "BELLOWS ANALYTICS LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3452,
+    "legal_name": "Wide World Robotics Corp."
+   },
+   "identifiers": {
+    "duns": "510700608",
+    "name": "Wide World Robotics Corp.",
+    "tax_id": "13-5211597"
+   },
+   "key": "510700608",
+   "kind": "organization",
+   "name": "WIDE WORLD ROBOTICS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3157,
+    "legal_name": "Summit Holdings Ltd"
+   },
+   "identifiers": {
+    "duns": "478806705",
+    "name": "Summit Holdings Ltd",
+    "tax_id": "95-4999863"
+   },
+   "key": "478806705",
+   "kind": "organization",
+   "name": "SUMMIT HOLDINGS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 2273,
+    "legal_name": "Juniper Health Inc."
+   },
+   "identifiers": {
+    "duns": "578602034",
+    "name": "Juniper Health Inc.",
+    "tax_id": "65-5636898"
+   },
+   "key": "578602034",
+   "kind": "organization",
+   "name": "JUNIPER HEALTH INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 796,
+    "legal_name": "Fourth Coffee Logistics LLC"
+   },
+   "identifiers": {
+    "duns": "652472735",
+    "name": "Fourth Coffee Logistics LLC",
+    "tax_id": "28-5302185"
+   },
+   "key": "652472735",
+   "kind": "organization",
+   "name": "FOURTH COFFEE LOGISTICS LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 2875,
+    "legal_name": "Trey Analytics Corp."
+   },
+   "identifiers": {
+    "duns": "648652767",
+    "name": "Trey Analytics Corp.",
+    "tax_id": "34-5505671"
+   },
+   "key": "648652767",
+   "kind": "organization",
+   "name": "TREY ANALYTICS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 4449,
+    "legal_name": "Harbor Robotics Ltd"
+   },
+   "identifiers": {
+    "duns": "863510332",
+    "name": "Harbor Robotics Ltd",
+    "tax_id": "41-9034272"
+   },
+   "key": "863510332",
+   "kind": "organization",
+   "name": "HARBOR ROBOTICS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3089,
+    "legal_name": "Redwood Analytics Inc."
+   },
+   "identifiers": {
+    "duns": "653433599",
+    "name": "Redwood Analytics Inc.",
+    "tax_id": "54-8733792"
+   },
+   "key": "653433599",
+   "kind": "organization",
+   "name": "REDWOOD ANALYTICS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3120,
+    "legal_name": "Wingtip Logistics LLC"
+   },
+   "identifiers": {
+    "duns": "705783634",
+    "name": "Wingtip Logistics LLC",
+    "tax_id": "58-7031632"
+   },
+   "key": "705783634",
+   "kind": "organization",
+   "name": "WINGTIP LOGISTICS LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3622,
+    "legal_name": "Fourth Coffee Traders Corp."
+   },
+   "identifiers": {
+    "duns": "642175019",
+    "name": "Fourth Coffee Traders Corp.",
+    "tax_id": "16-2651000"
+   },
+   "key": "642175019",
+   "kind": "organization",
+   "name": "FOURTH COFFEE TRADERS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 434,
+    "legal_name": "Lamna Traders Ltd"
+   },
+   "identifiers": {
+    "duns": "622769238",
+    "name": "Lamna Traders Ltd",
+    "tax_id": "78-6204516"
+   },
+   "key": "622769238",
+   "kind": "organization",
+   "name": "LAMNA TRADERS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3770,
+    "legal_name": "Granite Holdings Inc."
+   },
+   "identifiers": {
+    "duns": "536707209",
+    "name": "Granite Holdings Inc.",
+    "tax_id": "23-8638832"
+   },
+   "key": "536707209",
+   "kind": "organization",
+   "name": "GRANITE HOLDINGS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 3625,
+    "legal_name": "Northwind Outfitters LLC"
+   },
+   "identifiers": {
+    "duns": "503993121",
+    "name": "Northwind Outfitters LLC",
+    "tax_id": "74-2723198"
+   },
+   "key": "503993121",
+   "kind": "organization",
+   "name": "NORTHWIND OUTFITTERS LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1675,
+    "legal_name": "Trey Outfitters Corp."
+   },
+   "identifiers": {
+    "duns": "608732320",
+    "name": "Trey Outfitters Corp.",
+    "tax_id": "31-9685704"
+   },
+   "key": "608732320",
+   "kind": "organization",
+   "name": "TREY OUTFITTERS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 2195,
+    "legal_name": "Lucerne Foods Ltd"
+   },
+   "identifiers": {
+    "duns": "430042954",
+    "name": "Lucerne Foods Ltd",
+    "tax_id": "65-6307134"
+   },
+   "key": "430042954",
+   "kind": "organization",
+   "name": "LUCERNE FOODS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 708,
+    "legal_name": "Pinnacle Traders Inc."
+   },
+   "identifiers": {
+    "duns": "117394638",
+    "name": "Pinnacle Traders Inc.",
+    "tax_id": "40-7299723"
+   },
+   "key": "117394638",
+   "kind": "organization",
+   "name": "PINNACLE TRADERS INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 743,
+    "legal_name": "Nimbus Health LLC"
+   },
+   "identifiers": {
+    "duns": "745408784",
+    "name": "Nimbus Health LLC",
+    "tax_id": "28-6791817"
+   },
+   "key": "745408784",
+   "kind": "organization",
+   "name": "NIMBUS HEALTH LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 4431,
+    "legal_name": "Ironwood Analytics Corp."
+   },
+   "identifiers": {
+    "duns": "725314449",
+    "name": "Ironwood Analytics Corp.",
+    "tax_id": "19-8607169"
+   },
+   "key": "725314449",
+   "kind": "organization",
+   "name": "IRONWOOD ANALYTICS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1703,
+    "legal_name": "Blue Yonder Robotics Ltd"
+   },
+   "identifiers": {
+    "duns": "808923375",
+    "name": "Blue Yonder Robotics Ltd",
+    "tax_id": "61-3818453"
+   },
+   "key": "808923375",
+   "kind": "organization",
+   "name": "BLUE YONDER ROBOTICS LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 4213,
+    "legal_name": "Quarry Energy Inc."
+   },
+   "identifiers": {
+    "duns": "759863608",
+    "name": "Quarry Energy Inc.",
+    "tax_id": "56-9000574"
+   },
+   "key": "759863608",
+   "kind": "organization",
+   "name": "QUARRY ENERGY INC."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 1472,
+    "legal_name": "Tailspin Energy LLC"
+   },
+   "identifiers": {
+    "duns": "884351201",
+    "name": "Tailspin Energy LLC",
+    "tax_id": "48-2738740"
+   },
+   "key": "884351201",
+   "kind": "organization",
+   "name": "TAILSPIN ENERGY LLC"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 113,
+    "legal_name": "Fabrikam Labs Corp."
+   },
+   "identifiers": {
+    "duns": "744507329",
+    "name": "Fabrikam Labs Corp.",
+    "tax_id": "75-2806550"
+   },
+   "key": "744507329",
+   "kind": "organization",
+   "name": "FABRIKAM LABS CORP."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 54,
+    "legal_name": "Harbor Energy Ltd"
+   },
+   "identifiers": {
+    "duns": "191914698",
+    "name": "Harbor Energy Ltd",
+    "tax_id": "40-5021883"
+   },
+   "key": "191914698",
+   "kind": "organization",
+   "name": "HARBOR ENERGY LTD"
+  },
+  {
+   "attributes": {
+    "country": "GB",
+    "employees": 4132,
+    "legal_name": "Coho Health UK Ltd"
+   },
+   "identifiers": {
+    "duns": "653493458",
+    "name": "Coho Health UK Ltd",
+    "tax_id": "GB543905457"
+   },
+   "key": "653493458",
+   "kind": "organization",
+   "name": "COHO HEALTH UK LTD"
+  },
+  {
+   "attributes": {
+    "country": "GB",
+    "employees": 886,
+    "legal_name": "Oakridge Foods UK Ltd"
+   },
+   "identifiers": {
+    "duns": "680156661",
+    "name": "Oakridge Foods UK Ltd",
+    "tax_id": "GB728959946"
+   },
+   "key": "680156661",
+   "kind": "organization",
+   "name": "OAKRIDGE FOODS UK LTD"
+  },
+  {
+   "attributes": {
+    "country": "GB",
+    "employees": 1033,
+    "legal_name": "Relecloud Outfitters UK Ltd"
+   },
+   "identifiers": {
+    "duns": "490120813",
+    "name": "Relecloud Outfitters UK Ltd",
+    "tax_id": "GB664715457"
+   },
+   "key": "490120813",
+   "kind": "organization",
+   "name": "RELECLOUD OUTFITTERS UK LTD"
+  },
+  {
+   "attributes": {
+    "country": "GB",
+    "employees": 31,
+    "legal_name": "Lucerne Health UK Ltd"
+   },
+   "identifiers": {
+    "duns": "685536250",
+    "name": "Lucerne Health UK Ltd",
+    "tax_id": "GB375089649"
+   },
+   "key": "685536250",
+   "kind": "organization",
+   "name": "LUCERNE HEALTH UK LTD"
+  },
+  {
+   "attributes": {
+    "country": "GB",
+    "employees": 715,
+    "legal_name": "Harbor Logistics UK Ltd"
+   },
+   "identifiers": {
+    "duns": "538141999",
+    "name": "Harbor Logistics UK Ltd",
+    "tax_id": "GB889110543"
+   },
+   "key": "538141999",
+   "kind": "organization",
+   "name": "HARBOR LOGISTICS UK LTD"
+  },
+  {
+   "attributes": {
+    "country": "GB",
+    "employees": 4110,
+    "legal_name": "Lamna Logistics UK Ltd"
+   },
+   "identifiers": {
+    "duns": "172680195",
+    "name": "Lamna Logistics UK Ltd",
+    "tax_id": "GB632539957"
+   },
+   "key": "172680195",
+   "kind": "organization",
+   "name": "LAMNA LOGISTICS UK LTD"
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 2852,
+    "legal_name": "Northwind Trading Co."
+   },
+   "identifiers": {
+    "duns": "123450001",
+    "name": "Northwind Trading Co.",
+    "tax_id": "77-1234567"
+   },
+   "key": "123450001",
+   "kind": "organization",
+   "name": "NORTHWIND TRADING CO."
+  },
+  {
+   "attributes": {
+    "country": "US",
+    "employees": 2031,
+    "legal_name": "Northwind Traders Inc."
+   },
+   "identifiers": {
+    "duns": "123450002",
+    "name": "Northwind Traders Inc.",
+    "tax_id": "12-3456789"
+   },
+   "key": "123450002",
+   "kind": "organization",
+   "name": "NORTHWIND TRADERS INC."
+  }
+ ],
+ "relations": [
+  {
+   "from": "dnb:653493458",
+   "to": "duns=322440814",
+   "type": "subsidiary_of"
+  },
+  {
+   "from": "dnb:680156661",
+   "to": "duns=170460823",
+   "type": "subsidiary_of"
+  },
+  {
+   "from": "dnb:490120813",
+   "to": "duns=617131797",
+   "type": "subsidiary_of"
+  },
+  {
+   "from": "dnb:685536250",
+   "to": "duns=313769257",
+   "type": "subsidiary_of"
+  },
+  {
+   "from": "dnb:538141999",
+   "to": "duns=562539927",
+   "type": "subsidiary_of"
+  },
+  {
+   "from": "dnb:172680195",
+   "to": "duns=267067679",
+   "type": "subsidiary_of"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+# The plant namespace as Fuzer would keep it: kinds, physical relations and identifier rules as data. Fuzer's tag
+# grammar computes tag_key before anything reaches Lattice, so Lattice only compares canonical keys. Work orders,
+# time series and the log entries stay in their own systems: Lattice holds what they refer to.
+label: Plant
+description: Facilities, tags, equipment, wells and drawings fused from seven sources, and the mentions in operator logs linked to them.
+strict: true
+
+kinds:
+  facility:   {label: Facility, color: "#8e7cc3"}
+  system:     {label: System, description: A process system within a facility}
+  tag:        {label: Tag, description: A position in the process (functional location), color: "#5b8fe0"}
+  equipment:  {label: Equipment, description: The physical item installed at a tag, color: "#e0a03a"}
+  store:      {label: Warehouse}
+  well:       {label: Well, color: "#3fb6a8"}
+  document:   {label: Drawing}
+
+relations:
+  part_of:      {label: Part of, from: [tag, system, well, store], to: [tag, system, facility]}
+  installed_at: {label: Installed at, from: [equipment], to: [tag], dated: true}
+  stored_at:    {label: Stored at, from: [equipment], to: [store], dated: true}
+  flows_to:     {label: Flows to, description: A process line, from: [tag, well], to: [tag]}
+  shown_on:     {label: Shown on, from: [tag], to: [document]}
+
+identifiers:
+  tag_key:     {match: exact, normalize: [upper, alnum]}                    # Fuzer's grammar, facility first
+  sap_equnr:   {match: exact, normalize: [digits], unique: true}
+  serial:      {match: exact, normalize: [upper, alnum], unique: true}
+  well_key:    {match: exact, normalize: [digits], unique: true}           # the UWI
+  well_name:   {match: exact, normalize: [upper, alnum]}
+  document:    {match: exact, normalize: [upper, alnum]}
+  description: {match: similar, normalize: [lower, ["[^a-z0-9 ]", " "], collapse], threshold: 0.9}   # facility first
+
+fields:
+  name:         {priority: [sap, maximo, ec, pid, pi, jde]}
+  manufacturer: {priority: [sap, maximo, jde]}
+  criticality:  {priority: [sap, maximo]}
+  uom:          {priority: [pi]}
+source_priority: [sap, maximo, ec, jde, pid, pi]

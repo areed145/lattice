@@ -56,7 +56,8 @@ After each write that can change who is who, Lattice resolves the namespace agai
 2. **Exact identifiers.** Records with the same normalized value of a scheme marked `exact` (the default) join,
    when their kinds agree or one has no kind (or the scheme says `across_kinds`).
 3. **Refusals.** A join is refused when a "different" decision holds between the two sides, or when it would give
-   one entity two values of a `unique` scheme. Each refusal is listed on the Issues tab with the reason.
+   one entity two values of a `unique` scheme (sides whose values don't overlap). Each refusal is listed on the
+   Issues tab with the reason, except one a "different" decision explains: that's the decision working.
 
 A "different" decision covers the whole entity: once A and B are decided different, nothing that joins A can join
 anything that joins B. That is what stops a review queue asking the same question again about another source's copy.

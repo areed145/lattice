@@ -1,0 +1,46 @@
+title: Homelab, Lake and Hewie
+namespace: homelab
+ontology: ontology.yaml
+review_after: 03-next-month          # review once the first month of syncs is in; 04-fixes are made at the source after it
+
+known_decisions: []                  # filled from model.yaml's aliases in the real migration; none needed here
+
+overrides:                           # curation: what no source says
+  - {ref: "@lake/pve2", fields: {name: "lake/pve2 (media)", role: media}}
+  - {ref: "@lake/living_room_lamp", fields: {area: Kitchen}}
+
+expect:
+  precision: 1.0
+  recall: 1.0
+  relations_linked: 1.0
+  issues: {dangling: 1}              # the Zigbee child whose parent router left: nothing to link it to
+  events: [mint, merge, split, retire]
+  stages:
+    onboarding: {issues: {refused: 1}}               # the serial typed wrong in the YAML
+    review: {answered: {same: 2, different: 1, split: 1}}
+
+checks:
+  - same: ["@lake/octopi"]      # one Pi, two NICs
+  - same: ["@lake/pve1"]                               # after the serial fix
+  - different: ["@hewie/pihole", "@hewie/pihole-test"]                         # the clone, split off
+  - same: ["@hewie/robot_vacuum"]                      # re-added under a new registry id, with previous_keys
+  - golden: "@lake/living_room_lamp"
+    values: {manufacturer: Philips, kind: device}
+    conflicts: [manufacturer]
+  - golden: "@lake/pve2"
+    values: {name: "lake/pve2 (media)", role: media}
+  - related: "@lake/octopi"
+    type: located_in
+    to: "@lake/area/utility"
+  - path: "@lake/sensor.living_room_lamp_power"
+    via: [part_of, located_in, part_of, part_of]
+    reaches: "@lake/site"
+  - path: "@lake/lattice"
+    via: [runs_on]
+    reaches: "serial=J301XK7Q"
+  - related: "@hewie/garage_camera"
+    type: connects_to
+    to: "@hewie/ap-garage"
+  - retired: "@hewie/old_thermostat"
+  - kind: "@hewie/pihole"
+    is: guest

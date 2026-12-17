@@ -1,0 +1,383 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "manufacturer": "Philips",
+    "model": "LCA001",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "lake/Living Room Lamp",
+    "zigbee": "0xd800e10ca4f08c39"
+   },
+   "key": "0xd800e10ca4f08c39",
+   "kind": "device",
+   "name": "lake/Living Room Lamp"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "WSDCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Living Room Climate",
+    "zigbee": "0x875f1ea2e317888d"
+   },
+   "key": "0x875f1ea2e317888d",
+   "kind": "device",
+   "name": "lake/Living Room Climate"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "RTCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Kitchen Motion",
+    "zigbee": "0xa503fb135b1a6816"
+   },
+   "key": "0xa503fb135b1a6816",
+   "kind": "device",
+   "name": "lake/Kitchen Motion"
+  },
+  {
+   "attributes": {
+    "manufacturer": "IKEA",
+    "model": "E1603",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "lake/Kitchen Plug",
+    "zigbee": "0xe0ddea9fdfb0cd07"
+   },
+   "key": "0xe0ddea9fdfb0cd07",
+   "kind": "device",
+   "name": "lake/Kitchen Plug"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "WSDCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Dining Room Climate",
+    "zigbee": "0x49c796dc709c7383"
+   },
+   "key": "0x49c796dc709c7383",
+   "kind": "device",
+   "name": "lake/Dining Room Climate"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "MCCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Dining Room Door",
+    "zigbee": "0x16c3ca752c73d1e8"
+   },
+   "key": "0x16c3ca752c73d1e8",
+   "kind": "device",
+   "name": "lake/Dining Room Door"
+  },
+  {
+   "attributes": {
+    "manufacturer": "IKEA",
+    "model": "E1603",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "lake/Office Plug",
+    "zigbee": "0xd19a0a5df16cac81"
+   },
+   "key": "0xd19a0a5df16cac81",
+   "kind": "device",
+   "name": "lake/Office Plug"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Philips",
+    "model": "LCA001",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "lake/Office Lamp",
+    "zigbee": "0x20d67a1215050cb9"
+   },
+   "key": "0x20d67a1215050cb9",
+   "kind": "device",
+   "name": "lake/Office Lamp"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "MCCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Entry Door",
+    "zigbee": "0x763176a7707feb2b"
+   },
+   "key": "0x763176a7707feb2b",
+   "kind": "device",
+   "name": "lake/Entry Door"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "RTCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Entry Motion",
+    "zigbee": "0xd723d85f52cb900a"
+   },
+   "key": "0xd723d85f52cb900a",
+   "kind": "device",
+   "name": "lake/Entry Motion"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Philips",
+    "model": "LCA001",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "lake/Porch Lamp",
+    "zigbee": "0xa0470ef0fd0632be"
+   },
+   "key": "0xa0470ef0fd0632be",
+   "kind": "device",
+   "name": "lake/Porch Lamp"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "WSDCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Porch Climate",
+    "zigbee": "0x29841be1bf69e5cf"
+   },
+   "key": "0x29841be1bf69e5cf",
+   "kind": "device",
+   "name": "lake/Porch Climate"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "RTCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Primary Bedroom Motion",
+    "zigbee": "0x3aa7263c7074800e"
+   },
+   "key": "0x3aa7263c7074800e",
+   "kind": "device",
+   "name": "lake/Primary Bedroom Motion"
+  },
+  {
+   "attributes": {
+    "manufacturer": "IKEA",
+    "model": "E1603",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "lake/Primary Bedroom Plug",
+    "zigbee": "0xb27cb039c2f26363"
+   },
+   "key": "0xb27cb039c2f26363",
+   "kind": "device",
+   "name": "lake/Primary Bedroom Plug"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "WSDCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Guest Room Climate",
+    "zigbee": "0x95023854777cd5cc"
+   },
+   "key": "0x95023854777cd5cc",
+   "kind": "device",
+   "name": "lake/Guest Room Climate"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "MCCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Guest Room Door",
+    "zigbee": "0xfc7217a4286da219"
+   },
+   "key": "0xfc7217a4286da219",
+   "kind": "device",
+   "name": "lake/Guest Room Door"
+  },
+  {
+   "attributes": {
+    "manufacturer": "IKEA",
+    "model": "E1603",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "lake/Bathroom Plug",
+    "zigbee": "0xcf2e36f619508047"
+   },
+   "key": "0xcf2e36f619508047",
+   "kind": "device",
+   "name": "lake/Bathroom Plug"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Philips",
+    "model": "LCA001",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "lake/Bathroom Lamp",
+    "zigbee": "0x268548f372f30c3a"
+   },
+   "key": "0x268548f372f30c3a",
+   "kind": "device",
+   "name": "lake/Bathroom Lamp"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "MCCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Loft Door",
+    "zigbee": "0x766d845733274941"
+   },
+   "key": "0x766d845733274941",
+   "kind": "device",
+   "name": "lake/Loft Door"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "RTCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Loft Motion",
+    "zigbee": "0xd8400fefbe48e87a"
+   },
+   "key": "0xd8400fefbe48e87a",
+   "kind": "device",
+   "name": "lake/Loft Motion"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Philips",
+    "model": "LCA001",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "lake/Utility Lamp",
+    "zigbee": "0x1a4c18aa82532093"
+   },
+   "key": "0x1a4c18aa82532093",
+   "kind": "device",
+   "name": "lake/Utility Lamp"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "WSDCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Utility Climate",
+    "zigbee": "0x395c1d029c3ab390"
+   },
+   "key": "0x395c1d029c3ab390",
+   "kind": "device",
+   "name": "lake/Utility Climate"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "RTCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Garage Motion",
+    "zigbee": "0x3534c5df7c7b8728"
+   },
+   "key": "0x3534c5df7c7b8728",
+   "kind": "device",
+   "name": "lake/Garage Motion"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "WSDCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Rack Climate",
+    "zigbee": "0x084646d0fd71122b"
+   },
+   "key": "0x084646d0fd71122b",
+   "kind": "device",
+   "name": "lake/Rack Climate"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Aqara",
+    "model": "MCCGQ11LM",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Rack Door",
+    "zigbee": "0x88259ede629f58bf"
+   },
+   "key": "0x88259ede629f58bf",
+   "kind": "device",
+   "name": "lake/Rack Door"
+  },
+  {
+   "attributes": {
+    "manufacturer": "Yale",
+    "model": "YRD256",
+    "power_source": "Battery"
+   },
+   "identifiers": {
+    "name": "lake/Front Door Lock",
+    "zigbee": "0x5b2c45dab227de33"
+   },
+   "key": "0x5b2c45dab227de33",
+   "kind": "device",
+   "name": "lake/Front Door Lock"
+  },
+  {
+   "attributes": {
+    "manufacturer": "IKEA",
+    "model": "E1603",
+    "power_source": "Mains"
+   },
+   "identifiers": {
+    "name": "lake/Garage Plug",
+    "zigbee": "0xa1e2acafb250ab4c"
+   },
+   "key": "0xa1e2acafb250ab4c",
+   "kind": "device",
+   "name": "lake/Garage Plug"
+  }
+ ],
+ "relations": []
+}

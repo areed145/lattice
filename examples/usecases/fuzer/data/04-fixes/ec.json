@@ -1,0 +1,168 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "lift": "gas lift",
+    "status": "producing"
+   },
+   "identifiers": {
+    "well_key": "4250178536",
+    "well_name": "OSB-01"
+   },
+   "key": "W4250178536",
+   "kind": "well",
+   "name": "Osprey B 01"
+  },
+  {
+   "attributes": {
+    "lift": "gas lift",
+    "status": "producing"
+   },
+   "identifiers": {
+    "well_key": "4250157177",
+    "well_name": "OSB-02"
+   },
+   "key": "W4250157177",
+   "kind": "well",
+   "name": "Osprey B 02"
+  },
+  {
+   "attributes": {
+    "lift": "gas lift",
+    "status": "producing"
+   },
+   "identifiers": {
+    "well_key": "4250144093",
+    "well_name": "OSB-03"
+   },
+   "key": "W4250144093",
+   "kind": "well",
+   "name": "Osprey B 03"
+  },
+  {
+   "attributes": {
+    "lift": "gas lift",
+    "status": "producing"
+   },
+   "identifiers": {
+    "well_key": "4250173644",
+    "well_name": "OSB-04"
+   },
+   "key": "W4250173644",
+   "kind": "well",
+   "name": "Osprey B 04"
+  },
+  {
+   "attributes": {
+    "lift": "gas lift",
+    "status": "producing"
+   },
+   "identifiers": {
+    "well_key": "4250177012",
+    "well_name": "OSB-05"
+   },
+   "key": "W4250177012",
+   "kind": "well",
+   "name": "Osprey B 05"
+  },
+  {
+   "attributes": {
+    "lift": "gas lift",
+    "status": "producing"
+   },
+   "identifiers": {
+    "well_key": "4250175163",
+    "well_name": "OSB-06"
+   },
+   "key": "W4250175163",
+   "kind": "well",
+   "name": "Osprey B 06"
+  },
+  {
+   "attributes": {
+    "lift": "gas lift",
+    "status": "producing"
+   },
+   "identifiers": {
+    "well_key": "4250114476",
+    "well_name": "KES-01"
+   },
+   "key": "W4250114476",
+   "kind": "well",
+   "name": "Kestrel Terminal 01"
+  },
+  {
+   "attributes": {
+    "lift": "gas lift",
+    "status": "producing"
+   },
+   "identifiers": {
+    "well_key": "4250194833",
+    "well_name": "KES-02"
+   },
+   "key": "W4250194833",
+   "kind": "well",
+   "name": "Kestrel Terminal 02"
+  },
+  {
+   "attributes": {
+    "lift": "gas lift",
+    "status": "producing"
+   },
+   "identifiers": {
+    "well_key": "4250115929",
+    "well_name": "KES-03"
+   },
+   "key": "W4250115929",
+   "kind": "well",
+   "name": "Kestrel Terminal 03"
+  }
+ ],
+ "relations": [
+  {
+   "from": "well_key=42-501-78536",
+   "to": "tag_key=OSB10M1001",
+   "type": "flows_to"
+  },
+  {
+   "from": "well_key=42-501-57177",
+   "to": "tag_key=OSB10M1001",
+   "type": "flows_to"
+  },
+  {
+   "from": "well_key=42-501-44093",
+   "to": "tag_key=OSB10M1001",
+   "type": "flows_to"
+  },
+  {
+   "from": "well_key=42-501-73644",
+   "to": "tag_key=OSB10M1001",
+   "type": "flows_to"
+  },
+  {
+   "from": "well_key=42-501-77012",
+   "to": "tag_key=OSB10M1001",
+   "type": "flows_to"
+  },
+  {
+   "from": "well_key=42-501-75163",
+   "to": "tag_key=OSB10M1001",
+   "type": "flows_to"
+  },
+  {
+   "from": "well_key=42-501-14476",
+   "to": "tag_key=KES10M1001",
+   "type": "flows_to"
+  },
+  {
+   "from": "well_key=42-501-94833",
+   "to": "tag_key=KES10M1001",
+   "type": "flows_to"
+  },
+  {
+   "from": "well_key=42-501-15929",
+   "to": "tag_key=KES10M1001",
+   "type": "flows_to"
+  }
+ ]
+}

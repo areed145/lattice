@@ -1,0 +1,227 @@
+[
+ {
+  "ref": "tag_key=OSB10PT1001",
+  "thing": "tag/OSB10PT1001",
+  "point": "OSB.10PT1001.PV"
+ },
+ {
+  "ref": "tag_key=OSB20LT2001",
+  "thing": "tag/OSB20LT2001",
+  "point": "OSB.20LT2001.PV"
+ },
+ {
+  "ref": "tag_key=OSB20PT2001",
+  "thing": "tag/OSB20PT2001",
+  "point": "OSB.20PT2001.PV"
+ },
+ {
+  "ref": "tag_key=OSB20PT2001A",
+  "thing": "tag/OSB20PT2001A",
+  "point": "OSB.20PT2001A.PV"
+ },
+ {
+  "ref": "tag_key=OSB20FT2001A",
+  "thing": "tag/OSB20FT2001A",
+  "point": "OSB.20FT2001A.PV"
+ },
+ {
+  "ref": "tag_key=OSB20PT2001B",
+  "thing": "tag/OSB20PT2001B",
+  "point": "OSB.20PT2001B.PV"
+ },
+ {
+  "ref": "tag_key=OSB20FT2001B",
+  "thing": "tag/OSB20FT2001B",
+  "point": "OSB.20FT2001B.PV"
+ },
+ {
+  "ref": "tag_key=OSB20FT2010",
+  "thing": "tag/OSB20FT2010",
+  "point": "OSB.20FT2010.PV"
+ },
+ {
+  "ref": "tag_key=OSB21LT2101",
+  "thing": "tag/OSB21LT2101",
+  "point": "OSB.21LT2101.PV"
+ },
+ {
+  "ref": "tag_key=OSB21PT2101A",
+  "thing": "tag/OSB21PT2101A",
+  "point": "OSB.21PT2101A.PV"
+ },
+ {
+  "ref": "tag_key=OSB21TT2101A",
+  "thing": "tag/OSB21TT2101A",
+  "point": "OSB.21TT2101A.PV"
+ },
+ {
+  "ref": "tag_key=OSB21VT2101A",
+  "thing": "tag/OSB21VT2101A",
+  "point": "OSB.21VT2101A.PV"
+ },
+ {
+  "ref": "tag_key=OSB21PT2101B",
+  "thing": "tag/OSB21PT2101B",
+  "point": "OSB.21PT2101B.PV"
+ },
+ {
+  "ref": "tag_key=OSB21TT2101B",
+  "thing": "tag/OSB21TT2101B",
+  "point": "OSB.21TT2101B.PV"
+ },
+ {
+  "ref": "tag_key=OSB21VT2101B",
+  "thing": "tag/OSB21VT2101B",
+  "point": "OSB.21VT2101B.PV"
+ },
+ {
+  "ref": "tag_key=OSB21TT2102A",
+  "thing": "tag/OSB21TT2102A",
+  "point": "OSB.21TT2102A.PV"
+ },
+ {
+  "ref": "tag_key=OSB21TT2102B",
+  "thing": "tag/OSB21TT2102B",
+  "point": "OSB.21TT2102B.PV"
+ },
+ {
+  "ref": "tag_key=OSB43LT4301",
+  "thing": "tag/OSB43LT4301",
+  "point": "OSB.43LT4301.PV"
+ },
+ {
+  "ref": "tag_key=OSB43PT4302A",
+  "thing": "tag/OSB43PT4302A",
+  "point": "OSB.43PT4302A.PV"
+ },
+ {
+  "ref": "tag_key=OSB43PT4302B",
+  "thing": "tag/OSB43PT4302B",
+  "point": "OSB.43PT4302B.PV"
+ },
+ {
+  "ref": "tag_key=OSB62TT6201",
+  "thing": "tag/OSB62TT6201",
+  "point": "OSB.62TT6201.PV"
+ },
+ {
+  "ref": "tag_key=OSB62PDT6202",
+  "thing": "tag/OSB62PDT6202",
+  "point": "OSB.62PDT6202.PV"
+ },
+ {
+  "ref": "tag_key=KES10PT1001",
+  "thing": "tag/KES10PT1001",
+  "point": "KES.10PT1001.PV"
+ },
+ {
+  "ref": "tag_key=KES20LT2001",
+  "thing": "tag/KES20LT2001",
+  "point": "KES.20LT2001.PV"
+ },
+ {
+  "ref": "tag_key=KES20PT2001",
+  "thing": "tag/KES20PT2001",
+  "point": "KES.20PT2001.PV"
+ },
+ {
+  "ref": "tag_key=KES20PT2001A",
+  "thing": "tag/KES20PT2001A",
+  "point": "KES.20PT2001A.PV"
+ },
+ {
+  "ref": "tag_key=KES20FT2001A",
+  "thing": "tag/KES20FT2001A",
+  "point": "KES.20FT2001A.PV"
+ },
+ {
+  "ref": "tag_key=KES20PT2001B",
+  "thing": "tag/KES20PT2001B",
+  "point": "KES.20PT2001B.PV"
+ },
+ {
+  "ref": "tag_key=KES20FT2001B",
+  "thing": "tag/KES20FT2001B",
+  "point": "KES.20FT2001B.PV"
+ },
+ {
+  "ref": "tag_key=KES20FT2010",
+  "thing": "tag/KES20FT2010",
+  "point": "KES.20FT2010.PV"
+ },
+ {
+  "ref": "tag_key=KES21LT2101",
+  "thing": "tag/KES21LT2101",
+  "point": "KES.21LT2101.PV"
+ },
+ {
+  "ref": "tag_key=KES21PT2101A",
+  "thing": "tag/KES21PT2101A",
+  "point": "KES.21PT2101A.PV"
+ },
+ {
+  "ref": "tag_key=KES21TT2101A",
+  "thing": "tag/KES21TT2101A",
+  "point": "KES.21TT2101A.PV"
+ },
+ {
+  "ref": "tag_key=KES21VT2101A",
+  "thing": "tag/KES21VT2101A",
+  "point": "KES.21VT2101A.PV"
+ },
+ {
+  "ref": "tag_key=KES21PT2101B",
+  "thing": "tag/KES21PT2101B",
+  "point": "KES.21PT2101B.PV"
+ },
+ {
+  "ref": "tag_key=KES21TT2101B",
+  "thing": "tag/KES21TT2101B",
+  "point": "KES.21TT2101B.PV"
+ },
+ {
+  "ref": "tag_key=KES21VT2101B",
+  "thing": "tag/KES21VT2101B",
+  "point": "KES.21VT2101B.PV"
+ },
+ {
+  "ref": "tag_key=KES21TT2102A",
+  "thing": "tag/KES21TT2102A",
+  "point": "KES.21TT2102A.PV"
+ },
+ {
+  "ref": "tag_key=KES21TT2102B",
+  "thing": "tag/KES21TT2102B",
+  "point": "KES.21TT2102B.PV"
+ },
+ {
+  "ref": "tag_key=KES43LT4301",
+  "thing": "tag/KES43LT4301",
+  "point": "KES.43LT4301.PV"
+ },
+ {
+  "ref": "tag_key=KES43PT4302A",
+  "thing": "tag/KES43PT4302A",
+  "point": "KES.43PT4302A.PV"
+ },
+ {
+  "ref": "tag_key=KES43PT4302B",
+  "thing": "tag/KES43PT4302B",
+  "point": "KES.43PT4302B.PV"
+ },
+ {
+  "ref": "tag_key=KES62TT6201",
+  "thing": "tag/KES62TT6201",
+  "point": "KES.62TT6201.PV"
+ },
+ {
+  "ref": "tag_key=KES62PDT6202",
+  "thing": "tag/KES62PDT6202",
+  "point": "KES.62PDT6202.PV"
+ },
+ {
+  "ref": "tag_key=OSB20TT2099",
+  "thing": "tag/OSB20TT2099",
+  "point": "OSB.20TT2099.PV"
+ }
+]

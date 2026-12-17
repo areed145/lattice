@@ -1,0 +1,1559 @@
+{
+ "records": {
+  "ha_hewie:01a924f0f55a9d051c3f1c59c8d152ac": "hewie/garage_plug",
+  "ha_hewie:051edce0718fa0955e317b56400a9ecc": "hewie/laundry_lamp",
+  "ha_hewie:0672ef5e0b181d666a4869f4ef32a180": "hewie/bathroom_climate",
+  "ha_hewie:06846271cba11edd557ffe7e284756bc": "hewie/garage_lamp",
+  "ha_hewie:073eedca59a5c13e155116c08a2f3638": "hewie/sensor.living_room_lamp_power",
+  "ha_hewie:08bb6c4ced15e0a6e843a0ceb42279fa": "hewie/sensor.bathroom_climate_signal_strength",
+  "ha_hewie:09c0497cb628b11a5c920a8fefdbc60a": "hewie/sensor.bedroom_climate_humidity",
+  "ha_hewie:0ad5c9631d165da680d1ec54f9a88d8e": "hewie/sensor.garage_plug_energy",
+  "ha_hewie:1483bdd8197cd9db9745fdce52a8fe69": "hewie/kitchen_plug",
+  "ha_hewie:18daceea7875dfc01dcdceda5e9fd436": "hewie/laundry_speaker",
+  "ha_hewie:18db9789e23e42006e2ecf359a85ef30": "hewie/sensor.laundry_lamp_power",
+  "ha_hewie:1a1930aee7bfdb1a8bae422f160f43dc": "hewie/nursery_plug",
+  "ha_hewie:1ff126b84d6fd162c716557e9d6f188f": "hewie/nursery_speaker",
+  "ha_hewie:20c559d055cc26c2cc483f4b23f2be25": "hewie/living_room_speaker",
+  "ha_hewie:28d8a1afb882aef61320f5468d92a545": "hewie/sensor.kitchen_motion_battery",
+  "ha_hewie:295a0d3ca5aed7c84398fb110977c930": "hewie/sensor.workshop_motion_battery",
+  "ha_hewie:2dc817037d27eaba37257424bbce9e0e": "hewie/sensor.office_climate_battery",
+  "ha_hewie:31241207e37806063552c2d1d21538b4": "hewie/sensor.robot_vacuum_battery",
+  "ha_hewie:325de94b698cdd6752507899fae284b4": "hewie/sensor.office_climate_humidity",
+  "ha_hewie:325f26c368f7d9c2c1bed62118bfb3ff": "hewie/sensor.kitchen_motion_illuminance",
+  "ha_hewie:35913b26c6fdfd91e619c8ae557848f6": "hewie/sensor.nursery_motion_illuminance",
+  "ha_hewie:36120ff47e7efa65d60e3a5acd54f2d3": "hewie/sensor.workshop_speaker_volume",
+  "ha_hewie:37b1f3939fc100896abfe840e43c903a": "hewie/bathroom_door",
+  "ha_hewie:3c15b403969f5446d602c3fe32a41f72": "hewie/sensor.nursery_motion_battery",
+  "ha_hewie:4569c06eba8ac74fec803078afdcaefa": "hewie/sensor.nursery_plug_energy",
+  "ha_hewie:465bbb692a257ce998c486da1d52bbd0": "hewie/kitchen_motion",
+  "ha_hewie:4b80ce373aefb803534d7929082d7c06": "hewie/sensor.laundry_plug_energy",
+  "ha_hewie:50c273472bba60c1582d75565c7c03e7": "hewie/sensor.office_climate_signal_strength",
+  "ha_hewie:59c7f7ba1d9aac2a726d6e3335c25a68": "hewie/laundry_plug",
+  "ha_hewie:5c937d42738e5f9d0520fd5a6eb31c47": "hewie/sensor.garage_plug_power",
+  "ha_hewie:673e6de82db2d5daf745207c0baf38e3": "hewie/living_room_lamp",
+  "ha_hewie:68fc152cfb9af119851bee9156eb68f9": "hewie/sensor.bedroom_climate_signal_strength",
+  "ha_hewie:74cf92b43563715d7b07329db594ae07": "hewie/robot_vacuum",
+  "ha_hewie:760af30c58ff42ad59f2fb89b7892235": "hewie/sensor.bathroom_climate_humidity",
+  "ha_hewie:76a7412e45aa67a1a9016e5231d6da10": "hewie/kitchen_speaker",
+  "ha_hewie:784c8d9f8e76c4a3c1ba5320d186cd26": "hewie/workshop_door",
+  "ha_hewie:799a7dd45b12a5ef2149b850d8a4526e": "hewie/sensor.laundry_speaker_volume",
+  "ha_hewie:7af03308cfd60c40614673493e3fc2d5": "hewie/sensor.bathroom_climate_temperature",
+  "ha_hewie:7cf3b93d2bca8eac1d9c457889ecc35e": "hewie/robot_vacuum",
+  "ha_hewie:7e9cec28dcabd4eec93c2ffc57076fdb": "hewie/sensor.patio_motion_occupancy",
+  "ha_hewie:8177ee7a024a34e789d64db354961e43": "hewie/sensor.office_door_contact",
+  "ha_hewie:84ee5c69221dda653222955dd0325eb9": "hewie/workshop_motion",
+  "ha_hewie:8568c85b6b5e32907a5d44706654be2c": "hewie/workshop_speaker",
+  "ha_hewie:8bcd503e05b6b932f67a25ba8fdff9e5": "hewie/sensor.nursery_motion_occupancy",
+  "ha_hewie:904147de12384df61daf29e10d8f1881": "hewie/nursery_motion",
+  "ha_hewie:907f3dad3f48fb061b397b89f40cf600": "hewie/sensor.old_thermostat_hvac_action",
+  "ha_hewie:923f208f32c3b71e30b02e4b05d3205c": "hewie/sensor.office_climate_temperature",
+  "ha_hewie:925c75fa63a36ab716c6a461aecb06a2": "hewie/sensor.living_room_climate_temperature",
+  "ha_hewie:9497e62de2e11ff037821a9ca4f99e86": "hewie/sensor.kitchen_plug_energy",
+  "ha_hewie:9559fbb99b45bd55969bc0375b04d916": "hewie/sensor.kitchen_motion_occupancy",
+  "ha_hewie:96775f5c6c9ff8b068e8ac553d409ded": "hewie/patio_motion",
+  "ha_hewie:97c488aa89774d57337c29b5a20834cc": "hewie/bedroom_lamp",
+  "ha_hewie:9f05259c81534d1c22ba7025a792f105": "hewie/sensor.bedroom_lamp_power",
+  "ha_hewie:9f4d15c57137fa15462998dfbe247055": "hewie/sensor.office_door_battery",
+  "ha_hewie:a37d3be1fb111e1953348eda94400720": "hewie/sensor.nursery_plug_power",
+  "ha_hewie:a3806b6bdb4af4af500885435ed4b09e": "hewie/sensor.nursery_monitor_temperature",
+  "ha_hewie:a41f7c1fac5741963ed2f17e396f74e7": "hewie/sensor.garage_lamp_power",
+  "ha_hewie:a4b8070105508c15531b74c53e607c41": "hewie/garage_camera",
+  "ha_hewie:area/bathroom": "hewie/area/bathroom",
+  "ha_hewie:area/bedroom": "hewie/area/bedroom",
+  "ha_hewie:area/garage": "hewie/area/garage",
+  "ha_hewie:area/kitchen": "hewie/area/kitchen",
+  "ha_hewie:area/laundry": "hewie/area/laundry",
+  "ha_hewie:area/living_room": "hewie/area/living_room",
+  "ha_hewie:area/nursery": "hewie/area/nursery",
+  "ha_hewie:area/office": "hewie/area/office",
+  "ha_hewie:area/patio": "hewie/area/patio",
+  "ha_hewie:area/workshop": "hewie/area/workshop",
+  "ha_hewie:b0adbfeabae3f1e2f23df20d30f16e51": "hewie/sensor.laundry_plug_power",
+  "ha_hewie:b35c9b94f45156769da08292fbf33032": "hewie/sensor.living_room_climate_humidity",
+  "ha_hewie:b4e7d7eeef58be360a873e4961d146e4": "hewie/living_room_climate",
+  "ha_hewie:b7b8e1a14af7827348d7aa17f797ef6c": "hewie/sensor.workshop_motion_illuminance",
+  "ha_hewie:b9712ba749094dbe613b8f77e57efcd5": "hewie/sensor.bathroom_door_battery",
+  "ha_hewie:bc47a5ceb863efb5d10f3466d3e4ae9b": "hewie/sensor.robot_vacuum_status",
+  "ha_hewie:c5cf4efdd71e230818a549322d97102b": "hewie/nursery_monitor",
+  "ha_hewie:c8ed7c5f6ff898f6dfead7f2c39e725a": "hewie/sensor.living_room_climate_battery",
+  "ha_hewie:c94285b418d2b734c5df12b1c1067fc6": "hewie/sensor.workshop_door_contact",
+  "ha_hewie:c94ecf8b4c80b19d834d53135414e9b7": "hewie/sensor.nursery_monitor_humidity",
+  "ha_hewie:d2259006b925eb4d9bb57add3a1a8566": "hewie/sensor.workshop_motion_occupancy",
+  "ha_hewie:d55937ecd649e32a590ad470adee5a23": "hewie/sensor.kitchen_plug_power",
+  "ha_hewie:d9c7102c0bf24d04fe70eb0c3811463b": "hewie/sensor.patio_motion_battery",
+  "ha_hewie:dcbf810c5ff395202f82a0fb60a764b7": "hewie/old_thermostat",
+  "ha_hewie:def542f7857ebad73dda517c83dd3199": "hewie/sensor.bedroom_climate_battery",
+  "ha_hewie:df4d38340464a7dcc818c12550bce6fe": "hewie/sensor.bathroom_door_contact",
+  "ha_hewie:e283bfc518661950eb6744e93171b09f": "hewie/office_door",
+  "ha_hewie:e2a3cb87af656b56996929e736f99bd1": "hewie/sensor.patio_door_battery",
+  "ha_hewie:e404fc0379e59a64b663c16ff82dee6e": "hewie/sensor.bedroom_climate_temperature",
+  "ha_hewie:e4bea20b89ead9e0b81b2e43bc9ae7c3": "hewie/bedroom_climate",
+  "ha_hewie:e7765e0407721f6305b32c7183693cdd": "hewie/sensor.old_thermostat_temperature",
+  "ha_hewie:e7b7beab0e60435a371ee0ab503839e4": "hewie/sensor.living_room_speaker_volume",
+  "ha_hewie:eb95a184b0332768699009748d0ba8e2": "hewie/office_climate",
+  "ha_hewie:ec921d941cf190d2b6b3787656c7fe70": "hewie/sensor.living_room_climate_signal_strength",
+  "ha_hewie:ed8e1c4d799311ed790075d559631f1e": "hewie/sensor.patio_motion_illuminance",
+  "ha_hewie:f0be93641de166c4ea9885438f792863": "hewie/sensor.kitchen_speaker_volume",
+  "ha_hewie:f10532608c57c4a96a4ce2547c17f4ba": "hewie/patio_door",
+  "ha_hewie:f4a000bcf9f59ffa2330e5fca351ebd5": "hewie/sensor.bathroom_climate_battery",
+  "ha_hewie:f5154c2c9ebaca18e66be4dc20d1607d": "hewie/sensor.garage_camera_motion",
+  "ha_hewie:f523f926a729f9d6f6bf6ad15e50a27b": "hewie/sensor.patio_door_contact",
+  "ha_hewie:f91a175940036776d8234518ab31f158": "hewie/sensor.workshop_door_battery",
+  "ha_hewie:ff791b62a9d82398d79a6bb986e23f7b": "hewie/sensor.nursery_speaker_volume",
+  "ha_hewie:floor/ground": "hewie/floor/ground",
+  "ha_hewie:floor/outbuilding": "hewie/floor/outbuilding",
+  "ha_hewie:floor/upper": "hewie/floor/upper",
+  "ha_lake:012ebfb2aa55d7f7bedabd0c24615713": "lake/sensor.rack_climate_battery",
+  "ha_lake:021069d6ef412e1c52edb5d94b444ad3": "lake/utility_climate",
+  "ha_lake:027b9c5b75470bea24e4fb8537ee9c61": "lake/sensor.front_door_lock_battery",
+  "ha_lake:0652340d617cfe9abb84da6471bb3bec": "lake/office_plug",
+  "ha_lake:0678d1abcccb1769374185fa78100454": "lake/sensor.entry_motion_occupancy",
+  "ha_lake:0afc2e4f2ac734ef1be31487dc8923de": "lake/sensor.utility_lamp_power",
+  "ha_lake:1335122c9ff3efb1548fc103864ce417": "lake/sensor.primary_bedroom_motion_battery",
+  "ha_lake:1655df9d4e8dd70d5868fa905fc56375": "lake/sensor.primary_bedroom_plug_energy",
+  "ha_lake:16e58b340ab0c24f030ccfe07e9da879": "lake/sensor.rack_climate_signal_strength",
+  "ha_lake:17d392293c954f8331f05d8d220692a4": "lake/office_lamp",
+  "ha_lake:184f11873fa562324f3275a0b8392fc6": "lake/sensor.porch_lamp_power",
+  "ha_lake:1922f650fcee76d70a9071534e85d47f": "lake/sensor.loft_door_battery",
+  "ha_lake:1d8d3e4a8a819f86511760715e295118": "lake/sensor.entry_motion_illuminance",
+  "ha_lake:2322a4c57def4024044471e38eeb0972": "lake/entry_motion",
+  "ha_lake:2f303953960e3881e724ff0cf6ec3326": "lake/sensor.rack_door_contact",
+  "ha_lake:2fb8c6691c547d167723c996e0786b79": "lake/sensor.entry_door_contact",
+  "ha_lake:307678bc064a179a5bc1e1c1f1ba191d": "lake/sensor.primary_bedroom_motion_illuminance",
+  "ha_lake:358a71bb2a64f7ed1cbc0844a64975d9": "lake/primary_bedroom_plug",
+  "ha_lake:35bf209f9216a915c13e11b4c4fa8934": "lake/utility_lamp",
+  "ha_lake:37286da88e8d209d02dfcedfa0495a0e": "lake/sensor.rack_door_battery",
+  "ha_lake:3a5fd064440a0005168d1a58db0d167e": "lake/sensor.adams_iphone_battery",
+  "ha_lake:3ca27ca76b94a7f533b577064eb30b24": "lake/kitchen_motion",
+  "ha_lake:3dd85b891b6855b2e4585e3fe72c9b7f": "lake/sensor.primary_bedroom_motion_occupancy",
+  "ha_lake:3e0e67cb6be0f19f378f9de4d6b27aa0": "lake/sensor.guest_room_climate_signal_strength",
+  "ha_lake:3e4f3b81e14b8c4af2546c5e2d16e7d7": "lake/sensor.garage_motion_occupancy",
+  "ha_lake:3ff59ce8bf0a5b434903854370a8f699": "lake/sensor.living_room_climate_temperature",
+  "ha_lake:407b177d99eca36aac26654a10bdd293": "lake/primary_bedroom_speaker",
+  "ha_lake:454ab25064c958674bbc525e0cf384d6": "lake/sensor.living_room_climate_signal_strength",
+  "ha_lake:48cba9f400283036b577f88b64a00a9e": "lake/sensor.octopi_cpu_temperature",
+  "ha_lake:5210e878f824e28fbf8d96c1a300714b": "lake/sensor.bathroom_lamp_power",
+  "ha_lake:5899b71e8a46e908f074878e8c3dc16b": "lake/sensor.rack_climate_temperature",
+  "ha_lake:5a077a86b7def8cba9773d872c9d251d": "lake/sensor.living_room_climate_battery",
+  "ha_lake:5a7a71d9fb87dcb3320c64d4c9e356d1": "lake/loft_door",
+  "ha_lake:5f3966d8e575b13d4f48fe09373efed9": "lake/sensor.primary_bedroom_plug_power",
+  "ha_lake:6614d3d85d1cd3fb5a2553f7a13b7020": "lake/sensor.garage_motion_battery",
+  "ha_lake:669e7787dbdfc40dba7687b7c6fe8928": "lake/garage_plug",
+  "ha_lake:67dff542e3dc152137f0ffef1aa0f56f": "lake/bathroom_plug",
+  "ha_lake:68bcdb7e64518077b566375bb2b13f81": "lake/sensor.bathroom_plug_energy",
+  "ha_lake:6f6b026f85023331e39de70f1dab30f9": "lake/sensor.living_room_lamp_power",
+  "ha_lake:6f70210e954094ce0b053ba93ab8c9ed": "lake/porch_climate",
+  "ha_lake:72b71d4f876f45ee524a8ad07ffd8e5c": "lake/kitchen_plug",
+  "ha_lake:73952e4eaf3e8ea5b5e413c7316c2901": "lake/living_room_climate",
+  "ha_lake:754215821b426b425fe6f36b8efb7b18": "lake/office_printer",
+  "ha_lake:75c63f4f1b84a4bbb0b094e17ff79f36": "lake/sensor.kitchen_motion_illuminance",
+  "ha_lake:75e00aba97381557ccbb04a6c64e98db": "lake/primary_bedroom_motion",
+  "ha_lake:78d5c6be71e181ba6201e3150d7c413d": "lake/sensor.loft_motion_illuminance",
+  "ha_lake:7e9970a8866c288440d9b802771fc945": "lake/sensor.garage_motion_illuminance",
+  "ha_lake:7f4c1cd43232c5839ecbefd9a071bda7": "lake/sensor.loft_motion_battery",
+  "ha_lake:800af34043a81eb8b469def7563f1ae8": "lake/dining_room_climate",
+  "ha_lake:81cbd6c2a1235b2b99c79ca79b704085": "lake/sensor.office_lamp_power",
+  "ha_lake:8372082057d0f998aa2218be7c7ed86b": "lake/sensor.kitchen_plug_power",
+  "ha_lake:838691e5b5c0dc3151aec72f41356c87": "lake/sensor.garage_plug_power",
+  "ha_lake:86807e331f32bf3c7861cea476825d54": "lake/sensor.entry_door_battery",
+  "ha_lake:8a0d38c0ab2af9175469769b5ee2e41e": "lake/office_speaker",
+  "ha_lake:9068fa2990cff7e40f986e93eac0dab7": "lake/garage_plug_2",
+  "ha_lake:9573bfe961abbe4b684cdb6def5345cf": "lake/sensor.garage_plug_2_power",
+  "ha_lake:960e0e1450c6d47e5ba3c1d718c484b3": "lake/sensor.porch_climate_temperature",
+  "ha_lake:9a1e3dfeed22c2589ea2f2a9818428cf": "lake/loft_motion",
+  "ha_lake:9a5c3e05fee6ee94e2fefda8f078e4a7": "lake/bathroom_lamp",
+  "ha_lake:9c4e5954dcfb3618191aee0c20582574": "lake/sensor.entry_motion_battery",
+  "ha_lake:a0266e0be15ce658ea1fead016724ac6": "lake/sensor.porch_climate_signal_strength",
+  "ha_lake:a2b894196646d7a41211bad4e1559ab5": "lake/porch_lamp",
+  "ha_lake:a37c16d554d797d932f19c3503512f18": "lake/sensor.dining_room_door_battery",
+  "ha_lake:a3b0eed72a3945af9fa22237e479d3ba": "lake/guest_room_door",
+  "ha_lake:a9f5bd5839e68d01843112589270810d": "lake/sensor.loft_door_contact",
+  "ha_lake:ace7716131b8712a6b5498e634c32172": "lake/sensor.utility_climate_signal_strength",
+  "ha_lake:ad69c209afc3108f7464189f166ba453": "lake/rack_climate",
+  "ha_lake:area/bathroom": "lake/area/bathroom",
+  "ha_lake:area/dining_room": "lake/area/dining_room",
+  "ha_lake:area/entry": "lake/area/entry",
+  "ha_lake:area/garage": "lake/area/garage",
+  "ha_lake:area/guest_room": "lake/area/guest_room",
+  "ha_lake:area/kitchen": "lake/area/kitchen",
+  "ha_lake:area/living_room": "lake/area/living_room",
+  "ha_lake:area/loft": "lake/area/loft",
+  "ha_lake:area/office": "lake/area/office",
+  "ha_lake:area/porch": "lake/area/porch",
+  "ha_lake:area/primary_bedroom": "lake/area/primary_bedroom",
+  "ha_lake:area/rack": "lake/area/rack",
+  "ha_lake:area/utility": "lake/area/utility",
+  "ha_lake:b008ca41c3e67cf6bf319366cfd405cf": "lake/sensor.rack_climate_humidity",
+  "ha_lake:b1f6fee4dfd4f2770151021cd8ce5a4b": "lake/rack_speaker",
+  "ha_lake:b3b679e46cce09f8b02c696b1844f1e5": "lake/sensor.dining_room_climate_temperature",
+  "ha_lake:b4a2b24f8a6e7aeb3d561ca502f4e63a": "lake/sensor.rack_speaker_volume",
+  "ha_lake:b751e3fbebd056e7b114bba469579736": "lake/sensor.dining_room_climate_battery",
+  "ha_lake:bba98dfea4359abec3080f3d87e9d798": "lake/sensor.garage_plug_2_energy",
+  "ha_lake:bbf46cddcafc94e225ace1d0b7776e7b": "lake/front_door_lock",
+  "ha_lake:bf12758d2c9ad4b00ed1cbfdc225e902": "lake/sensor.dining_room_door_contact",
+  "ha_lake:c0b0cf02aa7eac4532b1545d40bd60d4": "lake/sensor.garage_plug_energy",
+  "ha_lake:c23bb177db87f2e10e14f5a35e5baca6": "lake/garage_motion",
+  "ha_lake:c2a74bade2bfb91f2cc149d2e6c25b5c": "lake/sensor.dining_room_climate_humidity",
+  "ha_lake:c3bf6f49a308f3957d5efdae8256b268": "lake/loft_speaker",
+  "ha_lake:c57929cb8c626fcfca823240eb24fc0e": "lake/dining_room_door",
+  "ha_lake:c5ae57ff63adb39fedbe53190a4ebdf7": "lake/sensor.utility_climate_temperature",
+  "ha_lake:c6c4498c4a1e5650e58e41cdc0ee0342": "lake/living_room_speaker",
+  "ha_lake:c7f1a759eb0f5a7b6ae40376ada262dc": "lake/sensor.porch_climate_humidity",
+  "ha_lake:c8ab5bd9af0229bcfee1d143476505fc": "lake/sensor.office_printer_toner",
+  "ha_lake:ca42b11a7309c72291452b773254ceb1": "lake/sensor.primary_bedroom_speaker_volume",
+  "ha_lake:cb59489a9434dd4e09ed8f954a256b96": "lake/sensor.office_plug_power",
+  "ha_lake:cc8465d652aaadd3132dd907299ba672": "lake/sensor.dining_room_climate_signal_strength",
+  "ha_lake:cd678b447a320adc67d5cf47a05b0512": "lake/octopi",
+  "ha_lake:cf12fa35065f5fee5a214dd1163b49c0": "lake/sensor.kitchen_motion_battery",
+  "ha_lake:d0170dc868834a98e478408339934e7b": "lake/sensor.utility_climate_battery",
+  "ha_lake:d08a5f5f61c12e01bdd8387fcfad88f2": "lake/sensor.living_room_speaker_volume",
+  "ha_lake:d3983f72c68344011c4a57522b746e82": "lake/sensor.kitchen_plug_energy",
+  "ha_lake:d95b41dbd3d1c3f5cc132655ad8c0b8b": "lake/sensor.guest_room_climate_humidity",
+  "ha_lake:dfd5f493522527200b272de7cf0a39a9": "lake/sensor.loft_speaker_volume",
+  "ha_lake:e28da95e04aa51d9b9a2ba56bdb4430c": "lake/sensor.office_plug_energy",
+  "ha_lake:e8d046a806a818e9b3cc69d5347db98b": "lake/sensor.guest_room_door_contact",
+  "ha_lake:e941f09dec6d7a01e8f69b74541e170f": "lake/sensor.porch_climate_battery",
+  "ha_lake:ea87ab10b6c2de7b8e1a5114251c1272": "lake/guest_room_climate",
+  "ha_lake:eaa9f1f024b45dce104611275d7d0cce": "lake/living_room_lamp",
+  "ha_lake:efc84f673de563caea4003d70068c655": "lake/sensor.front_door_lock_lock",
+  "ha_lake:f12e6f3914288977ed616342da817340": "lake/sensor.bathroom_plug_power",
+  "ha_lake:f1770c3b097e6e5b5b9be702892867c4": "lake/sensor.guest_room_climate_temperature",
+  "ha_lake:f1eda86230169baa35644aa12f7cb65c": "lake/rack_door",
+  "ha_lake:f32ce73bde3cc84b84680ba5642d726b": "lake/entry_door",
+  "ha_lake:f510548a9e98ace3114ec94efca69830": "lake/sensor.adams_iphone_steps",
+  "ha_lake:f7efb4b734cc9c759d769ff0326c89a5": "lake/sensor.living_room_climate_humidity",
+  "ha_lake:f8ec1f0e65a7b249d82ef59b240ea27e": "lake/sensor.utility_climate_humidity",
+  "ha_lake:f9a4d1783f8d373f4d69ef75ae9370c7": "lake/sensor.loft_motion_occupancy",
+  "ha_lake:fb754af32756bdb5f718cb6e9bdda38d": "lake/sensor.guest_room_door_battery",
+  "ha_lake:fceedbdcd5286112c1901e027dac782e": "lake/sensor.guest_room_climate_battery",
+  "ha_lake:fd7707ac7a1fc69012258fc94fed7aa0": "lake/sensor.office_speaker_volume",
+  "ha_lake:fdac5c28cc934c04c374848e1fa16ef1": "lake/sensor.kitchen_motion_occupancy",
+  "ha_lake:ffdf225b48a71c54913780a921b4fd50": "lake/adams_iphone",
+  "ha_lake:floor/basement": "lake/floor/basement",
+  "ha_lake:floor/main": "lake/floor/main",
+  "ha_lake:floor/upstairs": "lake/floor/upstairs",
+  "manual:hewie/ap-garage": "hewie/ap-garage",
+  "manual:hewie/ap-main": "hewie/ap-main",
+  "manual:hewie/ap-upper": "hewie/ap-upper",
+  "manual:hewie/gateway": "hewie/gateway",
+  "manual:hewie/modem": "hewie/modem",
+  "manual:hewie/pve3": "hewie/pve3",
+  "manual:hewie/switch": "hewie/switch",
+  "manual:lake/ap-main": "lake/ap-main",
+  "manual:lake/ap-upper": "lake/ap-upper",
+  "manual:lake/gateway": "lake/gateway",
+  "manual:lake/modem": "lake/modem",
+  "manual:lake/pve1": "lake/pve1",
+  "manual:lake/pve2": "lake/pve2",
+  "manual:lake/switch": "lake/switch",
+  "manual:site/hewie": "hewie/site",
+  "manual:site/lake": "lake/site",
+  "proxmox:hewie/200": "hewie/homeassistant",
+  "proxmox:hewie/201": "hewie/zigbee2mqtt",
+  "proxmox:hewie/202": "hewie/pihole",
+  "proxmox:hewie/203": "hewie/pihole-test",
+  "proxmox:hewie/pve3": "hewie/pve3",
+  "proxmox:lake/100": "lake/homeassistant",
+  "proxmox:lake/101": "lake/influxdb",
+  "proxmox:lake/102": "lake/grafana",
+  "proxmox:lake/103": "lake/unifi",
+  "proxmox:lake/110": "lake/zigbee2mqtt",
+  "proxmox:lake/111": "lake/lattice",
+  "proxmox:lake/112": "lake/plex",
+  "proxmox:lake/pve1": "lake/pve1",
+  "proxmox:lake/pve2": "lake/pve2",
+  "unifi:hewie/24:5a:4c:21:c7:6b": "hewie/ap-main",
+  "unifi:hewie/24:5a:4c:28:c8:e3": "hewie/switch",
+  "unifi:hewie/24:5a:4c:5a:09:ac": "hewie/ap-upper",
+  "unifi:hewie/24:5a:4c:64:75:e9": "hewie/ap-garage",
+  "unifi:hewie/24:5a:4c:e7:72:e6": "hewie/gateway",
+  "unifi:hewie/44:00:49:2e:b2:3b": "hewie/echo",
+  "unifi:hewie/44:61:32:81:bc:14": "hewie/old_thermostat",
+  "unifi:hewie/5c:aa:fd:0a:68:13": "hewie/workshop_speaker",
+  "unifi:hewie/5c:aa:fd:7f:1c:16": "hewie/nursery_speaker",
+  "unifi:hewie/5c:aa:fd:86:52:7d": "hewie/living_room_speaker",
+  "unifi:hewie/5c:aa:fd:a9:e8:83": "hewie/laundry_speaker",
+  "unifi:hewie/70:2a:d5:54:25:32": "hewie/nursery_monitor",
+  "unifi:hewie/bc:24:11:30:60:42": "hewie/pihole",
+  "unifi:hewie/bc:24:11:31:5b:52": "hewie/zigbee2mqtt",
+  "unifi:hewie/bc:24:11:a4:a9:b1": "hewie/homeassistant",
+  "unifi:hewie/bc:24:11:cb:4f:63": "hewie/pihole-test",
+  "unifi:hewie/f4:e2:c6:97:48:2c": "hewie/garage_camera",
+  "unifi:lake/24:5a:4c:8c:8b:f8": "lake/switch",
+  "unifi:lake/24:5a:4c:8f:ed:85": "lake/gateway",
+  "unifi:lake/24:5a:4c:ab:01:43": "lake/ap-upper",
+  "unifi:lake/24:5a:4c:fb:35:31": "lake/ap-main",
+  "unifi:lake/3c:2a:f4:7c:a2:cb": "lake/office_printer",
+  "unifi:lake/5c:aa:fd:67:ca:23": "lake/office_speaker",
+  "unifi:lake/5c:aa:fd:67:ef:1e": "lake/rack_speaker",
+  "unifi:lake/5c:aa:fd:82:cc:5f": "lake/living_room_speaker",
+  "unifi:lake/5c:aa:fd:b4:f8:f2": "lake/loft_speaker",
+  "unifi:lake/5c:aa:fd:f3:ca:b2": "lake/primary_bedroom_speaker",
+  "unifi:lake/6e:42:9a:d6:6a:93": "lake/adams_iphone",
+  "unifi:lake/7a:11:3e:38:56:f0": "lake/adams_iphone",
+  "unifi:lake/bc:24:11:0a:4d:dc": "lake/plex",
+  "unifi:lake/bc:24:11:11:31:1e": "lake/unifi",
+  "unifi:lake/bc:24:11:5a:65:88": "lake/homeassistant",
+  "unifi:lake/bc:24:11:7b:28:0d": "lake/influxdb",
+  "unifi:lake/bc:24:11:9e:b3:ca": "lake/lattice",
+  "unifi:lake/bc:24:11:bf:ef:2e": "lake/grafana",
+  "unifi:lake/bc:24:11:f4:0d:0f": "lake/zigbee2mqtt",
+  "unifi:lake/dc:a6:32:3a:f7:5a": "lake/octopi",
+  "unifi:lake/dc:a6:32:86:ac:c9": "lake/octopi",
+  "z2m_hewie:0x0504a2de019816fd": "hewie/kitchen_plug",
+  "z2m_hewie:0x0e314dd6d351df69": "hewie/living_room_climate",
+  "z2m_hewie:0x1148dc9cf98c02e1": "hewie/bathroom_climate",
+  "z2m_hewie:0x1881fb9a609f8996": "hewie/office_door",
+  "z2m_hewie:0x364c032a2d4687c4": "hewie/laundry_lamp",
+  "z2m_hewie:0x48d65e1f0a4273cc": "hewie/patio_motion",
+  "z2m_hewie:0x5b3bfc94588ca6fb": "hewie/garage_lamp",
+  "z2m_hewie:0x713984653de178e4": "hewie/bathroom_door",
+  "z2m_hewie:0x79349bda412462b7": "hewie/nursery_plug",
+  "z2m_hewie:0x7ad6bfb86d8c8eac": "hewie/patio_door",
+  "z2m_hewie:0x8085989c1ba40ccf": "hewie/nursery_motion",
+  "z2m_hewie:0x8cbf6252ea8a188a": "hewie/office_climate",
+  "z2m_hewie:0x93c2472cdc07f57d": "hewie/workshop_motion",
+  "z2m_hewie:0x99e8d2dfc47faf05": "hewie/workshop_door",
+  "z2m_hewie:0xcd1b016cf322b545": "hewie/laundry_plug",
+  "z2m_hewie:0xcf673b53054b3a8e": "hewie/garage_plug",
+  "z2m_hewie:0xd0f9a93fa41e1532": "hewie/bedroom_lamp",
+  "z2m_hewie:0xd1a0cfd5a8ff2ea0": "hewie/kitchen_motion",
+  "z2m_hewie:0xd7362450808b5c29": "hewie/living_room_lamp",
+  "z2m_hewie:0xe974306493d41480": "hewie/bedroom_climate",
+  "z2m_lake:0x084646d0fd71122b": "lake/rack_climate",
+  "z2m_lake:0x16c3ca752c73d1e8": "lake/dining_room_door",
+  "z2m_lake:0x1a4c18aa82532093": "lake/utility_lamp",
+  "z2m_lake:0x20d67a1215050cb9": "lake/office_lamp",
+  "z2m_lake:0x268548f372f30c3a": "lake/bathroom_lamp",
+  "z2m_lake:0x29841be1bf69e5cf": "lake/porch_climate",
+  "z2m_lake:0x3534c5df7c7b8728": "lake/garage_motion",
+  "z2m_lake:0x395c1d029c3ab390": "lake/utility_climate",
+  "z2m_lake:0x3aa7263c7074800e": "lake/primary_bedroom_motion",
+  "z2m_lake:0x49c796dc709c7383": "lake/dining_room_climate",
+  "z2m_lake:0x5b2c45dab227de33": "lake/front_door_lock",
+  "z2m_lake:0x763176a7707feb2b": "lake/entry_door",
+  "z2m_lake:0x766d845733274941": "lake/loft_door",
+  "z2m_lake:0x875f1ea2e317888d": "lake/living_room_climate",
+  "z2m_lake:0x88259ede629f58bf": "lake/rack_door",
+  "z2m_lake:0x95023854777cd5cc": "lake/guest_room_climate",
+  "z2m_lake:0xa0470ef0fd0632be": "lake/porch_lamp",
+  "z2m_lake:0xa1e2acafb250ab4c": "lake/garage_plug_2",
+  "z2m_lake:0xa503fb135b1a6816": "lake/kitchen_motion",
+  "z2m_lake:0xb27cb039c2f26363": "lake/primary_bedroom_plug",
+  "z2m_lake:0xcf2e36f619508047": "lake/bathroom_plug",
+  "z2m_lake:0xd19a0a5df16cac81": "lake/office_plug",
+  "z2m_lake:0xd723d85f52cb900a": "lake/entry_motion",
+  "z2m_lake:0xd800e10ca4f08c39": "lake/living_room_lamp",
+  "z2m_lake:0xd8400fefbe48e87a": "lake/loft_motion",
+  "z2m_lake:0xe0ddea9fdfb0cd07": "lake/kitchen_plug",
+  "z2m_lake:0xf30f881b2d4835a3": "lake/garage_plug",
+  "z2m_lake:0xfc7217a4286da219": "lake/guest_room_door"
+ },
+ "relations": {
+  "ha_hewie|located_in|ha_hewie:01a924f0f55a9d051c3f1c59c8d152ac|ha_hewie:area/garage": [
+   "hewie/garage_plug",
+   "hewie/area/garage"
+  ],
+  "ha_hewie|located_in|ha_hewie:051edce0718fa0955e317b56400a9ecc|ha_hewie:area/laundry": [
+   "hewie/laundry_lamp",
+   "hewie/area/laundry"
+  ],
+  "ha_hewie|located_in|ha_hewie:0672ef5e0b181d666a4869f4ef32a180|ha_hewie:area/bathroom": [
+   "hewie/bathroom_climate",
+   "hewie/area/bathroom"
+  ],
+  "ha_hewie|located_in|ha_hewie:06846271cba11edd557ffe7e284756bc|ha_hewie:area/garage": [
+   "hewie/garage_lamp",
+   "hewie/area/garage"
+  ],
+  "ha_hewie|located_in|ha_hewie:1483bdd8197cd9db9745fdce52a8fe69|ha_hewie:area/kitchen": [
+   "hewie/kitchen_plug",
+   "hewie/area/kitchen"
+  ],
+  "ha_hewie|located_in|ha_hewie:18daceea7875dfc01dcdceda5e9fd436|ha_hewie:area/laundry": [
+   "hewie/laundry_speaker",
+   "hewie/area/laundry"
+  ],
+  "ha_hewie|located_in|ha_hewie:1a1930aee7bfdb1a8bae422f160f43dc|ha_hewie:area/nursery": [
+   "hewie/nursery_plug",
+   "hewie/area/nursery"
+  ],
+  "ha_hewie|located_in|ha_hewie:1ff126b84d6fd162c716557e9d6f188f|ha_hewie:area/nursery": [
+   "hewie/nursery_speaker",
+   "hewie/area/nursery"
+  ],
+  "ha_hewie|located_in|ha_hewie:20c559d055cc26c2cc483f4b23f2be25|ha_hewie:area/living_room": [
+   "hewie/living_room_speaker",
+   "hewie/area/living_room"
+  ],
+  "ha_hewie|located_in|ha_hewie:37b1f3939fc100896abfe840e43c903a|ha_hewie:area/bathroom": [
+   "hewie/bathroom_door",
+   "hewie/area/bathroom"
+  ],
+  "ha_hewie|located_in|ha_hewie:465bbb692a257ce998c486da1d52bbd0|ha_hewie:area/kitchen": [
+   "hewie/kitchen_motion",
+   "hewie/area/kitchen"
+  ],
+  "ha_hewie|located_in|ha_hewie:59c7f7ba1d9aac2a726d6e3335c25a68|ha_hewie:area/laundry": [
+   "hewie/laundry_plug",
+   "hewie/area/laundry"
+  ],
+  "ha_hewie|located_in|ha_hewie:673e6de82db2d5daf745207c0baf38e3|ha_hewie:area/living_room": [
+   "hewie/living_room_lamp",
+   "hewie/area/living_room"
+  ],
+  "ha_hewie|located_in|ha_hewie:74cf92b43563715d7b07329db594ae07|ha_hewie:area/living_room": [
+   "hewie/robot_vacuum",
+   "hewie/area/living_room"
+  ],
+  "ha_hewie|located_in|ha_hewie:76a7412e45aa67a1a9016e5231d6da10|ha_hewie:area/kitchen": [
+   "hewie/kitchen_speaker",
+   "hewie/area/kitchen"
+  ],
+  "ha_hewie|located_in|ha_hewie:784c8d9f8e76c4a3c1ba5320d186cd26|ha_hewie:area/workshop": [
+   "hewie/workshop_door",
+   "hewie/area/workshop"
+  ],
+  "ha_hewie|located_in|ha_hewie:7cf3b93d2bca8eac1d9c457889ecc35e|ha_hewie:area/living_room": [
+   "hewie/robot_vacuum",
+   "hewie/area/living_room"
+  ],
+  "ha_hewie|located_in|ha_hewie:84ee5c69221dda653222955dd0325eb9|ha_hewie:area/workshop": [
+   "hewie/workshop_motion",
+   "hewie/area/workshop"
+  ],
+  "ha_hewie|located_in|ha_hewie:8568c85b6b5e32907a5d44706654be2c|ha_hewie:area/workshop": [
+   "hewie/workshop_speaker",
+   "hewie/area/workshop"
+  ],
+  "ha_hewie|located_in|ha_hewie:904147de12384df61daf29e10d8f1881|ha_hewie:area/nursery": [
+   "hewie/nursery_motion",
+   "hewie/area/nursery"
+  ],
+  "ha_hewie|located_in|ha_hewie:96775f5c6c9ff8b068e8ac553d409ded|ha_hewie:area/patio": [
+   "hewie/patio_motion",
+   "hewie/area/patio"
+  ],
+  "ha_hewie|located_in|ha_hewie:97c488aa89774d57337c29b5a20834cc|ha_hewie:area/bedroom": [
+   "hewie/bedroom_lamp",
+   "hewie/area/bedroom"
+  ],
+  "ha_hewie|located_in|ha_hewie:a4b8070105508c15531b74c53e607c41|ha_hewie:area/garage": [
+   "hewie/garage_camera",
+   "hewie/area/garage"
+  ],
+  "ha_hewie|located_in|ha_hewie:b4e7d7eeef58be360a873e4961d146e4|ha_hewie:area/living_room": [
+   "hewie/living_room_climate",
+   "hewie/area/living_room"
+  ],
+  "ha_hewie|located_in|ha_hewie:c5cf4efdd71e230818a549322d97102b|ha_hewie:area/nursery": [
+   "hewie/nursery_monitor",
+   "hewie/area/nursery"
+  ],
+  "ha_hewie|located_in|ha_hewie:dcbf810c5ff395202f82a0fb60a764b7|ha_hewie:area/living_room": [
+   "hewie/old_thermostat",
+   "hewie/area/living_room"
+  ],
+  "ha_hewie|located_in|ha_hewie:e283bfc518661950eb6744e93171b09f|ha_hewie:area/office": [
+   "hewie/office_door",
+   "hewie/area/office"
+  ],
+  "ha_hewie|located_in|ha_hewie:e4bea20b89ead9e0b81b2e43bc9ae7c3|ha_hewie:area/bedroom": [
+   "hewie/bedroom_climate",
+   "hewie/area/bedroom"
+  ],
+  "ha_hewie|located_in|ha_hewie:eb95a184b0332768699009748d0ba8e2|ha_hewie:area/office": [
+   "hewie/office_climate",
+   "hewie/area/office"
+  ],
+  "ha_hewie|located_in|ha_hewie:f10532608c57c4a96a4ce2547c17f4ba|ha_hewie:area/patio": [
+   "hewie/patio_door",
+   "hewie/area/patio"
+  ],
+  "ha_hewie|part_of|ha_hewie:073eedca59a5c13e155116c08a2f3638|ha_hewie:673e6de82db2d5daf745207c0baf38e3": [
+   "hewie/sensor.living_room_lamp_power",
+   "hewie/living_room_lamp"
+  ],
+  "ha_hewie|part_of|ha_hewie:08bb6c4ced15e0a6e843a0ceb42279fa|ha_hewie:0672ef5e0b181d666a4869f4ef32a180": [
+   "hewie/sensor.bathroom_climate_signal_strength",
+   "hewie/bathroom_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:09c0497cb628b11a5c920a8fefdbc60a|ha_hewie:e4bea20b89ead9e0b81b2e43bc9ae7c3": [
+   "hewie/sensor.bedroom_climate_humidity",
+   "hewie/bedroom_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:0ad5c9631d165da680d1ec54f9a88d8e|ha_hewie:01a924f0f55a9d051c3f1c59c8d152ac": [
+   "hewie/sensor.garage_plug_energy",
+   "hewie/garage_plug"
+  ],
+  "ha_hewie|part_of|ha_hewie:18db9789e23e42006e2ecf359a85ef30|ha_hewie:051edce0718fa0955e317b56400a9ecc": [
+   "hewie/sensor.laundry_lamp_power",
+   "hewie/laundry_lamp"
+  ],
+  "ha_hewie|part_of|ha_hewie:28d8a1afb882aef61320f5468d92a545|ha_hewie:465bbb692a257ce998c486da1d52bbd0": [
+   "hewie/sensor.kitchen_motion_battery",
+   "hewie/kitchen_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:295a0d3ca5aed7c84398fb110977c930|ha_hewie:84ee5c69221dda653222955dd0325eb9": [
+   "hewie/sensor.workshop_motion_battery",
+   "hewie/workshop_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:2dc817037d27eaba37257424bbce9e0e|ha_hewie:eb95a184b0332768699009748d0ba8e2": [
+   "hewie/sensor.office_climate_battery",
+   "hewie/office_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:31241207e37806063552c2d1d21538b4|ha_hewie:74cf92b43563715d7b07329db594ae07": [
+   "hewie/sensor.robot_vacuum_battery",
+   "hewie/robot_vacuum"
+  ],
+  "ha_hewie|part_of|ha_hewie:31241207e37806063552c2d1d21538b4|ha_hewie:7cf3b93d2bca8eac1d9c457889ecc35e": [
+   "hewie/sensor.robot_vacuum_battery",
+   "hewie/robot_vacuum"
+  ],
+  "ha_hewie|part_of|ha_hewie:325de94b698cdd6752507899fae284b4|ha_hewie:eb95a184b0332768699009748d0ba8e2": [
+   "hewie/sensor.office_climate_humidity",
+   "hewie/office_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:325f26c368f7d9c2c1bed62118bfb3ff|ha_hewie:465bbb692a257ce998c486da1d52bbd0": [
+   "hewie/sensor.kitchen_motion_illuminance",
+   "hewie/kitchen_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:35913b26c6fdfd91e619c8ae557848f6|ha_hewie:904147de12384df61daf29e10d8f1881": [
+   "hewie/sensor.nursery_motion_illuminance",
+   "hewie/nursery_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:36120ff47e7efa65d60e3a5acd54f2d3|ha_hewie:8568c85b6b5e32907a5d44706654be2c": [
+   "hewie/sensor.workshop_speaker_volume",
+   "hewie/workshop_speaker"
+  ],
+  "ha_hewie|part_of|ha_hewie:3c15b403969f5446d602c3fe32a41f72|ha_hewie:904147de12384df61daf29e10d8f1881": [
+   "hewie/sensor.nursery_motion_battery",
+   "hewie/nursery_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:4569c06eba8ac74fec803078afdcaefa|ha_hewie:1a1930aee7bfdb1a8bae422f160f43dc": [
+   "hewie/sensor.nursery_plug_energy",
+   "hewie/nursery_plug"
+  ],
+  "ha_hewie|part_of|ha_hewie:4b80ce373aefb803534d7929082d7c06|ha_hewie:59c7f7ba1d9aac2a726d6e3335c25a68": [
+   "hewie/sensor.laundry_plug_energy",
+   "hewie/laundry_plug"
+  ],
+  "ha_hewie|part_of|ha_hewie:50c273472bba60c1582d75565c7c03e7|ha_hewie:eb95a184b0332768699009748d0ba8e2": [
+   "hewie/sensor.office_climate_signal_strength",
+   "hewie/office_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:5c937d42738e5f9d0520fd5a6eb31c47|ha_hewie:01a924f0f55a9d051c3f1c59c8d152ac": [
+   "hewie/sensor.garage_plug_power",
+   "hewie/garage_plug"
+  ],
+  "ha_hewie|part_of|ha_hewie:68fc152cfb9af119851bee9156eb68f9|ha_hewie:e4bea20b89ead9e0b81b2e43bc9ae7c3": [
+   "hewie/sensor.bedroom_climate_signal_strength",
+   "hewie/bedroom_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:760af30c58ff42ad59f2fb89b7892235|ha_hewie:0672ef5e0b181d666a4869f4ef32a180": [
+   "hewie/sensor.bathroom_climate_humidity",
+   "hewie/bathroom_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:799a7dd45b12a5ef2149b850d8a4526e|ha_hewie:18daceea7875dfc01dcdceda5e9fd436": [
+   "hewie/sensor.laundry_speaker_volume",
+   "hewie/laundry_speaker"
+  ],
+  "ha_hewie|part_of|ha_hewie:7af03308cfd60c40614673493e3fc2d5|ha_hewie:0672ef5e0b181d666a4869f4ef32a180": [
+   "hewie/sensor.bathroom_climate_temperature",
+   "hewie/bathroom_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:7e9cec28dcabd4eec93c2ffc57076fdb|ha_hewie:96775f5c6c9ff8b068e8ac553d409ded": [
+   "hewie/sensor.patio_motion_occupancy",
+   "hewie/patio_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:8177ee7a024a34e789d64db354961e43|ha_hewie:e283bfc518661950eb6744e93171b09f": [
+   "hewie/sensor.office_door_contact",
+   "hewie/office_door"
+  ],
+  "ha_hewie|part_of|ha_hewie:8bcd503e05b6b932f67a25ba8fdff9e5|ha_hewie:904147de12384df61daf29e10d8f1881": [
+   "hewie/sensor.nursery_motion_occupancy",
+   "hewie/nursery_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:907f3dad3f48fb061b397b89f40cf600|ha_hewie:dcbf810c5ff395202f82a0fb60a764b7": [
+   "hewie/sensor.old_thermostat_hvac_action",
+   "hewie/old_thermostat"
+  ],
+  "ha_hewie|part_of|ha_hewie:923f208f32c3b71e30b02e4b05d3205c|ha_hewie:eb95a184b0332768699009748d0ba8e2": [
+   "hewie/sensor.office_climate_temperature",
+   "hewie/office_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:925c75fa63a36ab716c6a461aecb06a2|ha_hewie:b4e7d7eeef58be360a873e4961d146e4": [
+   "hewie/sensor.living_room_climate_temperature",
+   "hewie/living_room_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:9497e62de2e11ff037821a9ca4f99e86|ha_hewie:1483bdd8197cd9db9745fdce52a8fe69": [
+   "hewie/sensor.kitchen_plug_energy",
+   "hewie/kitchen_plug"
+  ],
+  "ha_hewie|part_of|ha_hewie:9559fbb99b45bd55969bc0375b04d916|ha_hewie:465bbb692a257ce998c486da1d52bbd0": [
+   "hewie/sensor.kitchen_motion_occupancy",
+   "hewie/kitchen_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:9f05259c81534d1c22ba7025a792f105|ha_hewie:97c488aa89774d57337c29b5a20834cc": [
+   "hewie/sensor.bedroom_lamp_power",
+   "hewie/bedroom_lamp"
+  ],
+  "ha_hewie|part_of|ha_hewie:9f4d15c57137fa15462998dfbe247055|ha_hewie:e283bfc518661950eb6744e93171b09f": [
+   "hewie/sensor.office_door_battery",
+   "hewie/office_door"
+  ],
+  "ha_hewie|part_of|ha_hewie:a37d3be1fb111e1953348eda94400720|ha_hewie:1a1930aee7bfdb1a8bae422f160f43dc": [
+   "hewie/sensor.nursery_plug_power",
+   "hewie/nursery_plug"
+  ],
+  "ha_hewie|part_of|ha_hewie:a3806b6bdb4af4af500885435ed4b09e|ha_hewie:c5cf4efdd71e230818a549322d97102b": [
+   "hewie/sensor.nursery_monitor_temperature",
+   "hewie/nursery_monitor"
+  ],
+  "ha_hewie|part_of|ha_hewie:a41f7c1fac5741963ed2f17e396f74e7|ha_hewie:06846271cba11edd557ffe7e284756bc": [
+   "hewie/sensor.garage_lamp_power",
+   "hewie/garage_lamp"
+  ],
+  "ha_hewie|part_of|ha_hewie:area/bathroom|ha_hewie:floor/upper": [
+   "hewie/area/bathroom",
+   "hewie/floor/upper"
+  ],
+  "ha_hewie|part_of|ha_hewie:area/bedroom|ha_hewie:floor/upper": [
+   "hewie/area/bedroom",
+   "hewie/floor/upper"
+  ],
+  "ha_hewie|part_of|ha_hewie:area/garage|ha_hewie:floor/outbuilding": [
+   "hewie/area/garage",
+   "hewie/floor/outbuilding"
+  ],
+  "ha_hewie|part_of|ha_hewie:area/kitchen|ha_hewie:floor/ground": [
+   "hewie/area/kitchen",
+   "hewie/floor/ground"
+  ],
+  "ha_hewie|part_of|ha_hewie:area/laundry|ha_hewie:floor/ground": [
+   "hewie/area/laundry",
+   "hewie/floor/ground"
+  ],
+  "ha_hewie|part_of|ha_hewie:area/living_room|ha_hewie:floor/ground": [
+   "hewie/area/living_room",
+   "hewie/floor/ground"
+  ],
+  "ha_hewie|part_of|ha_hewie:area/nursery|ha_hewie:floor/upper": [
+   "hewie/area/nursery",
+   "hewie/floor/upper"
+  ],
+  "ha_hewie|part_of|ha_hewie:area/office|ha_hewie:floor/ground": [
+   "hewie/area/office",
+   "hewie/floor/ground"
+  ],
+  "ha_hewie|part_of|ha_hewie:area/patio|ha_hewie:floor/ground": [
+   "hewie/area/patio",
+   "hewie/floor/ground"
+  ],
+  "ha_hewie|part_of|ha_hewie:area/workshop|ha_hewie:floor/outbuilding": [
+   "hewie/area/workshop",
+   "hewie/floor/outbuilding"
+  ],
+  "ha_hewie|part_of|ha_hewie:b0adbfeabae3f1e2f23df20d30f16e51|ha_hewie:59c7f7ba1d9aac2a726d6e3335c25a68": [
+   "hewie/sensor.laundry_plug_power",
+   "hewie/laundry_plug"
+  ],
+  "ha_hewie|part_of|ha_hewie:b35c9b94f45156769da08292fbf33032|ha_hewie:b4e7d7eeef58be360a873e4961d146e4": [
+   "hewie/sensor.living_room_climate_humidity",
+   "hewie/living_room_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:b7b8e1a14af7827348d7aa17f797ef6c|ha_hewie:84ee5c69221dda653222955dd0325eb9": [
+   "hewie/sensor.workshop_motion_illuminance",
+   "hewie/workshop_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:b9712ba749094dbe613b8f77e57efcd5|ha_hewie:37b1f3939fc100896abfe840e43c903a": [
+   "hewie/sensor.bathroom_door_battery",
+   "hewie/bathroom_door"
+  ],
+  "ha_hewie|part_of|ha_hewie:bc47a5ceb863efb5d10f3466d3e4ae9b|ha_hewie:74cf92b43563715d7b07329db594ae07": [
+   "hewie/sensor.robot_vacuum_status",
+   "hewie/robot_vacuum"
+  ],
+  "ha_hewie|part_of|ha_hewie:bc47a5ceb863efb5d10f3466d3e4ae9b|ha_hewie:7cf3b93d2bca8eac1d9c457889ecc35e": [
+   "hewie/sensor.robot_vacuum_status",
+   "hewie/robot_vacuum"
+  ],
+  "ha_hewie|part_of|ha_hewie:c8ed7c5f6ff898f6dfead7f2c39e725a|ha_hewie:b4e7d7eeef58be360a873e4961d146e4": [
+   "hewie/sensor.living_room_climate_battery",
+   "hewie/living_room_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:c94285b418d2b734c5df12b1c1067fc6|ha_hewie:784c8d9f8e76c4a3c1ba5320d186cd26": [
+   "hewie/sensor.workshop_door_contact",
+   "hewie/workshop_door"
+  ],
+  "ha_hewie|part_of|ha_hewie:c94ecf8b4c80b19d834d53135414e9b7|ha_hewie:c5cf4efdd71e230818a549322d97102b": [
+   "hewie/sensor.nursery_monitor_humidity",
+   "hewie/nursery_monitor"
+  ],
+  "ha_hewie|part_of|ha_hewie:d2259006b925eb4d9bb57add3a1a8566|ha_hewie:84ee5c69221dda653222955dd0325eb9": [
+   "hewie/sensor.workshop_motion_occupancy",
+   "hewie/workshop_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:d55937ecd649e32a590ad470adee5a23|ha_hewie:1483bdd8197cd9db9745fdce52a8fe69": [
+   "hewie/sensor.kitchen_plug_power",
+   "hewie/kitchen_plug"
+  ],
+  "ha_hewie|part_of|ha_hewie:d9c7102c0bf24d04fe70eb0c3811463b|ha_hewie:96775f5c6c9ff8b068e8ac553d409ded": [
+   "hewie/sensor.patio_motion_battery",
+   "hewie/patio_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:def542f7857ebad73dda517c83dd3199|ha_hewie:e4bea20b89ead9e0b81b2e43bc9ae7c3": [
+   "hewie/sensor.bedroom_climate_battery",
+   "hewie/bedroom_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:df4d38340464a7dcc818c12550bce6fe|ha_hewie:37b1f3939fc100896abfe840e43c903a": [
+   "hewie/sensor.bathroom_door_contact",
+   "hewie/bathroom_door"
+  ],
+  "ha_hewie|part_of|ha_hewie:e2a3cb87af656b56996929e736f99bd1|ha_hewie:f10532608c57c4a96a4ce2547c17f4ba": [
+   "hewie/sensor.patio_door_battery",
+   "hewie/patio_door"
+  ],
+  "ha_hewie|part_of|ha_hewie:e404fc0379e59a64b663c16ff82dee6e|ha_hewie:e4bea20b89ead9e0b81b2e43bc9ae7c3": [
+   "hewie/sensor.bedroom_climate_temperature",
+   "hewie/bedroom_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:e7765e0407721f6305b32c7183693cdd|ha_hewie:dcbf810c5ff395202f82a0fb60a764b7": [
+   "hewie/sensor.old_thermostat_temperature",
+   "hewie/old_thermostat"
+  ],
+  "ha_hewie|part_of|ha_hewie:e7b7beab0e60435a371ee0ab503839e4|ha_hewie:20c559d055cc26c2cc483f4b23f2be25": [
+   "hewie/sensor.living_room_speaker_volume",
+   "hewie/living_room_speaker"
+  ],
+  "ha_hewie|part_of|ha_hewie:ec921d941cf190d2b6b3787656c7fe70|ha_hewie:b4e7d7eeef58be360a873e4961d146e4": [
+   "hewie/sensor.living_room_climate_signal_strength",
+   "hewie/living_room_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:ed8e1c4d799311ed790075d559631f1e|ha_hewie:96775f5c6c9ff8b068e8ac553d409ded": [
+   "hewie/sensor.patio_motion_illuminance",
+   "hewie/patio_motion"
+  ],
+  "ha_hewie|part_of|ha_hewie:f0be93641de166c4ea9885438f792863|ha_hewie:76a7412e45aa67a1a9016e5231d6da10": [
+   "hewie/sensor.kitchen_speaker_volume",
+   "hewie/kitchen_speaker"
+  ],
+  "ha_hewie|part_of|ha_hewie:f4a000bcf9f59ffa2330e5fca351ebd5|ha_hewie:0672ef5e0b181d666a4869f4ef32a180": [
+   "hewie/sensor.bathroom_climate_battery",
+   "hewie/bathroom_climate"
+  ],
+  "ha_hewie|part_of|ha_hewie:f5154c2c9ebaca18e66be4dc20d1607d|ha_hewie:a4b8070105508c15531b74c53e607c41": [
+   "hewie/sensor.garage_camera_motion",
+   "hewie/garage_camera"
+  ],
+  "ha_hewie|part_of|ha_hewie:f523f926a729f9d6f6bf6ad15e50a27b|ha_hewie:f10532608c57c4a96a4ce2547c17f4ba": [
+   "hewie/sensor.patio_door_contact",
+   "hewie/patio_door"
+  ],
+  "ha_hewie|part_of|ha_hewie:f91a175940036776d8234518ab31f158|ha_hewie:784c8d9f8e76c4a3c1ba5320d186cd26": [
+   "hewie/sensor.workshop_door_battery",
+   "hewie/workshop_door"
+  ],
+  "ha_hewie|part_of|ha_hewie:ff791b62a9d82398d79a6bb986e23f7b|ha_hewie:1ff126b84d6fd162c716557e9d6f188f": [
+   "hewie/sensor.nursery_speaker_volume",
+   "hewie/nursery_speaker"
+  ],
+  "ha_hewie|part_of|ha_hewie:floor/ground|manual:site/hewie": [
+   "hewie/floor/ground",
+   "hewie/site"
+  ],
+  "ha_hewie|part_of|ha_hewie:floor/outbuilding|manual:site/hewie": [
+   "hewie/floor/outbuilding",
+   "hewie/site"
+  ],
+  "ha_hewie|part_of|ha_hewie:floor/upper|manual:site/hewie": [
+   "hewie/floor/upper",
+   "hewie/site"
+  ],
+  "ha_lake|located_in|ha_lake:021069d6ef412e1c52edb5d94b444ad3|ha_lake:area/utility": [
+   "lake/utility_climate",
+   "lake/area/utility"
+  ],
+  "ha_lake|located_in|ha_lake:0652340d617cfe9abb84da6471bb3bec|ha_lake:area/office": [
+   "lake/office_plug",
+   "lake/area/office"
+  ],
+  "ha_lake|located_in|ha_lake:17d392293c954f8331f05d8d220692a4|ha_lake:area/office": [
+   "lake/office_lamp",
+   "lake/area/office"
+  ],
+  "ha_lake|located_in|ha_lake:2322a4c57def4024044471e38eeb0972|ha_lake:area/entry": [
+   "lake/entry_motion",
+   "lake/area/entry"
+  ],
+  "ha_lake|located_in|ha_lake:358a71bb2a64f7ed1cbc0844a64975d9|ha_lake:area/primary_bedroom": [
+   "lake/primary_bedroom_plug",
+   "lake/area/primary_bedroom"
+  ],
+  "ha_lake|located_in|ha_lake:35bf209f9216a915c13e11b4c4fa8934|ha_lake:area/utility": [
+   "lake/utility_lamp",
+   "lake/area/utility"
+  ],
+  "ha_lake|located_in|ha_lake:3ca27ca76b94a7f533b577064eb30b24|ha_lake:area/kitchen": [
+   "lake/kitchen_motion",
+   "lake/area/kitchen"
+  ],
+  "ha_lake|located_in|ha_lake:407b177d99eca36aac26654a10bdd293|ha_lake:area/primary_bedroom": [
+   "lake/primary_bedroom_speaker",
+   "lake/area/primary_bedroom"
+  ],
+  "ha_lake|located_in|ha_lake:5a7a71d9fb87dcb3320c64d4c9e356d1|ha_lake:area/loft": [
+   "lake/loft_door",
+   "lake/area/loft"
+  ],
+  "ha_lake|located_in|ha_lake:669e7787dbdfc40dba7687b7c6fe8928|ha_lake:area/garage": [
+   "lake/garage_plug",
+   "lake/area/garage"
+  ],
+  "ha_lake|located_in|ha_lake:67dff542e3dc152137f0ffef1aa0f56f|ha_lake:area/bathroom": [
+   "lake/bathroom_plug",
+   "lake/area/bathroom"
+  ],
+  "ha_lake|located_in|ha_lake:6f70210e954094ce0b053ba93ab8c9ed|ha_lake:area/porch": [
+   "lake/porch_climate",
+   "lake/area/porch"
+  ],
+  "ha_lake|located_in|ha_lake:72b71d4f876f45ee524a8ad07ffd8e5c|ha_lake:area/kitchen": [
+   "lake/kitchen_plug",
+   "lake/area/kitchen"
+  ],
+  "ha_lake|located_in|ha_lake:73952e4eaf3e8ea5b5e413c7316c2901|ha_lake:area/living_room": [
+   "lake/living_room_climate",
+   "lake/area/living_room"
+  ],
+  "ha_lake|located_in|ha_lake:754215821b426b425fe6f36b8efb7b18|ha_lake:area/office": [
+   "lake/office_printer",
+   "lake/area/office"
+  ],
+  "ha_lake|located_in|ha_lake:75e00aba97381557ccbb04a6c64e98db|ha_lake:area/primary_bedroom": [
+   "lake/primary_bedroom_motion",
+   "lake/area/primary_bedroom"
+  ],
+  "ha_lake|located_in|ha_lake:800af34043a81eb8b469def7563f1ae8|ha_lake:area/dining_room": [
+   "lake/dining_room_climate",
+   "lake/area/dining_room"
+  ],
+  "ha_lake|located_in|ha_lake:8a0d38c0ab2af9175469769b5ee2e41e|ha_lake:area/office": [
+   "lake/office_speaker",
+   "lake/area/office"
+  ],
+  "ha_lake|located_in|ha_lake:9068fa2990cff7e40f986e93eac0dab7|ha_lake:area/garage": [
+   "lake/garage_plug_2",
+   "lake/area/garage"
+  ],
+  "ha_lake|located_in|ha_lake:9a1e3dfeed22c2589ea2f2a9818428cf|ha_lake:area/loft": [
+   "lake/loft_motion",
+   "lake/area/loft"
+  ],
+  "ha_lake|located_in|ha_lake:9a5c3e05fee6ee94e2fefda8f078e4a7|ha_lake:area/bathroom": [
+   "lake/bathroom_lamp",
+   "lake/area/bathroom"
+  ],
+  "ha_lake|located_in|ha_lake:a2b894196646d7a41211bad4e1559ab5|ha_lake:area/porch": [
+   "lake/porch_lamp",
+   "lake/area/porch"
+  ],
+  "ha_lake|located_in|ha_lake:a3b0eed72a3945af9fa22237e479d3ba|ha_lake:area/guest_room": [
+   "lake/guest_room_door",
+   "lake/area/guest_room"
+  ],
+  "ha_lake|located_in|ha_lake:ad69c209afc3108f7464189f166ba453|ha_lake:area/rack": [
+   "lake/rack_climate",
+   "lake/area/rack"
+  ],
+  "ha_lake|located_in|ha_lake:b1f6fee4dfd4f2770151021cd8ce5a4b|ha_lake:area/rack": [
+   "lake/rack_speaker",
+   "lake/area/rack"
+  ],
+  "ha_lake|located_in|ha_lake:bbf46cddcafc94e225ace1d0b7776e7b|ha_lake:area/entry": [
+   "lake/front_door_lock",
+   "lake/area/entry"
+  ],
+  "ha_lake|located_in|ha_lake:c23bb177db87f2e10e14f5a35e5baca6|ha_lake:area/garage": [
+   "lake/garage_motion",
+   "lake/area/garage"
+  ],
+  "ha_lake|located_in|ha_lake:c3bf6f49a308f3957d5efdae8256b268|ha_lake:area/loft": [
+   "lake/loft_speaker",
+   "lake/area/loft"
+  ],
+  "ha_lake|located_in|ha_lake:c57929cb8c626fcfca823240eb24fc0e|ha_lake:area/dining_room": [
+   "lake/dining_room_door",
+   "lake/area/dining_room"
+  ],
+  "ha_lake|located_in|ha_lake:c6c4498c4a1e5650e58e41cdc0ee0342|ha_lake:area/living_room": [
+   "lake/living_room_speaker",
+   "lake/area/living_room"
+  ],
+  "ha_lake|located_in|ha_lake:cd678b447a320adc67d5cf47a05b0512|ha_lake:area/utility": [
+   "lake/octopi",
+   "lake/area/utility"
+  ],
+  "ha_lake|located_in|ha_lake:ea87ab10b6c2de7b8e1a5114251c1272|ha_lake:area/guest_room": [
+   "lake/guest_room_climate",
+   "lake/area/guest_room"
+  ],
+  "ha_lake|located_in|ha_lake:eaa9f1f024b45dce104611275d7d0cce|ha_lake:area/living_room": [
+   "lake/living_room_lamp",
+   "lake/area/living_room"
+  ],
+  "ha_lake|located_in|ha_lake:f1eda86230169baa35644aa12f7cb65c|ha_lake:area/rack": [
+   "lake/rack_door",
+   "lake/area/rack"
+  ],
+  "ha_lake|located_in|ha_lake:f32ce73bde3cc84b84680ba5642d726b|ha_lake:area/entry": [
+   "lake/entry_door",
+   "lake/area/entry"
+  ],
+  "ha_lake|part_of|ha_lake:012ebfb2aa55d7f7bedabd0c24615713|ha_lake:ad69c209afc3108f7464189f166ba453": [
+   "lake/sensor.rack_climate_battery",
+   "lake/rack_climate"
+  ],
+  "ha_lake|part_of|ha_lake:027b9c5b75470bea24e4fb8537ee9c61|ha_lake:bbf46cddcafc94e225ace1d0b7776e7b": [
+   "lake/sensor.front_door_lock_battery",
+   "lake/front_door_lock"
+  ],
+  "ha_lake|part_of|ha_lake:0678d1abcccb1769374185fa78100454|ha_lake:2322a4c57def4024044471e38eeb0972": [
+   "lake/sensor.entry_motion_occupancy",
+   "lake/entry_motion"
+  ],
+  "ha_lake|part_of|ha_lake:0afc2e4f2ac734ef1be31487dc8923de|ha_lake:35bf209f9216a915c13e11b4c4fa8934": [
+   "lake/sensor.utility_lamp_power",
+   "lake/utility_lamp"
+  ],
+  "ha_lake|part_of|ha_lake:1335122c9ff3efb1548fc103864ce417|ha_lake:75e00aba97381557ccbb04a6c64e98db": [
+   "lake/sensor.primary_bedroom_motion_battery",
+   "lake/primary_bedroom_motion"
+  ],
+  "ha_lake|part_of|ha_lake:1655df9d4e8dd70d5868fa905fc56375|ha_lake:358a71bb2a64f7ed1cbc0844a64975d9": [
+   "lake/sensor.primary_bedroom_plug_energy",
+   "lake/primary_bedroom_plug"
+  ],
+  "ha_lake|part_of|ha_lake:16e58b340ab0c24f030ccfe07e9da879|ha_lake:ad69c209afc3108f7464189f166ba453": [
+   "lake/sensor.rack_climate_signal_strength",
+   "lake/rack_climate"
+  ],
+  "ha_lake|part_of|ha_lake:184f11873fa562324f3275a0b8392fc6|ha_lake:a2b894196646d7a41211bad4e1559ab5": [
+   "lake/sensor.porch_lamp_power",
+   "lake/porch_lamp"
+  ],
+  "ha_lake|part_of|ha_lake:1922f650fcee76d70a9071534e85d47f|ha_lake:5a7a71d9fb87dcb3320c64d4c9e356d1": [
+   "lake/sensor.loft_door_battery",
+   "lake/loft_door"
+  ],
+  "ha_lake|part_of|ha_lake:1d8d3e4a8a819f86511760715e295118|ha_lake:2322a4c57def4024044471e38eeb0972": [
+   "lake/sensor.entry_motion_illuminance",
+   "lake/entry_motion"
+  ],
+  "ha_lake|part_of|ha_lake:2f303953960e3881e724ff0cf6ec3326|ha_lake:f1eda86230169baa35644aa12f7cb65c": [
+   "lake/sensor.rack_door_contact",
+   "lake/rack_door"
+  ],
+  "ha_lake|part_of|ha_lake:2fb8c6691c547d167723c996e0786b79|ha_lake:f32ce73bde3cc84b84680ba5642d726b": [
+   "lake/sensor.entry_door_contact",
+   "lake/entry_door"
+  ],
+  "ha_lake|part_of|ha_lake:307678bc064a179a5bc1e1c1f1ba191d|ha_lake:75e00aba97381557ccbb04a6c64e98db": [
+   "lake/sensor.primary_bedroom_motion_illuminance",
+   "lake/primary_bedroom_motion"
+  ],
+  "ha_lake|part_of|ha_lake:37286da88e8d209d02dfcedfa0495a0e|ha_lake:f1eda86230169baa35644aa12f7cb65c": [
+   "lake/sensor.rack_door_battery",
+   "lake/rack_door"
+  ],
+  "ha_lake|part_of|ha_lake:3a5fd064440a0005168d1a58db0d167e|ha_lake:ffdf225b48a71c54913780a921b4fd50": [
+   "lake/sensor.adams_iphone_battery",
+   "lake/adams_iphone"
+  ],
+  "ha_lake|part_of|ha_lake:3dd85b891b6855b2e4585e3fe72c9b7f|ha_lake:75e00aba97381557ccbb04a6c64e98db": [
+   "lake/sensor.primary_bedroom_motion_occupancy",
+   "lake/primary_bedroom_motion"
+  ],
+  "ha_lake|part_of|ha_lake:3e0e67cb6be0f19f378f9de4d6b27aa0|ha_lake:ea87ab10b6c2de7b8e1a5114251c1272": [
+   "lake/sensor.guest_room_climate_signal_strength",
+   "lake/guest_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:3e4f3b81e14b8c4af2546c5e2d16e7d7|ha_lake:c23bb177db87f2e10e14f5a35e5baca6": [
+   "lake/sensor.garage_motion_occupancy",
+   "lake/garage_motion"
+  ],
+  "ha_lake|part_of|ha_lake:3ff59ce8bf0a5b434903854370a8f699|ha_lake:73952e4eaf3e8ea5b5e413c7316c2901": [
+   "lake/sensor.living_room_climate_temperature",
+   "lake/living_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:454ab25064c958674bbc525e0cf384d6|ha_lake:73952e4eaf3e8ea5b5e413c7316c2901": [
+   "lake/sensor.living_room_climate_signal_strength",
+   "lake/living_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:48cba9f400283036b577f88b64a00a9e|ha_lake:cd678b447a320adc67d5cf47a05b0512": [
+   "lake/sensor.octopi_cpu_temperature",
+   "lake/octopi"
+  ],
+  "ha_lake|part_of|ha_lake:5210e878f824e28fbf8d96c1a300714b|ha_lake:9a5c3e05fee6ee94e2fefda8f078e4a7": [
+   "lake/sensor.bathroom_lamp_power",
+   "lake/bathroom_lamp"
+  ],
+  "ha_lake|part_of|ha_lake:5899b71e8a46e908f074878e8c3dc16b|ha_lake:ad69c209afc3108f7464189f166ba453": [
+   "lake/sensor.rack_climate_temperature",
+   "lake/rack_climate"
+  ],
+  "ha_lake|part_of|ha_lake:5a077a86b7def8cba9773d872c9d251d|ha_lake:73952e4eaf3e8ea5b5e413c7316c2901": [
+   "lake/sensor.living_room_climate_battery",
+   "lake/living_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:5f3966d8e575b13d4f48fe09373efed9|ha_lake:358a71bb2a64f7ed1cbc0844a64975d9": [
+   "lake/sensor.primary_bedroom_plug_power",
+   "lake/primary_bedroom_plug"
+  ],
+  "ha_lake|part_of|ha_lake:6614d3d85d1cd3fb5a2553f7a13b7020|ha_lake:c23bb177db87f2e10e14f5a35e5baca6": [
+   "lake/sensor.garage_motion_battery",
+   "lake/garage_motion"
+  ],
+  "ha_lake|part_of|ha_lake:68bcdb7e64518077b566375bb2b13f81|ha_lake:67dff542e3dc152137f0ffef1aa0f56f": [
+   "lake/sensor.bathroom_plug_energy",
+   "lake/bathroom_plug"
+  ],
+  "ha_lake|part_of|ha_lake:6f6b026f85023331e39de70f1dab30f9|ha_lake:eaa9f1f024b45dce104611275d7d0cce": [
+   "lake/sensor.living_room_lamp_power",
+   "lake/living_room_lamp"
+  ],
+  "ha_lake|part_of|ha_lake:75c63f4f1b84a4bbb0b094e17ff79f36|ha_lake:3ca27ca76b94a7f533b577064eb30b24": [
+   "lake/sensor.kitchen_motion_illuminance",
+   "lake/kitchen_motion"
+  ],
+  "ha_lake|part_of|ha_lake:78d5c6be71e181ba6201e3150d7c413d|ha_lake:9a1e3dfeed22c2589ea2f2a9818428cf": [
+   "lake/sensor.loft_motion_illuminance",
+   "lake/loft_motion"
+  ],
+  "ha_lake|part_of|ha_lake:7e9970a8866c288440d9b802771fc945|ha_lake:c23bb177db87f2e10e14f5a35e5baca6": [
+   "lake/sensor.garage_motion_illuminance",
+   "lake/garage_motion"
+  ],
+  "ha_lake|part_of|ha_lake:7f4c1cd43232c5839ecbefd9a071bda7|ha_lake:9a1e3dfeed22c2589ea2f2a9818428cf": [
+   "lake/sensor.loft_motion_battery",
+   "lake/loft_motion"
+  ],
+  "ha_lake|part_of|ha_lake:81cbd6c2a1235b2b99c79ca79b704085|ha_lake:17d392293c954f8331f05d8d220692a4": [
+   "lake/sensor.office_lamp_power",
+   "lake/office_lamp"
+  ],
+  "ha_lake|part_of|ha_lake:8372082057d0f998aa2218be7c7ed86b|ha_lake:72b71d4f876f45ee524a8ad07ffd8e5c": [
+   "lake/sensor.kitchen_plug_power",
+   "lake/kitchen_plug"
+  ],
+  "ha_lake|part_of|ha_lake:838691e5b5c0dc3151aec72f41356c87|ha_lake:669e7787dbdfc40dba7687b7c6fe8928": [
+   "lake/sensor.garage_plug_power",
+   "lake/garage_plug"
+  ],
+  "ha_lake|part_of|ha_lake:86807e331f32bf3c7861cea476825d54|ha_lake:f32ce73bde3cc84b84680ba5642d726b": [
+   "lake/sensor.entry_door_battery",
+   "lake/entry_door"
+  ],
+  "ha_lake|part_of|ha_lake:9573bfe961abbe4b684cdb6def5345cf|ha_lake:9068fa2990cff7e40f986e93eac0dab7": [
+   "lake/sensor.garage_plug_2_power",
+   "lake/garage_plug_2"
+  ],
+  "ha_lake|part_of|ha_lake:960e0e1450c6d47e5ba3c1d718c484b3|ha_lake:6f70210e954094ce0b053ba93ab8c9ed": [
+   "lake/sensor.porch_climate_temperature",
+   "lake/porch_climate"
+  ],
+  "ha_lake|part_of|ha_lake:9c4e5954dcfb3618191aee0c20582574|ha_lake:2322a4c57def4024044471e38eeb0972": [
+   "lake/sensor.entry_motion_battery",
+   "lake/entry_motion"
+  ],
+  "ha_lake|part_of|ha_lake:a0266e0be15ce658ea1fead016724ac6|ha_lake:6f70210e954094ce0b053ba93ab8c9ed": [
+   "lake/sensor.porch_climate_signal_strength",
+   "lake/porch_climate"
+  ],
+  "ha_lake|part_of|ha_lake:a37c16d554d797d932f19c3503512f18|ha_lake:c57929cb8c626fcfca823240eb24fc0e": [
+   "lake/sensor.dining_room_door_battery",
+   "lake/dining_room_door"
+  ],
+  "ha_lake|part_of|ha_lake:a9f5bd5839e68d01843112589270810d|ha_lake:5a7a71d9fb87dcb3320c64d4c9e356d1": [
+   "lake/sensor.loft_door_contact",
+   "lake/loft_door"
+  ],
+  "ha_lake|part_of|ha_lake:ace7716131b8712a6b5498e634c32172|ha_lake:021069d6ef412e1c52edb5d94b444ad3": [
+   "lake/sensor.utility_climate_signal_strength",
+   "lake/utility_climate"
+  ],
+  "ha_lake|part_of|ha_lake:area/bathroom|ha_lake:floor/upstairs": [
+   "lake/area/bathroom",
+   "lake/floor/upstairs"
+  ],
+  "ha_lake|part_of|ha_lake:area/dining_room|ha_lake:floor/main": [
+   "lake/area/dining_room",
+   "lake/floor/main"
+  ],
+  "ha_lake|part_of|ha_lake:area/entry|ha_lake:floor/main": [
+   "lake/area/entry",
+   "lake/floor/main"
+  ],
+  "ha_lake|part_of|ha_lake:area/garage|ha_lake:floor/basement": [
+   "lake/area/garage",
+   "lake/floor/basement"
+  ],
+  "ha_lake|part_of|ha_lake:area/guest_room|ha_lake:floor/upstairs": [
+   "lake/area/guest_room",
+   "lake/floor/upstairs"
+  ],
+  "ha_lake|part_of|ha_lake:area/kitchen|ha_lake:floor/main": [
+   "lake/area/kitchen",
+   "lake/floor/main"
+  ],
+  "ha_lake|part_of|ha_lake:area/living_room|ha_lake:floor/main": [
+   "lake/area/living_room",
+   "lake/floor/main"
+  ],
+  "ha_lake|part_of|ha_lake:area/loft|ha_lake:floor/upstairs": [
+   "lake/area/loft",
+   "lake/floor/upstairs"
+  ],
+  "ha_lake|part_of|ha_lake:area/office|ha_lake:floor/main": [
+   "lake/area/office",
+   "lake/floor/main"
+  ],
+  "ha_lake|part_of|ha_lake:area/porch|ha_lake:floor/main": [
+   "lake/area/porch",
+   "lake/floor/main"
+  ],
+  "ha_lake|part_of|ha_lake:area/primary_bedroom|ha_lake:floor/upstairs": [
+   "lake/area/primary_bedroom",
+   "lake/floor/upstairs"
+  ],
+  "ha_lake|part_of|ha_lake:area/rack|ha_lake:floor/basement": [
+   "lake/area/rack",
+   "lake/floor/basement"
+  ],
+  "ha_lake|part_of|ha_lake:area/utility|ha_lake:floor/basement": [
+   "lake/area/utility",
+   "lake/floor/basement"
+  ],
+  "ha_lake|part_of|ha_lake:b008ca41c3e67cf6bf319366cfd405cf|ha_lake:ad69c209afc3108f7464189f166ba453": [
+   "lake/sensor.rack_climate_humidity",
+   "lake/rack_climate"
+  ],
+  "ha_lake|part_of|ha_lake:b3b679e46cce09f8b02c696b1844f1e5|ha_lake:800af34043a81eb8b469def7563f1ae8": [
+   "lake/sensor.dining_room_climate_temperature",
+   "lake/dining_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:b4a2b24f8a6e7aeb3d561ca502f4e63a|ha_lake:b1f6fee4dfd4f2770151021cd8ce5a4b": [
+   "lake/sensor.rack_speaker_volume",
+   "lake/rack_speaker"
+  ],
+  "ha_lake|part_of|ha_lake:b751e3fbebd056e7b114bba469579736|ha_lake:800af34043a81eb8b469def7563f1ae8": [
+   "lake/sensor.dining_room_climate_battery",
+   "lake/dining_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:bba98dfea4359abec3080f3d87e9d798|ha_lake:9068fa2990cff7e40f986e93eac0dab7": [
+   "lake/sensor.garage_plug_2_energy",
+   "lake/garage_plug_2"
+  ],
+  "ha_lake|part_of|ha_lake:bf12758d2c9ad4b00ed1cbfdc225e902|ha_lake:c57929cb8c626fcfca823240eb24fc0e": [
+   "lake/sensor.dining_room_door_contact",
+   "lake/dining_room_door"
+  ],
+  "ha_lake|part_of|ha_lake:c0b0cf02aa7eac4532b1545d40bd60d4|ha_lake:669e7787dbdfc40dba7687b7c6fe8928": [
+   "lake/sensor.garage_plug_energy",
+   "lake/garage_plug"
+  ],
+  "ha_lake|part_of|ha_lake:c2a74bade2bfb91f2cc149d2e6c25b5c|ha_lake:800af34043a81eb8b469def7563f1ae8": [
+   "lake/sensor.dining_room_climate_humidity",
+   "lake/dining_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:c5ae57ff63adb39fedbe53190a4ebdf7|ha_lake:021069d6ef412e1c52edb5d94b444ad3": [
+   "lake/sensor.utility_climate_temperature",
+   "lake/utility_climate"
+  ],
+  "ha_lake|part_of|ha_lake:c7f1a759eb0f5a7b6ae40376ada262dc|ha_lake:6f70210e954094ce0b053ba93ab8c9ed": [
+   "lake/sensor.porch_climate_humidity",
+   "lake/porch_climate"
+  ],
+  "ha_lake|part_of|ha_lake:c8ab5bd9af0229bcfee1d143476505fc|ha_lake:754215821b426b425fe6f36b8efb7b18": [
+   "lake/sensor.office_printer_toner",
+   "lake/office_printer"
+  ],
+  "ha_lake|part_of|ha_lake:ca42b11a7309c72291452b773254ceb1|ha_lake:407b177d99eca36aac26654a10bdd293": [
+   "lake/sensor.primary_bedroom_speaker_volume",
+   "lake/primary_bedroom_speaker"
+  ],
+  "ha_lake|part_of|ha_lake:cb59489a9434dd4e09ed8f954a256b96|ha_lake:0652340d617cfe9abb84da6471bb3bec": [
+   "lake/sensor.office_plug_power",
+   "lake/office_plug"
+  ],
+  "ha_lake|part_of|ha_lake:cc8465d652aaadd3132dd907299ba672|ha_lake:800af34043a81eb8b469def7563f1ae8": [
+   "lake/sensor.dining_room_climate_signal_strength",
+   "lake/dining_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:cf12fa35065f5fee5a214dd1163b49c0|ha_lake:3ca27ca76b94a7f533b577064eb30b24": [
+   "lake/sensor.kitchen_motion_battery",
+   "lake/kitchen_motion"
+  ],
+  "ha_lake|part_of|ha_lake:d0170dc868834a98e478408339934e7b|ha_lake:021069d6ef412e1c52edb5d94b444ad3": [
+   "lake/sensor.utility_climate_battery",
+   "lake/utility_climate"
+  ],
+  "ha_lake|part_of|ha_lake:d08a5f5f61c12e01bdd8387fcfad88f2|ha_lake:c6c4498c4a1e5650e58e41cdc0ee0342": [
+   "lake/sensor.living_room_speaker_volume",
+   "lake/living_room_speaker"
+  ],
+  "ha_lake|part_of|ha_lake:d3983f72c68344011c4a57522b746e82|ha_lake:72b71d4f876f45ee524a8ad07ffd8e5c": [
+   "lake/sensor.kitchen_plug_energy",
+   "lake/kitchen_plug"
+  ],
+  "ha_lake|part_of|ha_lake:d95b41dbd3d1c3f5cc132655ad8c0b8b|ha_lake:ea87ab10b6c2de7b8e1a5114251c1272": [
+   "lake/sensor.guest_room_climate_humidity",
+   "lake/guest_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:dfd5f493522527200b272de7cf0a39a9|ha_lake:c3bf6f49a308f3957d5efdae8256b268": [
+   "lake/sensor.loft_speaker_volume",
+   "lake/loft_speaker"
+  ],
+  "ha_lake|part_of|ha_lake:e28da95e04aa51d9b9a2ba56bdb4430c|ha_lake:0652340d617cfe9abb84da6471bb3bec": [
+   "lake/sensor.office_plug_energy",
+   "lake/office_plug"
+  ],
+  "ha_lake|part_of|ha_lake:e8d046a806a818e9b3cc69d5347db98b|ha_lake:a3b0eed72a3945af9fa22237e479d3ba": [
+   "lake/sensor.guest_room_door_contact",
+   "lake/guest_room_door"
+  ],
+  "ha_lake|part_of|ha_lake:e941f09dec6d7a01e8f69b74541e170f|ha_lake:6f70210e954094ce0b053ba93ab8c9ed": [
+   "lake/sensor.porch_climate_battery",
+   "lake/porch_climate"
+  ],
+  "ha_lake|part_of|ha_lake:efc84f673de563caea4003d70068c655|ha_lake:bbf46cddcafc94e225ace1d0b7776e7b": [
+   "lake/sensor.front_door_lock_lock",
+   "lake/front_door_lock"
+  ],
+  "ha_lake|part_of|ha_lake:f12e6f3914288977ed616342da817340|ha_lake:67dff542e3dc152137f0ffef1aa0f56f": [
+   "lake/sensor.bathroom_plug_power",
+   "lake/bathroom_plug"
+  ],
+  "ha_lake|part_of|ha_lake:f1770c3b097e6e5b5b9be702892867c4|ha_lake:ea87ab10b6c2de7b8e1a5114251c1272": [
+   "lake/sensor.guest_room_climate_temperature",
+   "lake/guest_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:f510548a9e98ace3114ec94efca69830|ha_lake:ffdf225b48a71c54913780a921b4fd50": [
+   "lake/sensor.adams_iphone_steps",
+   "lake/adams_iphone"
+  ],
+  "ha_lake|part_of|ha_lake:f7efb4b734cc9c759d769ff0326c89a5|ha_lake:73952e4eaf3e8ea5b5e413c7316c2901": [
+   "lake/sensor.living_room_climate_humidity",
+   "lake/living_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:f8ec1f0e65a7b249d82ef59b240ea27e|ha_lake:021069d6ef412e1c52edb5d94b444ad3": [
+   "lake/sensor.utility_climate_humidity",
+   "lake/utility_climate"
+  ],
+  "ha_lake|part_of|ha_lake:f9a4d1783f8d373f4d69ef75ae9370c7|ha_lake:9a1e3dfeed22c2589ea2f2a9818428cf": [
+   "lake/sensor.loft_motion_occupancy",
+   "lake/loft_motion"
+  ],
+  "ha_lake|part_of|ha_lake:fb754af32756bdb5f718cb6e9bdda38d|ha_lake:a3b0eed72a3945af9fa22237e479d3ba": [
+   "lake/sensor.guest_room_door_battery",
+   "lake/guest_room_door"
+  ],
+  "ha_lake|part_of|ha_lake:fceedbdcd5286112c1901e027dac782e|ha_lake:ea87ab10b6c2de7b8e1a5114251c1272": [
+   "lake/sensor.guest_room_climate_battery",
+   "lake/guest_room_climate"
+  ],
+  "ha_lake|part_of|ha_lake:fd7707ac7a1fc69012258fc94fed7aa0|ha_lake:8a0d38c0ab2af9175469769b5ee2e41e": [
+   "lake/sensor.office_speaker_volume",
+   "lake/office_speaker"
+  ],
+  "ha_lake|part_of|ha_lake:fdac5c28cc934c04c374848e1fa16ef1|ha_lake:3ca27ca76b94a7f533b577064eb30b24": [
+   "lake/sensor.kitchen_motion_occupancy",
+   "lake/kitchen_motion"
+  ],
+  "ha_lake|part_of|ha_lake:floor/basement|manual:site/lake": [
+   "lake/floor/basement",
+   "lake/site"
+  ],
+  "ha_lake|part_of|ha_lake:floor/main|manual:site/lake": [
+   "lake/floor/main",
+   "lake/site"
+  ],
+  "ha_lake|part_of|ha_lake:floor/upstairs|manual:site/lake": [
+   "lake/floor/upstairs",
+   "lake/site"
+  ],
+  "manual|connects_to|manual:hewie/ap-garage|manual:hewie/switch": [
+   "hewie/ap-garage",
+   "hewie/switch"
+  ],
+  "manual|connects_to|manual:hewie/ap-main|manual:hewie/switch": [
+   "hewie/ap-main",
+   "hewie/switch"
+  ],
+  "manual|connects_to|manual:hewie/ap-upper|manual:hewie/switch": [
+   "hewie/ap-upper",
+   "hewie/switch"
+  ],
+  "manual|connects_to|manual:hewie/gateway|manual:hewie/modem": [
+   "hewie/gateway",
+   "hewie/modem"
+  ],
+  "manual|connects_to|manual:hewie/pve3|manual:hewie/switch": [
+   "hewie/pve3",
+   "hewie/switch"
+  ],
+  "manual|connects_to|manual:hewie/switch|manual:hewie/gateway": [
+   "hewie/switch",
+   "hewie/gateway"
+  ],
+  "manual|connects_to|manual:lake/ap-main|manual:lake/switch": [
+   "lake/ap-main",
+   "lake/switch"
+  ],
+  "manual|connects_to|manual:lake/ap-upper|manual:lake/switch": [
+   "lake/ap-upper",
+   "lake/switch"
+  ],
+  "manual|connects_to|manual:lake/gateway|manual:lake/modem": [
+   "lake/gateway",
+   "lake/modem"
+  ],
+  "manual|connects_to|manual:lake/pve1|manual:lake/switch": [
+   "lake/pve1",
+   "lake/switch"
+  ],
+  "manual|connects_to|manual:lake/pve2|manual:lake/switch": [
+   "lake/pve2",
+   "lake/switch"
+  ],
+  "manual|connects_to|manual:lake/switch|manual:lake/gateway": [
+   "lake/switch",
+   "lake/gateway"
+  ],
+  "manual|located_in|manual:hewie/ap-garage|manual:site/hewie": [
+   "hewie/ap-garage",
+   "hewie/site"
+  ],
+  "manual|located_in|manual:hewie/ap-main|manual:site/hewie": [
+   "hewie/ap-main",
+   "hewie/site"
+  ],
+  "manual|located_in|manual:hewie/ap-upper|manual:site/hewie": [
+   "hewie/ap-upper",
+   "hewie/site"
+  ],
+  "manual|located_in|manual:hewie/gateway|manual:site/hewie": [
+   "hewie/gateway",
+   "hewie/site"
+  ],
+  "manual|located_in|manual:hewie/modem|manual:site/hewie": [
+   "hewie/modem",
+   "hewie/site"
+  ],
+  "manual|located_in|manual:hewie/pve3|manual:site/hewie": [
+   "hewie/pve3",
+   "hewie/site"
+  ],
+  "manual|located_in|manual:hewie/switch|manual:site/hewie": [
+   "hewie/switch",
+   "hewie/site"
+  ],
+  "manual|located_in|manual:lake/ap-main|manual:site/lake": [
+   "lake/ap-main",
+   "lake/site"
+  ],
+  "manual|located_in|manual:lake/ap-upper|manual:site/lake": [
+   "lake/ap-upper",
+   "lake/site"
+  ],
+  "manual|located_in|manual:lake/gateway|manual:site/lake": [
+   "lake/gateway",
+   "lake/site"
+  ],
+  "manual|located_in|manual:lake/modem|manual:site/lake": [
+   "lake/modem",
+   "lake/site"
+  ],
+  "manual|located_in|manual:lake/pve1|manual:site/lake": [
+   "lake/pve1",
+   "lake/site"
+  ],
+  "manual|located_in|manual:lake/pve2|manual:site/lake": [
+   "lake/pve2",
+   "lake/site"
+  ],
+  "manual|located_in|manual:lake/switch|manual:site/lake": [
+   "lake/switch",
+   "lake/site"
+  ],
+  "proxmox|runs_on|proxmox:hewie/200|proxmox:hewie/pve3": [
+   "hewie/homeassistant",
+   "hewie/pve3"
+  ],
+  "proxmox|runs_on|proxmox:hewie/201|proxmox:hewie/pve3": [
+   "hewie/zigbee2mqtt",
+   "hewie/pve3"
+  ],
+  "proxmox|runs_on|proxmox:hewie/202|proxmox:hewie/pve3": [
+   "hewie/pihole",
+   "hewie/pve3"
+  ],
+  "proxmox|runs_on|proxmox:hewie/203|proxmox:hewie/pve3": [
+   "hewie/pihole-test",
+   "hewie/pve3"
+  ],
+  "proxmox|runs_on|proxmox:lake/100|proxmox:lake/pve1": [
+   "lake/homeassistant",
+   "lake/pve1"
+  ],
+  "proxmox|runs_on|proxmox:lake/101|proxmox:lake/pve1": [
+   "lake/influxdb",
+   "lake/pve1"
+  ],
+  "proxmox|runs_on|proxmox:lake/102|proxmox:lake/pve1": [
+   "lake/grafana",
+   "lake/pve1"
+  ],
+  "proxmox|runs_on|proxmox:lake/103|proxmox:lake/pve1": [
+   "lake/unifi",
+   "lake/pve1"
+  ],
+  "proxmox|runs_on|proxmox:lake/110|proxmox:lake/pve2": [
+   "lake/zigbee2mqtt",
+   "lake/pve2"
+  ],
+  "proxmox|runs_on|proxmox:lake/111|proxmox:lake/pve2": [
+   "lake/lattice",
+   "lake/pve2"
+  ],
+  "proxmox|runs_on|proxmox:lake/112|proxmox:lake/pve2": [
+   "lake/plex",
+   "lake/pve2"
+  ],
+  "unifi|connects_to|unifi:hewie/44:00:49:2e:b2:3b|mac=24:5a:4c:21:c7:6b": [
+   "hewie/echo",
+   "hewie/ap-main"
+  ],
+  "unifi|connects_to|unifi:hewie/44:00:49:2e:b2:3b|mac=24:5a:4c:5a:09:ac": [
+   "hewie/echo",
+   "hewie/ap-upper"
+  ],
+  "unifi|connects_to|unifi:hewie/44:61:32:81:bc:14|mac=24:5a:4c:21:c7:6b": [
+   "hewie/old_thermostat",
+   "hewie/ap-main"
+  ],
+  "unifi|connects_to|unifi:hewie/5c:aa:fd:0a:68:13|mac=24:5a:4c:21:c7:6b": [
+   "hewie/workshop_speaker",
+   "hewie/ap-main"
+  ],
+  "unifi|connects_to|unifi:hewie/5c:aa:fd:0a:68:13|mac=24:5a:4c:5a:09:ac": [
+   "hewie/workshop_speaker",
+   "hewie/ap-upper"
+  ],
+  "unifi|connects_to|unifi:hewie/5c:aa:fd:7f:1c:16|mac=24:5a:4c:21:c7:6b": [
+   "hewie/nursery_speaker",
+   "hewie/ap-main"
+  ],
+  "unifi|connects_to|unifi:hewie/5c:aa:fd:7f:1c:16|mac=24:5a:4c:5a:09:ac": [
+   "hewie/nursery_speaker",
+   "hewie/ap-upper"
+  ],
+  "unifi|connects_to|unifi:hewie/5c:aa:fd:86:52:7d|mac=24:5a:4c:21:c7:6b": [
+   "hewie/living_room_speaker",
+   "hewie/ap-main"
+  ],
+  "unifi|connects_to|unifi:hewie/5c:aa:fd:86:52:7d|mac=24:5a:4c:5a:09:ac": [
+   "hewie/living_room_speaker",
+   "hewie/ap-upper"
+  ],
+  "unifi|connects_to|unifi:hewie/5c:aa:fd:a9:e8:83|mac=24:5a:4c:21:c7:6b": [
+   "hewie/laundry_speaker",
+   "hewie/ap-main"
+  ],
+  "unifi|connects_to|unifi:hewie/5c:aa:fd:a9:e8:83|mac=24:5a:4c:5a:09:ac": [
+   "hewie/laundry_speaker",
+   "hewie/ap-upper"
+  ],
+  "unifi|connects_to|unifi:hewie/70:2a:d5:54:25:32|mac=24:5a:4c:21:c7:6b": [
+   "hewie/nursery_monitor",
+   "hewie/ap-main"
+  ],
+  "unifi|connects_to|unifi:hewie/70:2a:d5:54:25:32|mac=24:5a:4c:5a:09:ac": [
+   "hewie/nursery_monitor",
+   "hewie/ap-upper"
+  ],
+  "unifi|connects_to|unifi:hewie/f4:e2:c6:97:48:2c|mac=24:5a:4c:64:75:e9": [
+   "hewie/garage_camera",
+   "hewie/ap-garage"
+  ],
+  "unifi|connects_to|unifi:lake/3c:2a:f4:7c:a2:cb|mac=24:5a:4c:ab:01:43": [
+   "lake/office_printer",
+   "lake/ap-upper"
+  ],
+  "unifi|connects_to|unifi:lake/3c:2a:f4:7c:a2:cb|mac=24:5a:4c:fb:35:31": [
+   "lake/office_printer",
+   "lake/ap-main"
+  ],
+  "unifi|connects_to|unifi:lake/5c:aa:fd:67:ca:23|mac=24:5a:4c:ab:01:43": [
+   "lake/office_speaker",
+   "lake/ap-upper"
+  ],
+  "unifi|connects_to|unifi:lake/5c:aa:fd:67:ca:23|mac=24:5a:4c:fb:35:31": [
+   "lake/office_speaker",
+   "lake/ap-main"
+  ],
+  "unifi|connects_to|unifi:lake/5c:aa:fd:67:ef:1e|mac=24:5a:4c:ab:01:43": [
+   "lake/rack_speaker",
+   "lake/ap-upper"
+  ],
+  "unifi|connects_to|unifi:lake/5c:aa:fd:67:ef:1e|mac=24:5a:4c:fb:35:31": [
+   "lake/rack_speaker",
+   "lake/ap-main"
+  ],
+  "unifi|connects_to|unifi:lake/5c:aa:fd:82:cc:5f|mac=24:5a:4c:ab:01:43": [
+   "lake/living_room_speaker",
+   "lake/ap-upper"
+  ],
+  "unifi|connects_to|unifi:lake/5c:aa:fd:82:cc:5f|mac=24:5a:4c:fb:35:31": [
+   "lake/living_room_speaker",
+   "lake/ap-main"
+  ],
+  "unifi|connects_to|unifi:lake/5c:aa:fd:b4:f8:f2|mac=24:5a:4c:ab:01:43": [
+   "lake/loft_speaker",
+   "lake/ap-upper"
+  ],
+  "unifi|connects_to|unifi:lake/5c:aa:fd:b4:f8:f2|mac=24:5a:4c:fb:35:31": [
+   "lake/loft_speaker",
+   "lake/ap-main"
+  ],
+  "unifi|connects_to|unifi:lake/5c:aa:fd:f3:ca:b2|mac=24:5a:4c:ab:01:43": [
+   "lake/primary_bedroom_speaker",
+   "lake/ap-upper"
+  ],
+  "unifi|connects_to|unifi:lake/5c:aa:fd:f3:ca:b2|mac=24:5a:4c:fb:35:31": [
+   "lake/primary_bedroom_speaker",
+   "lake/ap-main"
+  ],
+  "unifi|connects_to|unifi:lake/6e:42:9a:d6:6a:93|mac=24:5a:4c:fb:35:31": [
+   "lake/adams_iphone",
+   "lake/ap-main"
+  ],
+  "unifi|connects_to|unifi:lake/7a:11:3e:38:56:f0|mac=24:5a:4c:fb:35:31": [
+   "lake/adams_iphone",
+   "lake/ap-main"
+  ],
+  "unifi|connects_to|unifi:lake/dc:a6:32:3a:f7:5a|mac=24:5a:4c:ab:01:43": [
+   "lake/octopi",
+   "lake/ap-upper"
+  ],
+  "unifi|connects_to|unifi:lake/dc:a6:32:3a:f7:5a|mac=24:5a:4c:fb:35:31": [
+   "lake/octopi",
+   "lake/ap-main"
+  ],
+  "unifi|connects_to|unifi:lake/dc:a6:32:86:ac:c9|mac=24:5a:4c:fb:35:31": [
+   "lake/octopi",
+   "lake/ap-main"
+  ],
+  "z2m_hewie|connects_to|z2m_hewie:0x0e314dd6d351df69|zigbee=0xd269ae9b02959b59": null
+ }
+}

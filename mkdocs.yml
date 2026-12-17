@@ -76,6 +76,7 @@ nav:
       - Onboard a source: workflows/onboarding.md
       - Automated discovery: workflows/discovery.md
       - Review: workflows/review.md
+      - Three use cases, tested: workflows/use-cases.md
   - Screens: screens/index.md
   - How it works:
       - how-it-works/index.md

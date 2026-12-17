@@ -1,0 +1,32 @@
+# The customers namespace: customer master data across the CRM, billing, the help desk, the shop, marketing and a
+# company data provider. Orders, invoices and tickets stay in their own systems; they find customers here.
+label: Customers
+description: People and organizations, with one golden record each, across six systems.
+strict: true
+
+kinds:
+  person:       {label: Person, color: "#5b8fe0"}
+  organization: {label: Organization, color: "#9b7bf7"}
+  account:      {label: Billing account, color: "#c99207"}
+
+relations:
+  works_at:      {label: Works at, from: [person], to: [organization], dated: true}
+  owns:          {label: Owns, from: [organization, person], to: [account]}
+  contact_for:   {label: Billing contact for, from: [person], to: [account]}
+  subsidiary_of: {label: Subsidiary of, from: [organization], to: [organization]}
+
+identifiers:
+  email:        {match: exact, normalize: [trim, lower]}             # a person may have several
+  shared_email: {match: lookup, normalize: [trim, lower]}            # ap@, info@: find by it, never join on it
+  tax_id:       {match: exact, normalize: [upper, alnum], unique: true}
+  duns:         {match: exact, normalize: [digits], unique: true}
+  customer_no:  {match: exact, normalize: [upper, alnum], unique: true}
+  domain:       {match: exact, normalize: [lower, ["^www\\.", ""]]}
+  name:         {match: similar, normalize: [lower, [",? (inc|llc|ltd|corp|co)\\.?$", ""], collapse], threshold: 0.92}
+  phone:        {match: lookup, normalize: [digits]}                 # shared lines: find by one, never join on one
+
+fields:
+  name:       {priority: [crm, billing, dnb, shop, support, marketing]}
+  legal_name: {priority: [dnb, billing]}
+  phone:      {priority: [crm, shop]}
+source_priority: [crm, billing, dnb, support, shop, marketing]

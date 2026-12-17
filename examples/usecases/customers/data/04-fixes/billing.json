@@ -1,0 +1,2888 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "billing_address": "457 Main St",
+    "currency": "USD",
+    "legal_name": "Oakridge Foods LLC"
+   },
+   "identifiers": {
+    "customer_no": "C100037",
+    "name": "Oakridge Foods LLC",
+    "tax_id": "20-5150039"
+   },
+   "key": "CUST-C100037",
+   "kind": "organization",
+   "name": "Oakridge Foods LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100037",
+   "kind": "account",
+   "name": "Oakridge Foods main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "722 Main St",
+    "currency": "USD",
+    "legal_name": "Relecloud Outfitters Corp."
+   },
+   "identifiers": {
+    "customer_no": "C100074",
+    "name": "Relecloud Outfitters Corp.",
+    "tax_id": "27-7433126"
+   },
+   "key": "CUST-C100074",
+   "kind": "organization",
+   "name": "Relecloud Outfitters Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100074",
+   "kind": "account",
+   "name": "Relecloud Outfitters main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "722 Main St",
+    "currency": "USD",
+    "legal_name": "Lucerne Health Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C100111",
+    "name": "Lucerne Health Ltd",
+    "tax_id": "56-5942185"
+   },
+   "key": "CUST-C100111",
+   "kind": "organization",
+   "name": "Lucerne Health Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100111",
+   "kind": "account",
+   "name": "Lucerne Health main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "279 Main St",
+    "currency": "USD",
+    "legal_name": "Harbor Logistics Co."
+   },
+   "identifiers": {
+    "customer_no": "C100148",
+    "name": "Harbor Logistics Co.",
+    "tax_id": "93-4376263"
+   },
+   "key": "CUST-C100148",
+   "kind": "organization",
+   "name": "Harbor Logistics Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100148",
+   "kind": "account",
+   "name": "Harbor Logistics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "404 Main St",
+    "currency": "USD",
+    "legal_name": "Lamna Logistics Inc."
+   },
+   "identifiers": {
+    "customer_no": "C100185",
+    "name": "Lamna Logistics Inc.",
+    "tax_id": "89-9927814"
+   },
+   "key": "CUST-C100185",
+   "kind": "organization",
+   "name": "Lamna Logistics Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100185",
+   "kind": "account",
+   "name": "Lamna Logistics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "127 Main St",
+    "currency": "USD",
+    "legal_name": "Nimbus Traders LLC"
+   },
+   "identifiers": {
+    "customer_no": "C100222",
+    "name": "Nimbus Traders LLC",
+    "tax_id": "53-6542867"
+   },
+   "key": "CUST-C100222",
+   "kind": "organization",
+   "name": "Nimbus Traders LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100222",
+   "kind": "account",
+   "name": "Nimbus Traders main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "517 Main St",
+    "currency": "USD",
+    "legal_name": "Litware Foods Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C100296",
+    "name": "Litware Foods Ltd",
+    "tax_id": "57-2069598"
+   },
+   "key": "CUST-C100296",
+   "kind": "organization",
+   "name": "Litware Foods Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100296",
+   "kind": "account",
+   "name": "Litware Foods main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "866 Main St",
+    "currency": "USD",
+    "legal_name": "Alpine Logistics Co."
+   },
+   "identifiers": {
+    "customer_no": "C100333",
+    "name": "Alpine Logistics Co.",
+    "tax_id": "94-7577930"
+   },
+   "key": "CUST-C100333",
+   "kind": "organization",
+   "name": "Alpine Logistics Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100333",
+   "kind": "account",
+   "name": "Alpine Logistics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "754 Main St",
+    "currency": "USD",
+    "legal_name": "Keystone Logistics Inc."
+   },
+   "identifiers": {
+    "customer_no": "C100370",
+    "name": "Keystone Logistics Inc.",
+    "tax_id": "44-1150572"
+   },
+   "key": "CUST-C100370",
+   "kind": "organization",
+   "name": "Keystone Logistics Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100370",
+   "kind": "account",
+   "name": "Keystone Logistics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "629 Main St",
+    "currency": "USD",
+    "legal_name": "Nimbus Outfitters LLC"
+   },
+   "identifiers": {
+    "customer_no": "C100407",
+    "name": "Nimbus Outfitters LLC",
+    "tax_id": "45-8438678"
+   },
+   "key": "CUST-C100407",
+   "kind": "organization",
+   "name": "Nimbus Outfitters LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100407",
+   "kind": "account",
+   "name": "Nimbus Outfitters main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "515 Main St",
+    "currency": "USD",
+    "legal_name": "Wingtip Foods Corp."
+   },
+   "identifiers": {
+    "customer_no": "C100444",
+    "name": "Wingtip Foods Corp.",
+    "tax_id": "97-1498320"
+   },
+   "key": "CUST-C100444",
+   "kind": "organization",
+   "name": "Wingtip Foods Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100444",
+   "kind": "account",
+   "name": "Wingtip Foods main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "95 Main St",
+    "currency": "USD",
+    "legal_name": "Pinnacle Logistics Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C100481",
+    "name": "Pinnacle Logistics Ltd",
+    "tax_id": "48-1085479"
+   },
+   "key": "CUST-C100481",
+   "kind": "organization",
+   "name": "Pinnacle Logistics Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100481",
+   "kind": "account",
+   "name": "Pinnacle Logistics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "18 Main St",
+    "currency": "USD",
+    "legal_name": "Graphic Labs Inc."
+   },
+   "identifiers": {
+    "customer_no": "C100555",
+    "name": "Graphic Labs Inc.",
+    "tax_id": "69-3129510"
+   },
+   "key": "CUST-C100555",
+   "kind": "organization",
+   "name": "Graphic Labs Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100555",
+   "kind": "account",
+   "name": "Graphic Labs main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "64 Main St",
+    "currency": "USD",
+    "legal_name": "Contoso Energy LLC"
+   },
+   "identifiers": {
+    "customer_no": "C100592",
+    "name": "Contoso Energy LLC",
+    "tax_id": "94-4371311"
+   },
+   "key": "CUST-C100592",
+   "kind": "organization",
+   "name": "Contoso Energy LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100592",
+   "kind": "account",
+   "name": "Contoso Energy main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "692 Main St",
+    "currency": "USD",
+    "legal_name": "Granite Outfitters Corp."
+   },
+   "identifiers": {
+    "customer_no": "C100629",
+    "name": "Granite Outfitters Corp.",
+    "tax_id": "42-5899479"
+   },
+   "key": "CUST-C100629",
+   "kind": "organization",
+   "name": "Granite Outfitters Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100629",
+   "kind": "account",
+   "name": "Granite Outfitters main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "321 Main St",
+    "currency": "USD",
+    "legal_name": "Contoso Logistics Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C100666",
+    "name": "Contoso Logistics Ltd",
+    "tax_id": "60-2598902"
+   },
+   "key": "CUST-C100666",
+   "kind": "organization",
+   "name": "Contoso Logistics Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100666",
+   "kind": "account",
+   "name": "Contoso Logistics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "467 Main St",
+    "currency": "USD",
+    "legal_name": "Summit Robotics Co."
+   },
+   "identifiers": {
+    "customer_no": "C100703",
+    "name": "Summit Robotics Co.",
+    "tax_id": "35-4038008"
+   },
+   "key": "CUST-C100703",
+   "kind": "organization",
+   "name": "Summit Robotics Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100703",
+   "kind": "account",
+   "name": "Summit Robotics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "60 Main St",
+    "currency": "USD",
+    "legal_name": "Lakeshore Holdings Inc."
+   },
+   "identifiers": {
+    "customer_no": "C100740",
+    "name": "Lakeshore Holdings Inc.",
+    "tax_id": "56-2376788"
+   },
+   "key": "CUST-C100740",
+   "kind": "organization",
+   "name": "Lakeshore Holdings Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100740",
+   "kind": "account",
+   "name": "Lakeshore Holdings main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "367 Main St",
+    "currency": "USD",
+    "legal_name": "Meridian Logistics Corp."
+   },
+   "identifiers": {
+    "customer_no": "C100814",
+    "name": "Meridian Logistics Corp.",
+    "tax_id": "97-7476026"
+   },
+   "key": "CUST-C100814",
+   "kind": "organization",
+   "name": "Meridian Logistics Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100814",
+   "kind": "account",
+   "name": "Meridian Logistics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "737 Main St",
+    "currency": "USD",
+    "legal_name": "Litware Health Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C100851",
+    "name": "Litware Health Ltd",
+    "tax_id": "30-3744169"
+   },
+   "key": "CUST-C100851",
+   "kind": "organization",
+   "name": "Litware Health Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100851",
+   "kind": "account",
+   "name": "Litware Health main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "994 Main St",
+    "currency": "USD",
+    "legal_name": "Contoso Holdings Co."
+   },
+   "identifiers": {
+    "customer_no": "C100888",
+    "name": "Contoso Holdings Co.",
+    "tax_id": "12-1937900"
+   },
+   "key": "CUST-C100888",
+   "kind": "organization",
+   "name": "Contoso Holdings Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100888",
+   "kind": "account",
+   "name": "Contoso Holdings main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "571 Main St",
+    "currency": "USD",
+    "legal_name": "Fabrikam Analytics Inc."
+   },
+   "identifiers": {
+    "customer_no": "C100925",
+    "name": "Fabrikam Analytics Inc.",
+    "tax_id": "39-3117604"
+   },
+   "key": "CUST-C100925",
+   "kind": "organization",
+   "name": "Fabrikam Analytics Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100925",
+   "kind": "account",
+   "name": "Fabrikam Analytics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "459 Main St",
+    "currency": "USD",
+    "legal_name": "Litware Analytics LLC"
+   },
+   "identifiers": {
+    "customer_no": "C100962",
+    "name": "Litware Analytics LLC",
+    "tax_id": "21-8368100"
+   },
+   "key": "CUST-C100962",
+   "kind": "organization",
+   "name": "Litware Analytics LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100962",
+   "kind": "account",
+   "name": "Litware Analytics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "444 Main St",
+    "currency": "USD",
+    "legal_name": "Humongous Traders Corp."
+   },
+   "identifiers": {
+    "customer_no": "C100999",
+    "name": "Humongous Traders Corp.",
+    "tax_id": "15-4186416"
+   },
+   "key": "CUST-C100999",
+   "kind": "organization",
+   "name": "Humongous Traders Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C100999",
+   "kind": "account",
+   "name": "Humongous Traders main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "237 Main St",
+    "currency": "USD",
+    "legal_name": "Pinnacle Health Co."
+   },
+   "identifiers": {
+    "customer_no": "C101073",
+    "name": "Pinnacle Health Co.",
+    "tax_id": "71-1556156"
+   },
+   "key": "CUST-C101073",
+   "kind": "organization",
+   "name": "Pinnacle Health Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101073",
+   "kind": "account",
+   "name": "Pinnacle Health main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "533 Main St",
+    "currency": "USD",
+    "legal_name": "Fourth Coffee Labs Inc."
+   },
+   "identifiers": {
+    "customer_no": "C101110",
+    "name": "Fourth Coffee Labs Inc.",
+    "tax_id": "18-2311337"
+   },
+   "key": "CUST-C101110",
+   "kind": "organization",
+   "name": "Fourth Coffee Labs Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101110",
+   "kind": "account",
+   "name": "Fourth Coffee Labs main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "127 Main St",
+    "currency": "USD",
+    "legal_name": "Juniper Foods LLC"
+   },
+   "identifiers": {
+    "customer_no": "C101147",
+    "name": "Juniper Foods LLC",
+    "tax_id": "70-9096940"
+   },
+   "key": "CUST-C101147",
+   "kind": "organization",
+   "name": "Juniper Foods LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101147",
+   "kind": "account",
+   "name": "Juniper Foods main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "123 Main St",
+    "currency": "USD",
+    "legal_name": "Humongous Holdings Corp."
+   },
+   "identifiers": {
+    "customer_no": "C101184",
+    "name": "Humongous Holdings Corp.",
+    "tax_id": "28-8030852"
+   },
+   "key": "CUST-C101184",
+   "kind": "organization",
+   "name": "Humongous Holdings Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101184",
+   "kind": "account",
+   "name": "Humongous Holdings main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "712 Main St",
+    "currency": "USD",
+    "legal_name": "Quarry Labs Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C101221",
+    "name": "Quarry Labs Ltd",
+    "tax_id": "23-2423428"
+   },
+   "key": "CUST-C101221",
+   "kind": "organization",
+   "name": "Quarry Labs Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101221",
+   "kind": "account",
+   "name": "Quarry Labs main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "362 Main St",
+    "currency": "USD",
+    "legal_name": "Woodgrove Analytics Co."
+   },
+   "identifiers": {
+    "customer_no": "C101258",
+    "name": "Woodgrove Analytics Co.",
+    "tax_id": "16-2701362"
+   },
+   "key": "CUST-C101258",
+   "kind": "organization",
+   "name": "Woodgrove Analytics Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101258",
+   "kind": "account",
+   "name": "Woodgrove Analytics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "627 Main St",
+    "currency": "USD",
+    "legal_name": "Margie Robotics LLC"
+   },
+   "identifiers": {
+    "customer_no": "C101332",
+    "name": "Margie Robotics LLC",
+    "tax_id": "18-2225326"
+   },
+   "key": "CUST-C101332",
+   "kind": "organization",
+   "name": "Margie Robotics LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101332",
+   "kind": "account",
+   "name": "Margie Robotics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "450 Main St",
+    "currency": "USD",
+    "legal_name": "Granite Health Corp."
+   },
+   "identifiers": {
+    "customer_no": "C101369",
+    "name": "Granite Health Corp.",
+    "tax_id": "41-1376692"
+   },
+   "key": "CUST-C101369",
+   "kind": "organization",
+   "name": "Granite Health Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101369",
+   "kind": "account",
+   "name": "Granite Health main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "673 Main St",
+    "currency": "USD",
+    "legal_name": "Keystone Analytics Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C101406",
+    "name": "Keystone Analytics Ltd",
+    "tax_id": "46-3947948"
+   },
+   "key": "CUST-C101406",
+   "kind": "organization",
+   "name": "Keystone Analytics Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101406",
+   "kind": "account",
+   "name": "Keystone Analytics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "519 Main St",
+    "currency": "USD",
+    "legal_name": "Meridian Energy Co."
+   },
+   "identifiers": {
+    "customer_no": "C101443",
+    "name": "Meridian Energy Co.",
+    "tax_id": "52-1509219"
+   },
+   "key": "CUST-C101443",
+   "kind": "organization",
+   "name": "Meridian Energy Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101443",
+   "kind": "account",
+   "name": "Meridian Energy main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "906 Main St",
+    "currency": "USD",
+    "legal_name": "Oakridge Analytics Inc."
+   },
+   "identifiers": {
+    "customer_no": "C101480",
+    "name": "Oakridge Analytics Inc.",
+    "tax_id": "44-7451287"
+   },
+   "key": "CUST-C101480",
+   "kind": "organization",
+   "name": "Oakridge Analytics Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101480",
+   "kind": "account",
+   "name": "Oakridge Analytics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "737 Main St",
+    "currency": "USD",
+    "legal_name": "Bellows Analytics LLC"
+   },
+   "identifiers": {
+    "customer_no": "C101517",
+    "name": "Bellows Analytics LLC",
+    "tax_id": "76-8443016"
+   },
+   "key": "CUST-C101517",
+   "kind": "organization",
+   "name": "Bellows Analytics LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101517",
+   "kind": "account",
+   "name": "Bellows Analytics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "183 Main St",
+    "currency": "USD",
+    "legal_name": "Summit Holdings Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C101591",
+    "name": "Summit Holdings Ltd",
+    "tax_id": "95-4999863"
+   },
+   "key": "CUST-C101591",
+   "kind": "organization",
+   "name": "Summit Holdings Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101591",
+   "kind": "account",
+   "name": "Summit Holdings main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "717 Main St",
+    "currency": "USD",
+    "legal_name": "Meridian Health Co."
+   },
+   "identifiers": {
+    "customer_no": "C101628",
+    "name": "Meridian Health Co.",
+    "tax_id": "45-7559989"
+   },
+   "key": "CUST-C101628",
+   "kind": "organization",
+   "name": "Meridian Health Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101628",
+   "kind": "account",
+   "name": "Meridian Health main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "314 Main St",
+    "currency": "USD",
+    "legal_name": "Juniper Health Inc."
+   },
+   "identifiers": {
+    "customer_no": "C101665",
+    "name": "Juniper Health Inc.",
+    "tax_id": "65-5636898"
+   },
+   "key": "CUST-C101665",
+   "kind": "organization",
+   "name": "Juniper Health Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101665",
+   "kind": "account",
+   "name": "Juniper Health main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "161 Main St",
+    "currency": "USD",
+    "legal_name": "Fourth Coffee Logistics LLC"
+   },
+   "identifiers": {
+    "customer_no": "C101702",
+    "name": "Fourth Coffee Logistics LLC",
+    "tax_id": "28-5302185"
+   },
+   "key": "CUST-C101702",
+   "kind": "organization",
+   "name": "Fourth Coffee Logistics LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101702",
+   "kind": "account",
+   "name": "Fourth Coffee Logistics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "95 Main St",
+    "currency": "USD",
+    "legal_name": "Trey Analytics Corp."
+   },
+   "identifiers": {
+    "customer_no": "C101739",
+    "name": "Trey Analytics Corp.",
+    "tax_id": "34-5505671"
+   },
+   "key": "CUST-C101739",
+   "kind": "organization",
+   "name": "Trey Analytics Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101739",
+   "kind": "account",
+   "name": "Trey Analytics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "513 Main St",
+    "currency": "USD",
+    "legal_name": "Harbor Robotics Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C101776",
+    "name": "Harbor Robotics Ltd",
+    "tax_id": "41-9034272"
+   },
+   "key": "CUST-C101776",
+   "kind": "organization",
+   "name": "Harbor Robotics Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101776",
+   "kind": "account",
+   "name": "Harbor Robotics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "275 Main St",
+    "currency": "USD",
+    "legal_name": "Redwood Analytics Inc."
+   },
+   "identifiers": {
+    "customer_no": "C101850",
+    "name": "Redwood Analytics Inc.",
+    "tax_id": "54-8733792"
+   },
+   "key": "CUST-C101850",
+   "kind": "organization",
+   "name": "Redwood Analytics Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101850",
+   "kind": "account",
+   "name": "Redwood Analytics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "833 Main St",
+    "currency": "USD",
+    "legal_name": "Wingtip Logistics LLC"
+   },
+   "identifiers": {
+    "customer_no": "C101887",
+    "name": "Wingtip Logistics LLC",
+    "tax_id": "58-7031632"
+   },
+   "key": "CUST-C101887",
+   "kind": "organization",
+   "name": "Wingtip Logistics LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101887",
+   "kind": "account",
+   "name": "Wingtip Logistics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "549 Main St",
+    "currency": "USD",
+    "legal_name": "Fourth Coffee Traders Corp."
+   },
+   "identifiers": {
+    "customer_no": "C101924",
+    "name": "Fourth Coffee Traders Corp.",
+    "tax_id": "16-2651000"
+   },
+   "key": "CUST-C101924",
+   "kind": "organization",
+   "name": "Fourth Coffee Traders Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101924",
+   "kind": "account",
+   "name": "Fourth Coffee Traders main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "764 Main St",
+    "currency": "USD",
+    "legal_name": "Lamna Traders Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C101961",
+    "name": "Lamna Traders Ltd",
+    "tax_id": "78-6204516"
+   },
+   "key": "CUST-C101961",
+   "kind": "organization",
+   "name": "Lamna Traders Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101961",
+   "kind": "account",
+   "name": "Lamna Traders main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "253 Main St",
+    "currency": "USD",
+    "legal_name": "Cascade Traders Co."
+   },
+   "identifiers": {
+    "customer_no": "C101998",
+    "name": "Cascade Traders Co.",
+    "tax_id": "48-7556955"
+   },
+   "key": "CUST-C101998",
+   "kind": "organization",
+   "name": "Cascade Traders Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C101998",
+   "kind": "account",
+   "name": "Cascade Traders main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "772 Main St",
+    "currency": "USD",
+    "legal_name": "Granite Holdings Inc."
+   },
+   "identifiers": {
+    "customer_no": "C102035",
+    "name": "Granite Holdings Inc.",
+    "tax_id": "23-8638832"
+   },
+   "key": "CUST-C102035",
+   "kind": "organization",
+   "name": "Granite Holdings Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102035",
+   "kind": "account",
+   "name": "Granite Holdings main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "975 Main St",
+    "currency": "USD",
+    "legal_name": "Trey Outfitters Corp."
+   },
+   "identifiers": {
+    "customer_no": "C102109",
+    "name": "Trey Outfitters Corp.",
+    "tax_id": "31-9685704"
+   },
+   "key": "CUST-C102109",
+   "kind": "organization",
+   "name": "Trey Outfitters Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102109",
+   "kind": "account",
+   "name": "Trey Outfitters main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "604 Main St",
+    "currency": "USD",
+    "legal_name": "Lucerne Foods Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C102146",
+    "name": "Lucerne Foods Ltd",
+    "tax_id": "65-6307134"
+   },
+   "key": "CUST-C102146",
+   "kind": "organization",
+   "name": "Lucerne Foods Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102146",
+   "kind": "account",
+   "name": "Lucerne Foods main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "510 Main St",
+    "currency": "USD",
+    "legal_name": "Woodgrove Holdings Co."
+   },
+   "identifiers": {
+    "customer_no": "C102183",
+    "name": "Woodgrove Holdings Co.",
+    "tax_id": "12-8313955"
+   },
+   "key": "CUST-C102183",
+   "kind": "organization",
+   "name": "Woodgrove Holdings Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102183",
+   "kind": "account",
+   "name": "Woodgrove Holdings main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "95 Main St",
+    "currency": "USD",
+    "legal_name": "Pinnacle Traders Inc."
+   },
+   "identifiers": {
+    "customer_no": "C102220",
+    "name": "Pinnacle Traders Inc.",
+    "tax_id": "40-7299723"
+   },
+   "key": "CUST-C102220",
+   "kind": "organization",
+   "name": "Pinnacle Traders Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102220",
+   "kind": "account",
+   "name": "Pinnacle Traders main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "126 Main St",
+    "currency": "USD",
+    "legal_name": "Nimbus Health LLC"
+   },
+   "identifiers": {
+    "customer_no": "C102257",
+    "name": "Nimbus Health LLC",
+    "tax_id": "28-6791817"
+   },
+   "key": "CUST-C102257",
+   "kind": "organization",
+   "name": "Nimbus Health LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102257",
+   "kind": "account",
+   "name": "Nimbus Health main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "682 Main St",
+    "currency": "USD",
+    "legal_name": "Ironwood Analytics Corp."
+   },
+   "identifiers": {
+    "customer_no": "C102294",
+    "name": "Ironwood Analytics Corp.",
+    "tax_id": "19-8607169"
+   },
+   "key": "CUST-C102294",
+   "kind": "organization",
+   "name": "Ironwood Analytics Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102294",
+   "kind": "account",
+   "name": "Ironwood Analytics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "888 Main St",
+    "currency": "USD",
+    "legal_name": "Lakeshore Robotics Co."
+   },
+   "identifiers": {
+    "customer_no": "C102368",
+    "name": "Lakeshore Robotics Co.",
+    "tax_id": "77-8717227"
+   },
+   "key": "CUST-C102368",
+   "kind": "organization",
+   "name": "Lakeshore Robotics Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102368",
+   "kind": "account",
+   "name": "Lakeshore Robotics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "293 Main St",
+    "currency": "USD",
+    "legal_name": "Quarry Energy Inc."
+   },
+   "identifiers": {
+    "customer_no": "C102405",
+    "name": "Quarry Energy Inc.",
+    "tax_id": "56-9000574"
+   },
+   "key": "CUST-C102405",
+   "kind": "organization",
+   "name": "Quarry Energy Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102405",
+   "kind": "account",
+   "name": "Quarry Energy main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "611 Main St",
+    "currency": "USD",
+    "legal_name": "Tailspin Energy LLC"
+   },
+   "identifiers": {
+    "customer_no": "C102442",
+    "name": "Tailspin Energy LLC",
+    "tax_id": "48-2738740"
+   },
+   "key": "CUST-C102442",
+   "kind": "organization",
+   "name": "Tailspin Energy LLC"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102442",
+   "kind": "account",
+   "name": "Tailspin Energy main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "384 Main St",
+    "currency": "USD",
+    "legal_name": "Fabrikam Labs Corp."
+   },
+   "identifiers": {
+    "customer_no": "C102479",
+    "name": "Fabrikam Labs Corp.",
+    "tax_id": "75-2806550"
+   },
+   "key": "CUST-C102479",
+   "kind": "organization",
+   "name": "Fabrikam Labs Corp."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102479",
+   "kind": "account",
+   "name": "Fabrikam Labs main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "646 Main St",
+    "currency": "USD",
+    "legal_name": "Harbor Energy Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C102516",
+    "name": "Harbor Energy Ltd",
+    "tax_id": "40-5021883"
+   },
+   "key": "CUST-C102516",
+   "kind": "organization",
+   "name": "Harbor Energy Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102516",
+   "kind": "account",
+   "name": "Harbor Energy main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "364 Main St",
+    "currency": "USD",
+    "legal_name": "Northwind Logistics Co."
+   },
+   "identifiers": {
+    "customer_no": "C102553",
+    "name": "Northwind Logistics Co.",
+    "tax_id": "23-2069628"
+   },
+   "key": "CUST-C102553",
+   "kind": "organization",
+   "name": "Northwind Logistics Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C102553",
+   "kind": "account",
+   "name": "Northwind Logistics main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "607 Main St",
+    "currency": "GBP",
+    "legal_name": "Coho Health UK Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C200070",
+    "name": "Coho Health UK Ltd",
+    "tax_id": "GB543905457"
+   },
+   "key": "CUST-C200070",
+   "kind": "organization",
+   "name": "Coho Health UK Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "GBP",
+    "terms": "net 30"
+   },
+   "key": "BA-C200070",
+   "kind": "account",
+   "name": "Coho Health UK main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "333 Main St",
+    "currency": "GBP",
+    "legal_name": "Oakridge Foods UK Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C200071",
+    "name": "Oakridge Foods UK Ltd",
+    "tax_id": "GB728959946"
+   },
+   "key": "CUST-C200071",
+   "kind": "organization",
+   "name": "Oakridge Foods UK Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "GBP",
+    "terms": "net 30"
+   },
+   "key": "BA-C200071",
+   "kind": "account",
+   "name": "Oakridge Foods UK main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "542 Main St",
+    "currency": "GBP",
+    "legal_name": "Relecloud Outfitters UK Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C200072",
+    "name": "Relecloud Outfitters UK Ltd",
+    "tax_id": "GB664715457"
+   },
+   "key": "CUST-C200072",
+   "kind": "organization",
+   "name": "Relecloud Outfitters UK Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "GBP",
+    "terms": "net 30"
+   },
+   "key": "BA-C200072",
+   "kind": "account",
+   "name": "Relecloud Outfitters UK main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "128 Main St",
+    "currency": "GBP",
+    "legal_name": "Lucerne Health UK Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C200073",
+    "name": "Lucerne Health UK Ltd",
+    "tax_id": "GB375089649"
+   },
+   "key": "CUST-C200073",
+   "kind": "organization",
+   "name": "Lucerne Health UK Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "GBP",
+    "terms": "net 30"
+   },
+   "key": "BA-C200073",
+   "kind": "account",
+   "name": "Lucerne Health UK main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "731 Main St",
+    "currency": "GBP",
+    "legal_name": "Harbor Logistics UK Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C200074",
+    "name": "Harbor Logistics UK Ltd",
+    "tax_id": "GB889110543"
+   },
+   "key": "CUST-C200074",
+   "kind": "organization",
+   "name": "Harbor Logistics UK Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "GBP",
+    "terms": "net 30"
+   },
+   "key": "BA-C200074",
+   "kind": "account",
+   "name": "Harbor Logistics UK main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "126 Main St",
+    "currency": "GBP",
+    "legal_name": "Lamna Logistics UK Ltd"
+   },
+   "identifiers": {
+    "customer_no": "C200075",
+    "name": "Lamna Logistics UK Ltd",
+    "tax_id": "GB632539957"
+   },
+   "key": "CUST-C200075",
+   "kind": "organization",
+   "name": "Lamna Logistics UK Ltd"
+  },
+  {
+   "attributes": {
+    "currency": "GBP",
+    "terms": "net 30"
+   },
+   "key": "BA-C200075",
+   "kind": "account",
+   "name": "Lamna Logistics UK main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "57 Main St",
+    "currency": "USD",
+    "legal_name": "Northwind Trading Co."
+   },
+   "identifiers": {
+    "customer_no": "C900001",
+    "name": "Northwind Trading Co.",
+    "tax_id": "77-1234567"
+   },
+   "key": "CUST-C900001",
+   "kind": "organization",
+   "name": "Northwind Trading Co."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C900001",
+   "kind": "account",
+   "name": "Northwind Trading main account"
+  },
+  {
+   "attributes": {
+    "billing_address": "488 Main St",
+    "currency": "USD",
+    "legal_name": "Northwind Traders Inc."
+   },
+   "identifiers": {
+    "customer_no": "C900002",
+    "name": "Northwind Traders Inc.",
+    "tax_id": "12-3456789"
+   },
+   "key": "CUST-C900002",
+   "kind": "organization",
+   "name": "Northwind Traders Inc."
+  },
+  {
+   "attributes": {
+    "currency": "USD",
+    "terms": "net 30"
+   },
+   "key": "BA-C900002",
+   "kind": "account",
+   "name": "Northwind Traders main account"
+  },
+  {
+   "identifiers": {
+    "email": "zoe.berg@oakridgefoods.example"
+   },
+   "key": "BC-10002",
+   "kind": "person",
+   "name": "ZOE BERG"
+  },
+  {
+   "identifiers": {
+    "email": "felix.patel@relecloudoutfitters.example"
+   },
+   "key": "BC-10006",
+   "kind": "person",
+   "name": "FELIX PATEL"
+  },
+  {
+   "identifiers": {
+    "email": "kofi.lopez@lucernehealth.example"
+   },
+   "key": "BC-10008",
+   "kind": "person",
+   "name": "KOFI LOPEZ"
+  },
+  {
+   "identifiers": {
+    "email": "john.mendes@harborlogistics.example"
+   },
+   "key": "BC-10012",
+   "kind": "person",
+   "name": "JOHN MENDES"
+  },
+  {
+   "identifiers": {
+    "email": "leila.ivanova@lamnalogistics.example"
+   },
+   "key": "BC-10014",
+   "kind": "person",
+   "name": "LEILA IVANOVA"
+  },
+  {
+   "identifiers": {
+    "email": "carlos.kowalski@nimbustraders.example"
+   },
+   "key": "BC-10018",
+   "kind": "person",
+   "name": "CARLOS KOWALSKI"
+  },
+  {
+   "identifiers": {
+    "email": "yuki.chen@litwarefoods.example"
+   },
+   "key": "BC-10027",
+   "kind": "person",
+   "name": "YUKI CHEN"
+  },
+  {
+   "identifiers": {
+    "email": "felix.moreau@alpinelogistics.example"
+   },
+   "key": "BC-10032",
+   "kind": "person",
+   "name": "FELIX MOREAU"
+  },
+  {
+   "identifiers": {
+    "email": "aisha.silva@keystonelogistics.example"
+   },
+   "key": "BC-10036",
+   "kind": "person",
+   "name": "AISHA SILVA"
+  },
+  {
+   "identifiers": {
+    "email": "raj.larsen@nimbusoutfitters.example"
+   },
+   "key": "BC-10041",
+   "kind": "person",
+   "name": "RAJ LARSEN"
+  },
+  {
+   "identifiers": {
+    "email": "emma.costa@wingtipfoods.example"
+   },
+   "key": "BC-10044",
+   "kind": "person",
+   "name": "EMMA COSTA"
+  },
+  {
+   "identifiers": {
+    "email": "chloe.whitfield@pinnaclelogistics.example"
+   },
+   "key": "BC-10047",
+   "kind": "person",
+   "name": "CHLOE WHITFIELD"
+  },
+  {
+   "identifiers": {
+    "email": "ben.walsh@graphiclabs.example"
+   },
+   "key": "BC-10056",
+   "kind": "person",
+   "name": "BEN WALSH"
+  },
+  {
+   "identifiers": {
+    "email": "elena.schmidt@contosoenergy.example"
+   },
+   "key": "BC-10060",
+   "kind": "person",
+   "name": "ELENA SCHMIDT"
+  },
+  {
+   "identifiers": {
+    "email": "sofia.tanaka@graniteoutfitters.example"
+   },
+   "key": "BC-10064",
+   "kind": "person",
+   "name": "SOFIA TANAKA"
+  },
+  {
+   "identifiers": {
+    "email": "jonas.mendes@contosologistics.example"
+   },
+   "key": "BC-10067",
+   "kind": "person",
+   "name": "JONAS MENDES"
+  },
+  {
+   "identifiers": {
+    "email": "sam.okafor@summitrobotics.example"
+   },
+   "key": "BC-10070",
+   "kind": "person",
+   "name": "SAM OKAFOR"
+  },
+  {
+   "identifiers": {
+    "email": "omar.berg@lakeshoreholdings.example"
+   },
+   "key": "BC-10075",
+   "kind": "person",
+   "name": "OMAR BERG"
+  },
+  {
+   "identifiers": {
+    "email": "raj.ivanova@meridianlogistics.example"
+   },
+   "key": "BC-10081",
+   "kind": "person",
+   "name": "RAJ IVANOVA"
+  },
+  {
+   "identifiers": {
+    "email": "ben.sato@litwarehealth.example"
+   },
+   "key": "BC-10084",
+   "kind": "person",
+   "name": "BEN SATO"
+  },
+  {
+   "identifiers": {
+    "email": "ivan.lopez@contosoholdings.example"
+   },
+   "key": "BC-10089",
+   "kind": "person",
+   "name": "IVAN LOPEZ"
+  },
+  {
+   "identifiers": {
+    "email": "greta.garcia@fabrikamanalytics.example"
+   },
+   "key": "BC-10093",
+   "kind": "person",
+   "name": "GRETA GARCIA"
+  },
+  {
+   "identifiers": {
+    "email": "ava.okafor@litwareanalytics.example"
+   },
+   "key": "BC-10096",
+   "kind": "person",
+   "name": "AVA OKAFOR"
+  },
+  {
+   "identifiers": {
+    "email": "omar.kowalski@humongoustraders.example"
+   },
+   "key": "BC-10100",
+   "kind": "person",
+   "name": "OMAR KOWALSKI"
+  },
+  {
+   "identifiers": {
+    "email": "ines.lopez@pinnaclehealth.example"
+   },
+   "key": "BC-10108",
+   "kind": "person",
+   "name": "INES LOPEZ"
+  },
+  {
+   "identifiers": {
+    "email": "sofia.nair@fourthcoffeelabs.example"
+   },
+   "key": "BC-10110",
+   "kind": "person",
+   "name": "SOFIA NAIR"
+  },
+  {
+   "identifiers": {
+    "email": "mateo.costa@juniperfoods.example"
+   },
+   "key": "BC-10112",
+   "kind": "person",
+   "name": "MATEO COSTA"
+  },
+  {
+   "identifiers": {
+    "email": "hana.kowalski@humongousholdings.example"
+   },
+   "key": "BC-10117",
+   "kind": "person",
+   "name": "HANA KOWALSKI"
+  },
+  {
+   "identifiers": {
+    "email": "noah.whitfield@quarrylabs.example"
+   },
+   "key": "BC-10119",
+   "kind": "person",
+   "name": "NOAH WHITFIELD"
+  },
+  {
+   "identifiers": {
+    "email": "nina.ivanova@woodgroveanalytics.example"
+   },
+   "key": "BC-10121",
+   "kind": "person",
+   "name": "NINA IVANOVA"
+  },
+  {
+   "identifiers": {
+    "email": "maria.smith@margierobotics.example"
+   },
+   "key": "BC-10130",
+   "kind": "person",
+   "name": "MARIA SMITH"
+  },
+  {
+   "identifiers": {
+    "email": "hana.walsh@granitehealth.example"
+   },
+   "key": "BC-10132",
+   "kind": "person",
+   "name": "HANA WALSH"
+  },
+  {
+   "identifiers": {
+    "email": "greta.adeyemi@keystoneanalytics.example"
+   },
+   "key": "BC-10136",
+   "kind": "person",
+   "name": "GRETA ADEYEMI"
+  },
+  {
+   "identifiers": {
+    "email": "ruth.whitfield@meridianenergy.example"
+   },
+   "key": "BC-10139",
+   "kind": "person",
+   "name": "RUTH WHITFIELD"
+  },
+  {
+   "identifiers": {
+    "email": "olu.nair@oakridgeanalytics.example"
+   },
+   "key": "BC-10144",
+   "kind": "person",
+   "name": "OLU NAIR"
+  },
+  {
+   "identifiers": {
+    "email": "greta.berg@bellowsanalytics.example"
+   },
+   "key": "BC-10147",
+   "kind": "person",
+   "name": "GRETA BERG"
+  },
+  {
+   "identifiers": {
+    "email": "yuki.ivanova@summitholdings.example"
+   },
+   "key": "BC-10154",
+   "kind": "person",
+   "name": "YUKI IVANOVA"
+  },
+  {
+   "identifiers": {
+    "email": "leila.kim@meridianhealth.example"
+   },
+   "key": "BC-10156",
+   "kind": "person",
+   "name": "LEILA KIM"
+  },
+  {
+   "identifiers": {
+    "email": "sam.adeyemi@juniperhealth.example"
+   },
+   "key": "BC-10160",
+   "kind": "person",
+   "name": "SAM ADEYEMI"
+  },
+  {
+   "identifiers": {
+    "email": "dana.patel@fourthcoffeelogistics.example"
+   },
+   "key": "BC-10164",
+   "kind": "person",
+   "name": "DANA PATEL"
+  },
+  {
+   "identifiers": {
+    "email": "ivan.walsh@treyanalytics.example"
+   },
+   "key": "BC-10167",
+   "kind": "person",
+   "name": "IVAN WALSH"
+  },
+  {
+   "identifiers": {
+    "email": "nina.novak@harborrobotics.example"
+   },
+   "key": "BC-10170",
+   "kind": "person",
+   "name": "NINA NOVAK"
+  },
+  {
+   "identifiers": {
+    "email": "tara.rossi@redwoodanalytics.example"
+   },
+   "key": "BC-10177",
+   "kind": "person",
+   "name": "TARA ROSSI"
+  },
+  {
+   "identifiers": {
+    "email": "liam.murphy@wingtiplogistics.example"
+   },
+   "key": "BC-10180",
+   "kind": "person",
+   "name": "LIAM MURPHY"
+  },
+  {
+   "identifiers": {
+    "email": "jonas.silva@fourthcoffeetraders.example"
+   },
+   "key": "BC-10183",
+   "kind": "person",
+   "name": "JONAS SILVA"
+  },
+  {
+   "identifiers": {
+    "email": "felix.murphy@lamnatraders.example"
+   },
+   "key": "BC-10186",
+   "kind": "person",
+   "name": "FELIX MURPHY"
+  },
+  {
+   "identifiers": {
+    "email": "ana.okafor@cascadetraders.example"
+   },
+   "key": "BC-10188",
+   "kind": "person",
+   "name": "ANA OKAFOR"
+  },
+  {
+   "identifiers": {
+    "email": "hugo.kim@graniteholdings.example"
+   },
+   "key": "BC-10192",
+   "kind": "person",
+   "name": "HUGO KIM"
+  },
+  {
+   "identifiers": {
+    "email": "ines.costa@treyoutfitters.example"
+   },
+   "key": "BC-10200",
+   "kind": "person",
+   "name": "INES COSTA"
+  },
+  {
+   "identifiers": {
+    "email": "lucas.smith@lucernefoods.example"
+   },
+   "key": "BC-10203",
+   "kind": "person",
+   "name": "LUCAS SMITH"
+  },
+  {
+   "identifiers": {
+    "email": "raj.sato@woodgroveholdings.example"
+   },
+   "key": "BC-10208",
+   "kind": "person",
+   "name": "RAJ SATO"
+  },
+  {
+   "identifiers": {
+    "email": "ana.murphy@pinnacletraders.example"
+   },
+   "key": "BC-10211",
+   "kind": "person",
+   "name": "ANA MURPHY"
+  },
+  {
+   "identifiers": {
+    "email": "carlos.hardy@nimbushealth.example"
+   },
+   "key": "BC-10213",
+   "kind": "person",
+   "name": "CARLOS HARDY"
+  },
+  {
+   "identifiers": {
+    "email": "tara.trujillo@ironwoodanalytics.example"
+   },
+   "key": "BC-10218",
+   "kind": "person",
+   "name": "TARA TRUJILLO"
+  },
+  {
+   "identifiers": {
+    "email": "sam.mendes@lakeshorerobotics.example"
+   },
+   "key": "BC-10224",
+   "kind": "person",
+   "name": "SAM MENDES"
+  },
+  {
+   "identifiers": {
+    "email": "dana.fischer@quarryenergy.example"
+   },
+   "key": "BC-10229",
+   "kind": "person",
+   "name": "DANA FISCHER"
+  },
+  {
+   "identifiers": {
+    "email": "zoe.nair@tailspinenergy.example"
+   },
+   "key": "BC-10231",
+   "kind": "person",
+   "name": "ZOE NAIR"
+  },
+  {
+   "identifiers": {
+    "email": "mia.hardy@fabrikamlabs.example"
+   },
+   "key": "BC-10233",
+   "kind": "person",
+   "name": "MIA HARDY"
+  },
+  {
+   "identifiers": {
+    "email": "carlos.okafor@harborenergy.example"
+   },
+   "key": "BC-10236",
+   "kind": "person",
+   "name": "CARLOS OKAFOR"
+  },
+  {
+   "identifiers": {
+    "email": "kofi.schmidt@northwindlogistics.example"
+   },
+   "key": "BC-10241",
+   "kind": "person",
+   "name": "KOFI SCHMIDT"
+  },
+  {
+   "identifiers": {
+    "email": "mia.okafor@cohohealth-uk.example"
+   },
+   "key": "BC-10244",
+   "kind": "person",
+   "name": "MIA OKAFOR"
+  },
+  {
+   "identifiers": {
+    "email": "hana.kim@oakridgefoods-uk.example"
+   },
+   "key": "BC-10246",
+   "kind": "person",
+   "name": "HANA KIM"
+  },
+  {
+   "identifiers": {
+    "email": "chloe.adeyemi@relecloudoutfitters-uk.example"
+   },
+   "key": "BC-10250",
+   "kind": "person",
+   "name": "CHLOE ADEYEMI"
+  },
+  {
+   "identifiers": {
+    "email": "greta.moreau@lucernehealth-uk.example"
+   },
+   "key": "BC-10252",
+   "kind": "person",
+   "name": "GRETA MOREAU"
+  },
+  {
+   "identifiers": {
+    "email": "noah.kowalski@harborlogistics-uk.example"
+   },
+   "key": "BC-10256",
+   "kind": "person",
+   "name": "NOAH KOWALSKI"
+  },
+  {
+   "identifiers": {
+    "email": "felix.ivanova@lamnalogistics-uk.example"
+   },
+   "key": "BC-10261",
+   "kind": "person",
+   "name": "FELIX IVANOVA"
+  },
+  {
+   "identifiers": {
+    "email": "ava.fischer@nwtrading.example"
+   },
+   "key": "BC-10265",
+   "kind": "person",
+   "name": "AVA FISCHER"
+  },
+  {
+   "identifiers": {
+    "email": "lucas.silva@northwind.example"
+   },
+   "key": "BC-10270",
+   "kind": "person",
+   "name": "LUCAS SILVA"
+  },
+  {
+   "identifiers": {
+    "shared_email": "ap@wingtipfoods.example"
+   },
+   "key": "BC-AP-ritaokafor",
+   "kind": "person",
+   "name": "Rita Okafor (Accounts Payable)"
+  },
+  {
+   "identifiers": {
+    "shared_email": "ap@wingtipfoods.example"
+   },
+   "key": "BC-AP-tomberg",
+   "kind": "person",
+   "name": "Tom Berg (Accounts Payable)"
+  }
+ ],
+ "relations": [
+  {
+   "from": "billing:CUST-C100037",
+   "to": "billing:BA-C100037",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100074",
+   "to": "billing:BA-C100074",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100111",
+   "to": "billing:BA-C100111",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100148",
+   "to": "billing:BA-C100148",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100185",
+   "to": "billing:BA-C100185",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100222",
+   "to": "billing:BA-C100222",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100296",
+   "to": "billing:BA-C100296",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100333",
+   "to": "billing:BA-C100333",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100370",
+   "to": "billing:BA-C100370",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100407",
+   "to": "billing:BA-C100407",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100444",
+   "to": "billing:BA-C100444",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100481",
+   "to": "billing:BA-C100481",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100555",
+   "to": "billing:BA-C100555",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100592",
+   "to": "billing:BA-C100592",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100629",
+   "to": "billing:BA-C100629",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100666",
+   "to": "billing:BA-C100666",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100703",
+   "to": "billing:BA-C100703",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100740",
+   "to": "billing:BA-C100740",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100814",
+   "to": "billing:BA-C100814",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100851",
+   "to": "billing:BA-C100851",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100888",
+   "to": "billing:BA-C100888",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100925",
+   "to": "billing:BA-C100925",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100962",
+   "to": "billing:BA-C100962",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C100999",
+   "to": "billing:BA-C100999",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101073",
+   "to": "billing:BA-C101073",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101110",
+   "to": "billing:BA-C101110",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101147",
+   "to": "billing:BA-C101147",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101184",
+   "to": "billing:BA-C101184",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101221",
+   "to": "billing:BA-C101221",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101258",
+   "to": "billing:BA-C101258",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101332",
+   "to": "billing:BA-C101332",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101369",
+   "to": "billing:BA-C101369",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101406",
+   "to": "billing:BA-C101406",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101443",
+   "to": "billing:BA-C101443",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101480",
+   "to": "billing:BA-C101480",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101517",
+   "to": "billing:BA-C101517",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101591",
+   "to": "billing:BA-C101591",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101628",
+   "to": "billing:BA-C101628",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101665",
+   "to": "billing:BA-C101665",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101702",
+   "to": "billing:BA-C101702",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101739",
+   "to": "billing:BA-C101739",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101776",
+   "to": "billing:BA-C101776",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101850",
+   "to": "billing:BA-C101850",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101887",
+   "to": "billing:BA-C101887",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101924",
+   "to": "billing:BA-C101924",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101961",
+   "to": "billing:BA-C101961",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C101998",
+   "to": "billing:BA-C101998",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102035",
+   "to": "billing:BA-C102035",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102109",
+   "to": "billing:BA-C102109",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102146",
+   "to": "billing:BA-C102146",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102183",
+   "to": "billing:BA-C102183",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102220",
+   "to": "billing:BA-C102220",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102257",
+   "to": "billing:BA-C102257",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102294",
+   "to": "billing:BA-C102294",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102368",
+   "to": "billing:BA-C102368",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102405",
+   "to": "billing:BA-C102405",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102442",
+   "to": "billing:BA-C102442",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102479",
+   "to": "billing:BA-C102479",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102516",
+   "to": "billing:BA-C102516",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C102553",
+   "to": "billing:BA-C102553",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C200070",
+   "to": "billing:BA-C200070",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C200071",
+   "to": "billing:BA-C200071",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C200072",
+   "to": "billing:BA-C200072",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C200073",
+   "to": "billing:BA-C200073",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C200074",
+   "to": "billing:BA-C200074",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C200075",
+   "to": "billing:BA-C200075",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C900001",
+   "to": "billing:BA-C900001",
+   "type": "owns"
+  },
+  {
+   "from": "billing:CUST-C900002",
+   "to": "billing:BA-C900002",
+   "type": "owns"
+  },
+  {
+   "from": "billing:BC-10002",
+   "to": "billing:BA-C100037",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10006",
+   "to": "billing:BA-C100074",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10008",
+   "to": "billing:BA-C100111",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10012",
+   "to": "billing:BA-C100148",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10014",
+   "to": "billing:BA-C100185",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10018",
+   "to": "billing:BA-C100222",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10027",
+   "to": "billing:BA-C100296",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10032",
+   "to": "billing:BA-C100333",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10036",
+   "to": "billing:BA-C100370",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10041",
+   "to": "billing:BA-C100407",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10044",
+   "to": "billing:BA-C100444",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10047",
+   "to": "billing:BA-C100481",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10056",
+   "to": "billing:BA-C100555",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10060",
+   "to": "billing:BA-C100592",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10064",
+   "to": "billing:BA-C100629",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10067",
+   "to": "billing:BA-C100666",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10070",
+   "to": "billing:BA-C100703",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10075",
+   "to": "billing:BA-C100740",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10081",
+   "to": "billing:BA-C100814",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10084",
+   "to": "billing:BA-C100851",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10089",
+   "to": "billing:BA-C100888",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10093",
+   "to": "billing:BA-C100925",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10096",
+   "to": "billing:BA-C100962",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10100",
+   "to": "billing:BA-C100999",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10108",
+   "to": "billing:BA-C101073",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10110",
+   "to": "billing:BA-C101110",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10112",
+   "to": "billing:BA-C101147",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10117",
+   "to": "billing:BA-C101184",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10119",
+   "to": "billing:BA-C101221",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10121",
+   "to": "billing:BA-C101258",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10130",
+   "to": "billing:BA-C101332",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10132",
+   "to": "billing:BA-C101369",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10136",
+   "to": "billing:BA-C101406",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10139",
+   "to": "billing:BA-C101443",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10144",
+   "to": "billing:BA-C101480",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10147",
+   "to": "billing:BA-C101517",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10154",
+   "to": "billing:BA-C101591",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10156",
+   "to": "billing:BA-C101628",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10160",
+   "to": "billing:BA-C101665",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10164",
+   "to": "billing:BA-C101702",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10167",
+   "to": "billing:BA-C101739",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10170",
+   "to": "billing:BA-C101776",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10177",
+   "to": "billing:BA-C101850",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10180",
+   "to": "billing:BA-C101887",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10183",
+   "to": "billing:BA-C101924",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10186",
+   "to": "billing:BA-C101961",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10188",
+   "to": "billing:BA-C101998",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10192",
+   "to": "billing:BA-C102035",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10200",
+   "to": "billing:BA-C102109",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10203",
+   "to": "billing:BA-C102146",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10208",
+   "to": "billing:BA-C102183",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10211",
+   "to": "billing:BA-C102220",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10213",
+   "to": "billing:BA-C102257",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10218",
+   "to": "billing:BA-C102294",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10224",
+   "to": "billing:BA-C102368",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10229",
+   "to": "billing:BA-C102405",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10231",
+   "to": "billing:BA-C102442",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10233",
+   "to": "billing:BA-C102479",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10236",
+   "to": "billing:BA-C102516",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10241",
+   "to": "billing:BA-C102553",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10244",
+   "to": "billing:BA-C200070",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10246",
+   "to": "billing:BA-C200071",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10250",
+   "to": "billing:BA-C200072",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10252",
+   "to": "billing:BA-C200073",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10256",
+   "to": "billing:BA-C200074",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10261",
+   "to": "billing:BA-C200075",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10265",
+   "to": "billing:BA-C900001",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-10270",
+   "to": "billing:BA-C900002",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-AP-ritaokafor",
+   "to": "billing:BA-C100444",
+   "type": "contact_for"
+  },
+  {
+   "from": "billing:BC-AP-tomberg",
+   "to": "billing:BA-C100444",
+   "type": "contact_for"
+  }
+ ]
+}

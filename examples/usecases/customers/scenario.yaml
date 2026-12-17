@@ -1,0 +1,53 @@
+title: Customer 360
+namespace: customers
+ontology: ontology.yaml
+review_after: 03-next-month
+
+known_decisions: []
+
+overrides:
+  - {ref: "@org/northwindtraders", fields: {tier: strategic, account_manager: jlee}}
+  - {ref: "@person/johnsmith-1", fields: {do_not_contact: true}}
+
+expect:
+  precision: 1.0
+  recall: 1.0
+  relations_linked: 1.0
+  issues: {}
+  events: [mint, merge, split, retire]
+
+checks:
+  # matching: one person across five systems, one company across five, duplicates in one system
+  - same: ["@person/kofinovak"]                          # changed jobs: two CRM contacts and a shop account
+  - same: ["@org/pinnaclelogistics"]                     # entered twice in the CRM
+  - same: ["@org/northwindtraders"]                      # the CRM knows it by name only
+  - different: ["@org/northwindtraders", "@org/northwindtrading"]
+  - different: ["@person/johnsmith-1", "@person/johnsmith-2"]
+  - different: ["@org/lucernehealth", "@org/lucernehealth-uk"]          # one website, two legal entities
+  - different: ["@person/ap-Rita Okafor", "@person/ap-Tom Berg"]        # one ap@ mailbox, two people
+  # relationships, dated
+  - related: "@person/kofinovak"
+    type: works_at
+    to: "@org/northwindholdings"
+    at: "2026-06-01"
+  - related: "@person/kofinovak"
+    type: works_at
+    to: "@org/oakridgeanalytics"
+    at: "2026-11-01"
+  - related: "@person/kofinovak"
+    type: works_at
+    to: "@org/northwindholdings"
+    at: "2026-11-01"
+    exists: false
+  - path: "@org/lucernehealth-uk"
+    via: [subsidiary_of]
+    reaches: "@org/lucernehealth"
+  # golden records: survivorship by field, conflicts listed, curation on top, erasure
+  - golden: "@person/ninacosta"
+    values: {name: Nina Costa-Garcia}
+    conflicts: [name]
+  - golden: "@org/lucernehealth"
+    values: {name: Lucerne Health, legal_name: Lucerne Health Ltd}
+  - golden: "@org/northwindtraders"
+    values: {tier: strategic, account_manager: jlee}
+  - retired: "@person/ninaadeyemi"
