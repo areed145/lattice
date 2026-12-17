@@ -68,12 +68,14 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 | Method and path | Body | Returns |
 |---|---|---|
 | `GET /api/ns/<ns>/suggestions` | | `{suggestions: [{a, b, score, reasons, a_name, b_name, ...}]}`. |
+| `GET /api/ns/<ns>/scoring` | | With probabilistic scoring, the fitted prior and each identifier's weights. |
 | `POST /api/ns/<ns>/decisions` | `{a, b, same, by, why}` | Records a decision and resolves again. With `same: true`, `entity` is the result. |
 | `GET /api/ns/<ns>/decisions` | | Every decision, with the entity each side is in now. |
 | `DELETE /api/ns/<ns>/decisions/<id>` | | Undoes one. |
 | `GET /api/ns/<ns>/issues` | | Refused joins (with the reason) and relation ends that name no entity. |
 | `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. |
 | `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk. |
+| `GET /api/ns/<ns>/export?format=<f>` | | The namespace in another tool's format: `crosswalk.csv`, `entities.csv`, `entities.jsonl`, `relations.csv`, `graphml` or `neo4j` (a zip). See [Export and import](../getting-started/cli.md#export-and-import). |
 | `POST /api/ns/<ns>/import` | an export | Loads it into an empty namespace, keeping the entity ids. |
 
 ## The Python client
@@ -91,6 +93,12 @@ acme = lt.lookup("domain=acme.example")              # one id, or None
 lt.neighbors(acme, depth=2)
 lt.decide("crm:0031x", "billing:C-2207", same=True, by="review")
 ```
+
+It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_report`, `sources`, `records`,
+`record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `relations`, `graph`, `suggestions`, `decisions`,
+`scoring`, `issues`, `events` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
+`delete_relation`, `resolve`, `decide`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The
+[command line](../getting-started/cli.md) is built on it.
 
 An error from Lattice raises `LatticeError`, with `.status`.
 

@@ -16,7 +16,7 @@ flowchart LR
 
     ```bash
     pip install "git+https://github.com/areed145/lattice"
-    LATTICE_DATA_DIR=./data lattice
+    LATTICE_DATA_DIR=./data lattice serve
     ```
 
 2. Push two records from two sources that share a serial number:

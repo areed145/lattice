@@ -24,13 +24,24 @@ asset register can sit side by side in one Lattice, each in its own namespace.
 
 Connectors are not part of Lattice: they live with the project that needs them.
 
+## The guiding principle
+
+> **Lattice owns identity and relationships:** what things exist, which records are the same thing, and how they
+> connect. **It owns nothing about what those things do over time.**
+
+Everything built into Lattice respects that boundary. Readings, metrics, state, alerts and workflows belong to the
+systems around it, which use Lattice's ids and events. See
+[Principle and scope](docs/how-it-works/scope.md) for what's in and what's out.
+
 ## Quick start
 
 ```bash
 pip install "git+https://github.com/areed145/lattice"
-LATTICE_DATA_DIR=./data lattice &
+LATTICE_DATA_DIR=./data lattice serve &
 python examples/demo.py http://localhost:8095      # a crm and a plant namespace
 # open http://localhost:8095
+lattice status
+lattice -n crm review                              # settle suggested matches in the terminal
 ```
 
 ```bash
@@ -49,7 +60,7 @@ Lattice and scores each step against the truth. See [the write-up](docs/workflow
 ## Docs
 
 - [Overview](docs/index.md)
-- [Getting started](docs/getting-started/index.md) · [Install](docs/getting-started/install.md) · [Configuration](docs/getting-started/configuration.md)
+- [Getting started](docs/getting-started/index.md) · [Install](docs/getting-started/install.md) · [Configuration](docs/getting-started/configuration.md) · [Command line](docs/getting-started/cli.md)
 - [How it works](docs/how-it-works/index.md) · [The ontology](docs/how-it-works/ontology.md)
 - [Three use cases, tested](docs/workflows/use-cases.md)
 - [Writing a client](docs/clients/index.md) · [Homelab](docs/clients/homelab.md) · [Fuzer](docs/clients/fuzer.md)

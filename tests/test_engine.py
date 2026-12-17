@@ -65,7 +65,7 @@ def test_an_id_whose_records_are_all_gone_is_retired():
     first = resolve([rec("a", "1", 1), rec("a", "2", 2)], ONTO, mint=ids())
     gone = first["crosswalk"]["a:2"]
     out = resolve([rec("a", "1", 1)], ONTO, previous={"a:1": first["crosswalk"]["a:1"]},
-                  history={i: None for i in first["entities"]}, alive=list(first["entities"]), mint=ids())
+                  history={i: None for i in first["entities"]}, live_ids=list(first["entities"]), mint=ids())
     assert {"type": "retire", "id": gone} in out["events"]
 
 

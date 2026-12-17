@@ -72,6 +72,10 @@ def sync():
     lt.put_relations("cmms", read_cmms_relations(), replace=True)
 ```
 
+When a source is an export file rather than an API, the loop can be one line per source:
+`lattice push records erp /exports/erp.csv --replace`. With `--replace`, it refuses an empty or much smaller file,
+so a failed export doesn't remove a source's records.
+
 Run it from a systemd timer, cron or your scheduler, as often as the sources change. Every 10 to 60 minutes suits
 most registers.
 

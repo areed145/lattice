@@ -40,6 +40,7 @@ source_priority: [sap, maximo, jde]
 | `identifiers` | `{scheme: {...}}` | How records name what they describe. See below. |
 | `fields` | `{field: {priority: [sources]}}` | Which source wins for one attribute (and for `name` and `kind`). |
 | `source_priority` | `[sources]` | The order for every field without its own. |
+| `scoring` | `{model, suggest_above, auto_join}` | How suggestions are scored. See [Scoring](#scoring). |
 
 ## Identifiers
 
@@ -57,6 +58,43 @@ doesn't prove two records are one thing: a name, or an IP address that moves.
 Lattice doesn't parse identifiers. A domain grammar (Fuzer's tag parser that reads `OSB-20-PT1001A`,
 `OSB.20PT1001A.PV` and `27PT1001A_PV` as one key) belongs in the client, which sends the canonical key as the
 identifier. `normalize` only covers the simple cases.
+
+## Scoring
+
+By default (`model: rules`), each piece of weak evidence scores a pair on its own: a shared `suggest` value is 0.9,
+a close `similar` value between 0.6 and 0.9. That's simple to follow, but it can't tell a person from a namesake:
+two records with the same name score the same, whether they also share a phone and a birth date or disagree on
+both.
+
+With `model: probabilistic`, each pair gets one **match probability**, worked out from all its evidence at once,
+for and against. This is the Fellegi-Sunter model, the standard one for record linkage.
+
+```yaml
+scoring:
+  model: probabilistic     # rules (the default) or probabilistic
+  suggest_above: 0.05      # leave out pairs less likely than this (default 0.05)
+  auto_join: 0.99          # join pairs at least this likely (default: never)
+```
+
+For every identifier scheme that both sides have, the pair either **agrees** (they share a normalized value), is
+**close** (`similar` schemes: within the threshold), or **disagrees**. Each outcome has a weight: positive is
+evidence that the two are one thing, negative that they aren't. The weights add up to the probability.
+
+- **How often unrelated things agree** comes from comparing random pairs in the namespace. Sharing a rare value
+  is worth more than sharing a common one, value by value: a birth date half the records have counts for little.
+- **How often the same thing agrees** starts from a fixed belief (matches mostly agree) and learns from the
+  decisions people make. Every **Same thing** teaches the model what real matches look like in this data.
+- `lookup` schemes count as evidence too, and a rare shared `lookup` value (one held by five entities or fewer)
+  is enough to raise a pair. `exact` schemes count when they disagree.
+
+The model is fitted again on every resolve, from the namespace's own data: there's nothing to train ahead of time,
+and nothing leaves Lattice. `lattice scoring` (or `GET /api/ns/<ns>/scoring`) shows the weights it's using.
+
+!!! warning "auto_join is a decision"
+    With `auto_join`, every suggestion at or above it is joined, as a "same" decision by `lattice (auto_join)` with
+    the probability and the weights in its `why`. It shows in the decisions list like anyone's. Undoing one records
+    "different" in its place, so the next resolve doesn't join the pair again. Leave it off until review shows the
+    scores at the top are always right.
 
 ## Changing it
 

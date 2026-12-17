@@ -149,14 +149,14 @@ def golden(members: list[Record], onto: Ontology, overrides: dict | None = None)
 
 
 def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict | None = None,
-            history: dict | None = None, overrides: dict | None = None, mint=new_id, alive=()) -> dict:
+            history: dict | None = None, overrides: dict | None = None, mint=new_id, live_ids=()) -> dict:
     """
     records:   every record in the namespace
     decisions: [(ref, ref, same: bool)]
     previous:  {record ref: entity id} from the last run
     history:   {entity id: merged_into or None} for every id ever minted (never reused)
     overrides: {entity id: {field: value}} set by people or clients on an entity
-    alive:     ids that were live after the last run (an id whose records have all been removed since is retired)
+    live_ids:  the ids that are live now, so one whose last record was deleted since the last run is retired
     -> {"entities": {id: {...}}, "crosswalk": {ref: id}, "events": [...], "issues": [...], "merged": {id: into}}
     """
     previous, history, overrides = previous or {}, dict(history or {}), overrides or {}
@@ -208,7 +208,7 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
             former_overrides.setdefault(live(i), []).append(i)
     clusters = sorted(G.clusters(), key=lambda c: (-len(c), min(by_ref[r].seq for r in c)))
     taken, crosswalk, entities, events = set(), {}, {}, []
-    old_live = {live(i) for i in previous.values()} | {live(i) for i in alive}
+    old_live = {live(i) for i in previous.values()} | {i for i in (live_ids or ()) if live(i) == i}
     for c in clusters:
         counts: dict[str, int] = {}
         for r in c:
@@ -254,10 +254,17 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
     return {"entities": entities, "crosswalk": crosswalk, "events": events, "issues": issues, "merged": merged}
 
 
+LOOKUP_BLOCK_MAX = 5     # with probabilistic scoring, a lookup value finds pairs only when this few entities share it
+
+
 def suggestions(records: list[Record], crosswalk: dict, onto: Ontology, decisions=(), entities=None,
-                limit: int = 200) -> list[dict]:
-    """Pairs of entities that may be one thing: they share a ``suggest`` identifier, or have close ``similar`` ones.
-    Pairs decided different, and pairs a unique scheme keeps apart, are left out."""
+                limit: int = 200, model_out: dict | None = None) -> list[dict]:
+    """Pairs of entities that may be one thing: they share a ``suggest`` identifier, or have close ``similar`` ones
+    (and, with probabilistic scoring, a ``lookup`` one). Pairs decided different, and pairs a unique scheme keeps
+    apart, are left out. With ``scoring: {model: probabilistic}`` each pair's score is its match probability over
+    all its evidence (see scoring.py), and the fitted model is put in model_out."""
+    probabilistic = onto.scoring["model"] == "probabilistic"
+    blocking = ("suggest", "similar", "lookup") if probabilistic else ("suggest", "similar")
     by_ent: dict[str, list[Record]] = {}
     for r in records:
         if r.ref in crosswalk:
@@ -292,12 +299,15 @@ def suggestions(records: list[Record], crosswalk: dict, onto: Ontology, decision
         for r in rs:
             for s, v in r.identifiers:
                 mode = onto.scheme(s)["match"]
-                if mode in ("suggest", "similar"):
+                if mode in blocking:
                     nv = onto.normalize(s, v)
                     if nv:
                         values.setdefault(s, {}).setdefault(nv, set()).add(e)
     for s, by_value in values.items():
+        lookup = onto.scheme(s)["match"] == "lookup"
         for nv, ents in by_value.items():
+            if lookup and len(ents) > LOOKUP_BLOCK_MAX:      # a value many share (a city) finds nothing worth asking
+                continue
             ents = sorted(ents)
             for i, a in enumerate(ents):
                 for b in ents[i + 1:]:
@@ -320,5 +330,42 @@ def suggestions(records: list[Record], crosswalk: dict, onto: Ontology, decision
                             if ok(a, b, s):
                                 add(a, b, round(0.6 + 0.3 * ratio, 3), {"identifier": s, "value": [x, y], "match": "similar",
                                                                         "ratio": round(ratio, 3)})
+    if probabilistic:
+        _score_probabilistic(found, by_ent, kind, records, decisions, onto, model_out)
     out = sorted(found.values(), key=lambda s: (-s["score"], s["a"], s["b"]))
     return out[:limit]
+
+
+def _identifier_sets(rs: list[Record], onto: Ontology) -> dict:
+    out: dict = {}
+    for r in rs:
+        for s, v in r.identifiers:
+            nv = onto.normalize(s, v)
+            if nv:
+                out.setdefault(s, set()).add(nv)
+    return out
+
+
+def _score_probabilistic(found: dict, by_ent: dict, kind: dict, records: list[Record], decisions, onto: Ontology,
+                         model_out: dict | None) -> None:
+    """re-score the candidate pairs in place with a Fellegi-Sunter model fitted on this namespace"""
+    from . import scoring
+    ids = {e: _identifier_sets(rs, onto) for e, rs in by_ent.items()}
+    by_ref = {r.ref: r for r in records}
+    shared = [{} for _ in found]
+    cands = [scoring.compare(ids[s["a"]], ids[s["b"]], onto, sh) for s, sh in zip(found.values(), shared)]
+    randoms = [scoring.compare(ids[a], ids[b], onto) for a, b in scoring.random_pairs(sorted(ids), kind)]
+    labeled = [(scoring.compare(_identifier_sets([by_ref[a]], onto), _identifier_sets([by_ref[b]], onto), onto), bool(same))
+               for a, b, same in decisions if a in by_ref and b in by_ref]
+    model = scoring.fit(cands, randoms, labeled)
+    model["tf"] = scoring.term_frequencies(list(ids.values()))
+    if model_out is not None:
+        model_out.clear()
+        model_out.update(model)
+    floor = onto.scoring["suggest_above"]
+    for k, s, vec, sh in list(zip(list(found), found.values(), cands, shared)):
+        p, parts = scoring.score(model, vec, sh)
+        if p < floor:
+            del found[k]
+            continue
+        s["score"], s["model"], s["evidence"] = round(p, 4), "probabilistic", parts

@@ -21,6 +21,11 @@ values and how close they are.
 
 Every decision is listed under the suggestions, newest first, with **Undo**.
 
+!!! tip "Review from a terminal"
+    `lattice review` shows the same pairs one at a time, side by side, and takes `s`, `d`, `k` (skip), `u` (undo)
+    or `q`. After a join, it asks which value wins where the two sides disagree.
+    See [Command line](../getting-started/cli.md#review-matches).
+
 !!! tip "Let a scorer answer the easy ones"
     A client with its own matching logic can post decisions directly (`POST /decisions` with `by` and `why`), and
     leave only the close calls for people. The `by` field shows later who or what decided.
@@ -62,6 +67,10 @@ When a record has joined an entity it doesn't belong to, open the record on the 
 thing: split it off**. That records a "different" decision between it and the rest, and the entity splits. The
 larger side keeps the id. If the same kind of wrong join keeps happening, the identifier behind it should be
 `suggest`, not `exact`.
+
+From a terminal, `lattice review --joins` walks through every entity whose sources disagree and splits off the
+records you mark, and `lattice split <entity> <source:key>` splits one. See
+[Command line](../getting-started/cli.md#wrong-joins).
 
 !!! note "Review checklist"
     - Suggestions: answer them, or teach a scorer to.

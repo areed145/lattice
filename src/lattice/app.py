@@ -20,7 +20,7 @@ from starlette.responses import JSONResponse, PlainTextResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from . import __version__, config
+from . import __version__, config, formats
 from .console import print_banner
 from .store import Invalid, NotFound, Store
 
@@ -203,6 +203,9 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     async def suggestions(request, ns):
         return {"suggestions": S.suggestions(known(ns), limit=_int(request, "limit", 100, hi=10000))}
 
+    async def scoring(request, ns):
+        return S.scoring_model(known(ns))
+
     async def decisions(request, ns):
         if request.method == "POST":
             b = await _body(request)
@@ -221,7 +224,15 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return {"events": S.events(known(ns), since=_int(request, "since", 0), limit=_int(request, "limit", 500, hi=10000))}
 
     async def export(request, ns):
-        return S.export(ns)
+        fmt = request.query_params.get("format", "json")
+        if fmt == "json":
+            return S.export(ns)
+        if fmt not in formats.FORMATS:
+            raise Invalid(f"format: one of {', '.join(formats.FORMATS)}")
+        media, ext, _ = formats.FORMATS[fmt]
+        name = f"{ns}-{fmt.split('.')[0]}.{ext}"
+        return Response(formats.render(fmt, S, known(ns)), media_type=media,
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
     async def import_(request, ns):
         return S.import_(ns, await _body(request))
@@ -278,6 +289,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         Route(N + "/relations/{id:int}", h(relation), methods=["DELETE"]),
         Route(N + "/graph", h(graph)),
         Route(N + "/suggestions", h(suggestions)),
+        Route(N + "/scoring", h(scoring)),
         Route(N + "/decisions", h(decisions), methods=["GET", "POST"]),
         Route(N + "/decisions/{id:int}", h(decision), methods=["DELETE"]),
         Route(N + "/issues", h(issues)),
@@ -291,9 +303,13 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     return app
 
 
-def main():
+def main(config_path: str | None = None, host: str | None = None, port: int | None = None, data_dir: str | None = None):
+    """Run the service. Arguments override the config file and the environment (``lattice serve --port ...``)."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    cfg = config.load()
+    cfg = config.load(config_path)
+    cfg.host = host or cfg.host
+    cfg.port = port or cfg.port
+    cfg.data_dir = data_dir or cfg.data_dir
     print_banner()
     log.info("lattice %s on :%s, data in %s%s", __version__, cfg.port, cfg.data_dir,
              "" if cfg.auth_on else f" (no ${cfg.token_env}: writes are open to anyone who can reach the port)")
