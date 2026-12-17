@@ -79,6 +79,7 @@ nav:
   - Screens: screens/index.md
   - How it works:
       - how-it-works/index.md
+      - Principle and scope: how-it-works/scope.md
       - The ontology: how-it-works/ontology.md
   - Clients:
       - clients/index.md

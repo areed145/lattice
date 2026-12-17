@@ -9,15 +9,24 @@
 
 </div>
 
+<div class="principle" markdown>
+
+**Lattice owns identity and relationships:** what things exist, which records are the same thing, and how they
+connect. **It owns nothing about what those things do over time.**
+
+[The guiding principle and what's in scope](how-it-works/scope.md)
+
+</div>
+
 Every system that describes the world describes the same things many times over. A customer is a contact in the
 CRM, an account in billing and a requester in the support desk. A pump is an equipment record in the ERP, an asset
-in the maintenance system and a line in the inventory scan. Every tool that wants one picture ends up writing its own rules to stitch these
-together, and the rules drift apart.
+in the maintenance system and a line in the inventory scan. Every tool that wants one
+picture ends up writing its own rules to stitch these together, and the rules drift apart.
 
 Lattice is a service that keeps that answer in one place, for any domain. Clients push **records** (what one source
 says about one thing) and **relations** (how things connect). Lattice resolves the records into **entities** with
-stable ids, and serves the graph back over HTTP. It has no idea what a MAC address, a functional location or Home
-Assistant is: each namespace's **ontology** says which identifiers match, which kinds exist and which source wins.
+stable ids, and serves the graph back over HTTP. It has no idea what a serial number, a tax id or a functional
+location is: each namespace's **ontology** says which identifiers match, which kinds exist and which source wins.
 
 <div class="grid cards" markdown>
 
