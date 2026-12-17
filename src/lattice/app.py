@@ -25,6 +25,7 @@ from starlette.staticfiles import StaticFiles
 from . import __version__, config, model, publish, sources
 from . import resolve as R
 from .resolve import resolve
+from .console import print_banner
 from .suggest import suggest
 
 log = logging.getLogger("lattice")
@@ -384,6 +385,7 @@ app = Starlette(routes=[
 ], middleware=[Middleware(Guard)])
 
 def main():
+    print_banner()
     model.load()                                  # seeds the live model from <data_dir>/seed on first start
     threading.Thread(target=S.loop, daemon=True).start()
     log.info("Lattice %s on :%s, sites %s", __version__, CFG.port, ", ".join(CFG.site_keys))
