@@ -22,14 +22,14 @@ sequenceDiagram
 - **Owns its ontology.** Keep it in the client's repository and `PUT` it at start-up (or list it in Lattice's
   config as an `ontology_file`).
 - **Sends one source at a time, all of it.** `replace: true` makes the batch the source's full set, so a removed
-  device or retired asset disappears without the client tracking deletions. Unchanged records cost nothing.
+  record or retired asset disappears without the client tracking deletions. Unchanged records cost nothing.
 - **Uses the source's own stable key.** A registry id, not a name. When a key does change, send the old one in
   `previous_keys`.
 - **Canonicalizes identifiers itself.** Lattice's `normalize` steps cover case and punctuation. Anything that needs
   domain knowledge (a tag grammar, a hostname from an FQDN) belongs in the client.
 - **Marks weak evidence as weak.** A shared name or IP address is a reason to ask, not to merge: make those schemes
   `suggest` or `lookup`.
-- **Writes relations against records or identifiers.** `from: "ha:<device id>"` keeps working after the device
+- **Writes relations against records or identifiers.** `from: "crm:<contact id>"` keeps working after the contact
   merges with another source's copy.
 - **Follows the events.** A client that stores Lattice ids reads `/events?since=` and rewrites ids that merged.
 

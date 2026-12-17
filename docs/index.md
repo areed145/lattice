@@ -9,9 +9,9 @@
 
 </div>
 
-Every system that describes the world describes the same things many times over. A homelab has the router's Home
-Assistant integration, its DHCP lease and its Proxmox node. A plant has the pump's SAP equipment record, its Maximo
-asset and the tag on a P&ID. Every tool that wants one picture ends up writing its own rules to stitch these
+Every system that describes the world describes the same things many times over. A customer is a contact in the
+CRM, an account in billing and a requester in the support desk. A pump is an equipment record in the ERP, an asset
+in the maintenance system and a line in the inventory scan. Every tool that wants one picture ends up writing its own rules to stitch these
 together, and the rules drift apart.
 
 Lattice is a service that keeps that answer in one place, for any domain. Clients push **records** (what one source
@@ -70,8 +70,8 @@ Assistant is: each namespace's **ontology** says which identifiers match, which 
 
     ---
 
-    Each client gets its own namespace with its own ontology: Homelab's devices and Fuzer's asset register sit
-    side by side and never mix.
+    Each client gets its own namespace with its own ontology: a customer base and an asset register sit side by
+    side and never mix.
 
     [Clients](clients/index.md)
 
@@ -82,8 +82,8 @@ Assistant is: each namespace's **ontology** says which identifiers match, which 
 ```mermaid
 flowchart LR
   subgraph Clients[Clients: connectors live with them]
-    HL[Homelab connector<br/>Home Assistant, Proxmox,<br/>DHCP leases]
-    FZ[Fuzer<br/>SAP, Maximo, JDE,<br/>PI, P&IDs]
+    CR[CRM connector<br/>CRM, billing,<br/>support desk]
+    AS[Asset connector<br/>ERP, maintenance,<br/>inventory]
     SC[A script]
   end
   O[Ontology<br/>per namespace] --> R
@@ -103,5 +103,5 @@ flowchart LR
 
 !!! note "Where it came from"
     Lattice began as the entity service in [areed145/homelab](https://github.com/areed145/homelab), where it read
-    Home Assistant and Proxmox directly. Since 0.2 it knows no domain: the Home Assistant and Proxmox reading
-    moves into a homelab connector. [Homelab on Lattice](clients/homelab.md) is the plan.
+    one set of sources directly. Since 0.2 it knows no domain: what to read and what it means lives in each
+    client's connector and ontology. See [Clients](clients/index.md).

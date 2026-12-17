@@ -18,14 +18,14 @@ flowchart LR
 
 ## Namespaces
 
-A namespace is one graph with one ontology: `homelab`, `plant`, `demo`. Names are lowercase letters, digits, `_` or
+A namespace is one graph with one ontology: `crm`, `plant`, `demo`. Names are lowercase letters, digits, `_` or
 `-`. The first write to a namespace creates it with an empty ontology. Namespaces never share records, entities or
-decisions, so two clients with different ideas of what a "device" is can use one Lattice.
+decisions, so two clients with different ideas of what an "account" is can use one Lattice.
 
 ## Records
 
-A record is what one source says about one thing. Its identity is its **source** (the system it came from: `ha`,
-`sap`, `router`) and its **key** there.
+A record is what one source says about one thing. Its identity is its **source** (the system it came from: `crm`,
+`sap`, `billing`) and its **key** there.
 
 ```json
 {"source": "sap", "key": "10004711", "kind": "equipment", "name": "Export pump",

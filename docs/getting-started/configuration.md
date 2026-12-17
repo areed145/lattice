@@ -3,7 +3,7 @@
 Lattice reads a YAML file from `$LATTICE_CONFIG` (default `/etc/lattice/config.yaml`). Every key is optional, and
 without the file Lattice runs from the environment alone. Secrets never go in it: the API token is read from the
 environment variable `auth.token_env` names. A complete example is
-[`examples/config.yaml`](https://github.com/areed145/lattice/blob/main/examples/config.yaml).
+[`examples/config.yaml`](https://github.com/areed145/lattice/blob/HEAD/examples/config.yaml).
 
 Nothing in the config is about a domain. Namespaces and their ontologies come from clients, or from ontology files
 listed here.
@@ -12,13 +12,13 @@ listed here.
 auth:
   token_env: LATTICE_TOKEN
 namespaces:
-  homelab: {ontology_file: /etc/lattice/homelab.yaml}
+  crm: {ontology_file: /etc/lattice/crm.yaml}
 ui:
   title: Lattice
-  default_namespace: homelab
+  default_namespace: crm
   nav: [{label: Grafana, url: https://grafana.example.net}]
   entity_links:
-    homelab: {label: Device page in Grafana, url: "https://grafana.example.net/d/device/device?var-device={name}"}
+    crm: {label: Customer dashboard, url: "https://grafana.example.net/d/customer/customer?var-id={id}"}
 ```
 
 ## Keys

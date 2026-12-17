@@ -19,8 +19,7 @@ keeps running its own entity service until the connector is proven.
 | The entity id ledger | `previous_keys` and an `entity_ids` attribute on each HA record. |
 | Publishing `er_node`, `er_edge`, `er_member` to InfluxDB | The connector reads `/graph` after each sync and writes the same measurements, so Grafana and the digest don't change. |
 
-The starting ontology is
-[`examples/homelab/ontology.yaml`](https://github.com/areed145/lattice/blob/main/examples/homelab/ontology.yaml).
+The ontology lives with the connector in the homelab repository, not in Lattice.
 
 ## Steps
 

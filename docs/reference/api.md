@@ -7,7 +7,7 @@ input), 401 (no or wrong token), 404 (no such namespace, record or entity) or 41
 ## References
 
 Wherever a route takes a thing, it takes a reference: an entity id (`lt-3f9a0c2b1d`; a merged id follows to the
-winner), a record (`<source>:<key>`, such as `sap:10004711` or `ha:9f2c/a`), or an identifier (`<scheme>=<value>`,
+winner), a record (`<source>:<key>`, such as `sap:10004711` or `crm:0031x/a`), or an identifier (`<scheme>=<value>`,
 such as `serial=SN40123`, normalized as the ontology says). In JSON, `{"entity": ...}`, `{"source": ..., "key": ...}`
 and `{"scheme": ..., "value": ...}` work too.
 
@@ -83,13 +83,13 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 ```python
 from lattice.client import Lattice
 
-lt = Lattice("http://lattice.lan:8095", "homelab", token=os.environ["LATTICE_TOKEN"])
+lt = Lattice("http://lattice.lan:8095", "crm", token=os.environ["LATTICE_TOKEN"])
 lt.put_ontology(yaml.safe_load(open("ontology.yaml")))
-lt.put_records("ha", records, replace=True)
-lt.put_relations("ha", relations, replace=True)
-router = lt.lookup("mac=f0:b6:61:00:00:01")          # one id, or None
-lt.neighbors(router, depth=2)
-lt.decide("ha:d2", "homekit:acc", same=True, by="adam")
+lt.put_records("crm", records, replace=True)
+lt.put_relations("crm", relations, replace=True)
+acme = lt.lookup("domain=acme.example")              # one id, or None
+lt.neighbors(acme, depth=2)
+lt.decide("crm:0031x", "billing:C-2207", same=True, by="review")
 ```
 
 An error from Lattice raises `LatticeError`, with `.status`.
