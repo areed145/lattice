@@ -40,7 +40,7 @@ For more than one site, Proxmox, publishing to InfluxDB, systemd and Docker, see
 - [HTTP API](docs/reference/api.md)
 - [Moving homelab to Lattice](docs/homelab.md)
 
-Run `mkdocs serve` for the styled site.
+The styled site is at [areed145.github.io/lattice](https://areed145.github.io/lattice/). Run `mkdocs serve` to preview it locally.
 
 ## Development
 
