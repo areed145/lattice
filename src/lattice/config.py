@@ -8,7 +8,7 @@ Without a config file Lattice runs one site, read from the environment alone:
   INFLUX_URL, INFLUX_ORG, INFLUX_TOKEN, INFLUX_BUCKET, PROXMOX_BUCKET
   LATTICE_SITE               what to call that site (default "home")
 
-See docs/configuration.md for every key.
+See docs/getting-started/configuration.md for every key.
 """
 from __future__ import annotations
 

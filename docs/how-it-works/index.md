@@ -59,7 +59,7 @@ services, and rejected pairs are never suggested.
 
 ## 5. Publish
 
-The whole graph is written to InfluxDB as one snapshot with one timestamp. See [the data](influxdb.md).
+The whole graph is written to InfluxDB as one snapshot with one timestamp. See [the data](../reference/influxdb.md).
 
 ## Display names
 

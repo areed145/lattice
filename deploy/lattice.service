@@ -1,4 +1,4 @@
-# Lattice as a systemd service. Install: see docs/install.md.
+# Lattice as a systemd service. Install: see docs/getting-started/install.md.
 [Unit]
 Description=Lattice entity resolution (UI on :8095)
 After=network-online.target

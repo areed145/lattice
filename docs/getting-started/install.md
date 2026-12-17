@@ -12,7 +12,7 @@ its state is a JSON file, both in its data directory. It needs Python 3.11 or ne
 | Publishing (optional) | An InfluxDB 2 token with Read on each Proxmox bucket and Write on the bucket the graph goes to. |
 
 Lattice has no login of its own. Run it on a private network, a tailnet, or behind an access proxy such as
-Cloudflare Access. Changes are only accepted from its own page (see [the API](api.md#edits)).
+Cloudflare Access. Changes are only accepted from its own page (see [the API](../reference/api.md#edits)).
 
 ## With pip and systemd
 
