@@ -9,7 +9,6 @@ import html
 import json
 import logging
 import os
-import secrets
 
 import uvicorn
 import yaml
@@ -88,7 +87,10 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return PlainTextResponse("ok")
 
     async def api_root(request, _):
-        return {"name": "lattice", "version": __version__, "config": cfg.public(), "namespaces": S.namespaces()}
+        who = request.state.who
+        nss = [n for n in S.namespaces() if cfg.can(who, n["name"], "read")]
+        return {"name": "lattice", "version": __version__, "config": cfg.public(), "namespaces": nss,
+                "you": {"name": who.name, "admin": who.admin} if cfg.auth_on else None}
 
     async def namespace(request, ns):
         if request.method == "PUT":
@@ -233,22 +235,26 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return Response(page, media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     class Guard(BaseHTTPMiddleware):
-        """With a token configured: writes (and, with protect_reads, reads) need "Authorization: Bearer <token>".
-        Without one: a write with a body must be JSON or YAML, so a form on another site can't post here."""
+        """Who may do what. With no token configured, anyone may. Otherwise each request's bearer token is the admin
+        token (every namespace) or one client's (its namespaces, read or write). A write needs write access to its
+        namespace; a read needs read access when reads are protected. A write's body must be JSON or YAML either way,
+        so a form on another site can't post here."""
 
         async def dispatch(self, request: Request, call_next):
             path = request.url.path
-            if path.startswith("/api/"):
-                token = cfg.token
-                need = request.method in WRITE or (cfg.protect_reads and path != "/api/")
-                if token and need:
-                    got = request.headers.get("authorization", "")
-                    if not secrets.compare_digest(got, f"Bearer {token}"):
-                        return JSONResponse({"error": "this needs the API token (Authorization: Bearer ...)"}, status_code=401)
-                if request.method in ("POST", "PUT", "PATCH"):
-                    ctype = request.headers.get("content-type", "")
-                    if request.headers.get("content-length", "0") != "0" and "json" not in ctype and "yaml" not in ctype:
-                        return JSONResponse({"error": "send JSON (Content-Type: application/json) or YAML"}, status_code=415)
+            who = cfg.who(request.headers.get("authorization", ""))
+            request.state.who = who
+            if path.startswith("/api/ns/"):
+                ns = path[len("/api/ns/"):].split("/", 1)[0]
+                need = "write" if request.method in WRITE else "read"
+                if not cfg.can(who, ns, need):
+                    if who.admin or who.client:
+                        return JSONResponse({"error": f"this token can't {need} namespace {ns}"}, status_code=403)
+                    return JSONResponse({"error": "this needs an API token (Authorization: Bearer ...)"}, status_code=401)
+            if path.startswith("/api/") and request.method in ("POST", "PUT", "PATCH"):
+                ctype = request.headers.get("content-type", "")
+                if request.headers.get("content-length", "0") != "0" and "json" not in ctype and "yaml" not in ctype:
+                    return JSONResponse({"error": "send JSON (Content-Type: application/json) or YAML"}, status_code=415)
             return await call_next(request)
 
     N = "/api/ns/{ns}"
@@ -290,7 +296,9 @@ def main():
     cfg = config.load()
     print_banner()
     log.info("lattice %s on :%s, data in %s%s", __version__, cfg.port, cfg.data_dir,
-             "" if cfg.token else f" (no ${cfg.token_env}: writes are open to anyone who can reach the port)")
+             "" if cfg.auth_on else f" (no ${cfg.token_env}: writes are open to anyone who can reach the port)")
+    for c in cfg.clients:
+        log.info("client %s: %s on %s%s", c.name, c.access, ", ".join(c.namespaces), "" if c.token else f" (no ${c.token_env} yet)")
     uvicorn.run(create_app(cfg), host=cfg.host, port=cfg.port, log_level="warning")
 
 

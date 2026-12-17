@@ -109,3 +109,65 @@ def test_config_parse():
     assert cfg.ui.title == "Graph" and cfg.token_env == "X" and cfg.public()["entity_links"]["crm"]["label"] == "CRM"
     with pytest.raises(ValueError, match="unknown key colour"):
         config.parse({"colour": "blue"})
+
+
+@pytest.fixture
+def shared(tmp_path, monkeypatch):
+    """one Lattice for two projects: each client's token reaches only its own namespaces"""
+    monkeypatch.setenv("LATTICE_TOKEN", "admin")
+    monkeypatch.setenv("CRM_TOKEN", "crm-secret")
+    monkeypatch.setenv("FUZER_TOKEN", "fuzer-secret")
+    monkeypatch.setenv("DASH_TOKEN", "dash-secret")
+    cfg = config.parse({"data_dir": str(tmp_path), "auth": {"clients": {
+        "crm": {"token_env": "CRM_TOKEN", "namespaces": ["crm"]},
+        "fuzer": {"token_env": "FUZER_TOKEN", "namespaces": ["plant", "plant-*"]},
+        "dashboards": {"token_env": "DASH_TOKEN", "namespaces": ["crm"], "access": "read"}}}})
+    return TestClient(create_app(cfg, Store(":memory:")))
+
+
+def bearer(t):
+    return {"Authorization": f"Bearer {t}"}
+
+
+def rec(source):
+    return {"source": source, "records": [{"key": "1", "name": "one"}]}
+
+
+def test_each_client_writes_only_its_own_namespaces(shared):
+    c = shared
+    assert c.post("/api/ns/crm/records", json=rec("crm"), headers=bearer("crm-secret")).status_code == 200
+    assert c.post("/api/ns/plant/records", json=rec("sap"), headers=bearer("fuzer-secret")).status_code == 200
+    assert c.post("/api/ns/plant-east/records", json=rec("sap"), headers=bearer("fuzer-secret")).status_code == 200
+    r = c.post("/api/ns/plant/records", json=rec("crm"), headers=bearer("crm-secret"))
+    assert r.status_code == 403 and "plant" in r.json()["error"]
+    assert c.put("/api/ns/crm/ontology", json={}, headers=bearer("fuzer-secret")).status_code == 403
+    assert c.delete("/api/ns/crm/records/crm/1", headers=bearer("fuzer-secret")).status_code == 403
+    assert c.post("/api/ns/crm/records", json=rec("x"), headers=bearer("dash-secret")).status_code == 403   # read only
+    assert c.post("/api/ns/crm/records", json=rec("x")).status_code == 401
+    assert c.post("/api/ns/crm/records", json=rec("x"), headers=bearer("wrong")).status_code == 401
+    assert c.post("/api/ns/anything/records", json=rec("x"), headers=bearer("admin")).status_code == 200
+
+
+def test_reads_are_scoped_too_when_clients_are_set(shared):
+    c = shared
+    c.post("/api/ns/crm/records", json=rec("crm"), headers=bearer("crm-secret"))
+    c.post("/api/ns/plant/records", json=rec("sap"), headers=bearer("fuzer-secret"))
+    assert c.get("/api/ns/crm/entities").status_code == 401
+    assert c.get("/api/ns/crm/entities", headers=bearer("dash-secret")).status_code == 200
+    assert c.get("/api/ns/plant/entities", headers=bearer("dash-secret")).status_code == 403
+    names = lambda t: [n["name"] for n in c.get("/api/", headers=bearer(t) if t else {}).json()["namespaces"]]
+    assert names(None) == [] and names("crm-secret") == ["crm"] and names("fuzer-secret") == ["plant"]
+    assert names("admin") == ["crm", "plant"]
+    root = c.get("/api/", headers=bearer("dash-secret")).json()
+    assert root["you"] == {"name": "dashboards", "admin": False} and root["config"]["protect_reads"] is True
+
+
+def test_client_config_is_checked():
+    with pytest.raises(ValueError, match="namespaces"):
+        config.parse({"auth": {"clients": {"a": {"token_env": "A"}}}})
+    with pytest.raises(ValueError, match="access"):
+        config.parse({"auth": {"clients": {"a": {"namespaces": ["x"], "access": "admin"}}}})
+    with pytest.raises(ValueError, match="already"):
+        config.parse({"auth": {"clients": {"a": {"namespaces": ["x"], "token_env": "LATTICE_TOKEN"}}}})
+    cfg = config.parse({"auth": {"clients": {"home-lab": {"namespaces": ["homelab"]}}, "protect_reads": False}})
+    assert cfg.clients[0].token_env == "LATTICE_HOME_LAB_TOKEN" and cfg.clients[0].access == "write" and not cfg.reads_protected

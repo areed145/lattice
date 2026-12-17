@@ -124,3 +124,5 @@ tr.click:hover { background: var(--chip); }
 @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
 .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 8px; font-size: 13px; color: var(--muted); }
 code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+.who { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+[hidden] { display: none !important; }

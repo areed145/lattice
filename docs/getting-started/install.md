@@ -6,8 +6,10 @@ directory. It needs Python 3.11 or newer, and nothing else to run.
 ## Who may write
 
 Set `LATTICE_TOKEN` (or the variable `auth.token_env` names) and every write needs
-`Authorization: Bearer <token>`; with `auth.protect_reads: true`, reads do too. Without a token, anyone who can reach
-the port can write. Either way, a write's body must be JSON or YAML, so a form on another site can't post to it. Run
+`Authorization: Bearer <token>`; with `auth.protect_reads: true`, reads do too. When one Lattice serves several
+projects, give each its own token scoped to its namespaces (`auth.clients`, see
+[Configuration](configuration.md#one-lattice-several-projects)). Without any token, anyone who can reach the port can
+write. Either way, a write's body must be JSON or YAML, so a form on another site can't post to it. Run
 it on a private network, a tailnet, or behind an access proxy.
 
 ## With pip and systemd
