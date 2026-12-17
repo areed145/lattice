@@ -51,8 +51,8 @@ namespace with the same ids. Copying `lattice.db` while the service is stopped w
 Install the new version into the same venv and restart the service. The database carries over.
 
 !!! warning "From 0.1"
-    0.1 read Home Assistant and Proxmox itself and kept a `model.yaml`. 0.2 reads nothing: clients push. Its data
-    doesn't carry over; the homelab connector rebuilds it. See [Homelab on Lattice](../clients/homelab.md).
+    0.1 read its sources itself and kept a `model.yaml`. 0.2 reads nothing: clients push. Its data doesn't carry
+    over; a client's connector rebuilds it with its first sync. See [Clients](../clients/index.md).
 
 ## Development
 

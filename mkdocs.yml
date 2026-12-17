@@ -70,6 +70,13 @@ nav:
       - getting-started/index.md
       - Install: getting-started/install.md
       - Configuration: getting-started/configuration.md
+      - Command line: getting-started/cli.md
+  - Workflows:
+      - workflows/index.md
+      - Onboard a source: workflows/onboarding.md
+      - Automated discovery: workflows/discovery.md
+      - Review: workflows/review.md
+  - Screens: screens/index.md
   - How it works:
       - how-it-works/index.md
       - The ontology: how-it-works/ontology.md

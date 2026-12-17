@@ -7,8 +7,10 @@ is optional; an empty ontology is valid.
 `PUT /api/ns/<ns>/ontology` sets it (JSON, or YAML with `Content-Type: application/yaml`), and so does an
 `ontology_file` in the [config](../getting-started/configuration.md). The Ontology tab shows it next to what the
 namespace actually uses. Two complete examples are in the repository:
-[`examples/homelab/ontology.yaml`](https://github.com/areed145/lattice/blob/main/examples/homelab/ontology.yaml) and
-[`examples/plant/ontology.yaml`](https://github.com/areed145/lattice/blob/main/examples/plant/ontology.yaml).
+[`examples/crm/ontology.yaml`](https://github.com/areed145/lattice/blob/HEAD/examples/crm/ontology.yaml) (people,
+organizations and accounts) and
+[`examples/plant/ontology.yaml`](https://github.com/areed145/lattice/blob/HEAD/examples/plant/ontology.yaml)
+(an asset register).
 
 ```yaml
 label: Plant

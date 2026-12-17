@@ -19,7 +19,7 @@ kept as data) is the same shape as Lattice's, which is why Lattice is built the 
 | `ontology_kind`, `ontology_relation` | The namespace's ontology, with `strict: true`. |
 
 The starting ontology is
-[`examples/plant/ontology.yaml`](https://github.com/areed145/lattice/blob/main/examples/plant/ontology.yaml).
+[`examples/plant/ontology.yaml`](https://github.com/areed145/lattice/blob/HEAD/examples/plant/ontology.yaml).
 
 ## What stays in Fuzer
 

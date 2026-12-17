@@ -42,7 +42,7 @@ flowchart LR
 
 4. Open `http://localhost:8095`. The **demo** namespace has one entity; its page shows both records.
 
-5. For a fuller picture, load the example homelab and plant namespaces:
+5. For a fuller picture, load the example `crm` and `plant` namespaces:
 
     ```bash
     python examples/demo.py http://localhost:8095
@@ -59,5 +59,5 @@ an [ontology](../how-it-works/ontology.md) to say otherwise.
 | [Configuration](configuration.md) | The config file and every key |
 | [How it works](../how-it-works/index.md) | Records, resolution, stable ids, golden values, relations and review |
 | [The ontology](../how-it-works/ontology.md) | Kinds, relation types, identifier schemes and source priority |
-| [Writing a client](../clients/index.md) | How a connector feeds Lattice, with Homelab and Fuzer as examples |
+| [Writing a client](../clients/index.md) | How a connector feeds Lattice, with the clients that use it |
 | [HTTP API](../reference/api.md) | Every route, and the Python client |
