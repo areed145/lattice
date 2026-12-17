@@ -21,6 +21,10 @@ values and how close they are.
 
 Every decision is listed under the suggestions, newest first, with **Undo**.
 
+!!! tip "Review from a terminal"
+    `lattice review` shows the same pairs one at a time, side by side, and takes `s`, `d`, `k` (skip) or `q`.
+    See [Command line](../getting-started/cli.md#review-matches).
+
 !!! tip "Let a scorer answer the easy ones"
     A client with its own matching logic can post decisions directly (`POST /decisions` with `by` and `why`), and
     leave only the close calls for people. The `by` field shows later who or what decided.

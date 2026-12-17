@@ -149,13 +149,14 @@ def golden(members: list[Record], onto: Ontology, overrides: dict | None = None)
 
 
 def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict | None = None,
-            history: dict | None = None, overrides: dict | None = None, mint=new_id) -> dict:
+            history: dict | None = None, overrides: dict | None = None, mint=new_id, live_ids=()) -> dict:
     """
     records:   every record in the namespace
     decisions: [(ref, ref, same: bool)]
     previous:  {record ref: entity id} from the last run
     history:   {entity id: merged_into or None} for every id ever minted (never reused)
     overrides: {entity id: {field: value}} set by people or clients on an entity
+    live_ids:  the ids that are live now, so one whose last record was deleted since the last run is retired
     -> {"entities": {id: {...}}, "crosswalk": {ref: id}, "events": [...], "issues": [...], "merged": {id: into}}
     """
     previous, history, overrides = previous or {}, dict(history or {}), overrides or {}
@@ -202,7 +203,7 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
 
     clusters = sorted(G.clusters(), key=lambda c: (-len(c), min(by_ref[r].seq for r in c)))
     taken, crosswalk, entities, events = set(), {}, {}, []
-    old_live = {live(i) for i in previous.values()}
+    old_live = {live(i) for i in previous.values()} | {i for i in (live_ids or ()) if live(i) == i}
     for c in clusters:
         counts: dict[str, int] = {}
         for r in c:

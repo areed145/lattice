@@ -182,3 +182,14 @@ def test_the_example_ontologies_are_valid(store):
     for name in ("crm", "plant"):
         with open(os.path.join(root, name, "ontology.yaml")) as f:
             store.set_ontology(name, yaml.safe_load(f))
+
+
+def test_an_entity_whose_last_record_is_removed_retires(store):
+    store.put_records("x", [{"key": "1", "name": "a"}, {"key": "2", "name": "b"}], source="s", replace=True)
+    gone = store.lookup("x", "s:2")[0]
+    res = store.put_records("x", [{"key": "1", "name": "a"}], source="s", replace=True)
+    assert res["resolve"]["events"] == {"retire": 1} and store.entities("x")["total"] == 1
+    assert store.events("x")[-1] == {**store.events("x")[-1], "type": "retire", "id": gone}
+    store.put_records("x", [{"key": "1", "name": "a"}], source="s")
+    store.delete_record("x", "s", "1")
+    assert store.entities("x")["total"] == 0

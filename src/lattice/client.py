@@ -32,16 +32,24 @@ class Lattice:
         self.timeout = timeout
         self.headers = {"Authorization": f"Bearer {token}"} if token else {}
 
-    def _call(self, method: str, path: str, json=None, params=None):
+    def _request(self, method: str, url: str, json=None, params=None, raw=False):
         kw = {"timeout": self.timeout} if self.timeout else {}
-        r = self.http.request(method, f"{self.url}/api/ns/{self.ns}{path}", json=json, params=params, headers=self.headers, **kw)
+        r = self.http.request(method, url, json=json, params=params, headers=self.headers, **kw)
         if r.status_code >= 400:
             try:
                 msg = r.json().get("error") or r.text
             except ValueError:
                 msg = r.text
             raise LatticeError(r.status_code, msg)
-        return r.json()
+        return r.text if raw else r.json()
+
+    def _call(self, method: str, path: str, json=None, params=None, raw=False):
+        return self._request(method, f"{self.url}/api/ns/{quote(self.ns, safe='')}{path}", json=json, params=params, raw=raw)
+
+    # the service
+    def service(self):
+        """the version, public settings and every namespace's name"""
+        return self._request("GET", f"{self.url}/api/")
 
     # namespace and ontology
     def info(self):
@@ -49,6 +57,13 @@ class Lattice:
 
     def ontology(self):
         return self._call("GET", "/ontology")
+
+    def ontology_yaml(self) -> str:
+        return self._call("GET", "/ontology", params={"format": "yaml"}, raw=True)
+
+    def ontology_report(self):
+        """what the namespace's records and relations use next to what its ontology declares"""
+        return self._call("GET", "/ontology/report")
 
     def put_ontology(self, doc: dict):
         return self._call("PUT", "/ontology", json=doc)
@@ -64,11 +79,20 @@ class Lattice:
     def put_relations(self, source: str, relations: list, replace: bool = False):
         return self._call("POST", "/relations", json={"source": source, "replace": replace, "relations": relations})
 
+    def delete_relation(self, rid: int):
+        return self._call("DELETE", f"/relations/{int(rid)}")
+
     def resolve(self):
         return self._call("POST", "/resolve")
 
     def decide(self, a: str, b: str, same: bool, by: str = "", why: str = ""):
         return self._call("POST", "/decisions", json={"a": a, "b": b, "same": same, "by": by, "why": why})
+
+    def decisions(self):
+        return self._call("GET", "/decisions")["decisions"]
+
+    def undecide(self, did: int):
+        return self._call("DELETE", f"/decisions/{int(did)}")
 
     def set_overrides(self, entity: str, fields: dict, by: str = ""):
         return self._call("PUT", f"/entities/{entity}/overrides", json={"fields": fields, "by": by})
@@ -79,14 +103,18 @@ class Lattice:
         hits = self._call("GET", "/lookup", params={"ref": ref})["entities"]
         return hits[0] if len(hits) == 1 else None
 
+    def lookup_all(self, ref: str) -> list:
+        """a reference -> every entity it names"""
+        return self._call("GET", "/lookup", params={"ref": ref})["entities"]
+
     def lookup_many(self, refs: list) -> dict:
         return self._call("POST", "/lookup", json={"refs": refs})["entities"]
 
     def entity(self, entity: str):
         return self._call("GET", f"/entities/{entity}")
 
-    def entities(self, kind: str | None = None, q: str | None = None, limit: int = 100, offset: int = 0):
-        params = {k: v for k, v in {"kind": kind, "q": q, "limit": limit, "offset": offset}.items() if v is not None}
+    def entities(self, kind: str | None = None, q: str | None = None, limit: int = 100, offset: int = 0, source: str | None = None):
+        params = {k: v for k, v in {"kind": kind, "q": q, "source": source, "limit": limit, "offset": offset}.items() if v is not None}
         return self._call("GET", "/entities", params=params)
 
     def neighbors(self, entity: str, depth: int = 1, type: str | None = None, direction: str = "both"):
@@ -101,11 +129,29 @@ class Lattice:
         params = {k: v for k, v in {"kind": kind, "type": type, "at": at}.items() if v}
         return self._call("GET", "/graph", params=params)
 
+    def sources(self):
+        """each source with its record count and last update"""
+        return self._call("GET", "/sources")
+
+    def records(self, source: str | None = None, limit: int = 500, offset: int = 0):
+        params = {k: v for k, v in {"source": source, "limit": limit, "offset": offset}.items() if v is not None}
+        return self._call("GET", "/records", params=params)
+
+    def record(self, source: str, key: str):
+        return self._call("GET", f"/records/{quote(source, safe='')}/{quote(key, safe='')}")
+
     def suggestions(self, limit: int = 100):
         return self._call("GET", "/suggestions", params={"limit": limit})["suggestions"]
 
-    def events(self, since: int = 0):
-        return self._call("GET", "/events", params={"since": since})["events"]
+    def issues(self):
+        return self._call("GET", "/issues")["issues"]
+
+    def events(self, since: int = 0, limit: int = 500):
+        return self._call("GET", "/events", params={"since": since, "limit": limit})["events"]
 
     def export(self):
         return self._call("GET", "/export")
+
+    def import_(self, doc: dict):
+        """load an export into an empty namespace, keeping its entity ids"""
+        return self._call("POST", "/import", json=doc)

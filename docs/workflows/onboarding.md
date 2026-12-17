@@ -58,7 +58,7 @@ source_priority: [erp, cmms, inventory]
 Run a throwaway Lattice with its own data directory, and sync every source into it once:
 
 ```bash
-LATTICE_DATA_DIR=/tmp/lattice-trial PORT=8099 lattice
+LATTICE_DATA_DIR=/tmp/lattice-trial lattice serve --port 8099
 ```
 
 ```python
@@ -72,6 +72,17 @@ lt.resolve()                                        # once, after the last sourc
 ```
 
 `resolve=False` on each batch and one `resolve()` at the end keeps a big first load fast.
+
+If the sources are exports (CSV, JSON or JSON Lines), the [command line](../getting-started/cli.md) does the same
+without code:
+
+```bash
+export LATTICE_URL=http://localhost:8099 LATTICE_NAMESPACE=assets
+lattice ontology apply ontology.yaml
+lattice push records erp erp.csv --replace --no-resolve
+lattice push records cmms cmms.csv --replace --no-resolve
+lattice resolve
+```
 
 ## 4. Check, and tighten
 
@@ -93,6 +104,10 @@ Then check a handful of entities you know well, from each source, on the Entitie
 again until they're right. Setting an ontology resolves the namespace again at once, so you can try thresholds
 without resending records.
 
+`lattice ontology check ontology.yaml` tries a changed ontology on a copy of the data and reports the same counts,
+without changing the namespace. `lattice suggestions`, `lattice issues` and `lattice show <ref>` show the three
+tabs and an entity in a terminal.
+
 !!! warning "Don't start with exact names"
     Two things with the same name are often different things. Start names as `suggest` and promote a scheme to
     `exact` only once the trial shows it never joins the wrong pair.
@@ -108,6 +123,8 @@ as [decisions](review.md#suggestions) before going live, so nobody answers the s
 ```python
 lt.decide("erp:EQ-1003", "inventory:INV-5531", same=True, by="migration", why="old alias list")
 ```
+
+Or, from a terminal: `lattice same erp:EQ-1003 inventory:INV-5531 --by migration --why "old alias list"`.
 
 Decisions are stored against records, so they hold through every later sync.
 

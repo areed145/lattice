@@ -285,9 +285,13 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     return app
 
 
-def main():
+def main(config_path: str | None = None, host: str | None = None, port: int | None = None, data_dir: str | None = None):
+    """Run the service. Arguments override the config file and the environment (``lattice serve --port ...``)."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    cfg = config.load()
+    cfg = config.load(config_path)
+    cfg.host = host or cfg.host
+    cfg.port = port or cfg.port
+    cfg.data_dir = data_dir or cfg.data_dir
     print_banner()
     log.info("lattice %s on :%s, data in %s%s", __version__, cfg.port, cfg.data_dir,
              "" if cfg.token else f" (no ${cfg.token_env}: writes are open to anyone who can reach the port)")

@@ -383,7 +383,8 @@ class Store:
             for r in self.q("SELECT entity, field, value FROM override WHERE ns=?", ns):
                 overrides.setdefault(r["entity"], {})[r["field"]] = json.loads(r["value"])
             decisions = self._decisions(ns)
-            res = engine.resolve(recs, self.ontology(ns), decisions, previous, history, overrides)
+            live_ids = [r["id"] for r in self.q("SELECT id FROM entity WHERE ns=? AND merged_into IS NULL AND retired=0", ns)]
+            res = engine.resolve(recs, self.ontology(ns), decisions, previous, history, overrides, live_ids=live_ids)
             now = time.time()
             for ref, eid in res["crosswalk"].items():
                 if previous.get(ref) != eid:

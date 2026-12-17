@@ -92,6 +92,12 @@ lt.neighbors(acme, depth=2)
 lt.decide("crm:0031x", "billing:C-2207", same=True, by="review")
 ```
 
+It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_report`, `sources`, `records`,
+`record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `relations`, `graph`, `suggestions`, `decisions`,
+`issues`, `events` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
+`delete_relation`, `resolve`, `decide`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The
+[command line](../getting-started/cli.md) is built on it.
+
 An error from Lattice raises `LatticeError`, with `.status`.
 
 ## The UI's deep links

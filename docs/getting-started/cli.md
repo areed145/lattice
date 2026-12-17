@@ -1,18 +1,77 @@
 # Command line
 
-`lattice` starts the service. There are no subcommands: everything else goes through the
-[HTTP API](../reference/api.md) or the page.
+`lattice` runs the service, and works with a running one from a terminal: check an ontology before you apply it,
+load a source from a file, look things up, and settle suggested matches.
 
 ```bash
-LATTICE_DATA_DIR=./data lattice
+lattice serve                                    # the service (a bare `lattice` does the same)
+lattice status                                   # what's in it
+lattice ontology check ontology.yaml             # try an ontology on the data, changing nothing
+lattice push records erp erp.csv --replace       # a source's full set
+lattice review                                   # settle suggested matches one at a time
 ```
 
-In a terminal it opens with a banner, then logs one line saying where it listens and where its data is:
+| Command | What it does |
+|---|---|
+| `serve` | Runs the service. |
+| `about` | Shows the banner and version. |
+| `status` | The version, whether writes need a token, and each namespace's counts. |
+| `ontology show` | Prints the ontology as YAML. |
+| `ontology check [FILE]` | Tries an ontology file on a copy of the namespace and reports. With no file, reports on the current one. |
+| `ontology apply FILE` | Sets the ontology, and resolves the namespace again. |
+| `push records SOURCE FILE` | Sends records from JSON, JSON Lines, YAML or CSV. |
+| `push relations SOURCE FILE` | The same, for relations. |
+| `resolve` | Resolves the namespace again. |
+| `find [TEXT]` | Searches entities by name, `--kind` or `--source`. |
+| `show REF` | One entity: its values, conflicts, records and relations. |
+| `neighbors REF` | The entities around one, through its relations. |
+| `review` | Walks through the suggestions and records each answer. |
+| `suggestions` | Lists pairs that may be one thing, with their evidence. |
+| `same A B` / `different A B` | Records a decision. |
+| `decisions` / `decisions undo ID` | Lists decisions, or takes one back. |
+| `issues` | Lists refused joins and relations that point at nothing. |
+| `events [--since N] [-f]` | Prints the history, and with `-f` keeps printing new events. |
+
+`lattice <command> --help` lists each command's options.
+
+## Connecting
+
+Every command but `serve` and `about` talks to a running Lattice over its [HTTP API](../reference/api.md), so it
+works the same against your laptop or a server.
+
+| Option | Environment | Default |
+|---|---|---|
+| `--url` | `LATTICE_URL` | `http://localhost:8095` |
+| `--token` | `LATTICE_TOKEN` | none (reads work, writes need it if the server has one) |
+| `-n`, `--namespace` | `LATTICE_NAMESPACE` | the only namespace, if there is just one |
+
+The options go before the command or after it. A `REF` is anything that names one entity: its id, a record
+(`erp:EQ-1001`) or an identifier (`serial=SN-40123`).
+
+Reads take `--json` to print the API's own JSON instead of a table, for `jq` and scripts. `events --json` prints
+one event per line, so `events -f --json` can feed another program.
+
+Exit codes: `0` done, `1` something to look at (`ontology check` found problems, or a `REF` names no entity, or
+more than one), `2` a usage error, an error from Lattice, or Lattice can't be reached.
+
+## Run the service
+
+```bash
+LATTICE_DATA_DIR=./data lattice serve
+```
+
+| Setting | Option | Environment | Default |
+|---|---|---|---|
+| Config file | `--config` | `LATTICE_CONFIG` | `/etc/lattice/config.yaml` |
+| Data directory | `--data-dir` | `LATTICE_DATA_DIR` | `/var/lib/lattice` |
+| Address | `--host` | | `0.0.0.0` |
+| Port | `--port` | `PORT` | `8095` |
+| API token | | `LATTICE_TOKEN` (or the name in `auth.token_env`) | none |
+
+Options win over the config file, and the config file wins over the environment. In a terminal, the service opens
+with a banner, then logs one line saying where it listens and where its data is:
 
 ![The lattice banner: a truss L in box characters beside LATTICE in figlet letters, shading from steel to violet](../assets/cli/banner.svg)
-
-The truss and the lettering step down the logo's steel-to-violet ramp, one shade per line. The corner node is the
-strongest color.
 
 !!! note "Logs stay clean"
     The banner is printed only when standard output is a terminal, so systemd, Docker and other log collectors get
@@ -22,9 +81,85 @@ strongest color.
     Without `$LATTICE_TOKEN`, the start-up line says so: anyone who can reach the port can write. Set a token
     before Lattice listens anywhere but your own machine. See [Configuration](configuration.md).
 
-| Setting | Environment | Default |
-|---|---|---|
-| Config file | `LATTICE_CONFIG` | `/etc/lattice/config.yaml` |
-| Data directory | `LATTICE_DATA_DIR` | `/var/lib/lattice` |
-| Port | `PORT` | `8095` |
-| API token | `LATTICE_TOKEN` (or the name in `auth.token_env`) | none |
+`lattice status` shows the same from the outside, with what each namespace holds:
+
+![lattice status: one namespace with its entity, record and relation counts, its sources, and 2 suggestions and 2 issues](../assets/cli/status.svg)
+
+## Check an ontology
+
+`ontology check FILE` copies the namespace into memory, applies the file to the copy, and reports. Nothing on the
+server changes. It lists every kind, relation type and identifier scheme the data uses, marks what the file doesn't
+declare, and compares the entity, suggestion and issue counts with today's.
+
+![lattice ontology check: the kinds table with vendor not declared, and the problem it causes with strict on](../assets/cli/ontology-check.svg)
+
+It exits `1` when it finds a problem, so it can gate an ontology change in CI:
+
+```bash
+lattice ontology check ontology.yaml && lattice ontology apply ontology.yaml
+```
+
+## Load a source from a file
+
+`push records` and `push relations` send a file as one source's batch, the same as a connector's
+`POST /records`. JSON can be a list or `{"records": [...]}`; JSON Lines is one per line; `-` reads standard input.
+
+In CSV, the columns `key`, `kind`, `name`, `source` and `observed_at` are the record's fields. A column named
+`id.<scheme>` is an identifier, and any other column (or `attr.<name>`) is an attribute. Empty cells are left out.
+
+```text
+key,kind,name,id.serial,id.asset_tag,manufacturer
+EQ-1001,equipment,Chilled water pump 1,SN-40123,AT-0042,Acme
+```
+
+For relations, the fields are `type`, `from`, `to`, `key`, `valid_from`, `valid_to` and `confidence`.
+
+`--replace` makes the file the source's full set, so its records that aren't in the file are removed. Because a
+failed export looks like an empty one, `--replace` refuses an empty file, and a file with fewer than half the
+records the source has now (`--min-ratio` sets the share). Pass `--force` when the source really shrank.
+
+For a first load of several sources, `--no-resolve` on each and one `lattice resolve` at the end is faster.
+
+## Look things up
+
+`find` searches, `show` opens one entity, and `neighbors` follows its relations (`--depth`, `--type`,
+`--direction`).
+
+![lattice show: an entity's values with a manufacturer conflict, its two records and three relations](../assets/cli/show.svg)
+
+An amber dot marks a value the sources disagree on, with each source's value after it.
+
+## Review matches
+
+`lattice review` walks through the [suggestions](../workflows/review.md#suggestions), best first. Each pair shows
+both sides next to each other, with the identifiers that are the evidence in green and differing values in amber.
+
+![lattice review: two boilers side by side, their shared description highlighted, and the prompt](../assets/cli/review.svg)
+
+| Key | Answer |
+|---|---|
+| `s` | Same thing: they join. |
+| `d` | Different: they stay apart for good. |
+| `k` | Skip: ask again next time. |
+| `q` | Quit. |
+
+Each answer is a decision, stored by `--by` (your user name by default) with `--why` (default `lattice review`).
+`--min-score` leaves out weaker pairs and `--limit` stops after that many answers. Review needs a terminal; in a
+script, use `suggestions --json` with `same` and `different`:
+
+```bash
+lattice same erp:EQ-1005 inventory:INV-5540 --why "same nameplate"
+lattice decisions                       # newest first, with ids
+lattice decisions undo 7
+```
+
+`lattice issues` lists the joins Lattice refused and the relations that point at nothing:
+
+![lattice issues: a refused join and a relation end that names no entity](../assets/cli/issues.svg)
+
+## Follow the history
+
+```bash
+lattice events --since 120               # what happened after event 120
+lattice events -f --json | my-consumer   # keep following, one JSON event per line
+```
