@@ -83,9 +83,9 @@ def banner(subtitle: bool = True) -> Group:
     head.add_row(truss(), title())
     parts: list = [Padding(head, (1, 0, 0, 1))]
     if subtitle:
-        sub = Text.assemble(("  ", ""), ("Registry of devices, sensors and entities", f"bold {INK}"),
+        sub = Text.assemble(("  ", ""), ("Entity resolution and relationships", f"bold {INK}"),
                             (f"  ·  v{__version__}", DIM), "\n  ",
-                            ("Home Assistant · Proxmox · things · connections · InfluxDB", DIM))
+                            ("records · identifiers · entities · relations · any domain", DIM))
         parts.append(Padding(sub, (0, 0, 1, 1)))
     return Group(*parts)
 

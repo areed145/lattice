@@ -1,0 +1,27 @@
+# An ontology for a homelab namespace: devices from Home Assistant, guests from Proxmox, leases from the router.
+# Lattice doesn't know any of these words; this file is what gives them meaning. The connector that pushes the
+# records (in the homelab repo, not here) decides what each source's records look like.
+label: Homelab
+description: Devices, guests and services across the houses, and how they connect.
+
+kinds:
+  device:   {label: Device, color: "#84ae03"}
+  host:     {label: Host, description: A machine that runs guests, color: "#05addb"}
+  guest:    {label: Guest, description: A VM or container, color: "#5b8fe0"}
+  service:  {label: Service, description: Software or a cloud service, color: "#9b7bf7"}
+  network:  {label: Network, color: "#c99207"}
+  site:     {label: Site, description: A house, color: "#e4659b"}
+
+relations:
+  connects_to: {label: Connects to, description: "Its uplink: wired, Wi-Fi, Zigbee, Z-Wave...", to: [device, host, network]}
+  runs_on:     {label: Runs on, from: [guest, service], to: [host, guest, device]}
+  located_in:  {label: Located in, to: [site]}
+
+identifiers:
+  mac:      {match: exact, normalize: [lower, alnum], unique: true, across_kinds: true}
+  serial:   {match: exact, normalize: [trim, upper], unique: true}
+  hostname: {match: exact, normalize: [lower, [".(lan|local|home\\.arpa)$", ""]]}
+  name:     {match: suggest, normalize: [[":\\d{2,5}$", ""], lower, alnum]}     # HomeKit adds ":21068" to a name
+  ip:       {match: lookup}                                                      # IPs move: find by one, never join on one
+
+source_priority: [ui, ha, proxmox, router]

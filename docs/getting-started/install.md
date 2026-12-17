@@ -1,38 +1,33 @@
 # Install
 
-Lattice is a single Python service (Starlette and Uvicorn) with no database of its own: the model is a YAML file and
-its state is a JSON file, both in its data directory. It needs Python 3.11 or newer.
+Lattice is a single Python service (Starlette and Uvicorn) that keeps everything in one SQLite file in its data
+directory. It needs Python 3.11 or newer, and nothing else to run.
 
-## What it needs
+## Who may write
 
-| For | You need |
-|---|---|
-| Home Assistant | A long-lived token for a dedicated **administrator** user. HA only lists its registries to admins; Lattice only sends read commands. |
-| Proxmox (optional) | Proxmox writing metrics to InfluxDB (Datacenter → Metric Server → InfluxDB). Lattice needs no Proxmox API token. |
-| Publishing (optional) | An InfluxDB 2 token with Read on each Proxmox bucket and Write on the bucket the graph goes to. |
-
-Lattice has no login of its own. Run it on a private network, a tailnet, or behind an access proxy such as
-Cloudflare Access. Changes are only accepted from its own page (see [the API](../reference/api.md#edits)).
+Set `LATTICE_TOKEN` (or the variable `auth.token_env` names) and every write needs
+`Authorization: Bearer <token>`; with `auth.protect_reads: true`, reads do too. Without a token, anyone who can reach
+the port can write. Either way, a write's body must be JSON or YAML, so a form on another site can't post to it. Run
+it on a private network, a tailnet, or behind an access proxy.
 
 ## With pip and systemd
 
 ```bash
 sudo useradd --system --home /var/lib/lattice lattice
-sudo mkdir -p /opt/lattice /etc/lattice /var/lib/lattice/seed
+sudo mkdir -p /opt/lattice /etc/lattice /var/lib/lattice
 sudo python3 -m venv /opt/lattice/venv
 sudo /opt/lattice/venv/bin/pip install "git+https://github.com/areed145/lattice"
 
-sudo cp examples/config.yaml /etc/lattice/config.yaml          # then edit it
-sudo cp deploy/lattice.env.example /etc/lattice/lattice.env      # then paste the tokens in
+sudo cp examples/config.yaml /etc/lattice/config.yaml        # then edit it
+echo "LATTICE_TOKEN=$(openssl rand -hex 24)" | sudo tee /etc/lattice/lattice.env
 sudo chown root:lattice /etc/lattice/lattice.env && sudo chmod 640 /etc/lattice/lattice.env
-sudo cp examples/model.yaml /var/lib/lattice/seed/model.yaml     # optional starting model
 sudo chown -R lattice:lattice /var/lib/lattice
 
 sudo cp deploy/lattice.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now lattice
 ```
 
-Open `http://<host>:8095`. The status pills under the title say whether each source was read.
+Open `http://<host>:8095`.
 
 ## With Docker
 
@@ -41,28 +36,29 @@ docker build -t lattice .
 docker run -d --name lattice -p 8095:8095 \
   -v $PWD/config.yaml:/etc/lattice/config.yaml:ro \
   -v lattice-data:/var/lib/lattice \
-  --env-file lattice.env \
+  -e LATTICE_TOKEN=... \
   lattice
 ```
 
-## Without a config file
+## Backups
 
-For one site and nothing else, the environment is enough:
-
-```bash
-HA_URL=http://homeassistant.local:8123 HA_TOKEN=... LATTICE_DATA_DIR=./data lattice
-```
+`GET /api/ns/<ns>/export` returns everything in a namespace that matters: the ontology, records, relations,
+decisions, overrides and the crosswalk from records to entity ids. `POST /api/ns/<ns>/import` loads it into an empty
+namespace with the same ids. Copying `lattice.db` while the service is stopped works too.
 
 ## Upgrading
 
-Install the new version into the same venv and restart the service. The model and state in the data directory
-carry over.
+Install the new version into the same venv and restart the service. The database carries over.
+
+!!! warning "From 0.1"
+    0.1 read Home Assistant and Proxmox itself and kept a `model.yaml`. 0.2 reads nothing: clients push. Its data
+    doesn't carry over; the homelab connector rebuilds it. See [Homelab on Lattice](../clients/homelab.md).
 
 ## Development
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev,docs]"
-pytest -q              # the resolver, config and app tests
+pytest -q              # engine, store, API and client tests
 mkdocs serve           # these docs at http://127.0.0.1:8000
 ```

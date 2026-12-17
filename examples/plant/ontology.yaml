@@ -1,0 +1,28 @@
+# An ontology for an asset register in the style of Fuzer: functional locations (tags) and the equipment
+# installed at them, from SAP, Maximo and JDE. Fuzer would push its records here and keep its own tag grammar:
+# the canonical tag key it computes is just an identifier to Lattice.
+label: Plant
+description: Tags, equipment and wells, resolved across SAP, Maximo and JDE.
+strict: true
+
+kinds:
+  facility:  {label: Facility}
+  tag:       {label: Tag, description: A position in the process (functional location)}
+  equipment: {label: Equipment, description: The physical item installed at a tag}
+  well:      {label: Well}
+
+relations:
+  part_of:      {label: Part of}
+  installed_at: {label: Installed at, from: [equipment], to: [tag], dated: true}
+  flows_to:     {label: Flows to, from: [tag, well], to: [tag]}
+
+identifiers:
+  tag_key:  {match: exact, normalize: [upper, alnum]}
+  well_key: {match: exact, normalize: [upper, alnum]}
+  serial:   {match: exact, normalize: [trim, upper], unique: true}
+  description: {match: similar, normalize: [lower, collapse], threshold: 0.9}
+
+fields:
+  manufacturer: {priority: [sap, maximo, jde]}
+  uom:          {priority: [pi, pi_af]}
+source_priority: [sap, maximo, jde]

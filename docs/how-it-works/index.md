@@ -1,68 +1,124 @@
 # How it works
 
-Every `refresh_seconds`, and right after each edit, Lattice runs the same pipeline:
+Lattice keeps a graph per **namespace**. Clients write **records** and **relations** into it; Lattice resolves the
+records into **entities**. Nothing in Lattice knows a domain: what the words mean is up to the namespace's
+[ontology](ontology.md) and its clients.
 
 ```mermaid
 flowchart LR
-  HA[Home Assistant<br>registries] --> R
-  PX[Proxmox metrics<br>in InfluxDB] --> R
-  M[model.yaml] --> R
-  R[Resolve] --> S[Suggest]
-  R --> P[Publish]
-  P --> I[(InfluxDB)]
-  R --> A[/api/graph/]
+  R[Records<br/>source, key, kind, name,<br/>identifiers, attributes] --> M[Match<br/>decisions, then<br/>exact identifiers]
+  D[Decisions<br/>same / different] --> M
+  M --> I[Stable ids<br/>keep, merge, split,<br/>mint, retire]
+  I --> G[Golden values<br/>overrides, priority,<br/>newest]
+  O[Ontology] --> M & G
+  G --> E[(Entities)]
+  L[Relations<br/>from, to, type, dates] --> E
+  M --> S[Suggestions<br/>and issues]
 ```
 
-## 1. Read
+## Namespaces
 
-- **Home Assistant**, per site, over the WebSocket API: the device, entity, area and floor registries, config
-  entries and current states. These are read-only commands. A device's IP addresses come from `*_ip` sensors and its
-  integration's title, except where HA reaches it through a server on another machine (NUT, MQTT, Z-Wave JS).
-- **Proxmox**, per site, from the metrics it writes to InfluxDB: its node, guests and storage pools in the last hour.
-- **The ledger**: every entity id each registry entry has had. HA keeps a registry id when an entity is renamed;
-  InfluxDB starts a new series. The ledger joins the two.
+A namespace is one graph with one ontology: `homelab`, `plant`, `demo`. Names are lowercase letters, digits, `_` or
+`-`. The first write to a namespace creates it with an empty ontology. Namespaces never share records, entities or
+decisions, so two clients with different ideas of what a "device" is can use one Lattice.
 
-A source that fails keeps its last good data, and its status pill says what went wrong.
+## Records
 
-## 2. Resolve
+A record is what one source says about one thing. Its identity is its **source** (the system it came from: `ha`,
+`sap`, `router`) and its **key** there.
 
-Resolution is a union-find over references that refuses any join a `not_aliases` pair forbids.
+```json
+{"source": "sap", "key": "10004711", "kind": "equipment", "name": "Export pump",
+ "identifiers": {"serial": "SN40123", "tag_key": ["20-P-1001A"]},
+ "attributes": {"manufacturer": "Sulzer", "model": "MSD-D 4x6x11"},
+ "observed_at": "2026-12-17T08:00:00Z"}
+```
 
-1. Each model thing takes its listed members, and every HA device in its site named like it.
-2. Accepted aliases join their pairs.
-3. Within one site, HA devices with the same name (or the same name set in the UI) are one thing.
+| Field | What it is |
+|---|---|
+| `source`, `key` | The record's identity. Written again, it replaces the earlier version. |
+| `kind` | What the thing is, in the namespace's own words. Optional. |
+| `name` | What this source calls it. |
+| `identifiers` | `{scheme: value or [values]}` (or `[[scheme, value], ...]`): what can match it to other records. |
+| `attributes` | Anything else, as JSON. Lattice only picks between sources' values; it never reads them. |
+| `observed_at` | When the source said so (default: when Lattice got it). Newer wins where no source is ranked. |
+| `previous_keys` | Keys this record had before. The record keeps its entity, and the old refs still resolve. |
 
-Each group becomes a thing. Its id is the model thing's id, or `d:<device id>` for its oldest HA device, or
-`pve:<host>` for a Proxmox guest nothing else knows.
+A batch with `replace: true` is the source's full set: its records that aren't in the batch are removed. That is how
+a connector syncs: send everything each time, and Lattice works out what changed. A record that is the same as
+before isn't rewritten.
 
-Then each thing gets its uplink, first match wins:
+## Resolution
 
-1. A `links` entry or a `devices` rule set in the model.
-2. Home Assistant's "connected via" (a Zigbee device through its coordinator).
-3. An `integrations` rule for its integration, in its site.
-4. HA service entries and `runs_on` integrations run on that site's Home Assistant thing.
-5. Anything else hangs off that site's Home Assistant by `integration`.
+After each write that can change who is who, Lattice resolves the namespace again:
 
-Devices folded into a model thing, and observers like Ping, add no connections of their own. Proxmox guests run on
-their site's node.
+1. **"Same" decisions** join their records, whatever else says.
+2. **Exact identifiers.** Records with the same normalized value of a scheme marked `exact` (the default) join,
+   when their kinds agree or one has no kind (or the scheme says `across_kinds`).
+3. **Refusals.** A join is refused when a "different" decision holds between the two sides, or when it would give
+   one entity two values of a `unique` scheme. Each refusal is listed on the Issues tab with the reason.
 
-## 3. Pin
+A "different" decision covers the whole entity: once A and B are decided different, nothing that joins A can join
+anything that joins B. That is what stops a review queue asking the same question again about another source's copy.
 
-References by name that now name exactly one device are rewritten to registry ids, and joins made by name this run
-are written into the model as members and aliases. A rename in HA or in the UI can't undo either.
+Identifiers marked `suggest`, `similar` or `lookup` never join anything (see [the ontology](ontology.md#identifiers)).
 
-## 4. Suggest
+## Stable ids
 
-Pairs of things that look alike are listed with a score: the same MAC (95%), the same IP (90%), the same name
-ignoring noise words (85%), or one name inside the other when either thing is alone. Pairs from two sites, pairs of
-services, and rejected pairs are never suggested.
+Each entity has an opaque id, `lt-` and ten characters. It says nothing about kind or name, so it survives both
+changing. On every resolve:
 
-## 5. Publish
+- A cluster of records keeps the id most of them already had.
+- When two entities merge, the smaller one's id points at the winner (`merged_into`). Asking for it returns the
+  winner, with `requested` saying which id was asked for.
+- When an entity splits, the bigger side keeps the id and the rest get new ones.
+- An entity whose records are all gone is **retired**.
+- Ids are never reused.
 
-The whole graph is written to InfluxDB as one snapshot with one timestamp. See [the data](../reference/influxdb.md).
+Every mint, merge, split and retirement is an event: `GET /api/ns/<ns>/events?since=<seq>` lets a client follow
+them, and the History tab lists them.
 
-## Display names
+## Golden values
 
-Lattice gives each entity one name to use everywhere: the thing's name, then what the entity is, such as
-"Tempest · Temperature". HA's habit of repeating the device's name in the entity's ("NUC Proxmox round trip" on
-"NUC · Proxmox") is trimmed, and an entity named only for its thing is just the thing.
+An entity's `name`, `kind` and each attribute come from its records:
+
+1. A value **set on the entity** (an override, from the UI or `PUT .../entities/<id>/overrides`) wins.
+2. Else the first source in the field's `priority` (from the ontology's `fields`, else its `source_priority`).
+3. Else the newest `observed_at`, then the earliest record.
+
+When sources disagree on a field, the entity lists every source's value under `conflicts`. Overrides are kept on the
+entity id, and carry over when it merges.
+
+## Relations
+
+A relation is a typed link from one thing to another, written by a source:
+
+```json
+{"type": "installed_at", "from": "serial=SN40123", "to": "sap:OSB-20-P1001A",
+ "valid_from": "2023-04-01", "valid_to": null, "confidence": 0.95, "attributes": {"by": "work order 4711"}}
+```
+
+Either end is a **reference**:
+
+| Reference | Means |
+|---|---|
+| `lt-3f9a0c2b1d` | An entity id (a merged id follows to the winner). |
+| `<source>:<key>` | A record, so the relation lands wherever that record resolves. |
+| `<scheme>=<value>` | The one entity with that identifier (normalized as the ontology says). |
+
+Relations are kept as written and mapped to entities when read, so they follow every merge and split. An end that
+names no entity (or more than one) is listed as an issue. `valid_from` and `valid_to` make a relation dated; `?at=`
+on a read keeps only those valid then. A relation's identity is its source and `key` (default: type, from and to),
+and a batch with `replace: true` is that source's full set, as for records.
+
+## Suggestions and decisions
+
+Pairs that may be one thing are **suggestions**: they share a value of a `suggest` scheme, or have values of a
+`similar` scheme within its threshold. Pairs decided different, and pairs a `unique` scheme keeps apart, aren't
+suggested. People answer them in the UI; a client with its own scorer (Fuzer's, say) can post decisions directly:
+
+```json
+{"a": "jde:880211", "b": "maximo:OSB/20/P-1001A", "same": true, "by": "fuzer", "why": "score 0.93"}
+```
+
+A decision is stored against records, not entity ids, so it holds through every rebuild. Deleting it undoes it.

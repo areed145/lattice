@@ -4,14 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lattice"
-version = "0.1.0"
-description = "Entity resolution for homelabs: one graph of your devices, guests and hand-made things, and how they connect"
+version = "0.2.0"
+description = "A generic entity resolution and relationship service: clients push records, Lattice keeps one graph of what is the same thing and how things connect"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "starlette>=0.37",
   "uvicorn>=0.29",
-  "websocket-client>=1.7",
   "requests>=2.31",
   "PyYAML>=6.0",
   "rich>=13.7",

@@ -1,18 +1,31 @@
-// Network diagrams for the entity service: the whole graph (Map tab) and one thing's neighbours (its page).
-// Canvas, a small force layout, pan/zoom/drag; a click on a node opens that thing (#things/<id>).
+// Network diagrams: the whole namespace (Graph tab) and one entity's neighbours (its page).
+// Canvas, a small force layout, pan/zoom/drag; a click on a node opens that entity (#e/<id>).
+// Nodes are {id, name, kind}; edges are {s, t, type}. Colors come from the ontology's kinds, else from a palette.
 "use strict";
 
-const MAP = { pos: {}, view: null, services: false };
-try { MAP.pos = JSON.parse(localStorage.getItem("entities-map-pos") || "{}"); } catch (e) { MAP.pos = {}; }
-const SOFTC = new Set(["runs on", "service", "integration", "cloud", "tailnet"]);
-const KIND_COLOR = { infrastructure: "#05addb", hub: "#c99207", device: "#84ae03", service: "#935edf" };
-const STATUS_RING = { offline: "#e43979", partial: "#ef5b36" };
+const MAP = { pos: {}, view: null, ns: "" };
+const PALETTE = ["#5b8fe0", "#9b7bf7", "#84ae03", "#c99207", "#05addb", "#e4659b", "#ef8b36", "#4fb39c", "#8aa6c4", "#b77fd1"];
 
 function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
 
+function kindColor(kind) {
+  const k = (typeof ONTO === "function" ? ONTO().kinds || {} : {})[kind];
+  if (k && k.color) return k.color;
+  let h = 0;
+  for (const c of kind || "") h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return kind ? PALETTE[h % PALETTE.length] : css("--muted") || "#888";
+}
+
+function mapPositions(ns) {
+  if (MAP.ns !== ns) {
+    MAP.ns = ns; MAP.view = null;
+    try { MAP.pos = JSON.parse(localStorage.getItem("lattice-map-" + ns) || "{}"); } catch (e) { MAP.pos = {}; }
+  }
+}
+
 function layout(nodes, edges, W, H, ticks) {
   const by = Object.fromEntries(nodes.map((n) => [n.id, n]));
-  const es = edges.map((e) => [by[e.s], by[e.t], e.conn]).filter((e) => e[0] && e[1]);
+  const es = edges.map((e) => [by[e.s], by[e.t]]).filter((e) => e[0] && e[1]);
   for (let k = 0; k < ticks; k++) {
     const a = 1 - k / ticks;
     for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
@@ -22,8 +35,8 @@ function layout(nodes, edges, W, H, ticks) {
       if (!p.fixed) { p.vx -= dx * f; p.vy -= dy * f; }
       if (!q.fixed) { q.vx += dx * f; q.vy += dy * f; }
     }
-    for (const [s, t, conn] of es) {
-      const L = SOFTC.has(conn) ? 80 : /radio|built in/.test(conn) ? 55 : 100;
+    for (const [s, t] of es) {
+      const L = 90;
       const dx = t.x - s.x, dy = t.y - s.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - L) * 0.05 * a;
       if (!s.fixed) { s.vx += dx / d * f; s.vy += dy / d * f; }
       if (!t.fixed) { t.vx -= dx / d * f; t.vy -= dy / d * f; }
@@ -44,27 +57,21 @@ function drawMap(host, opts) {
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; cv.className = "map";
   host.replaceChildren(cv);
   const cx = cv.getContext("2d");
-  let things = S.things, edges = S.edges;
-  if (!opts.focus && !MAP.services) {   // HA's services (Sun, Backup, Version...) hidden unless asked for
-    const keep = new Set(things.filter((t) => t.kind !== "service" || t.id === "proxmox").map((t) => t.id));
-    things = things.filter((t) => keep.has(t.id));
-    edges = edges.filter((e) => keep.has(e.s) && keep.has(e.t));
-  }
-  if (!opts.focus && typeof inHouse === "function" && house) {   // one site (and what all share)
-    things = things.filter(inHouse);
-    const keep = new Set(things.map((t) => t.id));
-    edges = edges.filter((e) => keep.has(e.s) && keep.has(e.t));
-  }
+  let things = opts.nodes, edges = opts.edges;
+  if (!opts.focus) mapPositions(opts.ns || "");
   if (opts.focus) {
     const near = new Set([opts.focus]);
     edges.forEach((e) => { if (e.s === opts.focus) near.add(e.t); if (e.t === opts.focus) near.add(e.s); });
     things = things.filter((t) => near.has(t.id));
     edges = edges.filter((e) => near.has(e.s) && near.has(e.t));
   }
-  const nodes = things.map((t) => ({ id: t.id, t, x: 0, y: 0, vx: 0, vy: 0 }));
+  const deg = {};
+  edges.forEach((e) => { deg[e.s] = (deg[e.s] || 0) + 1; deg[e.t] = (deg[e.t] || 0) + 1; });
+  const nodes = things.map((t) => ({ id: t.id, t, deg: deg[t.id] || 0, x: 0, y: 0, vx: 0, vy: 0 }));
+  if (!nodes.length) { host.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: "Nothing to draw yet." })); return { setQuery() {}, relayout() {} }; }
   if (opts.focus) {   // centre and a ring, upstream first
     const ups = new Set(edges.filter((e) => e.s === opts.focus).map((e) => e.t));
-    const ring = nodes.filter((n) => n.id !== opts.focus).sort((a, b) => (ups.has(b.id) - ups.has(a.id)) || a.t.label.localeCompare(b.t.label));
+    const ring = nodes.filter((n) => n.id !== opts.focus).sort((a, b) => (ups.has(b.id) - ups.has(a.id)) || (a.t.name || a.id).localeCompare(b.t.name || b.id));
     nodes.forEach((n) => { if (n.id === opts.focus) { n.x = W / 2; n.y = H / 2; } });
     const R = Math.min(W, H) * 0.36;
     ring.forEach((n, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, ring.length), r = ring.length > 14 && i % 2 ? R * 0.62 : R;
@@ -92,33 +99,29 @@ function drawMap(host, opts) {
     for (const e of edges) {
       const a = by[e.s], b = by[e.t]; if (!a || !b) continue;
       const [ax, ay] = S2(a), [bx, by2] = S2(b), on = !focus || (near.has(e.s) && near.has(e.t));
-      cx.globalAlpha = on ? 0.9 : 0.15; cx.strokeStyle = on && focus ? ink : line; cx.lineWidth = SOFTC.has(e.conn) ? 1 : 1.6;
-      cx.setLineDash(SOFTC.has(e.conn) ? [3, 4] : /radio|built in/.test(e.conn) ? [6, 3] : []);
+      cx.globalAlpha = on ? 0.9 : 0.15; cx.strokeStyle = on && focus ? ink : line; cx.lineWidth = 1.4;
       cx.beginPath(); cx.moveTo(ax, ay); cx.lineTo(bx, by2); cx.stroke();
-      if (focus && on && W > 500) { cx.setLineDash([]); cx.fillStyle = muted; cx.font = "10px -apple-system, sans-serif"; cx.textAlign = "center"; cx.fillText(e.conn, (ax + bx) / 2, (ay + by2) / 2 - 3); }
+      if (focus && on && W > 500) { cx.setLineDash([]); cx.fillStyle = muted; cx.font = "10px -apple-system, sans-serif"; cx.textAlign = "center"; cx.fillText(e.type, (ax + bx) / 2, (ay + by2) / 2 - 3); }
     }
     cx.setLineDash([]);
     const placed = [];
-    const order = nodes.slice().sort((a, b) => (near.has(b.id) - near.has(a.id)) || (b.t.kind === "infrastructure") - (a.t.kind === "infrastructure"));
+    const order = nodes.slice().sort((a, b) => (near.has(b.id) - near.has(a.id)) || (b.deg - a.deg));
     for (const n of order) {
-      const [x, y] = S2(n), t = n.t, r = (t.kind === "infrastructure" ? 8 : t.kind === "hub" ? 7 : t.kind === "service" ? 4.5 : 5.5) * (n.id === opts.focus ? 1.5 : 1) * Math.max(0.8, Math.min(1.5, v.k));
-      const match = q && (t.label + " " + t.area).toLowerCase().includes(q);
+      const [x, y] = S2(n), t = n.t, r = (4.5 + Math.min(4, Math.sqrt(n.deg))) * (n.id === opts.focus ? 1.5 : 1) * Math.max(0.8, Math.min(1.5, v.k));
+      const label = t.name || t.id, match = q && (label + " " + t.kind).toLowerCase().includes(q);
       cx.globalAlpha = (!focus || near.has(n.id)) && (!q || match) ? 1 : 0.2;
-      cx.fillStyle = KIND_COLOR[t.kind] || muted;
-      cx.beginPath();
-      if (t.kind === "infrastructure") cx.rect(x - r, y - r, 2 * r, 2 * r); else cx.arc(x, y, r, 0, 2 * Math.PI);
-      cx.fill();
-      if (STATUS_RING[t.status]) { cx.strokeStyle = STATUS_RING[t.status]; cx.lineWidth = 2; cx.stroke(); }
+      cx.fillStyle = kindColor(t.kind);
+      cx.beginPath(); cx.arc(x, y, r, 0, 2 * Math.PI); cx.fill();
       if (n.id === hover || n.id === opts.focus || match) { cx.strokeStyle = ink; cx.lineWidth = 2; cx.stroke(); }
       // labels: the important ones first, none on top of another
-      const show = opts.focus || v.k > 1.4 || t.kind === "infrastructure" || t.kind === "hub" || near.has(n.id) || match;
+      const show = opts.focus || v.k > 1.4 || n.deg >= 3 || near.has(n.id) || match;
       if (!show) continue;
       cx.font = (n.id === hover || n.id === opts.focus ? "600 " : "") + "11px -apple-system, sans-serif";
-      const w = cx.measureText(t.label).width, box = [x + r + 3, y - 7, w, 14];
+      const w = cx.measureText(label).width, box = [x + r + 3, y - 7, w, 14];
       if (placed.some((p) => !(box[0] > p[0] + p[2] || box[0] + box[2] < p[0] || box[1] > p[1] + p[3] || box[1] + box[3] < p[1])) && n.id !== hover) continue;
       placed.push(box);
       cx.globalAlpha = Math.min(cx.globalAlpha, 1); cx.fillStyle = bg; cx.globalAlpha *= 0.75; cx.fillRect(box[0] - 2, box[1], w + 4, 14);
-      cx.globalAlpha = (!focus || near.has(n.id)) && (!q || match) ? 1 : 0.25; cx.fillStyle = ink; cx.textAlign = "left"; cx.fillText(t.label, x + r + 3, y + 4);
+      cx.globalAlpha = (!focus || near.has(n.id)) && (!q || match) ? 1 : 0.25; cx.fillStyle = ink; cx.textAlign = "left"; cx.fillText(label, x + r + 3, y + 4);
     }
     cx.globalAlpha = 1;
   }
@@ -142,11 +145,11 @@ function drawMap(host, opts) {
       draw(); return;
     }
     const n = hit(px, py), id = n ? n.id : null;
-    if (id !== hover) { hover = id; cv.style.cursor = id ? "pointer" : "grab"; cv.title = n ? `${n.t.label} · ${n.t.kind} · ${n.t.integration} · ${n.t.status} (click to open)` : ""; draw(); }
+    if (id !== hover) { hover = id; cv.style.cursor = id ? "pointer" : "grab"; cv.title = n ? `${n.t.name || n.id} · ${n.t.kind || "no kind"} · ${n.deg} relation(s) (click to open)` : ""; draw(); }
   });
   cv.addEventListener("pointerup", () => {
-    if (drag && drag.n && !moved && drag.n.id !== opts.focus) go("things", drag.n.id);
-    if (drag && moved && !opts.focus) { try { localStorage.setItem("entities-map-pos", JSON.stringify(MAP.pos)); } catch (e) { /* private mode */ } }
+    if (drag && drag.n && !moved && drag.n.id !== opts.focus) go("e/" + drag.n.id);
+    if (drag && moved && !opts.focus) { try { localStorage.setItem("lattice-map-" + MAP.ns, JSON.stringify(MAP.pos)); } catch (e) { /* private mode */ } }
     drag = null;
   });
   cv.addEventListener("pointerleave", () => { if (!drag && hover) { hover = null; draw(); } });
@@ -160,5 +163,5 @@ function drawMap(host, opts) {
   if (!opts.focus) MAP.view = v;
   draw();
   return { setQuery: (s) => { q = (s || "").toLowerCase(); draw(); },
-           relayout: () => { MAP.pos = {}; MAP.view = null; try { localStorage.removeItem("entities-map-pos"); } catch (e) { /* */ } drawMap(host, opts); } };
+           relayout: () => { MAP.pos = {}; MAP.view = null; try { localStorage.removeItem("lattice-map-" + MAP.ns); } catch (e) { /* */ } drawMap(host, opts); } };
 }

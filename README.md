@@ -7,38 +7,45 @@
 
 <p align="center">One answer to "which of these are the same thing, and how do they connect?"</p>
 
-Lattice reads Home Assistant's device registry and Proxmox's guests, resolves them into **things** and
-**connections** with a small model you edit in its UI, and publishes the result to InfluxDB for Grafana and as JSON
-for anything else. The router's integration, its Ping check and its HomeKit accessory become one thing; the switch
-and the modem that HA has never heard of are in the map too; and every dashboard reads the same answer.
+Lattice is a generic entity resolution and relationship service. Clients push **records** (what one source says
+about one thing) and **relations** (how things connect) into a namespace. Lattice resolves the records into
+**entities** with stable ids and serves the graph back over HTTP. It knows no domain: each namespace's **ontology**
+says which identifiers match, which kinds and relation types exist, and which source wins. Homelab's devices and
+Fuzer's asset register can sit side by side in one Lattice.
 
-- **Resolves** by name, MAC and IP, with aliases you accept and pairs you reject.
-- **Connects** each thing to what it hangs off: model links, per-integration rules, HA's "connected via".
-- **Suggests** pairs that look like one thing, for one click.
-- **Remembers** every id an entity has had, so renamed entities keep their history.
-- **Spans sites**: several houses, each with its own Home Assistant and Proxmox, in one graph.
+- **Resolves** records that share an `exact` identifier, refuses merges a `unique` one or a "different" decision
+  forbids, and says why.
+- **Keeps ids stable**: a cluster keeps the id most of its records had, merged ids point at the winner, and every
+  mint, merge, split and retirement is an event.
+- **Hosts relations**: typed, dated, with source and confidence, written against records, entities or identifiers
+  and mapped to entities when read.
+- **Picks golden values** by override, then source priority, then the newest record, and lists every conflict.
+- **Suggests** pairs on `suggest` and `similar` identifiers, for a person or a client's own scorer to decide.
+
+Connectors are not part of Lattice: they live with the project that needs them.
 
 ## Quick start
 
 ```bash
 pip install "git+https://github.com/areed145/lattice"
-HA_URL=http://homeassistant.local:8123 HA_TOKEN=<admin user's long-lived token> LATTICE_DATA_DIR=./data lattice
+LATTICE_DATA_DIR=./data lattice &
+python examples/demo.py http://localhost:8095      # a homelab and a plant namespace
 # open http://localhost:8095
 ```
 
-For more than one site, Proxmox, publishing to InfluxDB, systemd and Docker, see the docs.
+```bash
+curl -X POST localhost:8095/api/ns/demo/records -H 'Content-Type: application/json' \
+  -d '{"source": "erp", "records": [{"key": "EQ-1", "kind": "pump", "identifiers": {"serial": "SN40123"}}]}'
+curl 'localhost:8095/api/ns/demo/lookup?ref=serial=SN40123'
+```
 
 ## Docs
 
 - [Overview](docs/index.md)
-- [Getting started](docs/getting-started/index.md)
-- [Install](docs/getting-started/install.md)
-- [Configuration](docs/getting-started/configuration.md)
-- [The model](docs/how-it-works/model.md)
-- [How it works](docs/how-it-works/index.md)
-- [Data in InfluxDB](docs/reference/influxdb.md)
-- [HTTP API](docs/reference/api.md)
-- [Moving homelab to Lattice](docs/homelab.md)
+- [Getting started](docs/getting-started/index.md) · [Install](docs/getting-started/install.md) · [Configuration](docs/getting-started/configuration.md)
+- [How it works](docs/how-it-works/index.md) · [The ontology](docs/how-it-works/ontology.md)
+- [Writing a client](docs/clients/index.md) · [Homelab](docs/clients/homelab.md) · [Fuzer](docs/clients/fuzer.md)
+- [HTTP API and Python client](docs/reference/api.md)
 
 The styled site is at [areed145.github.io/lattice](https://areed145.github.io/lattice/). Run `mkdocs serve` to preview it locally.
 
@@ -50,4 +57,5 @@ pip install -e ".[dev,docs]"
 pytest -q
 ```
 
-Lattice began as the entity service in [areed145/homelab](https://github.com/areed145/homelab).
+Lattice began as the entity service in [areed145/homelab](https://github.com/areed145/homelab). Since 0.2 it knows no
+domain; the Home Assistant and Proxmox reading moves into a homelab connector.
