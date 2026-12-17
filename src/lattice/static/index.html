@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="theme-color" content="#f6f5f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111217" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/map.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="{{title}}">
+      <img class="logo" src="/static/logo.svg" width="32" height="32" alt="" />
+      <span class="brand-name">{{title}}</span>
+    </a>
+    <nav class="places" id="places" aria-label="Places"></nav>
+  </header>
+  <header class="page">
+    <h1>Things and connections</h1>
+    <p class="sub">Which devices, guests and nodes are one thing, and how things connect. Dashboards and anything else
+      read the result from InfluxDB or <a href="/api/graph">/api/graph</a>.</p>
+    <div id="status" class="status"></div>
+    <nav id="tabs"></nav>
+  </header>
+  <main id="main"><p class="muted">Loading…</p></main>
+  <div id="toast" class="toast" hidden></div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+site_name: Lattice
+site_description: Entity resolution for homelabs
+repo_url: https://github.com/areed145/lattice
+repo_name: areed145/lattice
+edit_uri: edit/main/docs/
+
+nav:
+  - Overview: index.md
+  - Install: install.md
+  - Configuration: configuration.md
+  - The model: model.md
+  - How it works: how-it-works.md
+  - Data in InfluxDB: influxdb.md
+  - HTTP API: api.md
+  - Moving homelab to Lattice: homelab.md
+
+theme:
+  name: material
+  custom_dir: overrides
+  logo: assets/logo.svg
+  favicon: assets/favicon.png
+  font:
+    text: DM Sans
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-night, name: Dark}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-sunny, name: Light}
+  features:
+    - navigation.sections
+    - content.code.copy
+    - search.highlight
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight

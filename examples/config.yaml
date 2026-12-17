@@ -1,0 +1,37 @@
+# Lattice config: copy to /etc/lattice/config.yaml (or point LATTICE_CONFIG at it). No secrets here: each token is
+# read from the environment variable named by token_env (put those in /etc/lattice/lattice.env).
+
+default_site: home            # references without a site ("ha:<id>", "@Name") mean this one
+
+sites:
+  home:
+    label: Home
+    home_assistant:
+      url: http://192.0.2.20:8123          # where Lattice reads HA from (WebSocket API)
+      token_env: HOME_HA_TOKEN             # default: <SITE>_HA_TOKEN
+      link: https://ha.example.net         # optional: where the page links to (default: url)
+    proxmox:                               # optional: Proxmox's metrics in InfluxDB (Datacenter -> Metric Server)
+      bucket: proxmox
+      link: https://192.0.2.10:8006
+  # cabin:                                 # a second site: its refs carry it ("ha:cabin:<id>", "@cabin:Name")
+  #   label: Cabin
+  #   home_assistant: {url: http://198.51.100.31:8123, token_env: CABIN_HA_TOKEN}
+  #   proxmox: {bucket: proxmox_cabin}
+
+influxdb:                                  # optional: where Proxmox metrics are read and the graph is written
+  url: http://192.0.2.22:8086
+  org: home
+  token_env: INFLUX_TOKEN
+  bucket: homeassistant                    # the graph goes here (er_node, er_edge, er_member); leave out to not publish
+
+ui:
+  title: Lattice
+  nav:                                     # pills in the header, after Lattice itself
+    - {label: Grafana, url: https://grafana.example.net}
+    - {label: Home Assistant, url: https://ha.example.net}
+  thing_link: https://grafana.example.net/d/device/device?var-device={label}   # each thing's page elsewhere
+  thing_link_label: Device page in Grafana
+
+# data_dir: /var/lib/lattice                # the live model and state
+# port: 8095
+# refresh_seconds: 600

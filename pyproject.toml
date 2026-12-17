@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lattice"
+version = "0.1.0"
+description = "Entity resolution for homelabs: one graph of your devices, guests and hand-made things, and how they connect"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "starlette>=0.37",
+  "uvicorn>=0.29",
+  "websocket-client>=1.7",
+  "requests>=2.31",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+docs = ["mkdocs-material>=9.5"]
+
+[project.scripts]
+lattice = "lattice.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lattice = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

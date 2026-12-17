@@ -1,0 +1,22 @@
+# Lattice as a systemd service. Install: see docs/install.md.
+[Unit]
+Description=Lattice entity resolution (UI on :8095)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=lattice
+Group=lattice
+EnvironmentFile=-/etc/lattice/lattice.env
+Environment=LATTICE_CONFIG=/etc/lattice/config.yaml LATTICE_DATA_DIR=/var/lib/lattice PYTHONUNBUFFERED=1
+ExecStart=/opt/lattice/venv/bin/lattice
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/lattice
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,47 @@
+# A small Lattice model to start from: copy to <data_dir>/seed/model.yaml before the first start, or build it in the UI.
+# See docs/model.md for every key.
+
+things:
+- id: modem
+  label: Cable modem
+  kind: infrastructure
+- id: router
+  label: Router
+  kind: infrastructure
+- id: switch
+  label: Switch
+  kind: infrastructure
+- id: nuc
+  label: NUC · Proxmox
+  kind: infrastructure
+  members: [proxmox:pve]                 # the Proxmox node is this thing
+- id: ha
+  label: Home Assistant
+  kind: infrastructure
+  members: [proxmox:homeassistant]       # the VM it runs in; HA's own devices named "Home Assistant" join too
+- id: internet
+  label: Internet
+  kind: infrastructure
+  site: shared
+- id: cloud
+  label: Cloud services
+  kind: infrastructure
+  site: shared
+
+links:                                   # [what, what it connects up to, how]
+- [modem, internet, coax]
+- [router, modem, ethernet]
+- [switch, router, ethernet]
+- [nuc, switch, ethernet]
+
+observers: [ping]                        # Ping checks watch a host; they aren't how it connects
+
+integrations:                            # every device of an integration connects up the same way
+  hue: [router, ethernet]                # (devices HA says are "connected via" a bridge hang off the bridge)
+  ecobee: [router, wi-fi]
+
+services:                                # HA service entries (weather, speedtest): run on HA
+  parent: ha
+  conn: service
+  runs_on: [hassio]
+  cloud: [google_translate]
