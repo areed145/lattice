@@ -212,3 +212,15 @@ def test_similar_pairs_match_comparing_every_pair():
         every = {(x, y) for i, x in enumerate(sorted(vals)) for y in sorted(vals)[i + 1:]
                  if difflib.SequenceMatcher(None, y, x).ratio() >= th}
         assert {(x, y) for x, y, _ in similar_pairs(vals, th)} == every
+
+
+def test_an_override_on_an_id_merged_in_this_run_applies_at_once():
+    rs = [rec("sap", "1", 1, "pump", ids=[("tag", "A")]), rec("sap", "2", 2, "pump", ids=[("tag", "B")])]
+    first = resolve(rs, ONTO, mint=ids())
+    loser = first["crosswalk"]["sap:2"]
+    joined = [rs[0], rec("sap", "2", 2, "pump", ids=[("tag", "B"), ("tag", "A")])]
+    out = resolve(joined, ONTO, previous=first["crosswalk"], history={i: None for i in first["entities"]},
+                  overrides={loser: {"status": "set by hand"}}, mint=ids())
+    assert out["merged"] == {loser: first["crosswalk"]["sap:1"]}
+    (e,) = out["entities"].values()
+    assert e["attributes"]["status"] == "set by hand"

@@ -266,3 +266,14 @@ def test_a_sync_that_fails_on_one_source_writes_none(store, monkeypatch):
         store.sync("crm", [{"source": "billing", "records": [{"key": "U-1", "name": "Ana"}], "relations": []}], force=True)
     monkeypatch.setattr(store, "put_relations", real)
     assert store.records("crm", source="billing")["total"] == 0
+
+
+def test_a_key_used_again_after_a_rename_names_the_new_record(store):
+    store.put_records("crm", [{"key": "A", "identifiers": {"serial": "X"}}], source="s")
+    store.put_records("crm", [{"key": "A2", "previous_keys": ["A"], "identifiers": {"serial": "X"}}], source="s")
+    assert store.lookup("crm", "s:A") == store.lookup("crm", "s:A2")
+    store.put_records("crm", [{"key": "A", "identifiers": {"serial": "Y"}}], source="s")
+    assert store.lookup("crm", "s:A") != store.lookup("crm", "s:A2")
+    assert store.get_record("crm", "s", "A")["identifiers"] == [["serial", "Y"]]
+    store.decide("crm", "s:A", "s:A2", True)
+    assert store.lookup("crm", "s:A") == store.lookup("crm", "s:A2")

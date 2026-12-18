@@ -50,7 +50,14 @@ before isn't rewritten.
 
 ## Resolution
 
-After each write that can change who is who, Lattice resolves the namespace again:
+After each write that can change who is who, Lattice resolves again the part of the namespace that write could
+have moved: the records it touched, and every record joined to those through a shared `exact` identifier, an
+entity they belonged to, or a "same" decision. Nothing outside that set can join, split or change, so a one-record
+write costs milliseconds however big the namespace is. The result is the same as resolving everything; a test runs
+random writes both ways and compares them. The whole namespace is resolved after an ontology change, with
+probabilistic scoring (its model is fitted on every pair), and on `POST /api/ns/<ns>/resolve`.
+
+The rules:
 
 1. **"Same" decisions** join their records, whatever else says.
 2. **Exact identifiers.** Records with the same normalized value of a scheme marked `exact` (the default) join,
@@ -71,9 +78,10 @@ Identifiers marked `suggest`, `similar` or `lookup` never join anything (see [th
 Each entity has an opaque id, `lt-` and ten characters. It says nothing about kind or name, so it survives both
 changing. On every resolve:
 
-- A cluster of records keeps the id most of them already had.
+- A cluster of records keeps the id most of them already had. On a tie, it keeps the id of the record that
+  arrived first.
 - When two entities merge, the smaller one's id points at the winner (`merged_into`). Asking for it returns the
-  winner, with `requested` saying which id was asked for.
+  winner, with `requested` saying which id was asked for. Overrides set on the merged id carry over at once.
 - When an entity splits, the bigger side keeps the id and the rest get new ones.
 - An entity whose records are all gone is **retired**.
 - Ids are never reused.
