@@ -39,7 +39,7 @@ and `{"scheme": ..., "value": ...}` work too.
 | `DELETE /api/ns/<ns>/records/<source>/<key>` | | Removes it and resolves again. |
 | `GET /api/ns/<ns>/sources` | | `[{source, records, relations, last_sync, last_update, last_counts}]`. `last_sync` is when the source last sent records or relations, even if nothing changed; `last_update` when one of its records last changed; `last_counts` what its last sync of each changed. |
 | `POST /api/ns/<ns>/sync` | `{sources: [{source, records, relations}], dry_run, force, min_ratio}` | Several sources' full sets at once, then one resolve. A key that's there replaces that part of the source; a missing one leaves it alone. Returns `{sources: {source: {records, relations}}, resolve}`, each with added, updated, unchanged and removed. A source whose records would fall below `min_ratio` (default 0.5) of what it has is refused unless `force`. With `dry_run: true` nothing changes, and the answer says what would: `{sources, entities: {now, after}, events, changes, refused, shrinks}`, where `changes` lists each id that would be minted (as `new-1`, `new-2`...), merged, split or retired. |
-| `POST /api/ns/<ns>/resolve` | `{cause}` (optional) | Resolves again: `{entities, changed, events, issues}`. The cause is kept with the events. |
+| `POST /api/ns/<ns>/resolve` | `{cause}` (optional) | Resolves the whole namespace again: `{entities, changed, events, issues}`. The cause is kept with the events. Writes resolve only what they could move, and their `resolve` result says how much in `scope: {records, entities}`. |
 
 A record is `{source, key, kind, name, identifiers, attributes, observed_at, previous_keys}`; see
 [records](../how-it-works/index.md#records). With `replace: true`, the batch is the source's full set.
@@ -94,7 +94,7 @@ walks any relation types instead (child to parent, comma-separated).
 | `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. Each has the entity's `kind` and `name`, the `records` behind it (up to five, with `record_count`), and its `cause`: a sync, a source's records, a decision, an override, the ontology. `?type=merge,split` keeps those types; `?entity=<ref>` only one entity's history (a former id or a record works too). |
 | `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk. |
 | `GET /api/ns/<ns>/export?format=<f>` | | The namespace in another tool's format: `crosswalk.csv`, `entities.csv`, `entities.jsonl`, `relations.csv`, `graphml` or `neo4j` (a zip). See [Export and import](../getting-started/cli.md#export-and-import). |
-| `POST /api/ns/<ns>/import` | an export | Loads it into an empty namespace, keeping the entity ids. |
+| `POST /api/ns/<ns>/import` | an export | Loads it into an empty namespace, keeping the entity ids. All or nothing: a failed import leaves the namespace empty. |
 
 ## The Python client
 

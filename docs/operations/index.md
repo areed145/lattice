@@ -37,7 +37,8 @@ sync can't change another's data. Once any client is listed, reads need a token 
 ## Backup and restore
 
 - **Per namespace:** `GET /api/ns/<ns>/export` returns the ontology, records, relations, decisions, overrides and
-  the crosswalk to entity ids. `POST /api/ns/<ns>/import` loads it into an empty namespace with the same ids.
+  the crosswalk to entity ids. `POST /api/ns/<ns>/import` loads it into an empty namespace with the same ids,
+  all or nothing.
 - **Whole instance:** copy `lattice.db` from the data directory while the service is stopped.
 
 Decisions and overrides are the part a sync can't rebuild, so they are the part worth backing up. See
@@ -50,11 +51,17 @@ See [Upgrading](../getting-started/install.md#upgrading).
 
 ## Performance
 
-- One process serves the page and the API. SQLite runs in WAL mode, so reads don't wait on a write.
-- Writes are serialized by one lock across all namespaces. A write that changes records, decisions or overrides
-  resolves its namespace again before it answers.
-- Lookups by record, id or identifier are cached per namespace until the next write that moves things.
-- A resolve covers one namespace, so its cost grows with that namespace, not with the whole instance.
+- One process serves the page and the API. API requests run one at a time in a worker thread, so a long request
+  never stops the server: the page, `/healthz` (which checks the database on a connection of its own) and new
+  connections are answered while it runs.
+- A write that changes records, decisions or overrides resolves, before it answers, only what it could have moved
+  (see [Resolution](../how-it-works/index.md#resolution)). At 60,000 records with a `similar` scheme, a one-record write or a
+  decision takes a few milliseconds, where it used to take about 9 s.
+- The whole namespace is resolved after an ontology change, with probabilistic scoring, and on
+  `POST /api/ns/<ns>/resolve`. Those cost time in line with the namespace's size. What each write touched is kept in
+  the database with the write, so a restart doesn't force one.
+- `similar` identifiers compare every pair of values, with filters that can't miss a close one. Values that are
+  mostly alike (`unit 10432 line 7`, `unit 10433 line 7` and so on) defeat the filters and make many pairs; use
+  `suggest` with a normalizer, or `exact`, for codes like those.
 
-Prefer one full sync per source (`replace: true`) on a schedule over many small writes: each write that changes
-records costs a resolve.
+Prefer one full sync per source (`replace: true`) on a schedule over many small writes: each sync resolves once.

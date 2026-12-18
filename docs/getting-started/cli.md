@@ -26,7 +26,7 @@ lattice tui                                      # or all of it full-screen
 | `push records SOURCE FILE` | Sends records from JSON, JSON Lines, YAML or CSV. |
 | `push relations SOURCE FILE` | The same, for relations. |
 | `sync DIR` | Sends a folder of sources' full sets (one file per source), then resolves once. `--dry-run` shows what would change first. |
-| `resolve` | Resolves the namespace again. |
+| `resolve` | Resolves the whole namespace again. |
 | `find [TEXT]` | Searches entities by name, `--kind` or `--source`. |
 | `show REF` | One entity: its values, conflicts, records and relations. |
 | `neighbors REF` | The entities around one, through its relations, drawn as a tree. `--at DATE` uses the relations of that day. |

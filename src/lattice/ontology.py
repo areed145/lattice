@@ -43,8 +43,9 @@ Identifier match modes:
   similar  records whose values are close (difflib ratio >= threshold, default 0.88) are suggested
   lookup   never matched; only used to find an entity (GET /lookup?scheme=phone&value=...)
 
-Two records only match on an identifier when their kinds agree (or one has none), unless the scheme says
-``across_kinds: true``. A ``unique`` scheme can't hold two different values in one entity: a match that would
+Two records only match on an identifier when their entities' kinds agree (or one has none yet), unless the scheme
+says ``across_kinds: true``. Kinds are compared across each whole entity, so a record with no kind can't bridge two
+kinds; such a join is refused and listed as an issue. A ``unique`` scheme can't hold two different values in one entity: a match that would
 put two serial numbers in one entity is refused and listed as an issue.
 
 A relation type can also say ``hierarchy: true``: a tree of that one type, named after it, with no rules but no

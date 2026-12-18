@@ -13,6 +13,7 @@ import os
 import uvicorn
 import yaml
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
@@ -41,8 +42,9 @@ def _flag(request, name, default=True):
     return default if v is None else v.lower() not in ("0", "false", "no", "off")
 
 
-async def _body(request) -> dict:
-    raw = await request.body()
+def _body(request) -> dict:
+    """the request's body as a mapping (read before the handler ran: see create_app's handler)"""
+    raw = request.state.raw
     if not raw:
         return {}
     ctype = request.headers.get("content-type", "")
@@ -67,9 +69,16 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
                 log.info("namespace %s: ontology from %s", ns, path)
 
     def handler(fn):
+        def call(request, ns):
+            with S.lock:                    # one at a time: the store's connection and caches are shared
+                return fn(request, ns)
+
         async def run(request: Request):
             try:
-                out = await fn(request, request.path_params.get("ns"))
+                request.state.raw = await request.body()
+                # the store's work runs in a worker thread, so a long write never stops the event loop: the page,
+                # /healthz and new connections are served while it runs
+                out = await run_in_threadpool(call, request, request.path_params.get("ns"))
             except NotFound as e:
                 return JSONResponse({"error": str(e)}, status_code=404)
             except (Invalid, ValueError) as e:
@@ -83,19 +92,19 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
 
     # ------------------------------------------------------------------ service
     async def healthz(request):
-        S.q("SELECT 1")
+        await run_in_threadpool(S.ping)
         return PlainTextResponse("ok")
 
-    async def api_root(request, _):
+    def api_root(request, _):
         who = request.state.who
         nss = [n for n in S.namespaces() if cfg.can(who, n["name"], "read")]
         return {"name": "lattice", "version": __version__, "config": cfg.public(), "namespaces": nss,
                 "you": {"name": who.name, "admin": who.admin} if cfg.auth_on else None}
 
-    async def namespace(request, ns):
+    def namespace(request, ns):
         if request.method == "PUT":
             S.ensure_ns(ns)
-            doc = await _body(request)
+            doc = _body(request)
             if "ontology" in doc:
                 S.set_ontology(ns, doc["ontology"])
         known(ns)
@@ -104,21 +113,21 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
                 "relations": S.relations(ns, limit=0)["total"], "suggestions": S.queue(ns, limit=0)["open"],
                 "issues": len(S.issues(ns))}
 
-    async def ontology(request, ns):
+    def ontology(request, ns):
         if request.method == "PUT":
-            return S.set_ontology(ns, await _body(request))
+            return S.set_ontology(ns, _body(request))
         known(ns)
         if request.query_params.get("format") == "yaml":
             return PlainTextResponse(yaml.safe_dump(S.ontology(ns).doc, sort_keys=False, allow_unicode=True), media_type="application/yaml")
         return S.ontology(ns).doc
 
-    async def ontology_report(request, ns):
+    def ontology_report(request, ns):
         return S.ontology_report(known(ns))
 
     # ------------------------------------------------------------------ records
-    async def records(request, ns):
+    def records(request, ns):
         if request.method == "POST":
-            b = await _body(request)
+            b = _body(request)
             recs = b if isinstance(b, list) else b.get("records")
             if not isinstance(recs, list):
                 raise Invalid("records: a list")
@@ -128,22 +137,22 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         known(ns)
         return S.records(ns, source=request.query_params.get("source"), limit=_int(request, "limit", 500), offset=_int(request, "offset", 0))
 
-    async def record(request, ns):
+    def record(request, ns):
         src, key = request.path_params["source"], request.path_params["key"]
         if request.method == "DELETE":
             return S.delete_record(known(ns), src, key, resolve=_flag(request, "resolve"))
         return S.get_record(known(ns), src, key)
 
-    async def sources(request, ns):
+    def sources(request, ns):
         return S.sources(known(ns))
 
-    async def resolve(request, ns):
-        b = await _body(request)
+    def resolve(request, ns):
+        b = _body(request)
         note = b.get("cause") if isinstance(b, dict) else None
-        return S.resolve(known(ns), cause={"what": "resolve", **({"note": str(note)} if note else {})})
+        return S.resolve(known(ns), cause={"what": "resolve", **({"note": str(note)} if note else {})}, full=True)
 
-    async def sync(request, ns):
-        b = await _body(request)
+    def sync(request, ns):
+        b = _body(request)
         if not isinstance(b, dict):
             raise Invalid("a mapping: {sources: [{source, records, relations}], dry_run, force, min_ratio}")
         ratio = b.get("min_ratio", 0.5)
@@ -151,10 +160,10 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
             raise Invalid("min_ratio: a number from 0 to 1")
         return S.sync(ns, b.get("sources"), dry_run=bool(b.get("dry_run")), force=bool(b.get("force")), min_ratio=ratio)
 
-    async def lookup(request, ns):
+    def lookup(request, ns):
         known(ns)
         if request.method == "POST":
-            refs = (await _body(request)).get("refs")
+            refs = (_body(request)).get("refs")
             if not isinstance(refs, list):
                 raise Invalid("refs: a list of references")
             out = {}
@@ -173,28 +182,28 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return {"ref": ref, "entities": S.lookup(ns, ref)}
 
     # ------------------------------------------------------------------ entities
-    async def entities(request, ns):
+    def entities(request, ns):
         p = request.query_params
         return S.entities(known(ns), kind=p.get("kind"), q=p.get("q"), source=p.get("source"),
                           limit=_int(request, "limit", 100, hi=100000), offset=_int(request, "offset", 0))
 
-    async def entity(request, ns):
+    def entity(request, ns):
         return S.entity(known(ns), request.path_params["id"], relations_limit=_int(request, "relations_limit", 100))
 
-    async def overrides(request, ns):
-        b = await _body(request)
+    def overrides(request, ns):
+        b = _body(request)
         return S.set_overrides(known(ns), request.path_params["id"], b.get("fields", b), by=str(b.get("by") or ""))
 
-    async def neighbors(request, ns):
+    def neighbors(request, ns):
         p = request.query_params
         return S.neighbors(known(ns), request.path_params["id"], depth=_int(request, "depth", 1, 1, 6), rtype=p.get("type"),
                            direction=p.get("direction", "both"), at=p.get("at"))
 
     # ------------------------------------------------------------------ hierarchies
-    async def hierarchies(request, ns):
+    def hierarchies(request, ns):
         return {"hierarchies": S.hierarchies(known(ns))}
 
-    async def hierarchy_check(request, ns):
+    def hierarchy_check(request, ns):
         return S.hierarchy_check(known(ns), request.path_params["name"], limit=_int(request, "limit", 500, hi=2000))
 
     def _hier(request):
@@ -202,21 +211,21 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         name = request.path_params.get("name") or p.get("hierarchy")
         return {"hierarchy": None if name in (None, "", "-") else name, "types": p.get("type"), "at": p.get("at")}
 
-    async def tree(request, ns):
+    def tree(request, ns):
         p = request.query_params
         return S.tree(known(ns), request.path_params.get("id") or p.get("root"), depth=_int(request, "depth", 2, 0, 12),
                       limit=_int(request, "limit", 25, 1, 1000), **_hier(request))
 
-    async def path(request, ns):
+    def path(request, ns):
         ref = request.path_params.get("id") or request.query_params.get("ref")
         if not ref:
             raise Invalid("ref: the thing to find the place of")
         return S.path(known(ns), ref, **_hier(request))
 
     # ------------------------------------------------------------------ relations and graph
-    async def relations(request, ns):
+    def relations(request, ns):
         if request.method == "POST":
-            b = await _body(request)
+            b = _body(request)
             rels = b if isinstance(b, list) else b.get("relations")
             if not isinstance(rels, list):
                 raise Invalid("relations: a list")
@@ -226,18 +235,18 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return S.relations(known(ns), entity=p.get("entity"), rtype=p.get("type"), at=p.get("at"),
                            limit=_int(request, "limit", 1000, hi=10 ** 6), offset=_int(request, "offset", 0))
 
-    async def relation(request, ns):
+    def relation(request, ns):
         return S.delete_relation(known(ns), int(request.path_params["id"]))
 
-    async def graph(request, ns):
+    def graph(request, ns):
         p = request.query_params
         return S.graph(known(ns), kind=p.get("kind"), rtype=p.get("type"), at=p.get("at"))
 
     # ------------------------------------------------------------------ review
-    async def suggestions(request, ns):
+    def suggestions(request, ns):
         return {"suggestions": S.suggestions(known(ns), limit=_int(request, "limit", 100, hi=10000))}
 
-    async def queue(request, ns):
+    def queue(request, ns):
         p = request.query_params
 
         def num(k):
@@ -249,16 +258,16 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
                        match=p.get("match"), band=p.get("band"), min_score=num("min_score"), max_score=num("max_score"),
                        sort=p.get("sort", "score"), limit=_int(request, "limit", 50, hi=QUEUE_MAX), offset=_int(request, "offset", 0))
 
-    async def queue_changes(request, ns):
+    def queue_changes(request, ns):
         return {"changes": S.queue_changes(known(ns), since=_int(request, "since", 0, hi=10 ** 12),
                                            limit=_int(request, "limit", 500, hi=10000))}
 
-    async def scoring(request, ns):
+    def scoring(request, ns):
         return S.scoring_model(known(ns))
 
-    async def decisions(request, ns):
+    def decisions(request, ns):
         if request.method == "POST":
-            b = await _body(request)
+            b = _body(request)
             if isinstance(b, dict) and "decisions" in b:
                 return S.decide_many(known(ns), b["decisions"], by=str(b.get("by") or ""), why=str(b.get("why") or ""))
             if "same" not in b or not isinstance(b["same"], bool):
@@ -266,20 +275,20 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
             return S.decide(known(ns), b.get("a"), b.get("b"), b["same"], by=str(b.get("by") or ""), why=str(b.get("why") or ""))
         return {"decisions": S.decisions(known(ns))}
 
-    async def decision(request, ns):
+    def decision(request, ns):
         return S.undecide(known(ns), int(request.path_params["id"]))
 
-    async def issues(request, ns):
+    def issues(request, ns):
         types = [t for v in request.query_params.getlist("type") for t in v.split(",") if t] or None
         return {"issues": S.issues(known(ns), decided=_flag(request, "decided", False), types=types)}
 
-    async def events(request, ns):
+    def events(request, ns):
         p = request.query_params
         types = [t for v in p.getlist("type") for t in v.split(",")] or None
         return {"events": S.events(known(ns), since=_int(request, "since", 0), limit=_int(request, "limit", 500, hi=10000),
                                    types=types, entity=p.get("entity"))}
 
-    async def export(request, ns):
+    def export(request, ns):
         fmt = request.query_params.get("format", "json")
         if fmt == "json":
             return S.export(ns)
@@ -290,8 +299,8 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return Response(formats.render(fmt, S, known(ns)), media_type=media,
                         headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
-    async def import_(request, ns):
-        return S.import_(ns, await _body(request))
+    def import_(request, ns):
+        return S.import_(ns, _body(request))
 
     # ------------------------------------------------------------------ the page
     async def index(request):
