@@ -255,8 +255,9 @@ to do for them.
 
 ### Curate
 
-Some things no source says. `e` on the Entities tab stores a value on the entity itself, over every source, and
-keeps it through every sync. Find `lake/pve2`, press `e` and type `name="lake/pve2 (media)" role=media`:
+Some things no source says. `e` stores a value on the entity itself, over every source, and
+keeps it through every sync. `g` and `manual:lake/pve2` selects it; then `e` and
+`name="lake/pve2 (media)" role=media`:
 
 ![The console: lake/pve2 with its values set by hand](../assets/cli/homelab-set.svg)
 

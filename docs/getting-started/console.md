@@ -20,6 +20,7 @@ ontologies and syncs come from the [scripting commands](cli.md#scripting-command
 | `↑` `↓` `PgUp` `PgDn` | Move in the list |
 | `enter` | Jump to the detail pane (`tab` or `esc` to come back) |
 | `g` | Go to any thing: an id, `source:key` or `scheme=value` |
+| `e` `x` `j` `a` | Set values on, split, join or keep apart the selected thing (see [Entities](#entities)) |
 | `n` | The selected thing's neighbors |
 | `N` | The next namespace |
 | `r` | Refresh now (Home, Issues and History also refresh every `--refresh` seconds) |
@@ -71,8 +72,15 @@ its records and its relations, and where it sits in each hierarchy.
 |---|---|
 | `/` | Search: words in the name, `kind=equipment`, `source=erp`. |
 | `c` | Only joins whose sources disagree, most disagreements first (and back). |
+
+These act on the selected thing: the highlighted entity here, or whatever the Tree, Neighbors or `g` last showed.
+
+| Key | Does |
+|---|---|
 | `e` | Set values by hand: `field=value ...`, quoted when the value has spaces (`name="Main pump"`); `field=` clears one, so the sources' value is back. |
 | `x` | Split a record off: its number in the Records list, or `source:key`. |
+| `j` | Join it with another thing, by reference: a decision that they're one. |
+| `a` | Keep it apart from another thing, for good: a refused join between things that really are different, say. |
 
 `c` is how to check the joins that exact identifiers made without asking. Each entity of more than one record shows
 its records numbered, with the values they disagree on:

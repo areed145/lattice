@@ -49,7 +49,7 @@ sources:
 | Setting | What it does |
 |---|---|
 | `unique: true` on `tag_key` | A tag has one key, so two records with different keys are different tags. Lattice stops suggesting that two pumps with similar descriptions might be one. |
-| `conflicts: false` on `name` | The P&ID names a tag `20-P-2001A` and SAP `Oil export pump a`. Both are right, so a different name isn't counted as a disagreement in `review --joins`. |
+| `conflicts: false` on `name` | The P&ID names a tag `20-P-2001A` and SAP `Oil export pump a`. Both are right, so a different name isn't counted as a disagreement in the console's joins check. |
 | `sources.maximo.values` | Maximo writes criticality as `1` and status as `OPERATING`. The mapping turns them into SAP's `A` and `active`, so they agree instead of conflicting. |
 | `ner: {identity_only: true}` | A log mention says which thing it's about and nothing about the thing. Its label, confidence and log entry never reach the golden record. |
 
@@ -94,7 +94,9 @@ ontology doesn't know: fix it before going live.
 
 ### Read the issues
 
-![lattice issues](../assets/cli/fuzer-issues.svg)
+In the console (`lattice`, in a second terminal), `7` opens the Issues tab:
+
+![The console's Issues tab](../assets/cli/fuzer-issues.svg)
 
 One Maximo asset, `A-77133`, carries pump A's serial and pump B's SAP equipment number. Both are `unique`, so
 Lattice refuses to join it either way and lists both refusals. Joining on one would mean ignoring the other.
@@ -109,16 +111,8 @@ The other two break the physical hierarchy's rules, next.
 ### Read the hierarchy
 
 The ontology says the physical tree is `part_of`, and what each kind may hang under: a tag under a system or another
-tag (an instrument under its pump), always; a system under a facility. `lattice hierarchies` checks those rules
-against what the sources sent:
-
-```bash
-lattice hierarchies
-```
-
-![lattice hierarchies](../assets/cli/fuzer-hierarchies.svg)
-
-The same two problems are in the issue list above:
+tag (an instrument under its pump), always; a system under a facility. Below the issues, the same tab checks those
+rules against what the sources sent, and lists the two problems that break them:
 
 - **Two parents.** The P&ID reader hangs pump B's pressure transmitter on pump A as well as on pump B: a leader line
   read to the wrong pump. SAP and PI both put it under pump B. A tag sits in one place, so this is the reader's
@@ -138,14 +132,11 @@ lattice ontology apply ontology.yaml
 
 ![Strict on](../assets/cli/fuzer-live.svg)
 
-`lattice ontology show` draws what's now in force, with what the data uses next to each part:
+`6` in the console draws what's now in force, with what the data uses next to each part. Scroll down for the
+schema: the physical hierarchy's kinds from the top down, then every kind with the relations leaving it and how many
+there are. A relation the ontology doesn't allow would show in red.
 
-![lattice ontology show](../assets/cli/fuzer-ontology.svg)
-
-`lattice ontology graph` draws the schema: the physical hierarchy's kinds from the top down, then every kind with
-the relations leaving it and how many there are. A relation the ontology doesn't allow would show in red.
-
-![lattice ontology graph](../assets/cli/fuzer-schema.svg)
+![The console's Ontology tab](../assets/cli/fuzer-ontology.svg)
 
 Fuzer already knew some answers before Lattice: a must-link for JDE's record of the spare pump, and a cannot-link
 between pump A's asset and pump B. Bring them over as decisions, so nobody is asked again:
@@ -156,12 +147,12 @@ between pump A's asset and pump B. Bring them over as decisions, so nobody is as
 ```
 
 ```bash
-lattice decisions import known.yaml --by migration
+lattice import --decisions known.yaml --by migration
 ```
 
-![lattice decisions import](../assets/cli/fuzer-known.svg)
+![lattice import --decisions](../assets/cli/fuzer-known.svg)
 
-`decisions import` also reads CSV and JSON, so an old system's alias table loads the same way.
+`import --decisions` also reads CSV and JSON, so an old system's alias table loads the same way.
 
 ## 2. Discover
 
@@ -201,56 +192,42 @@ decommissioned, and a test location is deleted from Maximo. The guide sends that
 
 ### Look at one thing
 
-```bash
-lattice find 20-P-2001A
-lattice show maximo:LOC/OSB/20/P-2001A
-```
+In the console, `3` opens the Entities tab, and `/` searches it: type `20-P-2001A` and Enter.
 
-![lattice find](../assets/cli/fuzer-find.svg)
+![The console's Entities tab, searched for 20-P-2001A](../assets/cli/fuzer-find.svg)
 
-Both facilities have a `20-P-2001A`, so `find` returns two tags: Osprey B's and Kestrel's. The tag key starts with
-the facility, which keeps them apart.
+Both facilities have a `20-P-2001A`, so the search finds two tags: Osprey B's and Kestrel's. The tag key starts
+with the facility, which keeps them apart. The highlighted one is Osprey B's export pump A position: where it sits,
+three records, one value per field, and below them its relations. Maximo sends status `OPERATING` and criticality
+`1`; the ontology maps them to SAP's `active` and `A`, so they agree and nothing is flagged. `installed_at` is
+dated: the failed pump's installation closed on the day the spare's opened.
 
-![lattice show](../assets/cli/fuzer-show.svg)
+`g` goes to any thing by reference (here `maximo:LOC/OSB/20/P-2001A`) and opens the Neighbors tab: each relation
+type and direction, then the things at the end of it, with the thing itself on the right.
 
-Osprey B's export pump A position: three records, one value per field, and its relations. Maximo sends status
-`OPERATING` and criticality `1`; the ontology maps them to SAP's `active` and `A`, so they agree and `show` has
-nothing to flag. `installed_at` is dated: the failed pump's installation closed on the day the
-spare's opened.
-
-![lattice neighbors](../assets/cli/fuzer-neighbors.svg)
-
-`neighbors` draws a tree: each relation type and direction, then the things at the end of it.
+![The console's Neighbors tab](../assets/cli/fuzer-neighbors.svg)
 
 ### Where it sits
 
-`lattice path` gives a thing's place in the hierarchy, from the facility down. Pump B's pressure transmitter has two,
-because of the P&ID reader's extra relation:
+Every thing shows its place in the hierarchy above its values, from the facility down. Pump B's pressure
+transmitter has two places, because of the P&ID reader's extra relation (`g`, then `pi:OSB.20PT2001B.PV`):
 
-```bash
-lattice path pi:OSB.20PT2001B.PV
-```
+![The console: pump B's transmitter and its two paths](../assets/cli/fuzer-path.svg)
 
-![lattice path](../assets/cli/fuzer-path.svg)
+The Tree tab (`4`) goes the other way: the physical hierarchy from the top, `→` opening a level at a time. The
+transmitter shows under both pumps.
 
-`lattice tree` goes the other way: what sits under a thing, a few levels down, with the rest counted by kind. The
-transmitter shows under both pumps, the second time marked:
-
-```bash
-lattice tree sap:FL/OSB-20 --depth 2 --limit 6
-```
-
-![lattice tree](../assets/cli/fuzer-tree.svg)
+![The console's Tree tab](../assets/cli/fuzer-tree.svg)
 
 Both read stored, indexed relation ends, so they answer in milliseconds on a register of a million records.
 
-### Status
+### Home
 
-![lattice status](../assets/cli/fuzer-status.svg)
+![The console's Home tab](../assets/cli/fuzer-home.svg)
 
 228 suggestions: mostly mentions waiting to link by description, and JDE assets, which have no tag key. Three
 issues: the refused join, counted both ways, and the transmitter with two parents (the test location was retired
-with this sync). The sources table shows what the last sync did to each: `ner` added 28 mentions, the P&ID lost two
+with this sync). The sources table on the Home tab (`1`) shows what the last sync did to each: `ner` added 28 mentions, the P&ID lost two
 tags.
 
 ## 3. Review
@@ -277,31 +254,25 @@ lattice accept --source ner --kind tag
 
 ![lattice accept](../assets/cli/fuzer-accept.svg)
 
-26 pairs joined as one batch of decisions, stored with your name and the reason `lattice accept`, so
-`lattice undo` takes any of them back. 58 suggestions are left. Other rules narrow by `--identifier`,
+26 pairs joined as one batch of decisions, stored with your name and the reason `lattice accept`, so `z` on the
+console's History tab takes any of them back. 58 suggestions are left. Other rules narrow by `--identifier`,
 `--match same` (equal values only) or `--min-score`; check each against a dry run, because a rule that's wrong
 once is wrong at scale.
 
 ### The review queue
 
-```bash
-lattice queue --limit 6
-```
+`2` in the console:
 
-![lattice queue](../assets/cli/fuzer-queue.svg)
+![The console's Queue tab](../assets/cli/fuzer-queue.svg)
 
-The queue is every open suggestion, surest first, with how it splits: by confidence band, by kind, by the identifier
-that suggested it and by source. Filter and sort it to work one slice at a time. Here, the equipment pairs with the
-most records and relations at stake first:
+The queue is every open suggestion, surest first, with how it splits: by confidence band, by kind and by source,
+and the highlighted pair's two sides below. Filter and sort it to work one slice at a time. Here, the equipment
+pairs with the most records and relations at stake first: `/`, then `kind=equipment sort=impact`.
 
-```bash
-lattice queue --kind equipment --sort impact --limit 6
-```
+![The console's Queue tab, a slice](../assets/cli/fuzer-queue-slice.svg)
 
-![lattice queue, a slice](../assets/cli/fuzer-queue-slice.svg)
-
-`--sort uncertain` puts the pairs nearest an even chance first, and `--sort oldest` the ones open longest.
-`lattice review` takes the same filters.
+`sort=uncertain` puts the pairs nearest an even chance first, and `sort=oldest` the ones open longest. `o` steps
+through the orders.
 
 !!! note "Who works the queue is not Lattice's business"
     The queue says which identity questions are open, how sure Lattice is, and what each is about. Assigning them to
@@ -310,67 +281,46 @@ lattice queue --kind equipment --sort impact --limit 6
 
 ### Answer the rest
 
-```bash
-lattice review
-```
+`s` says the highlighted pair is the same thing, `d` that it's different, `k` skips it and `u` undoes your last
+answer.
 
-![lattice review](../assets/cli/fuzer-review.svg)
-
-Or work it full-screen. `lattice tui` opens the queue with both sides of the selected pair below it: `s` joins
-them, `d` keeps them apart, `k` skips, `u` undoes, `/` filters (`kind=equipment band=high`) and `o` changes the
-order. `?` lists every key.
-
-```bash
-lattice tui
-```
-
-![lattice tui](../assets/cli/fuzer-tui.svg)
+![The console's Queue tab after two answers](../assets/cli/fuzer-review.svg)
 
 What's left needs judgment. Several mentions of the same misspelled thing ("flare drum pmp B") are one thing;
 a mention of the crane in one facility's logs is the same crane as in the next entry. Read the records, not just
 the names: a mention of "OSB compressor aftercooler B" is about the tag (the position in the process), not the heat
-exchanger installed there, so it's **different** from JDE's equipment record with the same description. The
-screenshot stops after three answers (`--limit 3`).
+exchanger installed there, so it's **different** from JDE's equipment record with the same description.
 
 !!! tip "Answers settle other pairs"
-    After the rule, the rest takes 24 answers (23 same, 1 different), down from about 130 one at a time. Each
-    answer can settle other pairs as it goes, so the count falls faster than one per answer (58 at the start, 55
-    after two answers above).
-    Work in sittings: `--limit 25` stops after 25, and `[q]uit` keeps every answer so far. `--uncertain` puts the
-    pairs nearest an even chance first.
+    After the rule, the rest takes about 25 answers, down from about 130 one at a time. Each answer can settle
+    other pairs as it goes, so the count falls faster than one per answer (58 at the start, 51 after the two
+    answers above). Work in sittings: every answer is kept the moment you give it, so `q` and come back later.
 
 ### Check the joins
 
-```bash
-lattice review --joins
-```
+On the Entities tab, `c` lists joined entities whose sources disagree, most disagreements first, each with its
+records numbered.
 
-![lattice review --joins](../assets/cli/fuzer-joins.svg)
+![The console's Entities tab with c](../assets/cli/fuzer-joins.svg)
 
-Every join here is right, so each is kept with `k`. Here too, `--limit 3` keeps the screenshot short. With names
-muted and Maximo's values mapped, 32 joins are left to check, and what's left is worth a look: a manufacturer
-spelled two ways is fine, a serial that differs would not be. Narrow the walk with `--kind` and `--source`.
+Every join here is right, so there's nothing to split (`x` would). With names muted and Maximo's values mapped,
+30 joins are left to check, and what's left is worth a look: a manufacturer spelled two ways is fine, a serial that
+differs would not be. Narrow the list with `/` (`kind=equipment source=jde`).
 
 ### Settle the refusal between different things
 
-Pump A's asset and pump B are different, so say so. The refusal is then a decision working, and leaves the issue
-list.
+Pump A's asset and pump B are different, so say so: `g` and `jde:880226` selects pump A's asset, then `a` (keep
+apart) and `maximo:A-77133`. The refusal is then a decision working, and leaves the issue list. The History
+tab (`8`) lists it with the rest:
 
-```bash
-lattice different jde:880226 maximo:A-77133 --why "not the same asset"
-```
-
-![lattice different](../assets/cli/fuzer-different.svg)
+![The console's History tab](../assets/cli/fuzer-decisions.svg)
 
 ### Curate
 
-A reliability engineer sets the compressor's criticality and its ISO 14224 class, which no source holds:
+A reliability engineer sets the compressor's criticality and its ISO 14224 class, which no source holds: `g` and
+`maximo:LOC/OSB/21/K-2101A`, then `e` and `criticality=A iso14224_class="Compressors / Reciprocating"`.
 
-```bash
-lattice set maximo:LOC/OSB/21/K-2101A criticality=A 'iso14224_class=Compressors / Reciprocating'
-```
-
-![lattice set](../assets/cli/fuzer-set.svg)
+![The console: the compressor with its values set by hand](../assets/cli/fuzer-set.svg)
 
 ## 4. Fix at the source, then re-sync
 
@@ -386,7 +336,7 @@ lattice sync data/04-fixes
 The corrected serial lets Maximo's pump B join SAP's: one merge. The transmitter has one parent again. No issues
 left.
 
-![lattice issues after the fixes](../assets/cli/fuzer-issues-after.svg)
+![The Issues tab after the fixes](../assets/cli/fuzer-issues-after.svg)
 
 The same sync again changes nothing and writes no event:
 
@@ -401,10 +351,10 @@ Every pair that opens or closes in the queue is a change with a sequence number,
 that caused it. A work system follows it the way it follows the id events, and closes its own tasks to match:
 
 ```bash
-lattice queue --changes --since 228
+lattice events --queue --since 228
 ```
 
-![lattice queue --changes](../assets/cli/fuzer-queue-changes.svg)
+![lattice events --queue](../assets/cli/fuzer-queue-changes.svg)
 
 `--follow` keeps printing them as they happen, as JSON Lines with `--json`.
 
@@ -413,17 +363,15 @@ lattice queue --changes --since 228
 Work orders stay in Maximo, time series in PI and the log text in the operator log. Each holds a reference that
 Lattice resolves: a PI point by its tag key, a work order by its Maximo asset, a log entry by its mention.
 
-```bash
-lattice show tag_key=OSB10PT1001
-```
+In the console, `g` and `tag_key=OSB10PT1001`:
 
-![lattice show tag_key=…](../assets/cli/fuzer-lookup.svg)
+![The console: the thing tag_key=OSB10PT1001 names](../assets/cli/fuzer-lookup.svg)
 
 A client resolves many at once with `POST /lookup`; all 243 references in the example data name the right thing.
 
 ### Where it ended
 
-![lattice show, after review](../assets/cli/fuzer-show-final.svg)
+![Export pump A's position, after review](../assets/cli/fuzer-show-final.svg)
 
 Two log mentions now link to the pump position: one by the accept rule, and one with a typo ("oil exprot pmp A")
 that review settled. Neither changed the golden record: `ner` is identity only. The former ids are the mentions' own, kept so a
@@ -438,12 +386,12 @@ lattice events --entity maximo:LOC/OSB/20/P-2001A
 The position's whole history: minted on the first sync, each mention minted when its log entry arrived, then
 merged into the position, one by the batch of 26 accepted decisions and one by a decision in review.
 
-![lattice status, at the end](../assets/cli/fuzer-final.svg)
+![The console's Home tab, at the end](../assets/cli/fuzer-final.svg)
 
-141 entities for 141 real things, no suggestions and no issues. In `lattice tui`, `2` opens the physical tree a level
-at a time, with the selected thing and where it sits on the right:
+141 entities for 141 real things, no suggestions and no issues. `4` opens the physical tree a level at a time,
+with the selected thing and where it sits on the right:
 
-![lattice tui, the tree](../assets/cli/fuzer-tui-tree.svg)
+![The console's Tree tab](../assets/cli/fuzer-tui-tree.svg)
 
 ## Next
 

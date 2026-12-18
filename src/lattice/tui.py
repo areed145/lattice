@@ -81,6 +81,8 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b {ACCENT}]Entities[/]
   [b]/[/]            search: words in the name, kind=tag source=erp
   [b]c[/]            only joins whose sources disagree (and back)
+
+  [b {ACCENT}]The selected thing[/] (on any tab)
   [b]e[/]            set values by hand: field=value; field= clears one
   [b]x[/]            split a record off (its number or source:key)
   [b]j[/] / [b]a[/]        join with / keep apart from another thing, for good
@@ -322,8 +324,6 @@ class EntityTable(DataTable):
         Binding("c", "app.conflicts", "disagree"),
         Binding("e", "app.set_values", "set values"),
         Binding("x", "app.split", "split off"),
-        Binding("j", "app.pair('same')", "join with", show=False),
-        Binding("a", "app.pair('different')", "keep apart", show=False),
     ]
 
 
@@ -396,6 +396,10 @@ class LatticeTUI(App):
         Binding("n", "neighbors", "neighbors", show=False),
         Binding("N", "next_namespace", "namespace", show=False),
         Binding("r", "refresh", "refresh"),
+        Binding("e", "set_values", "set values", show=False),       # these act on the selected thing, on any tab
+        Binding("x", "split", "split off", show=False),
+        Binding("j", "pair('same')", "join with", show=False),
+        Binding("a", "pair('different')", "keep apart", show=False),
     ]
 
     def __init__(self, lt, by: str = "", refresh: float = 30.0, splash: bool = True,

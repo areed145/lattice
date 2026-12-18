@@ -47,7 +47,7 @@ import harness
 # What each guide looks at closely: one thing that several sources describe, and one outside reference.
 # Each also has a place in its hierarchy to show (path: a thing to find the place of, tree: where to start the tree
 # and how deep), a slice of the review queue (queue: the filters) and, optionally, the keys that walk the tree in
-# `lattice tui` (tui_tree).
+# the console (tui_tree).
 FOCUS = {
     "homelab": {"thing": "lake/octopi", "find": "octopi", "external": None,
                 "path": "lake/sensor.living_room_lamp_power", "tree": ("lake/floor/main", 2), "queue": None,
