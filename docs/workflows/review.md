@@ -3,6 +3,9 @@
 Review is where a person settles what discovery couldn't. It comes down to three queues, all in the page and all in
 the API: suggestions, issues and conflicts. Every answer is stored so it holds through every later sync.
 
+!!! example "Step by step"
+    Each [user guide](../guides/index.md) reviews with `lattice review` in the terminal: [homelab](../guides/homelab.md#3-review), [asset register](../guides/fuzer.md#3-review) and [Customer 360](../guides/customers.md#3-review).
+
 ## Suggestions
 
 ![Two suggestions, each with a score, its evidence, and Same thing and Different buttons](../assets/screens/suggestions-light.png#only-light)

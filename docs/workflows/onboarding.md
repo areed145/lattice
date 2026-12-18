@@ -4,6 +4,9 @@ Onboarding is how a new system joins a namespace: a new client with its own name
 namespace that already has some. The goal is a first sync where every exact join is right, and everything uncertain
 is a suggestion rather than a wrong merge.
 
+!!! example "Step by step"
+    Each [user guide](../guides/index.md) starts with onboarding from the command line: [homelab](../guides/homelab.md#1-onboard), [asset register](../guides/fuzer.md#1-onboard) and [Customer 360](../guides/customers.md#1-onboard).
+
 ```mermaid
 flowchart LR
   K[Choose keys<br/>and identifiers] --> O[Write the<br/>ontology]

@@ -17,6 +17,9 @@ flowchart LR
 | [Automated discovery](discovery.md) | Every sync, on a schedule, with nobody watching | The connector |
 | [Review](review.md) | When the Suggestions or Issues counts go up | Whoever knows the things being described |
 
+The [user guides](../guides/index.md) walk all three, step by step with the command line, on three use cases:
+a homelab, an asset register and a customer register.
+
 [Three use cases, tested](use-cases.md) runs the homelab, Fuzer and a customer register through all three loops,
 in one Lattice, and scores every step.
 

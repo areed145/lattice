@@ -21,6 +21,8 @@ others'.
     outside: work orders, time series, orders, tickets and log text live in their own systems, which keep a
     reference that Lattice resolves. The examples are built that way, and the run checks those references too.
 
+To run one yourself, step by step with the command line, follow its [user guide](../guides/index.md).
+
 ## How a run works
 
 Each use case is a directory under

@@ -71,6 +71,11 @@ nav:
       - Install: getting-started/install.md
       - Configuration: getting-started/configuration.md
       - Command line: getting-started/cli.md
+  - User guides:
+      - guides/index.md
+      - Homelab: guides/homelab.md
+      - Asset register: guides/fuzer.md
+      - Customer 360: guides/customers.md
   - Workflows:
       - workflows/index.md
       - Onboard a source: workflows/onboarding.md
