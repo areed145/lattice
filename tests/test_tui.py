@@ -24,6 +24,7 @@ def test_parse_search_and_values():
     with pytest.raises(ValueError):
         parse_search("colour=red")
     assert parse_values("title=Lead rank=3 tags=[1,2] notes=") == {"title": "Lead", "rank": 3, "tags": [1, 2], "notes": None}
+    assert parse_values('name="Main pump" site=north') == {"name": "Main pump", "site": "north"}
     with pytest.raises(ValueError):
         parse_values("title")
 
@@ -125,12 +126,25 @@ def test_entities_search_set_and_split(loaded):
             d = lt.decisions()[-1]
             assert not d["same"] and d["by"] == "tester"
 
+            await pilot.press("slash", "enter")                    # every entity again
+            await settle(app, pilot)
+            org = lt.lookup("crm:C-1")
+            app.selected = org
+            await pilot.press("a", *"billing:O-9", "enter")        # keep Northwind apart from billing's northwind
+            await settle(app, pilot)
+            assert not lt.decisions()[-1]["same"] and lt.queue()["open"] == 0
+            lt.undecide(lt.decisions()[-1]["id"])
+            await pilot.press("r")
+            await settle(app, pilot)
+
             await pilot.press("8")                                 # History: take the split back
             await settle(app, pilot)
             assert app.decs[0]["id"] == d["id"]
             await pilot.press("z", "n")                            # asked, and no
             await settle(app, pilot)
             assert lt.decisions()
+            await pilot.press("r")
+            await settle(app, pilot)
             await pilot.press("z", "y")
             await settle(app, pilot)
             assert not lt.decisions() and lt.entity(ana)["records"] == 2

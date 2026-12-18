@@ -22,13 +22,29 @@ identifiers:
 """
 
 
+class Locked:
+    """a TestClient that takes one request at a time: the console calls Lattice from several worker threads, and a
+    TestClient (unlike a real HTTP session) can hand one thread's response to another"""
+
+    def __init__(self, tc):
+        import threading
+        self.tc, self.lock = tc, threading.Lock()
+
+    def request(self, *a, **kw):
+        with self.lock:
+            return self.tc.request(*a, **kw)
+
+    def __getattr__(self, name):
+        return getattr(self.tc, name)
+
+
 @pytest.fixture
 def run(tmp_path, monkeypatch, capsys):
     """run(*argv) -> (exit code, stdout, stderr), against a fresh Lattice"""
     monkeypatch.delenv("LATTICE_TOKEN", raising=False)
     monkeypatch.delenv("LATTICE_NAMESPACE", raising=False)
     monkeypatch.setenv("LATTICE_URL", "http://testserver")
-    tc = TestClient(create_app(config.Config(data_dir=str(tmp_path)), Store(":memory:")))
+    tc = Locked(TestClient(create_app(config.Config(data_dir=str(tmp_path)), Store(":memory:"))))
     monkeypatch.setattr(client.requests, "Session", lambda: tc)
 
     def go(*argv):

@@ -4,7 +4,7 @@ Review is where a person settles what discovery couldn't. It comes down to three
 the API: suggestions, issues and conflicts. Every answer is stored so it holds through every later sync.
 
 !!! example "Step by step"
-    Each [user guide](../guides/index.md) reviews with `lattice review` in the terminal: [homelab](../guides/homelab.md#3-review), [asset register](../guides/fuzer.md#3-review) and [Customer 360](../guides/customers.md#3-review).
+    Each [user guide](../guides/index.md) reviews in the [console](../getting-started/console.md): [homelab](../guides/homelab.md#3-review), [asset register](../guides/fuzer.md#3-review) and [Customer 360](../guides/customers.md#3-review).
 
 ## Suggestions
 
@@ -25,9 +25,9 @@ values and how close they are.
 Every decision is listed under the suggestions, newest first, with **Undo**.
 
 !!! tip "Review from a terminal"
-    `lattice review` shows the same pairs one at a time, side by side, and takes `s`, `d`, `k` (skip), `u` (undo)
-    or `q`. After a join, it asks which value wins where the two sides disagree. `lattice tui` does the same
-    full-screen, with the whole queue above the pair. See [Command line](../getting-started/cli.md#review-matches).
+    The console (`lattice` with no command) has the same queue on its Queue tab, with the highlighted pair's two
+    sides below the list: `s` same, `d` different, `k` skip, `u` undo, `/` filter and `o` order. See
+    [The console](../getting-started/console.md#queue).
 
 ### Review at scale
 
@@ -53,12 +53,8 @@ those by rule and keep people for the real choices:
 
 The open suggestions are a queue: each pair has a score, a confidence band (high at 0.9 and over, medium at 0.7,
 low below), a kind, the identifier that suggested it, the sources on each side and when it opened. Lattice keeps it
-current as syncs and decisions land, so it can be read a slice at a time:
-
-```bash
-lattice queue --kind person --band medium
-lattice queue --source ner --sort impact
-```
+current as syncs and decisions land, so it can be read a slice at a time. In the console, `/` on the Queue tab
+takes the filters (`kind=person band=medium`, `source=ner sort=impact`) and `o` changes the order.
 
 `GET /review` takes the same filters (`kind`, `source`, `identifier`, `match`, `band`, `min_score`, `max_score`) and
 a `sort`, and pages with `limit` and `offset`. With the page it returns how the whole queue splits by band, kind,
@@ -86,7 +82,7 @@ each pair that opens or closes is one change, with a sequence number, and a clos
 | `no_longer_suggested` | A sync changed the records and the evidence is gone. |
 
 Each change also names its cause: the decision with its `by`, or the sync. Read them with
-`GET /review/changes?since=N` (or `lattice queue --changes --since N -f`), keep the last sequence number, and open
+`GET /review/changes?since=N` (or `lattice events --queue --since N -f`), keep the last sequence number, and open
 or close tasks to match. Because a close says who decided, a task answered in the Lattice page or the terminal
 closes in the work system too.
 
@@ -119,7 +115,7 @@ the winner.
 - If one source is reliably better for a field, say so in the ontology's `fields` priority. That fixes every
   entity at once.
 - If one entity needs a value no source has, set it on the entity: **Set name** in the page, or
-  `PUT /entities/<id>/overrides` for any field. Overrides win over every source and carry over when the entity
+  `PUT /entities/<id>/overrides` for any field, or `e` on the console's Entities tab. Overrides win over every source and carry over when the entity
   merges. Clearing one goes back to the sources' value.
 
 ## Wrong joins
@@ -129,9 +125,8 @@ thing: split it off**. That records a "different" decision between it and the re
 larger side keeps the id. If the same kind of wrong join keeps happening, the identifier behind it should be
 `suggest`, not `exact`.
 
-From a terminal, `lattice review --joins` walks through every entity whose sources disagree and splits off the
-records you mark, and `lattice split <entity> <source:key>` splits one. See
-[Command line](../getting-started/cli.md#wrong-joins).
+In the console, `c` on the Entities tab lists every joined entity whose sources disagree, most disagreements first,
+with its records numbered, and `x` splits one off. See [The console](../getting-started/console.md#entities).
 
 !!! note "Review checklist"
     - Suggestions: answer them a slice of the queue at a time, or teach a scorer to.

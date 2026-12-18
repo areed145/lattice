@@ -10,7 +10,8 @@ It opens on a splash of the ``lattice`` banner (any key skips it), then eight ta
 * **Queue**: the review queue, filtered and sorted; the highlighted pair's two sides are shown below. ``s`` same
   thing, ``d`` different, ``k`` skip, ``u`` undo, ``/`` filter, ``o`` change the order.
 * **Entities**: search by name, kind or source (``/``); the highlighted entity is shown below. ``c`` lists joined
-  entities whose sources disagree, ``e`` sets values by hand, ``x`` splits a record off.
+  entities whose sources disagree, ``e`` sets values by hand, ``x`` splits a record off, and ``j`` / ``a`` join it
+  with, or keep it apart from, any other thing.
 * **Tree**: a hierarchy, opened a level at a time; the selected thing and where it sits on the right. ``h`` the
   next hierarchy.
 * **Neighbors**: the things around one entity, grouped by relation, opened a hop at a time.
@@ -37,6 +38,7 @@ import functools
 import getpass
 import io
 import json
+import shlex
 from typing import Any
 
 from rich.console import Console, Group
@@ -81,6 +83,7 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b]c[/]            only joins whose sources disagree (and back)
   [b]e[/]            set values by hand: field=value; field= clears one
   [b]x[/]            split a record off (its number or source:key)
+  [b]j[/] / [b]a[/]        join with / keep apart from another thing, for good
 
   [b {ACCENT}]Tree[/] and [b {ACCENT}]Neighbors[/]
   [b]→[/] or [b]enter[/]   open a level;  [b]←[/]  close it
@@ -157,9 +160,14 @@ def parse_value(v: str):
 
 
 def parse_values(text: str) -> dict:
-    """'location=Lake rack=3 notes=' -> overrides; an empty value clears that field's override"""
+    """'location=Lake rack=3 notes=' -> overrides; an empty value clears that field's override. A value with spaces
+    is quoted: name="Main pump"."""
+    try:
+        toks = shlex.split(text)
+    except ValueError as e:                     # an unclosed quote
+        raise ValueError(f"{e}: quote a value with spaces, name=\"Main pump\"")
     out = {}
-    for tok in text.split():
+    for tok in toks:
         k, eq, v = tok.partition("=")
         if not eq or not k:
             raise ValueError(f"{tok}: use field=value (field= clears it)")
@@ -314,6 +322,8 @@ class EntityTable(DataTable):
         Binding("c", "app.conflicts", "disagree"),
         Binding("e", "app.set_values", "set values"),
         Binding("x", "app.split", "split off"),
+        Binding("j", "app.pair('same')", "join with", show=False),
+        Binding("a", "app.pair('different')", "keep apart", show=False),
     ]
 
 
@@ -832,6 +842,32 @@ class LatticeTUI(App):
                               (f", now {res['entity']}" if res.get("entity") else "") + ". z on the History tab undoes it.", C.WARN)
         self.call_from_thread(self.load_entities, eid)
         self.call_from_thread(self.load_history)
+
+    def action_pair(self, what: str) -> None:
+        eid = self.selected
+        if not eid:
+            self.say("select a thing first", C.WARN)
+            return
+        same = what == "same"
+
+        def done(ref: str | None) -> None:
+            if ref:
+                self.decide_with(eid, ref, same)
+        q = (f"Join {eid} with another thing: they are one" if same else
+             f"Keep {eid} apart from another thing, for good (a refused join between different things, say)")
+        self.push_screen(Ask(q, "an entity id, source:key, or scheme=value"), done)
+
+    @bg(group="decide")
+    def decide_with(self, eid: str, ref: str, same: bool) -> None:
+        try:
+            res = self.lt.decide(eid, ref, same=same, by=self.by, why="lattice console")
+        except Exception as e:
+            self.call_from_thread(self.say, f"not recorded: {e}", C.BAD)
+            return
+        word = f"joined, now {res.get('entity')}" if same else "kept apart"
+        self.call_from_thread(self.say, f"decision {res['id']}: {eid} and {ref} {word}. z on the History tab undoes it.",
+                              C.GOOD if same else ACCENT)
+        self.call_from_thread(self.action_refresh)
 
     # ------------------------------------------------------------------ the tree
     @bg(exclusive=True, group="tree")

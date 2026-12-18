@@ -21,15 +21,11 @@ cd examples/usecases/homelab
 export LATTICE_NAMESPACE=homelab
 ```
 
+The commands below send data and check the ontology. Everything you read and answer by hand happens in the
+console: run `lattice` in a second terminal, and keep it open. Its tabs (`1` to `8`) are named as the guide goes;
+[The console](../getting-started/console.md) lists every key.
+
 ## 1. Onboard
-
-Start by asking Lattice what it knows. The namespace doesn't exist yet, and `status` says so and how to make it.
-
-```bash
-lattice status
-```
-
-![lattice status, before anything](../assets/cli/homelab-status-new.svg)
 
 ### Apply the ontology, with strict off
 
@@ -83,7 +79,9 @@ ontology doesn't know: add it to the ontology, or fix the connector, before you 
 
 ### Read the issues
 
-![lattice issues](../assets/cli/homelab-issues.svg)
+In the console, `7` opens the Issues tab (`r` refreshes it, or wait for the next automatic refresh):
+
+![The console's Issues tab](../assets/cli/homelab-issues.svg)
 
 | Issue | What it means | What to do |
 |---|---|---|
@@ -98,17 +96,9 @@ ontology doesn't know: add it to the ontology, or fix the connector, before you 
 ### Read the hierarchy
 
 The ontology declares one hierarchy, `location`: a sensor sits in a device, a device in an area, an area on a floor
-and a floor at a site, through `part_of` and `located_in`. `lattice hierarchies` checks those rules against what the
-sources sent:
-
-```bash
-lattice hierarchies
-```
-
-![lattice hierarchies](../assets/cli/homelab-hierarchies.svg)
-
-227 things in three trees, four levels deep at most, and no problems. A sensor with no device, or a device in two
-rooms, would show here and in `lattice issues`. Rules are checked, not enforced: Lattice keeps what the sources sent
+and a floor at a site, through `part_of` and `located_in`. Below the issues, the same tab checks those rules against
+what the sources sent: 227 things in three trees, four levels deep at most, and no problems. A sensor with no device,
+or a device in two rooms, would be listed there. Rules are checked, not enforced: Lattice keeps what the sources sent
 and lists the break.
 
 ### Go live: strict on
@@ -123,13 +113,10 @@ lattice ontology apply ontology.yaml
 
 ![Strict on](../assets/cli/homelab-live.svg)
 
-`lattice ontology show` draws what's now in force, with what the data uses next to each part, and
-`lattice ontology graph` draws the schema: the location hierarchy from the top down, then every kind with the
-relations leaving it.
+`6` in the console draws what's now in force, with what the data uses next to each part. Scroll down for the
+schema: the location hierarchy from the top down, then every kind with the relations leaving it.
 
-![lattice ontology show](../assets/cli/homelab-ontology.svg)
-
-![lattice ontology graph](../assets/cli/homelab-schema.svg)
+![The console's Ontology tab](../assets/cli/homelab-ontology.svg)
 
 ## 2. Discover
 
@@ -182,137 +169,105 @@ follow one thing (see [the end of this guide](#where-it-ended)).
 The Raspberry Pi in the Lake utility room has two network cards. Home Assistant lists both MACs on one device;
 UniFi sees two clients.
 
-```bash
-lattice find octopi
-lattice show ha_lake:cd678b447a320adc67d5cf47a05b0512
-```
+In the console, `3` opens the Entities tab, and `/` searches it: type `octopi` and Enter.
 
-![lattice find](../assets/cli/homelab-find.svg)
-
-![lattice show](../assets/cli/homelab-show.svg)
+![The console's Entities tab, searched for octopi](../assets/cli/homelab-find.svg)
 
 One entity, three records. Home Assistant's record lists both MACs, so it proves the two UniFi clients are the same
-device. The ● in `find` means the sources disagree on a value (here, how the name is written). When they
-disagree on an attribute, `show` lists each source's value next to the one that won.
+device. The **disagree on** column names the values the sources disagree on (here, how the name is written), and
+the entity below lists each source's value next to the one that won.
 
-`show` and `neighbors` take any reference: an entity id, `source:key`, or `scheme=value` such as
-`mac=dc:a6:32:3a:f7:5a`.
+`g` goes to any thing by reference: an entity id, `source:key`, or `scheme=value` such as
+`mac=dc:a6:32:3a:f7:5a`. It opens the Neighbors tab, with the thing on the right.
 
-![lattice neighbors](../assets/cli/homelab-neighbors.svg)
+![The console's Neighbors tab](../assets/cli/homelab-neighbors.svg)
 
-`neighbors` draws a tree: each relation type and direction, then the things at the end of it.
+Neighbors is a tree: each relation type and direction, then the things at the end of it. `→` opens the next hop.
 
 ### Where it sits
 
-`lattice path` gives a thing's place in the hierarchy, from the site down. The living room lamp's power sensor:
+Every thing shows its place in each hierarchy above its values, from the site down. The living room lamp's power
+sensor (`g`, then `ha_lake:6f6b026f85023331e39de70f1dab30f9`):
 
-```bash
-lattice path ha_lake:6f6b026f85023331e39de70f1dab30f9
-```
+![The console: the lamp's power sensor and where it sits](../assets/cli/homelab-path.svg)
 
-![lattice path](../assets/cli/homelab-path.svg)
+The Tree tab (`4`) goes the other way: the hierarchy from the tops, `→` opening a level at a time, with the
+selected thing and where it sits on the right.
 
-`lattice tree` goes the other way: what sits under a thing, a few levels down, with the rest counted.
+![The console's Tree tab](../assets/cli/homelab-tree.svg)
 
-```bash
-lattice tree ha_lake:floor/main --depth 2 --limit 6
-```
+### Home
 
-![lattice tree](../assets/cli/homelab-tree.svg)
+![The console's Home tab](../assets/cli/homelab-home.svg)
 
-### Status
-
-![lattice status](../assets/cli/homelab-status.svg)
-
-With one namespace, `status` also lists its sources: how many records and relations each holds, when it last
-synced, and what that sync changed. A source that hasn't synced in a day is marked stale (`--stale HOURS` sets the
-limit), which is how you notice a connector that stopped. Three suggestions and three issues wait for a person.
-That's the cue for review.
+`1` is the namespace at a glance, with its sources: how many records and relations each holds, when it last
+synced, and what that sync changed. A source that hasn't synced in a day is marked stale, which is how you notice a
+connector that stopped. Three suggestions and three issues wait for a person. That's the cue for review.
 
 ## 3. Review
 
 ### The review queue
 
-A name only suggests a match, so pairs that share one wait for an answer in the review queue.
+A name only suggests a match, so pairs that share one wait for an answer in the review queue: `2` in the console.
 
-```bash
-lattice queue
-```
+![The console's Queue tab](../assets/cli/homelab-queue.svg)
 
-![lattice queue](../assets/cli/homelab-queue.svg)
-
-The queue lists every open suggestion, surest first, with how it splits by confidence band, kind, identifier and
-source. `--kind`, `--source`, `--band` and `--sort` narrow and order it when there are more than a few.
+The queue lists every open suggestion, surest first, with how it splits by confidence band, kind and source, and
+the highlighted pair's two sides below, with the evidence in green. `/` filters it (`kind=device band=high`) and `o`
+changes the order when there are more than a few.
 
 ### Answer them
 
-`lattice review` shows each pair side by side with the evidence, and records your answer as a decision. A decision
-survives every later sync. After a join, it offers to pick the value that wins for each field the two sides
-disagree on; Enter keeps the one the ontology's priorities chose.
+`s` says the highlighted pair is the same thing, `d` that it's different, `k` skips it and `u` undoes your last
+answer. Each answer is a decision, stored with your user name (`--by` sets another), and survives every later sync.
 
-```bash
-lattice review
-```
-
-![lattice review](../assets/cli/homelab-review.svg)
+![The console's Queue tab after two answers](../assets/cli/homelab-review.svg)
 
 The phone and the printer are the same things seen by Home Assistant and UniFi. The two "Kitchen Speaker"s are
-not: one is a Sonos, the other an Echo. `[u]ndo` takes back the last answer, and at the end you get one more
-chance before leaving. Every answer is stored with your user name (`--by` sets another) and `--why`, if you give
-one.
-
-Or work it full-screen. `lattice tui` opens the queue with both sides of the selected pair below it: `s` joins
-them, `d` keeps them apart, `k` skips, `u` undoes, `/` filters and `o` changes the order. `?` lists every key.
-
-```bash
-lattice tui
-```
-
-![lattice tui](../assets/cli/homelab-tui.svg)
+not: one is a Sonos, the other an Echo.
 
 Each answer closes its pair in the queue, and the close says why. A work system that tracks review tasks follows
 these changes rather than polling, and closes its own tasks to match; who answers, and by when, is its business,
 not Lattice's.
 
 ```bash
-lattice queue --changes --since 5
+lattice events --queue --since 5
 ```
 
-![lattice queue --changes](../assets/cli/homelab-queue-changes.svg)
+![lattice events --queue](../assets/cli/homelab-queue-changes.svg)
 
 ### Check the joins
 
-Exact identifiers join things without asking. `review --joins` walks joined entities where the sources disagree,
-most conflicts first, so a wrong join stands out.
+Exact identifiers join things without asking. On the Entities tab, `c` lists joined entities where the sources
+disagree, most conflicts first, each with its records numbered, so a wrong join stands out.
 
-```bash
-lattice review --joins
-```
+![The console's Entities tab with c: joins whose sources disagree](../assets/cli/homelab-joins.svg)
 
-![lattice review --joins](../assets/cli/homelab-joins.svg)
-
-`hewie/pihole` holds a container that was cloned with its parent's MAC. `x 3` splits that record off: Lattice records a
-**different** decision, and the clone gets an id of its own. The access points are right, so `k` keeps them. The screenshot stops after three (`--limit 3`); the rest are
-kept the same way.
+`hewie/pihole` holds a container that was cloned with its parent's MAC. `x`, then `3` and Enter, splits that record
+off: Lattice records a **different** decision, and the clone gets an id of its own. The access points and the
+Zigbee devices are right (their sources only spell the name or the manufacturer differently), so there's nothing
+to do for them.
 
 !!! tip "Most conflicts are harmless"
-    Two sources spelling a name differently is a conflict too. Use `--kind`, `--source` or `--limit` to keep a
-    joins review short, `lattice set` to settle a value for good, and `conflicts: false` on a field in the
-    ontology to stop counting it as a conflict at all. The [asset register guide](fuzer.md#the-ontology) does
+    Two sources spelling a name differently is a conflict too. Use `/` to narrow the list, `e` to settle a
+    value for good, and `conflicts: false` on a field in the ontology to stop counting it as a conflict at all. The [asset register guide](fuzer.md#the-ontology) does
     that for names.
 
 ### Curate
 
-Some things no source says. `lattice set` stores a value on the entity itself, over every source, and keeps it
-through every sync.
+Some things no source says. `e` on the Entities tab stores a value on the entity itself, over every source, and
+keeps it through every sync. Find `lake/pve2`, press `e` and type `name="lake/pve2 (media)" role=media`:
 
-```bash
-lattice set manual:lake/pve2 'name=lake/pve2 (media)' role=media
-```
+![The console: lake/pve2 with its values set by hand](../assets/cli/homelab-set.svg)
 
-![lattice set](../assets/cli/homelab-set.svg)
+`e` with `role=` gives the field back to the sources.
 
-`--clear role` gives the field back to the sources.
+### The record of it
+
+`8` lists every decision, newest first, with who made it and why, and the events below. `z` takes the highlighted
+one back, after asking.
+
+![The console's History tab](../assets/cli/homelab-decisions.svg)
 
 ## 4. Fix at the source, then re-sync
 
@@ -327,7 +282,7 @@ lattice sync data/04-fixes
 
 The serial fix updates one `manual` record, and the two server records merge.
 
-![lattice issues after the fixes](../assets/cli/homelab-issues-after.svg)
+![The Issues tab after the fixes](../assets/cli/homelab-issues-after.svg)
 
 The refused join and the unadopted access point are gone. One issue stays: the Zigbee device whose router left,
 which is right.
@@ -345,7 +300,7 @@ Your decisions held.
 
 ### Where it ended
 
-![lattice show, after review](../assets/cli/homelab-show-final.svg)
+![The OctoPi, after review](../assets/cli/homelab-show-final.svg)
 
 ```bash
 lattice events --entity ha_lake:cd678b447a320adc67d5cf47a05b0512
@@ -356,20 +311,20 @@ lattice events --entity ha_lake:cd678b447a320adc67d5cf47a05b0512
 `--entity` takes any reference and lists that thing's history, including the ids that merged into it. The OctoPi
 was minted on the first sync and has been stable since.
 
-![lattice status, at the end](../assets/cli/homelab-final.svg)
+![The console's Home tab, at the end](../assets/cli/homelab-final.svg)
 
-253 entities for 253 real things, every relation linked, no suggestions, and one issue you can explain. In
-`lattice tui`, `2` opens the location tree a level at a time, with the selected thing and where it sits on the
-right. The phone sits at the top: no source places it in a room, and the ontology doesn't require a device to have
+253 entities for 253 real things, every relation linked, no suggestions, and one issue you can explain. `4` opens
+the location tree a level at a time, with the selected thing and where it sits on the right. The phone sits at the top: no source places it in a room, and the ontology doesn't require a device to have
 a parent.
 
-![lattice tui, the tree](../assets/cli/homelab-tui-tree.svg)
+![The console's Tree tab](../assets/cli/homelab-tui-tree.svg)
 
- From here,
+From here,
 a scheduled connector keeps it current, and the [review](../workflows/review.md) loop runs when the Suggestions or
 Issues counts go up.
 
 ## Next
 
 - [Asset register guide](fuzer.md): the same loop at scale, with known decisions and outside references.
+- [The console](../getting-started/console.md): every tab and key.
 - [Command line](../getting-started/cli.md): every command and option.

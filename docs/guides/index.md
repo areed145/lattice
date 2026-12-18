@@ -1,9 +1,10 @@
 # User guides
 
 Three step-by-step guides, one per use case. Each one takes a namespace from nothing to a clean, settled register
-with the `lattice` command line, through the same three workflows: [onboarding](../workflows/onboarding.md),
-[automated discovery](../workflows/discovery.md) and [review](../workflows/review.md). Every screenshot is a real
-run of the command above it, on the example data in
+with the `lattice` command line and its [console](../getting-started/console.md), through the same three workflows:
+[onboarding](../workflows/onboarding.md), [automated discovery](../workflows/discovery.md) and
+[review](../workflows/review.md). Every screenshot is a real run of the command above it, or of the console after
+the keys the guide names, on the example data in
 [`examples/usecases/`](https://github.com/areed145/lattice/tree/HEAD/examples/usecases).
 
 <div class="grid cards" markdown>

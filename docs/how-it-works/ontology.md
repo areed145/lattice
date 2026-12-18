@@ -81,8 +81,8 @@ cycle, or too many levels. Each issue names the source of the relation, because 
 problems.
 
 The tree follows entities, not records: a relation's ends are stored as the entities they resolve to, and indexed,
-so `tree` and `path` answer in milliseconds on a million records, and follow every merge and split. With `at`, they
-use the relations of that day. See [Command line](../getting-started/cli.md#hierarchies) and
+so the tree and path routes answer in milliseconds on a million records, and follow every merge and split. With `at`, they
+use the relations of that day. See [The console](../getting-started/console.md#tree) and
 [HTTP API](../reference/api.md#hierarchies).
 
 ## Identifiers
@@ -154,7 +154,7 @@ evidence that the two are one thing, negative that they aren't. The weights add 
   is enough to raise a pair. `exact` schemes count when they disagree.
 
 The model is fitted again on every resolve, from the namespace's own data: there's nothing to train ahead of time,
-and nothing leaves Lattice. `lattice scoring` (or `GET /api/ns/<ns>/scoring`) shows the weights it's using.
+and nothing leaves Lattice. The console's Ontology tab (or `GET /api/ns/<ns>/scoring`) shows the weights it's using.
 
 !!! warning "auto_join is a decision"
     With `auto_join`, every suggestion at or above it is joined, as a "same" decision by `lattice (auto_join)` with

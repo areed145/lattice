@@ -95,7 +95,7 @@ most registers.
 
 !!! tip "One source per batch"
     Send each source as its own batch, even when one connector reads several. A failure in one then can't remove
-    another's records, and `lattice status` shows which one stopped: each source's last sync, marked **stale**
+    another's records, and the console's Home tab shows which one stopped: each source's last sync, marked **stale**
     after a day.
 
 The reply counts what changed for records and relations alike. A sync that sends the same data again reports

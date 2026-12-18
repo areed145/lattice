@@ -110,8 +110,8 @@ again until they're right. Setting an ontology resolves the namespace again at o
 without resending records.
 
 `lattice ontology check ontology.yaml` tries a changed ontology on a copy of the data and reports the same counts,
-without changing the namespace. `lattice suggestions`, `lattice issues` and `lattice show <ref>` show the three
-tabs and an entity in a terminal.
+without changing the namespace. The [console](../getting-started/console.md) (`lattice` with no command) shows the
+same queue, issues and entities in a terminal.
 
 !!! warning "Don't start with exact names"
     Two things with the same name are often different things. Start names as `suggest` and promote a scheme to
@@ -129,8 +129,7 @@ as [decisions](review.md#suggestions) before going live, so nobody answers the s
 lt.decide("erp:EQ-1003", "inventory:INV-5531", same=True, by="migration", why="old alias list")
 ```
 
-Or, from a terminal: `lattice same erp:EQ-1003 inventory:INV-5531 --by migration --why "old alias list"`, or a
-whole list at once with `lattice decisions import pairs.csv --by migration`.
+Or, from a terminal, a whole list at once: `lattice import --decisions pairs.csv --by migration`.
 
 Decisions are stored against records, so they hold through every later sync.
 

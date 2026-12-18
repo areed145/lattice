@@ -70,6 +70,7 @@ nav:
       - getting-started/index.md
       - Install: getting-started/install.md
       - Configuration: getting-started/configuration.md
+      - The console: getting-started/console.md
   - Concepts:
       - how-it-works/index.md
       - Principle and scope: how-it-works/scope.md
@@ -92,7 +93,7 @@ nav:
           - Fuzer: clients/fuzer.md
   - Reference:
       - reference/index.md
-      - Command line: getting-started/cli.md
+      - "Command line: the console or headless": getting-started/cli.md
       - HTTP API: reference/api.md
   - Operations:
       - operations/index.md

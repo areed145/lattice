@@ -1,4 +1,5 @@
-"""Capture the user guides' terminal screenshots: each use case walked through with the real `lattice` CLI.
+"""Capture the user guides' terminal screenshots: each use case walked through with the real `lattice` command and
+its console.
 
 Run from the repository root:
 
@@ -8,10 +9,12 @@ Run from the repository root:
 
 For each use case in examples/usecases it starts a throwaway Lattice, then follows the guide in
 docs/guides/<use case>.md step by step: onboarding (trial ontology, a dry run and the first sync, report, issues,
-known decisions), discovery (the next syncs, events, show, neighbors, status), review (accept by rule, suggestions,
-review, joins, overrides) and the fixes and re-sync. Each step that the guide shows runs the CLI's own code, in this process, and what it prints is saved as
-docs/assets/cli/<use case>-<step>.svg. The interactive review is answered from the use case's truth.json, the way
-the harness answers it. Steps the guide only describes ("answer the rest the same way") run through the harness.
+known decisions), discovery (the next syncs, events, the console's Entities, Neighbors, Tree and Home tabs), review
+(accept by rule, the console's queue, joins and history) and the fixes and re-sync. A command step runs the
+command's own code, in this process; a console step drives the console with keys through Textual's test pilot. Each
+is saved as docs/assets/cli/<use case>-<step>.svg. The pairs answered in the console are answered from the use
+case's truth.json, the way the harness answers them. Steps the guide only describes ("answer the rest the same
+way") run through the harness.
 
 At the end the harness's checks run against the namespace, so a guide that stops reaching the right answer fails
 here rather than in front of a reader.
@@ -48,15 +51,15 @@ import harness
 FOCUS = {
     "homelab": {"thing": "lake/octopi", "find": "octopi", "external": None,
                 "path": "lake/sensor.living_room_lamp_power", "tree": ("lake/floor/main", 2), "queue": None,
-                "tui_tree": ["2", "down", "down", "right", "down", "right", "down", "right", "down", "right", "down"]},
+                "tui_tree": ["4", "down", "down", "right", "down", "right", "down", "right", "down", "right", "down"]},
     "fuzer": {"thing": "tag/OSB20P2001A", "find": "20-P-2001A", "external": "pi_series",
               "accept": [["--source", "ner", "--kind", "tag"]],
-              "path": "tag/OSB20PT2001B", "tree": ("sys/OSB20", 2), "queue": ["--kind", "equipment", "--sort", "impact"]},
+              "path": "tag/OSB20PT2001B", "tree": ("sys/OSB20", 2), "queue": "kind=equipment sort=impact"},
     "customers": {"thing": "person/kofinovak", "find": "Kofi Novak", "external": None,
                   "accept": [["--kind", "organization"], ["--source", "marketing", "--kind", "person"]],
-                  "path": "org/lucernehealth-uk", "tree": (None, 2), "queue": ["--kind", "person", "--band", "medium"]},
+                  "path": "org/lucernehealth-uk", "tree": (None, 2), "queue": "kind=person band=medium"},
 }
-TUI_SIZE = (120, 34)
+TUI_SIZE = (130, 40)
 
 
 # ---------------------------------------------------------------------------------------------- the server
@@ -106,30 +109,42 @@ def save_svg(name: str, shown: str, ansi: str) -> None:
     print(f"   {name}")
 
 
-def save_tui(name: str, lt, keys: list[str]) -> None:
-    """the full-screen UI after some keys, saved by Textual as an SVG terminal"""
+def save_tui(name: str, lt, keys: list[str], script=None) -> None:
+    """the console after some keys (and, optionally, a script that drives it), saved by Textual as an SVG terminal"""
     import asyncio
 
     from lattice.tui import LatticeTUI
 
     async def go():
-        app = LatticeTUI(lt, by="reviewer")
+        app = LatticeTUI(lt, by="reviewer", refresh=0, splash=False, namespaces=[lt.ns])
         async with app.run_test(size=TUI_SIZE) as pilot:
             async def settle():
-                for _ in range(100):
+                quiet = 0
+                for _ in range(400):
                     await pilot.pause(0.05)
-                    if not any(w.is_running for w in app.workers):
+                    quiet = 0 if any(not w.is_finished for w in app.workers) else quiet + 1
+                    if quiet >= 4:
                         return
             await settle()
             for k in keys:
                 await pilot.press(k)
                 await settle()
+            if script:
+                await script(app, pilot, settle)
             await pilot.pause(0.3)
-            svg = app.export_screenshot(title=f"lattice tui  ·  {lt.ns}")
+            svg = app.export_screenshot(title=f"lattice  ·  {lt.ns}")
+        svg = svg.replace(lt.url, "http://localhost:8095")       # the throwaway port means nothing to a reader
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / f"{name}.svg").write_text(svg)
         print(f"   {name}")
     asyncio.run(go())
+
+
+def typed(text: str) -> list[str]:
+    """the keys that type some text into an input"""
+    names = {" ": "space", "/": "slash", ":": "colon", ".": "full_stop", "=": "equals_sign", "-": "minus",
+             "_": "underscore", "@": "at"}
+    return [names.get(c, c) for c in text]
 
 
 class Guide:
@@ -145,7 +160,7 @@ class Guide:
         self.focus = FOCUS[name]
 
     # -- running the CLI
-    def cli(self, argv: list[str], answer=None) -> str:
+    def cli(self, argv: list[str]) -> str:
         """run `lattice ARGV` in this process and return what it printed (with its colors)"""
         from lattice import cli
 
@@ -155,18 +170,10 @@ class Guide:
         saved = {k: os.environ.get(k) for k in env}
         os.environ.update(env)
         buf = io.StringIO()
-
-        def ask(prompt: str) -> str:
-            ans = answer(prompt) if answer else "q"
-            buf.write(f"{prompt}\x1b[1;38;2;54;232;255m{ans}\x1b[0m\n")
-            return ans
-
-        cli._ask = ask
         try:
             with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
                 code = cli.main(argv)
         finally:
-            cli._ask = cli._ASK_DEFAULT
             for k, v in saved.items():
                 if v is None:
                     os.environ.pop(k, None)
@@ -176,8 +183,8 @@ class Guide:
             print(f"   ! lattice {' '.join(argv)} exited {code}:\n{buf.getvalue()[-600:]}")
         return buf.getvalue()
 
-    def shot(self, step: str, *argvs: list[str], shown: str | None = None, answer=None, keep: int = 0) -> str:
-        out = "".join(self.cli(a, answer) for a in argvs)
+    def shot(self, step: str, *argvs: list[str], shown: str | None = None, keep: int = 0) -> str:
+        out = "".join(self.cli(a) for a in argvs)
         if keep and out.count("\n") > keep:
             lines = out.splitlines()
             out = "\n".join(lines[:keep] + [f"\x1b[2m… {len(lines) - keep} more lines\x1b[0m"])
@@ -202,38 +209,21 @@ class Guide:
     def ref_of(self, thing: str, source: str | None = None) -> str:
         return self.run._refs("@" + thing + (f"#{source}" if source else ""))[0]
 
-    def reviewer(self):
-        """answers `lattice review`: same or different from the truth, Enter for the value pickers"""
-        from lattice import console
+    def console(self, step: str, keys: list[str] = (), script=None) -> None:
+        save_tui(f"{self.name}-{step}", self.lt, list(keys), script)
 
-        seen = {}
-        pv, jv = console.pair_view, console.join_view
+    def goto(self, ref: str) -> list[str]:
+        return ["g", *typed(ref), "enter"]
 
-        def pair_view(s, a, b, pos=""):
-            seen["pair"] = (a, b)
-            return pv(s, a, b, pos)
-
-        def join_view(e, pos=""):
-            seen["join"] = e
-            return jv(e, pos)
-
-        def answer(prompt: str) -> str:
-            if prompt.startswith("[s]ame"):
-                a, b = seen["pair"]
-                return "s" if self.thing_of(a) == self.thing_of(b) else "d"
-            if prompt.startswith("[k]eep"):
-                e = seen["join"]
-                t = self.thing_of(e)
-                for i, m in enumerate(e["members"], 1):
-                    if self.uc.truth[m["ref"]] != t:
-                        return f"x {i}"
-                return "k"
-            if prompt.lstrip().startswith("which"):
-                return ""
-            return "q"
-
-        console.pair_view, console.join_view = pair_view, join_view
-        return answer, lambda: setattr(console, "pair_view", pv) or setattr(console, "join_view", jv)
+    async def answer_pairs(self, app, pilot, settle, n: int = 2) -> None:
+        """answer the first n pairs in the console's queue the way the person who knows the things would"""
+        for _ in range(n):
+            if not app.items:
+                return
+            s = app.items[app.query_one("#qtable").cursor_row]
+            same = self.thing_of(self.lt.entity(s["a"])) == self.thing_of(self.lt.entity(s["b"]))
+            await pilot.press("s" if same else "d")
+            await settle()
 
     # -- the guide
     def walk(self) -> list[str]:
@@ -245,25 +235,21 @@ class Guide:
         cut = uc.syncs.index(sc["review_after"]) + 1 if sc.get("review_after") else len(uc.syncs)
 
         # 1. onboarding: the ontology with strict off, a dry run of the first sync, the sync, its report and issues
-        self.shot("status-new", ["status"])
         trial = dict(uc.ontology, strict=False)
         Path("ontology.yaml").write_text(yaml.safe_dump(trial, sort_keys=False))
         self.shot("apply", ["ontology", "apply", "ontology.yaml"])
         self.sync(first, step="first-sync", dry="first-dry")
         self.shot("report", ["ontology", "check"])
-        self.shot("issues", ["issues"])
-        if uc.ontology.get("hierarchies"):
-            self.shot("hierarchies", ["hierarchies"])
+        self.console("issues", ["7"])
         Path("ontology.yaml").write_text(yaml.safe_dump(uc.ontology, sort_keys=False))
         self.shot("live", ["ontology", "apply", "ontology.yaml"])
-        self.shot("ontology", ["ontology", "show"])
-        self.shot("schema", ["ontology", "graph"])
+        self.console("ontology", ["6"])
         known = [{"a": self.ref_of(d["a"][1:].split("#")[0], d["a"].partition("#")[2] or None),
                   "b": self.ref_of(d["b"][1:].split("#")[0], d["b"].partition("#")[2] or None),
                   "same": d["same"], "why": d.get("why", "")} for d in sc.get("known_decisions") or []]
         if known:
             Path("known.yaml").write_text(yaml.safe_dump(known, sort_keys=False))
-            self.shot("known", ["decisions", "import", "known.yaml", "--by", "migration"])
+            self.shot("known", ["import", "--decisions", "known.yaml", "--by", "migration"])
         run.follow_events()
         run.stage(f"onboarding ({first})")
 
@@ -278,13 +264,11 @@ class Guide:
             run.follow_events()
             run.stage(f"discovery ({s})")
         ref = self.ref_of(self.focus["thing"])
-        self.shot("find", ["find", self.focus["find"]])
-        self.shot("show", ["show", ref])
-        self.shot("neighbors", ["neighbors", ref], keep=34)
-        self.shot("path", ["path", self.ref_of(self.focus["path"])])
-        top, depth = self.focus["tree"]
-        self.shot("tree", ["tree", *([self.ref_of(top)] if top else []), "--depth", str(depth), "--limit", "6"], keep=40)
-        self.shot("status", ["status"])
+        self.console("find", ["3", "slash", *typed(self.focus["find"]), "enter"])
+        self.console("neighbors", self.goto(ref))
+        self.console("path", self.goto(self.ref_of(self.focus["path"])))
+        self.console("tree", self.focus.get("tui_tree", ["4", "right", "down", "down", "right", "down"]))
+        self.console("home", [])
 
         # 3. review: the clear matches by rule, the rest by hand, wrong joins, refusals, curation
         self._queue_seq = max([c["seq"] for c in self.lt.queue_changes(limit=10 ** 4)], default=0)
@@ -294,35 +278,22 @@ class Guide:
                 self.shot("accept", ["accept", *rule], keep=40)
             else:
                 self.cli(["accept", *rule])
-        self.shot("queue", ["queue", "--limit", "6"])
+        self.console("queue", ["2"])
         if self.focus["queue"]:
-            self.shot("queue-slice", ["queue", *self.focus["queue"], "--limit", "6"])
-        save_tui(f"{self.name}-tui", self.lt, [])
-        answer, restore = self.reviewer()
-        try:
-            self.shot("review", ["review", "--limit", "3"], answer=answer)
-            self.cli(["review"], answer=answer)       # the rest, the same way
-            self.shot("joins", ["review", "--joins", "--limit", "3"], answer=answer)
-            self.cli(["review", "--joins", "--all"], answer=answer)
-        finally:
-            restore()
-        run.review_wrong_joins()             # any wrong join the sources agree on (the harness looks at every one)
+            self.console("queue-slice", ["2", "slash", *typed(self.focus["queue"]), "enter"])
+        self.console("review", ["2"], self.answer_pairs)
+        self.console("joins", ["3", "c"])
+        run.review_wrong_joins()             # the rest, the same way (the harness looks at every one)
         run.review_suggestions()
-        for i in self.lt.issues():
-            if i["type"] == "refused" and uc.truth[i["a"]] != uc.truth[i["b"]]:
-                self.shot("different", ["different", i["a"], i["b"], "--why", "not the same asset"])
-                break
         run.review_issues()
-        for n, o in enumerate(sc.get("overrides") or []):
-            eid = run._one(o["ref"])
-            vals = [f"{k}={v}" for k, v in o["fields"].items()]
-            if n:
-                self.cli(["set", eid, *vals])
-            else:
-                self.shot("set", ["set", self.ref_of(o["ref"][1:]), *vals])
-        for d in self.lt.decisions():                  # what the CLI answered, counted the harness's way
-            if d.get("by") == "reviewer" and "lattice review" in (d.get("why") or ""):
-                run.review["split" if "--joins" in d["why"] else "same" if d["same"] else "different"] += 1
+        run.review_curation()
+        overrides = sc.get("overrides") or []
+        if overrides:
+            self.console("set", self.goto(self.ref_of(overrides[0]["ref"][1:])))
+        self.console("decisions", ["8"])
+        for d in self.lt.decisions():                  # what the console and accept answered, counted the harness's way
+            if d.get("by") == "reviewer" and d.get("why") == "lattice console":
+                run.review["same" if d["same"] else "different"] += 1
             elif d.get("by") == "reviewer" and d.get("why") == "lattice accept":
                 run.review["accepted"] += 1
         run.follow_events()
@@ -334,7 +305,7 @@ class Guide:
             self.sync(s, step="fixes" if s == uc.syncs[-1] else None)
             run.follow_events()
             run.stage(f"discovery ({s})")
-        self.shot("issues-after", ["issues"])
+        self.console("issues-after", ["7"])
         seq = run.seq
         self.sync(uc.syncs[-1], step="resync")
         self.shot("resync-events", ["events", "--since", str(seq)])
@@ -342,13 +313,12 @@ class Guide:
         run.stage(f"re-sync ({uc.syncs[-1]})")
         if self.focus["external"]:
             ext = uc.external[self.focus["external"]][0]
-            self.shot("lookup", ["show", ext["ref"]])
-        self.shot("queue-changes", ["queue", "--changes", "--since", str(self._queue_seq)], keep=14)
-        save_tui(f"{self.name}-tui-tree", self.lt,
-                 self.focus.get("tui_tree", ["2", "right", "down", "down", "right", "down"]))
-        self.shot("show-final", ["show", ref])
+            self.console("lookup", self.goto(ext["ref"]))
+        self.shot("queue-changes", ["events", "--queue", "--since", str(self._queue_seq)], keep=14)
+        self.console("tui-tree", self.focus.get("tui_tree", ["4", "right", "down", "down", "right", "down"]))
+        self.console("show-final", self.goto(ref))
         self.shot("history", ["events", "--entity", ref])
-        self.shot("final", ["status"])
+        self.console("final", [])
         run.consumers()
         run.check()
         return run.failures
