@@ -86,6 +86,14 @@ location is: each namespace's **ontology** says which identifiers match, which k
 
 </div>
 
+## The page
+
+![The Entities tab: a searchable table of entities with their kind, sources, record count and id](assets/screens/entities-light.png#only-light)
+![The Entities tab: a searchable table of entities with their kind, sources, record count and id](assets/screens/entities-dark.png#only-dark)
+
+One page, with a tab for each job: entities, the graph, suggestions, issues and the ontology. See
+[The page](screens/index.md).
+
 ## Records in, one graph out
 
 ```mermaid
