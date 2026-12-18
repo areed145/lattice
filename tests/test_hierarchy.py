@@ -193,7 +193,7 @@ def test_api_routes(loaded):
     assert [n["name"] for n in p["paths"][0]] == ["Northwind", "Ana Trujillo"]
 
 
-def test_cli_tree_path_hierarchies_and_queue(run):
+def test_hierarchy_views_and_console(run):
     (run.tmp / "o.json").write_text(json.dumps(PLANT))
     import yaml
     (run.tmp / "o.yaml").write_text(yaml.safe_dump(PLANT))
@@ -207,21 +207,41 @@ def test_cli_tree_path_hierarchies_and_queue(run):
     (run.tmp / "rels.json").write_text(json.dumps(rels))
     assert run("-n", "p", "push", "records", "sap", run.tmp / "sap.json")[0] == 0
     assert run("-n", "p", "push", "relations", "sap", run.tmp / "rels.json")[0] == 0
-    code, out, _ = run("-n", "p", "tree", "--limit", "2")
-    assert code == 0 and "Osprey" in out and "Pump 0" in out and "2 more tags" in out
-    code, out, _ = run("-n", "p", "path", "sap:P1")
-    assert code == 0 and "Osprey  ›  Oil export  ›  Pump 1" in out
-    code, out, _ = run("-n", "p", "hierarchies")
-    assert code == 1 and "with no parent" in out                         # Q0 has no system
-    code, out, _ = run("-n", "p", "hierarchies", "physical")
-    assert code == 1 and "pump 0" in out
-    code, out, _ = run("-n", "p", "queue")
-    assert code == 0 and "1 open" in out and "Pump 0" in out
-    code, out, _ = run("-n", "p", "queue", "--changes")
+    from rich.console import Console
+
+    from lattice import client, console as C
+    lt = client.Lattice("http://testserver", "p")
+
+    def show(view):
+        con = Console(width=140, record=True, file=open(__import__("os").devnull, "w"))
+        con.print(view)
+        return con.export_text()
+    assert "Osprey" in (out := show(C.tree_view(lt.tree(limit=2)))) and "Pump 0" in out and "2 more tags" in out
+    assert "Osprey  ›  Oil export  ›  Pump 1" in show(C.path_view(lt.path("sap:P1")))
+    assert "with no parent" in show(C.hierarchies_view(lt.hierarchies()))        # Q0 has no system
+    assert "pump 0" in show(C.hierarchy_check_view(lt.hierarchy_check("physical")))
+    q = lt.queue()
+    assert "1 open" in (out := show(C.queue_view(q))) and "Pump 0" in out
+    code, out, _ = run("-n", "p", "events", "--queue")
     assert code == 0 and "open" in out
-    code, out, _ = run("-n", "p", "ontology", "graph")
-    assert code == 0 and "Hierarchy" in out and "─part_of→" in out
-    code, out, _ = run("-n", "p", "neighbors", "sap:S1")
-    assert code == 0 and "← part_of" in out
-    code, out, _ = run("-n", "p", "issues", "--type", "hierarchy")
-    assert code == 0 and "physical" in out and "not joined" not in out
+    rep = lt.ontology_report()
+    assert "Hierarchy" in (out := show(C.schema_tree(rep["ontology"], rep, "p"))) and "─part_of→" in out
+    assert "← part_of" in show(C.neighbors_view(lt.neighbors(lt.lookup("sap:S1"))))
+    out = show(C.issues_table(lt.issues(types=["hierarchy"])))
+    assert "physical" in out and "not joined" not in out
+
+    import asyncio
+
+    from lattice.tui import LatticeTUI
+
+    async def go():                                                       # the console's Tree and Issues tabs
+        app = LatticeTUI(lt, by="t", refresh=0, splash=False, namespaces=["p"])
+        async with app.run_test(size=(140, 44)) as pilot:
+            from test_tui import settle
+            await settle(app, pilot)
+            await pilot.press("4")
+            await settle(app, pilot)
+            tree = app.query_one("#htree")
+            assert "Osprey" in str(tree.root.children[0].label)
+            assert "with no parent" in app.query_one("#issues-panel").plain
+    asyncio.run(go())
