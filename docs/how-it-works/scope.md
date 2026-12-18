@@ -57,12 +57,13 @@ What it does today:
   changes.
 - **Ontology.** Each namespace says what its words mean, so Lattice itself stays domain-free.
 
-What would fit, by the same test (ideas, not yet built):
+What would fit, by the same test (ideas, not yet built; probabilistic matching and standard exports to CSV, JSON
+Lines, GraphML and Neo4j have shipped):
 
-- Probabilistic or learned matching for the hard cases, behind the same suggest-and-review flow.
+- Learned matching for the hard cases, behind the same suggest-and-review flow.
 - An entity linking API: given a name or a mention, return candidate entities. This is the half of NER that needs
   the registry.
-- Standard import and export: CSV and JSON Lines for records, and JSON-LD, GraphML or RDF for the graph.
+- More graph formats: JSON-LD or RDF.
 - Ontology versioning and migration, and lineage (which source said what, and when).
 - Webhooks or an event stream, so other systems react to merges, splits and retirements as they happen.
 

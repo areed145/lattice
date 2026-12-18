@@ -54,7 +54,9 @@ After each write that can change who is who, Lattice resolves the namespace agai
 
 1. **"Same" decisions** join their records, whatever else says.
 2. **Exact identifiers.** Records with the same normalized value of a scheme marked `exact` (the default) join,
-   when their kinds agree or one has no kind (or the scheme says `across_kinds`).
+   when their kinds agree or one has no kind (or the scheme says `across_kinds`). Kinds are compared across each
+   whole entity, so a record with no kind can't join a pump to a motor: the second join is refused and listed as
+   an issue ("kinds differ: pump and motor").
 3. **Refusals.** A join is refused when a "different" decision holds between the two sides, or when it would give
    one entity two values of a `unique` scheme (sides whose values don't overlap). Each refusal is listed on the
    Issues tab with the reason, except one a "different" decision explains: that's the decision working.

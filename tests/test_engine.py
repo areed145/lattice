@@ -163,3 +163,52 @@ def test_bad_ontologies_say_what_is_wrong():
     errs = validate({"kinds": [], "identifiers": {"x": {"match": "fuzzy", "normalize": ["shout"]}}, "colour": 1})
     assert any("unknown key colour" in e for e in errs) and any("kinds" in e for e in errs)
     assert any("match" in e for e in errs) and any("normalize" in e for e in errs)
+
+
+def test_a_record_with_no_kind_does_not_bridge_two_kinds():
+    rs = [rec("a", "1", 1, "pump", ids=[("tag", "X-1")]), rec("b", "1", 2, ids=[("tag", "X-1")]),
+          rec("c", "1", 3, "motor", ids=[("tag", "X-1")])]
+    out = resolve(rs, ONTO, mint=ids())
+    groups = sorted(sorted(e["members"]) for e in out["entities"].values())
+    assert groups == [["a:1", "b:1"], ["c:1"]]
+    assert all(not e["conflicts"].get("kind") for e in out["entities"].values())
+    (issue,) = out["issues"]
+    assert issue["type"] == "refused" and issue["b"] == "c:1" and issue["why"] == "kinds differ: pump and motor"
+
+
+def test_kinds_that_disagree_record_to_record_still_stay_apart_without_an_issue():
+    rs = [rec("a", "1", 1, "pump", ids=[("tag", "X-1")]), rec("c", "1", 2, "motor", ids=[("tag", "X-1")])]
+    out = resolve(rs, ONTO, mint=ids())
+    assert len(out["entities"]) == 2 and out["issues"] == []
+
+
+def test_similar_values_are_all_compared_however_many_there_are():
+    import random
+    import string
+    rnd = random.Random(1)
+    rs = [rec("s", str(i), i, ids=[("label", "a" + "".join(rnd.choices(string.digits, k=12)))]) for i in range(3200)]
+    rs += [rec("s", "z1", 5001, ids=[("label", "zeta pump station north")]),
+           rec("t", "z2", 5002, ids=[("label", "zeta pump station nort")])]
+    out = resolve(rs, ONTO, mint=ids())
+    z = {out["crosswalk"]["s:z1"], out["crosswalk"]["t:z2"]}
+    assert any({s["a"], s["b"]} == z for s in suggestions(rs, out["crosswalk"], ONTO, limit=10 ** 6))
+
+
+def test_similar_pairs_match_comparing_every_pair():
+    import difflib
+    import random
+
+    from lattice.engine import similar_pairs
+    rnd = random.Random(7)
+    words = ["pump", "station", "north", "motor", "valve", "aa", "ab", "p-", "10", "1"]
+    for _ in range(150):
+        vals = set()
+        while len(vals) < rnd.randint(2, 40):
+            v = list(" ".join(rnd.choice(words) for _ in range(rnd.randint(1, 5))))
+            for _ in range(rnd.randint(0, 3)):
+                v[rnd.randrange(len(v))] = rnd.choice("abmnp 01")
+            vals.add("".join(v))
+        th = rnd.choice([0.3, 0.6, 0.7, 0.85, 0.88, 0.95, 1.0])
+        every = {(x, y) for i, x in enumerate(sorted(vals)) for y in sorted(vals)[i + 1:]
+                 if difflib.SequenceMatcher(None, y, x).ratio() >= th}
+        assert {(x, y) for x, y, _ in similar_pairs(vals, th)} == every

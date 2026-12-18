@@ -94,7 +94,7 @@ walks any relation types instead (child to parent, comma-separated).
 | `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. Each has the entity's `kind` and `name`, the `records` behind it (up to five, with `record_count`), and its `cause`: a sync, a source's records, a decision, an override, the ontology. `?type=merge,split` keeps those types; `?entity=<ref>` only one entity's history (a former id or a record works too). |
 | `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk. |
 | `GET /api/ns/<ns>/export?format=<f>` | | The namespace in another tool's format: `crosswalk.csv`, `entities.csv`, `entities.jsonl`, `relations.csv`, `graphml` or `neo4j` (a zip). See [Export and import](../getting-started/cli.md#export-and-import). |
-| `POST /api/ns/<ns>/import` | an export | Loads it into an empty namespace, keeping the entity ids. |
+| `POST /api/ns/<ns>/import` | an export | Loads it into an empty namespace, keeping the entity ids. All or nothing: a failed import leaves the namespace empty. |
 
 ## The Python client
 

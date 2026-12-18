@@ -37,7 +37,8 @@ sync can't change another's data. Once any client is listed, reads need a token 
 ## Backup and restore
 
 - **Per namespace:** `GET /api/ns/<ns>/export` returns the ontology, records, relations, decisions, overrides and
-  the crosswalk to entity ids. `POST /api/ns/<ns>/import` loads it into an empty namespace with the same ids.
+  the crosswalk to entity ids. `POST /api/ns/<ns>/import` loads it into an empty namespace with the same ids,
+  all or nothing.
 - **Whole instance:** copy `lattice.db` from the data directory while the service is stopped.
 
 Decisions and overrides are the part a sync can't rebuild, so they are the part worth backing up. See

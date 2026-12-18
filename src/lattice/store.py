@@ -146,6 +146,7 @@ class Store:
             self.db.execute("ALTER TABLE relation ADD COLUMN to_entity TEXT")
         self.db.executescript(INDEXES)
         self.lock = threading.RLock()
+        self._tx_depth = 0                        # how many Tx are open on this thread (see _tx)
         self._onto: dict[str, Ontology] = {}
         self._suggest: dict[str, list] = {}
         self._refs: dict[str, dict] = {}          # ns -> {ref: [entity ids]}, until the next write that moves things
@@ -172,13 +173,18 @@ class Store:
         store = self
 
         class Tx:
+            """one transaction; a Tx opened inside another joins it, so the outer one commits or rolls back all"""
             def __enter__(self):
                 store.lock.acquire()
-                store.db.execute("BEGIN IMMEDIATE")
+                store._tx_depth += 1
+                if store._tx_depth == 1:
+                    store.db.execute("BEGIN IMMEDIATE")
 
             def __exit__(self, et, ev, tb):
                 try:
-                    store.db.execute("ROLLBACK" if et else "COMMIT")
+                    store._tx_depth -= 1
+                    if store._tx_depth == 0:
+                        store.db.execute("ROLLBACK" if et else "COMMIT")
                 finally:
                     store.lock.release()
         return Tx()
@@ -327,6 +333,9 @@ class Store:
                 for p in prev:
                     if p != key:
                         self.db.execute("INSERT OR REPLACE INTO record_alias (ns, source, old_key, key) VALUES (?,?,?,?)", (ns, src, p, key))
+                        # decisions are kept on record refs: move them to the new key, or a rename would undo them
+                        for col in ("a", "b"):
+                            self.db.execute(f"UPDATE decision SET {col}=? WHERE ns=? AND {col}=?", (f"{src}:{key}", ns, f"{src}:{p}"))
             if replace:
                 keep = {k for s, k, *_ in rows}
                 for r in self.q("SELECT key, entity FROM record WHERE ns=? AND source=?", ns, source):
@@ -446,7 +455,14 @@ class Store:
             self._parse_records(ns, b.get("records") or [], b["source"], True)
             self._parse_relations(ns, b.get("relations") or [], b["source"])
         out = {"sources": {}}
-        with self.lock:
+        try:
+            return self._sync(ns, batches, out)
+        except Exception:
+            self._forget(ns)
+            raise
+
+    def _sync(self, ns: str, batches: list, out: dict) -> dict:
+        with self._tx():                                   # every source or none
             for b in batches:
                 one = {}
                 if "records" in b:
@@ -600,7 +616,19 @@ class Store:
                 for r in self.q("SELECT rowid, * FROM record WHERE ns=?", ns)]
 
     def _decisions(self, ns):
-        return [(r["a"], r["b"], bool(r["same"])) for r in self.q("SELECT a, b, same FROM decision WHERE ns=? ORDER BY id", ns)]
+        """[(ref, ref, same)], with refs to a renamed key followed to the current one (decisions recorded before
+        renames moved them)"""
+        aliases = {f"{r['source']}:{r['old_key']}": f"{r['source']}:{r['key']}"
+                   for r in self.q("SELECT source, old_key, key FROM record_alias WHERE ns=?", ns)}
+
+        def current(ref):
+            seen = set()
+            while ref in aliases and ref not in seen:
+                seen.add(ref)
+                ref = aliases[ref]
+            return ref
+        return [(current(r["a"]), current(r["b"]), bool(r["same"]))
+                for r in self.q("SELECT a, b, same FROM decision WHERE ns=? ORDER BY id", ns)]
 
     def resolve(self, ns: str, _depth: int = 0, cause: dict | None = None) -> dict:
         """re-resolve a namespace: -> counts and the id events it caused. cause says what led to it (a sync of one
@@ -1599,26 +1627,45 @@ class Store:
                 "merged": {r["id"]: r["merged_into"] for r in self.q("SELECT id, merged_into FROM entity WHERE ns=? AND merged_into IS NOT NULL", ns)}}
 
     def import_(self, ns: str, doc: dict) -> dict:
-        """load an export into an empty namespace, keeping its entity ids"""
+        """load an export into an empty namespace, keeping its entity ids. All or nothing: if any part fails, the
+        namespace is left as it was."""
         if self.q("SELECT 1 FROM record WHERE ns=? LIMIT 1", ns):
             raise Invalid(f"namespace {ns} already has records: import into an empty one")
-        with self.lock:
-            self.set_ontology(ns, doc.get("ontology") or {}, resolve=False)
-            self.put_records(ns, doc.get("records") or [], resolve=False)
-            now = time.time()
-            for ref, eid in (doc.get("crosswalk") or {}).items():
-                src, key = ref.split(":", 1)
-                self.db.execute("UPDATE record SET entity=? WHERE ns=? AND source=? AND key=?", (eid, ns, src, key))
-                self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, created, updated) "
-                                "VALUES (?,?,?,?,?,?,?,?,?,?)", (ns, eid, "", "", "{}", "{}", "[]", 0, now, now))
-            for old, into in (doc.get("merged") or {}).items():
-                self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, merged_into, created, updated) "
-                                "VALUES (?,?,?,?,?,?,?,?,?,?,?)", (ns, old, "", "", "{}", "{}", "[]", 0, into, now, now))
-            for d in doc.get("decisions") or []:
-                self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
-                                (ns, d["a"], d["b"], int(bool(d["same"])), d.get("by") or "", d.get("why") or "", now))
-            for o in doc.get("overrides") or []:
-                self.db.execute("INSERT OR REPLACE INTO override (ns, entity, field, value, by, at) VALUES (?,?,?,?,?,?)",
-                                (ns, o["entity"], o["field"], _j(o["value"]), o.get("by") or "", now))
-            self.put_relations(ns, doc.get("relations") or [])
-            return self.resolve(ns, cause={"what": "import"})
+        try:
+            with self._tx():
+                return self._import(ns, doc)
+        except (KeyError, TypeError, AttributeError) as e:
+            self._forget(ns)
+            raise Invalid(f"not a Lattice export: {type(e).__name__} {e}")
+        except Exception:
+            self._forget(ns)
+            raise
+
+    def _forget(self, ns: str) -> None:
+        """drop everything held in memory for a namespace (after a rollback, it may describe writes that never were)"""
+        self._changed(ns)
+        for cache in (self._onto, self._suggest, self._gone, self._model, self._queue):
+            cache.pop(ns, None)
+
+    def _import(self, ns: str, doc: dict) -> dict:
+        if not isinstance(doc, dict):
+            raise Invalid("an import is a mapping: what lattice export writes")
+        self.set_ontology(ns, doc.get("ontology") or {}, resolve=False)
+        self.put_records(ns, doc.get("records") or [], resolve=False)
+        now = time.time()
+        for ref, eid in (doc.get("crosswalk") or {}).items():
+            src, key = ref.split(":", 1)
+            self.db.execute("UPDATE record SET entity=? WHERE ns=? AND source=? AND key=?", (eid, ns, src, key))
+            self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, created, updated) "
+                            "VALUES (?,?,?,?,?,?,?,?,?,?)", (ns, eid, "", "", "{}", "{}", "[]", 0, now, now))
+        for old, into in (doc.get("merged") or {}).items():
+            self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, merged_into, created, updated) "
+                            "VALUES (?,?,?,?,?,?,?,?,?,?,?)", (ns, old, "", "", "{}", "{}", "[]", 0, into, now, now))
+        for d in doc.get("decisions") or []:
+            self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
+                            (ns, d["a"], d["b"], int(bool(d["same"])), d.get("by") or "", d.get("why") or "", now))
+        for o in doc.get("overrides") or []:
+            self.db.execute("INSERT OR REPLACE INTO override (ns, entity, field, value, by, at) VALUES (?,?,?,?,?,?)",
+                            (ns, o["entity"], o["field"], _j(o["value"]), o.get("by") or "", now))
+        self.put_relations(ns, doc.get("relations") or [])
+        return self.resolve(ns, cause={"what": "import"})

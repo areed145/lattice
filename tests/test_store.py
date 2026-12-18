@@ -218,3 +218,51 @@ def test_an_entity_whose_last_record_is_removed_retires(store):
     store.put_records("x", [{"key": "1", "name": "a"}], source="s")
     store.delete_record("x", "s", "1")
     assert store.entities("x")["total"] == 0
+
+
+def test_a_renamed_record_keeps_its_decisions(store):
+    store.put_records("crm", [{"key": "A", "identifiers": {"serial": "X"}}], source="s1")
+    store.put_records("crm", [{"key": "B", "identifiers": {"serial": "Y"}}], source="s2")
+    store.decide("crm", "s1:A", "s2:B", False)
+    store.put_records("crm", [{"key": "B", "identifiers": {"serial": "X"}}], source="s2")
+    assert store.entities("crm")["total"] == 2
+    store.put_records("crm", [{"key": "B2", "previous_keys": ["B"], "identifiers": {"serial": "X"}}], source="s2")
+    assert store.entities("crm")["total"] == 2
+    assert [(d["a"], d["b"]) for d in store.decisions("crm")] == [("s1:A", "s2:B2")]
+
+
+def test_a_decision_on_an_old_key_follows_renames_made_before_the_fix(store):
+    store.put_records("crm", [{"key": "A", "identifiers": {"serial": "X"}}, {"key": "B", "identifiers": {"serial": "Y"}}], source="s")
+    store.put_records("crm", [{"key": "B2", "previous_keys": ["B"], "identifiers": {"serial": "Y"}}], source="s")
+    store.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES ('crm', 's:A', 's:B', 0, '', '', 0)")
+    store.put_records("crm", [{"key": "B2", "identifiers": {"serial": "X"}}], source="s")
+    assert store.entities("crm")["total"] == 2
+
+
+def test_an_import_that_fails_partway_leaves_nothing_behind(store):
+    from lattice.store import Store
+    store.set_ontology("crm", CRM)
+    store.put_records("crm", [ana()], source="crm")
+    doc = store.export("crm")
+    doc["decisions"] = [{"b": "crm:P-1", "same": True}]           # no "a": fails after records were written
+    other = Store(":memory:")
+    with pytest.raises(Invalid, match="not a Lattice export"):
+        other.import_("crm", doc)
+    assert other.q("SELECT count(*) c FROM record")[0]["c"] == 0
+    assert other.q("SELECT count(*) c FROM namespace")[0]["c"] == 0
+    doc["decisions"] = []
+    other.import_("crm", doc)                                      # and a retry works
+    assert other.records("crm")["total"] == 1
+
+
+def test_a_sync_that_fails_on_one_source_writes_none(store, monkeypatch):
+    store.put_records("crm", [ana()], source="crm")
+    real = store.put_relations
+
+    def boom(*a, **kw):
+        raise RuntimeError("disk full")
+    monkeypatch.setattr(store, "put_relations", boom)
+    with pytest.raises(RuntimeError):
+        store.sync("crm", [{"source": "billing", "records": [{"key": "U-1", "name": "Ana"}], "relations": []}], force=True)
+    monkeypatch.setattr(store, "put_relations", real)
+    assert store.records("crm", source="billing")["total"] == 0

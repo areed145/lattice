@@ -7,7 +7,8 @@ ids, golden attributes and the events (mint, merge, split, retire) that explain 
 
 Order of work:
   1. "same" decisions join records, whatever else says.
-  2. Records that share an identifier of an ``exact`` scheme join, when their kinds agree (or one has none).
+  2. Records that share an identifier of an ``exact`` scheme join, when their clusters' kinds agree (or one names
+     none yet): the check is on each whole cluster, so a record with no kind can't bridge two kinds.
      A join is refused when a "different" decision or a ``unique`` scheme forbids it; refusals are issues.
   3. Each cluster keeps the id most of its records already had. Ids are never reused: a merged id points at the
      one that won (merged_into), a cluster that lost every earlier id gets a new one.
@@ -15,7 +16,9 @@ Order of work:
 """
 from __future__ import annotations
 
+import bisect
 import difflib
+import math
 import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -51,9 +54,10 @@ def new_id() -> str:
 class Groups:
     """Union-find over record refs that refuses a join a "different" pair or a unique scheme forbids."""
 
-    def __init__(self, refs, forbid=(), unique=None):
+    def __init__(self, refs, forbid=(), unique=None, kinds=None):
         self.parent = {r: r for r in refs}
         self.members = {r: {r} for r in refs}
+        self.kinds = {r: {k} for r, k in (kinds or {}).items() if k}      # root -> the kinds its records name
         self.unique = {r: {s: set(vs) for s, vs in v.items()} for r, v in (unique or {}).items()}   # root -> {scheme: {values}}
         self.apart = {}                                                    # ref -> refs it may never join
         for a, b in forbid:
@@ -95,10 +99,18 @@ class Groups:
             ra, rb = rb, ra
         self.parent[rb] = ra
         self.members[ra] |= self.members.pop(rb)
+        if rb in self.kinds:
+            self.kinds.setdefault(ra, set()).update(self.kinds.pop(rb))
         merged = self.unique.pop(rb, {})
         for s, v in merged.items():
             self.unique.setdefault(ra, {}).setdefault(s, set()).update(v)
         return None
+
+    def kinds_agree(self, a, b) -> bool:
+        """do the two clusters' kinds agree? Judged on each whole cluster, not on the two records, so a record with
+        no kind can't carry a pump into a motor."""
+        ka, kb = self.kinds.get(self.find(a), set()), self.kinds.get(self.find(b), set())
+        return not ka or not kb or bool(ka & kb)
 
     def clusters(self) -> list[set]:
         return list(self.members.values())
@@ -184,7 +196,7 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
             if onto.scheme(s).get("unique"):
                 unique.setdefault(r.ref, {}).setdefault(s, set()).add(onto.normalize(s, v))
     forbid = [(a, b) for a, b, same in decisions if not same]
-    G = Groups(by_ref, forbid, unique)
+    G = Groups(by_ref, forbid, unique, kinds={r.ref: r.kind for r in records})
     issues = []
 
     for a, b, same in decisions:
@@ -204,13 +216,22 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
     for (s, nv), rs in index.items():
         across = onto.scheme(s).get("across_kinds")
         for i, r in enumerate(rs):
+            bridged = None                 # an earlier record whose own kind agrees, in a cluster whose kinds don't
             for q in rs[:i]:
-                if across or kinds_agree(q.kind, r.kind):
+                if across or G.kinds_agree(q.ref, r.ref):
                     why = G.union(q.ref, r.ref)
                     if why:
                         issues.append({"type": "refused", "a": q.ref, "b": r.ref, "identifier": [s, nv], "why": why,
                                        "decided": why.startswith("decided different")})
                     break
+                if bridged is None and kinds_agree(q.kind, r.kind) and G.find(q.ref) != G.find(r.ref):
+                    bridged = q
+            else:
+                if bridged is not None:
+                    mine = sorted(G.kinds.get(G.find(r.ref), set())) or ["no kind"]
+                    theirs = sorted(G.kinds.get(G.find(bridged.ref), set())) or ["no kind"]
+                    issues.append({"type": "refused", "a": bridged.ref, "b": r.ref, "identifier": [s, nv],
+                                   "why": f"kinds differ: {', '.join(theirs)} and {', '.join(mine)}", "decided": False})
 
     def live(i):
         seen = set()
@@ -332,25 +353,78 @@ def suggestions(records: list[Record], crosswalk: dict, onto: Ontology, decision
                         add(a, b, 0.9, {"identifier": s, "value": nv, "match": "same"})
         if onto.scheme(s)["match"] == "similar":
             th = float(onto.scheme(s).get("threshold") or 0.88)
-            vals = sorted(by_value)[:3000]
-            for i, x in enumerate(vals):
-                sm = difflib.SequenceMatcher(None, "", x)     # x is seq2: its index is built once
-                for y in vals[i + 1:]:
-                    sm.set_seq1(y)
-                    if sm.real_quick_ratio() < th or sm.quick_ratio() < th:
-                        continue
-                    ratio = sm.ratio()
-                    if ratio < th:
-                        continue
-                    for a in by_value[x]:
-                        for b in by_value[y]:
-                            if ok(a, b, s):
-                                add(a, b, round(0.6 + 0.3 * ratio, 3), {"identifier": s, "value": [x, y], "match": "similar",
-                                                                        "ratio": round(ratio, 3)})
+            for x, y, ratio in similar_pairs(by_value, th):
+                for a in by_value[x]:
+                    for b in by_value[y]:
+                        if ok(a, b, s):
+                            add(a, b, round(0.6 + 0.3 * ratio, 3), {"identifier": s, "value": [x, y], "match": "similar",
+                                                                    "ratio": round(ratio, 3)})
     if probabilistic:
         _score_probabilistic(found, by_ent, kind, records, decisions, onto, model_out)
     out = sorted(found.values(), key=lambda s: (-s["score"], s["a"], s["b"]))
     return out[:limit]
+
+
+def _runs(v: str, n: int) -> frozenset:
+    """v's n-character runs, each numbered by its occurrence ("pu#0"), so the size of two sets' overlap counts repeats"""
+    seen: dict[str, int] = {}
+    out = []
+    for i in range(len(v) - n + 1):
+        g = v[i:i + n]
+        out.append((g, seen.get(g, 0)))
+        seen[g] = seen.get(g, 0) + 1
+    return frozenset(out)
+
+
+def similar_pairs(values, th: float) -> list[tuple]:
+    """Every pair of values whose difflib ratio is at least th -> [(x, y, ratio)], the same pairs comparing every
+    pair would find, without comparing every pair.
+
+    Two values with ratio r share matching blocks of M = r(|x|+|y|)/2 characters, and between two blocks at least
+    one character is unmatched, so there are at most |x|+|y|-2M+1 blocks. The two-character runs inside the blocks
+    (at least M - blocks of them) are runs both values have. That gives each value x the least number of runs t(x)
+    a close value must share with it, so a close value has one of x's |runs|-t(x)+1 rarest runs (prefix filtering).
+    Where the bound gives nothing (short values, a threshold under 2/3), x is checked against every value of a
+    possible length. difflib's quick_ratio, worked out as an overlap of character sets, rules out most of the rest
+    before the real ratio is computed."""
+    vals = sorted(values)
+    lens = [len(v) for v in vals]
+    chars = [_runs(v, 1) for v in vals]
+    pairs = [_runs(v, 2) for v in vals]
+    df: dict = {}
+    postings: dict = {}
+    for i, gs in enumerate(pairs):
+        for g in gs:
+            df[g] = df.get(g, 0) + 1
+            postings.setdefault(g, []).append(i)
+    by_len = sorted(range(len(vals)), key=lambda i: lens[i])
+    sorted_lens = [lens[i] for i in by_len]
+    out = []
+    for i, x in enumerate(vals):
+        lx = lens[i]
+        lo, hi = lx * th / (2 - th) - 1e-9, (lx * (2 - th) / th if th > 0 else math.inf) + 1e-9   # ratio <= 2 min / sum
+        t = math.ceil((1.5 * th - 1) * 2 * lx / (2 - th) - 1 - 1e-9)
+        if t >= 1:
+            if len(pairs[i]) < t:
+                continue                                      # too few runs: nothing can be close enough
+            prefix = sorted(pairs[i], key=lambda g: (df[g], g))[:len(pairs[i]) - t + 1]
+            cands = {j for g in prefix for j in postings[g] if j > i}
+        else:
+            a, b = bisect.bisect_left(sorted_lens, lo), bisect.bisect_right(sorted_lens, hi)
+            cands = {by_len[k] for k in range(a, b) if by_len[k] > i}
+        sm = None
+        cx = chars[i]
+        for j in sorted(cands):
+            ly = lens[j]
+            if not lo <= ly <= hi or 2 * len(cx & chars[j]) < th * (lx + ly) - 1e-9:
+                continue
+            if sm is None:
+                sm = difflib.SequenceMatcher(None, "", x)     # x is seq2: its index is built once
+            sm.set_seq1(vals[j])
+            ratio = sm.ratio()
+            if ratio >= th:
+                out.append((x, vals[j], ratio))
+    return out
 
 
 def _identifier_sets(rs: list[Record], onto: Ontology) -> dict:
