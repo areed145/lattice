@@ -53,7 +53,21 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 | `GET /api/ns/<ns>/entities` | `{total, entities: [{id, kind, name, attributes, sources, records, conflicts}]}`. `?kind=`, `?q=` (names, keys, identifiers, attributes), `?source=`, `?limit=` (100), `?offset=`. |
 | `GET /api/ns/<ns>/entities/<id>` | One entity with `members` (its records), `conflicts` (each source's value), `overrides`, `former_ids`, and its `relations`. A merged id returns the winner with `requested`. |
 | `PUT /api/ns/<ns>/entities/<id>/overrides` `{fields: {field: value}, by}` | Sets values on the entity that win over every source; `null` removes one. Returns the entity. |
-| `GET /api/ns/<ns>/entities/<id>/neighbors` | `{root, entities, relations}` within `?depth=` (1 to 6) hops, `?type=`, `?direction=in|out|both`. |
+| `GET /api/ns/<ns>/entities/<id>/neighbors` | `{root, entities, relations, kind_info}` within `?depth=` (1 to 6) hops, `?type=`, `?direction=in|out|both`, `?at=<ISO date>`. |
+
+## Hierarchies
+
+A hierarchy is declared in the [ontology](../how-it-works/ontology.md#hierarchies). Each route takes `?at=<ISO date>`
+for the tree as it was then. Where a hierarchy is named, `-` means the only one the ontology declares; `?type=part_of`
+walks any relation types instead (child to parent, comma-separated).
+
+| Method and path | Returns |
+|---|---|
+| `GET /api/ns/<ns>/hierarchies` | `{hierarchies: [{name, label, relations, direction, single_parent, max_depth, kinds, nodes, edges, roots, depth, problems, by_rule}]}`. |
+| `GET /api/ns/<ns>/hierarchies/<name>/check` | `{stats, total, by_rule, problems: [{rule, entity, kind, name, parents, detail}]}`. `rule` is `parents`, `parent_kind`, `orphan`, `cycle` or `depth`. `?limit=`. |
+| `GET /api/ns/<ns>/hierarchies/<name>/tree` | `{hierarchy, label, relations, direction, kind_info, roots}`: the tops, or with `?root=<ref>` that one thing. Each node has `id, kind, name, records, sources, via`, `children_total` and `kinds` (its children counted by kind), `children` `?depth=` (0 to 12) levels down and `?limit=` per node, and `more` (those not listed). A node already shown higher up (a second parent) is marked `seen` and not opened again. |
+| `GET /api/ns/<ns>/hierarchies/<name>/path?ref=<ref>` | `{hierarchy, entity, paths}`: each path from a top down to the thing, every step with `id, kind, name` and the relation (`via`) that holds it. Two parents give two paths. |
+| `GET /api/ns/<ns>/entities/<id>/tree` / `.../path` | The same, from an entity; `?hierarchy=` picks one. |
 
 ## Relations and the graph
 
@@ -69,12 +83,14 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 | Method and path | Body | Returns |
 |---|---|---|
 | `GET /api/ns/<ns>/suggestions` | | `{suggestions: [{a, b, score, reasons, a_name, b_name, ...}]}`. |
+| `GET /api/ns/<ns>/review` | | The [review queue](../workflows/review.md#the-review-queue): `{total, open, sort, facets, items}`. Filters `?kind=`, `?source=`, `?identifier=`, `?match=same|similar`, `?band=high|medium|low`, `?min_score=`, `?max_score=`; `?sort=score|uncertain|impact|oldest`; `?limit=`, `?offset=`. Each item adds to a suggestion each side's `kind`, `sources` and `records`, the `degree` (records and relations at stake), its `band` and `since` (when it opened). `facets` counts the queue by `band`, `kind`, `identifier` and `source`, each with the other filters applied. |
+| `GET /api/ns/<ns>/review/changes?since=<seq>` | | `{changes: [{seq, at, change, a, b, key, score, a_name, b_name, kind, band}]}`, oldest first: `change` is `open` or `close`, and a close has a `reason` (`joined`, `kept_apart`, `changed`, `no_longer_suggested`) and its `cause`. For a [work system to follow](../workflows/review.md#follow-the-queue-from-a-work-system). `?limit=`. |
 | `GET /api/ns/<ns>/scoring` | | With probabilistic scoring, the fitted prior and each identifier's weights. |
 | `POST /api/ns/<ns>/decisions` | `{a, b, same, by, why}` | Records a decision and resolves again. With `same: true`, `entity` is the result. |
 | `POST /api/ns/<ns>/decisions` | `{decisions: [{a, b, same, by, why}], by, why}` | Several decisions, then one resolve: `{ids, resolve}`. If one is wrong, none is recorded. |
 | `GET /api/ns/<ns>/decisions` | | Every decision, with the entity each side is in now. |
 | `DELETE /api/ns/<ns>/decisions/<id>` | | Undoes one. |
-| `GET /api/ns/<ns>/issues` | | Refused joins (with the reason) and relation ends that name no entity. |
+| `GET /api/ns/<ns>/issues` | | Refused joins (with the reason), relation ends that name no entity and broken hierarchy rules. `?type=refused,dangling,hierarchy` keeps some. |
 | `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. Each has the entity's `kind` and `name`, the `records` behind it (up to five, with `record_count`), and its `cause`: a sync, a source's records, a decision, an override, the ontology. `?type=merge,split` keeps those types; `?entity=<ref>` only one entity's history (a former id or a record works too). |
 | `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk. |
 | `GET /api/ns/<ns>/export?format=<f>` | | The namespace in another tool's format: `crosswalk.csv`, `entities.csv`, `entities.jsonl`, `relations.csv`, `graphml` or `neo4j` (a zip). See [Export and import](../getting-started/cli.md#export-and-import). |
@@ -96,7 +112,8 @@ lt.decide("crm:0031x", "billing:C-2207", same=True, by="review")
 ```
 
 It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_report`, `sources`, `records`,
-`record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `relations`, `graph`, `suggestions`, `decisions`,
+`record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `relations`, `graph`, `hierarchies`,
+`hierarchy_check`, `tree`, `path`, `suggestions`, `queue`, `queue_changes`, `decisions`,
 `scoring`, `issues`, `events` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
 `delete_relation`, `sync`, `resolve`, `decide`, `decide_many`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The
 [command line](../getting-started/cli.md) is built on it.

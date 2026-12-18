@@ -709,6 +709,10 @@
    "tag/OSB62E6201",
    "tag/OSB62V6202"
   ],
+  "pid|part_of|pid:OSB-PID-20-001/20-PT-2001B|tag_key=OSB20P2001A": [
+   "tag/OSB20PT2001B",
+   "tag/OSB20P2001A"
+  ],
   "pid|shown_on|pid:KES-PID-10-001/10-M-1001|pid:KES-PID-10-001": [
    "tag/KES10M1001",
    "dwg/KES-PID-10-001"

@@ -36,12 +36,54 @@ source_priority: [sap, maximo, jde]
 | `label`, `description` | text | What the page calls the namespace. |
 | `strict` | bool | `true`: a record with an undeclared kind or identifier scheme, or a relation of an undeclared type, is refused. Default `false`: anything is accepted, and the undeclared are listed. |
 | `kinds` | `{kind: {label, description, color}}` | What entities can be. The color is used on the graph. |
-| `relations` | `{type: {label, description, from, to, dated}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. |
+| `relations` | `{type: {label, description, from, to, dated, hierarchy}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. `hierarchy: true` makes the type a tree of its own; see [Hierarchies](#hierarchies). |
+| `hierarchies` | `{name: {...}}` | Relation types that form trees, and the rules each tree keeps. See [Hierarchies](#hierarchies). |
 | `identifiers` | `{scheme: {...}}` | How records name what they describe. See below. |
 | `fields` | `{field: {priority: [sources], conflicts: false}}` | Which source wins for one attribute (and for `name` and `kind`). `conflicts: false`: sources may differ on this field without it being listed as a conflict. |
 | `source_priority` | `[sources]` | The order for every field without its own. |
 | `sources` | `{source: {identity_only, values}}` | What one source's records may say. See [Sources](#sources). |
 | `scoring` | `{model, suggest_above, auto_join}` | How suggestions are scored. See [Scoring](#scoring). |
+
+## Hierarchies
+
+Some relations form a tree: a part in a system in a site, a subsidiary under its parent, a team in a department. A
+hierarchy names the relation types that make one, and the rules it keeps:
+
+```yaml
+hierarchies:
+  physical:
+    label: Physical
+    relations: [part_of, located_in]   # child -> parent
+    max_depth: 6
+    kinds:
+      unit:   {parents: [site], required: true}
+      system: {parents: [unit]}
+      part:   {parents: [system, part], required: true}
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `relations` | (required) | The relation types that make the tree. Several can share one, such as `part_of` for parts and `located_in` for equipment. |
+| `direction` | `up` | `up`: the relation goes from child to parent. `down`: from parent to child. |
+| `single_parent` | `true` | A thing sits in one place in the tree. |
+| `max_depth` | none | No thing deeper than this many levels below a top. |
+| `kinds.<kind>.parents` | any | The kinds a thing of this kind may sit under. |
+| `kinds.<kind>.required` | `false` | A thing of this kind must have a parent. |
+| `label`, `description` | | What the terminal and the page call it. |
+
+A relation type with `hierarchy: true` is a hierarchy of its own, named after the type, with the defaults and no
+kind rules.
+
+Rules are checked, not enforced. Lattice keeps every relation a source sends, and lists what breaks a rule as an
+issue of type `hierarchy`: two parents, a parent of a kind that can't hold it, no parent where one is required, a
+cycle, or too many levels. Each issue names the source of the relation, because that's where the fix belongs.
+`GET .../hierarchies` gives each tree's size and problem count, and `GET .../hierarchies/<name>/check` lists the
+problems.
+
+The tree follows entities, not records: a relation's ends are stored as the entities they resolve to, and indexed,
+so `tree` and `path` answer in milliseconds on a million records, and follow every merge and split. With `at`, they
+use the relations of that day. See [Command line](../getting-started/cli.md#hierarchies) and
+[HTTP API](../reference/api.md#hierarchies).
 
 ## Identifiers
 

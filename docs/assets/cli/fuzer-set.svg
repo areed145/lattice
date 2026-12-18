@@ -19,189 +19,189 @@
         font-weight: 700;
     }
 
-    .terminal-3818386451-matrix {
+    .terminal-3430347678-matrix {
         font-family: Fira Code, monospace;
         font-size: 20px;
         line-height: 24.4px;
         font-variant-east-asian: full-width;
     }
 
-    .terminal-3818386451-title {
+    .terminal-3430347678-title {
         font-size: 18px;
         font-weight: bold;
         font-family: arial;
     }
 
-    .terminal-3818386451-r1 { fill: #36e8ff;font-weight: bold }
-.terminal-3818386451-r2 { fill: #f3f1ee;font-weight: bold }
-.terminal-3818386451-r3 { fill: #f3f1ee }
-.terminal-3818386451-r4 { fill: #e5e7eb;font-weight: bold }
-.terminal-3818386451-r5 { fill: #4f74f0 }
-.terminal-3818386451-r6 { fill: #6b7280 }
-.terminal-3818386451-r7 { fill: #8aa6c4;font-weight: bold }
+    .terminal-3430347678-r1 { fill: #36e8ff;font-weight: bold }
+.terminal-3430347678-r2 { fill: #f3f1ee;font-weight: bold }
+.terminal-3430347678-r3 { fill: #f3f1ee }
+.terminal-3430347678-r4 { fill: #e5e7eb;font-weight: bold }
+.terminal-3430347678-r5 { fill: #4f74f0 }
+.terminal-3430347678-r6 { fill: #6b7280 }
+.terminal-3430347678-r7 { fill: #8aa6c4;font-weight: bold }
     </style>
 
     <defs>
-    <clipPath id="terminal-3818386451-clip-terminal">
+    <clipPath id="terminal-3430347678-clip-terminal">
       <rect x="0" y="0" width="1267.8" height="901.8" />
     </clipPath>
-    <clipPath id="terminal-3818386451-line-0">
+    <clipPath id="terminal-3430347678-line-0">
     <rect x="0" y="1.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-1">
+<clipPath id="terminal-3430347678-line-1">
     <rect x="0" y="25.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-2">
+<clipPath id="terminal-3430347678-line-2">
     <rect x="0" y="50.3" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-3">
+<clipPath id="terminal-3430347678-line-3">
     <rect x="0" y="74.7" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-4">
+<clipPath id="terminal-3430347678-line-4">
     <rect x="0" y="99.1" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-5">
+<clipPath id="terminal-3430347678-line-5">
     <rect x="0" y="123.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-6">
+<clipPath id="terminal-3430347678-line-6">
     <rect x="0" y="147.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-7">
+<clipPath id="terminal-3430347678-line-7">
     <rect x="0" y="172.3" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-8">
+<clipPath id="terminal-3430347678-line-8">
     <rect x="0" y="196.7" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-9">
+<clipPath id="terminal-3430347678-line-9">
     <rect x="0" y="221.1" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-10">
+<clipPath id="terminal-3430347678-line-10">
     <rect x="0" y="245.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-11">
+<clipPath id="terminal-3430347678-line-11">
     <rect x="0" y="269.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-12">
+<clipPath id="terminal-3430347678-line-12">
     <rect x="0" y="294.3" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-13">
+<clipPath id="terminal-3430347678-line-13">
     <rect x="0" y="318.7" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-14">
+<clipPath id="terminal-3430347678-line-14">
     <rect x="0" y="343.1" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-15">
+<clipPath id="terminal-3430347678-line-15">
     <rect x="0" y="367.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-16">
+<clipPath id="terminal-3430347678-line-16">
     <rect x="0" y="391.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-17">
+<clipPath id="terminal-3430347678-line-17">
     <rect x="0" y="416.3" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-18">
+<clipPath id="terminal-3430347678-line-18">
     <rect x="0" y="440.7" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-19">
+<clipPath id="terminal-3430347678-line-19">
     <rect x="0" y="465.1" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-20">
+<clipPath id="terminal-3430347678-line-20">
     <rect x="0" y="489.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-21">
+<clipPath id="terminal-3430347678-line-21">
     <rect x="0" y="513.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-22">
+<clipPath id="terminal-3430347678-line-22">
     <rect x="0" y="538.3" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-23">
+<clipPath id="terminal-3430347678-line-23">
     <rect x="0" y="562.7" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-24">
+<clipPath id="terminal-3430347678-line-24">
     <rect x="0" y="587.1" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-25">
+<clipPath id="terminal-3430347678-line-25">
     <rect x="0" y="611.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-26">
+<clipPath id="terminal-3430347678-line-26">
     <rect x="0" y="635.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-27">
+<clipPath id="terminal-3430347678-line-27">
     <rect x="0" y="660.3" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-28">
+<clipPath id="terminal-3430347678-line-28">
     <rect x="0" y="684.7" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-29">
+<clipPath id="terminal-3430347678-line-29">
     <rect x="0" y="709.1" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-30">
+<clipPath id="terminal-3430347678-line-30">
     <rect x="0" y="733.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-31">
+<clipPath id="terminal-3430347678-line-31">
     <rect x="0" y="757.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-32">
+<clipPath id="terminal-3430347678-line-32">
     <rect x="0" y="782.3" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-33">
+<clipPath id="terminal-3430347678-line-33">
     <rect x="0" y="806.7" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-34">
+<clipPath id="terminal-3430347678-line-34">
     <rect x="0" y="831.1" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-3818386451-line-35">
+<clipPath id="terminal-3430347678-line-35">
     <rect x="0" y="855.5" width="1268.8" height="24.65"/>
             </clipPath>
     </defs>
 
-    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="950.8" rx="8"/><text class="terminal-3818386451-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;set&#160;maximo:LOC/OSB/21/K-2101A&#160;criticality=A&#160;&#x27;iso1422</text>
+    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="950.8" rx="8"/><text class="terminal-3430347678-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;set&#160;maximo:LOC/OSB/21/K-2101A&#160;criticality=A&#160;&#x27;iso1422</text>
             <g transform="translate(26,22)">
             <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
             <circle cx="22" cy="0" r="7" fill="#febc2e"/>
             <circle cx="44" cy="0" r="7" fill="#28c840"/>
             </g>
         
-    <g transform="translate(9, 41)" clip-path="url(#terminal-3818386451-clip-terminal)">
+    <g transform="translate(9, 41)" clip-path="url(#terminal-3430347678-clip-terminal)">
     
-    <g class="terminal-3818386451-matrix">
-    <text class="terminal-3818386451-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-3818386451-line-0)">$&#160;</text><text class="terminal-3818386451-r2" x="24.4" y="20" textLength="1171.2" clip-path="url(#terminal-3818386451-line-0)">lattice&#160;set&#160;maximo:LOC/OSB/21/K-2101A&#160;criticality=A&#160;&#x27;iso14224_class=Compressors&#160;/&#160;Reciprocating&#x27;</text><text class="terminal-3818386451-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-3818386451-line-0)">
-</text><text class="terminal-3818386451-r4" x="0" y="44.4" textLength="195.2" clip-path="url(#terminal-3818386451-line-1)">Gas&#160;compressor&#160;a</text><text class="terminal-3818386451-r5" x="219.6" y="44.4" textLength="158.6" clip-path="url(#terminal-3818386451-line-1)">lt-5bd7d694ce</text><text class="terminal-3818386451-r6" x="402.6" y="44.4" textLength="36.6" clip-path="url(#terminal-3818386451-line-1)">tag</text><text class="terminal-3818386451-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-3818386451-line-1)">
-</text><text class="terminal-3818386451-r3" x="1268.8" y="68.8" textLength="12.2" clip-path="url(#terminal-3818386451-line-2)">
-</text><text class="terminal-3818386451-r6" x="0" y="93.2" textLength="170.8" clip-path="url(#terminal-3818386451-line-3)">class&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="195.2" y="93.2" textLength="512.4" clip-path="url(#terminal-3818386451-line-3)">compressor&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="93.2" textLength="12.2" clip-path="url(#terminal-3818386451-line-3)">
-</text><text class="terminal-3818386451-r6" x="0" y="117.6" textLength="170.8" clip-path="url(#terminal-3818386451-line-4)">criticality&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="195.2" y="117.6" textLength="12.2" clip-path="url(#terminal-3818386451-line-4)">A</text><text class="terminal-3818386451-r6" x="207.4" y="117.6" textLength="183" clip-path="url(#terminal-3818386451-line-4)">&#160;&#160;(set&#160;by&#160;hand)</text><text class="terminal-3818386451-r3" x="1268.8" y="117.6" textLength="12.2" clip-path="url(#terminal-3818386451-line-4)">
-</text><text class="terminal-3818386451-r6" x="0" y="142" textLength="170.8" clip-path="url(#terminal-3818386451-line-5)">facility&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="195.2" y="142" textLength="512.4" clip-path="url(#terminal-3818386451-line-5)">OSB&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="142" textLength="12.2" clip-path="url(#terminal-3818386451-line-5)">
-</text><text class="terminal-3818386451-r6" x="0" y="166.4" textLength="170.8" clip-path="url(#terminal-3818386451-line-6)">iso14224_class</text><text class="terminal-3818386451-r3" x="195.2" y="166.4" textLength="329.4" clip-path="url(#terminal-3818386451-line-6)">Compressors&#160;/&#160;Reciprocating</text><text class="terminal-3818386451-r6" x="524.6" y="166.4" textLength="183" clip-path="url(#terminal-3818386451-line-6)">&#160;&#160;(set&#160;by&#160;hand)</text><text class="terminal-3818386451-r3" x="1268.8" y="166.4" textLength="12.2" clip-path="url(#terminal-3818386451-line-6)">
-</text><text class="terminal-3818386451-r6" x="0" y="190.8" textLength="170.8" clip-path="url(#terminal-3818386451-line-7)">site&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="195.2" y="190.8" textLength="512.4" clip-path="url(#terminal-3818386451-line-7)">OSB&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="190.8" textLength="12.2" clip-path="url(#terminal-3818386451-line-7)">
-</text><text class="terminal-3818386451-r6" x="0" y="215.2" textLength="170.8" clip-path="url(#terminal-3818386451-line-8)">status&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="195.2" y="215.2" textLength="512.4" clip-path="url(#terminal-3818386451-line-8)">active&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="215.2" textLength="12.2" clip-path="url(#terminal-3818386451-line-8)">
-</text><text class="terminal-3818386451-r3" x="1268.8" y="239.6" textLength="12.2" clip-path="url(#terminal-3818386451-line-9)">
-</text><text class="terminal-3818386451-r4" x="0" y="264" textLength="1268.8" clip-path="url(#terminal-3818386451-line-10)">Records&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="264" textLength="12.2" clip-path="url(#terminal-3818386451-line-10)">
-</text><text class="terminal-3818386451-r3" x="1268.8" y="288.4" textLength="12.2" clip-path="url(#terminal-3818386451-line-11)">
-</text><text class="terminal-3818386451-r7" x="12.2" y="312.8" textLength="353.8" clip-path="url(#terminal-3818386451-line-12)">record&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r7" x="402.6" y="312.8" textLength="195.2" clip-path="url(#terminal-3818386451-line-12)">name&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r7" x="634.4" y="312.8" textLength="622.2" clip-path="url(#terminal-3818386451-line-12)">identifiers&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="312.8" textLength="12.2" clip-path="url(#terminal-3818386451-line-12)">
-</text><text class="terminal-3818386451-r3" x="0" y="337.2" textLength="1268.8" clip-path="url(#terminal-3818386451-line-13)">&#160;──────────────────────────────────────────────────────────────────────────────────────────────────────&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="337.2" textLength="12.2" clip-path="url(#terminal-3818386451-line-13)">
-</text><text class="terminal-3818386451-r5" x="12.2" y="361.6" textLength="353.8" clip-path="url(#terminal-3818386451-line-14)">maximo:LOC/OSB/21/K-2101A&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="366" y="361.6" textLength="902.8" clip-path="url(#terminal-3818386451-line-14)">&#160;&#160;&#160;GAS&#160;COMPRESSOR&#160;A&#160;&#160;&#160;tag_key=OSB21K2101A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="361.6" textLength="12.2" clip-path="url(#terminal-3818386451-line-14)">
-</text><text class="terminal-3818386451-r5" x="12.2" y="386" textLength="353.8" clip-path="url(#terminal-3818386451-line-15)">ner:OSB-2026-09-08-007#0&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="366" y="386" textLength="902.8" clip-path="url(#terminal-3818386451-line-15)">&#160;&#160;&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;description=OSB&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="386" textLength="12.2" clip-path="url(#terminal-3818386451-line-15)">
-</text><text class="terminal-3818386451-r5" x="12.2" y="410.4" textLength="353.8" clip-path="url(#terminal-3818386451-line-16)">pid:OSB-PID-21-001/21-K-2101A</text><text class="terminal-3818386451-r3" x="366" y="410.4" textLength="902.8" clip-path="url(#terminal-3818386451-line-16)">&#160;&#160;&#160;21-K-2101A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;tag_key=OSB21K2101A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="410.4" textLength="12.2" clip-path="url(#terminal-3818386451-line-16)">
-</text><text class="terminal-3818386451-r5" x="12.2" y="434.8" textLength="353.8" clip-path="url(#terminal-3818386451-line-17)">sap:FL/OSB-21-K-2101A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="366" y="434.8" textLength="902.8" clip-path="url(#terminal-3818386451-line-17)">&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;&#160;&#160;description=OSB&#160;gas&#160;compressor&#160;A,&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="434.8" textLength="12.2" clip-path="url(#terminal-3818386451-line-17)">
-</text><text class="terminal-3818386451-r3" x="0" y="459.2" textLength="1268.8" clip-path="url(#terminal-3818386451-line-18)">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;tag_key=OSB21K2101A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="459.2" textLength="12.2" clip-path="url(#terminal-3818386451-line-18)">
-</text><text class="terminal-3818386451-r5" x="12.2" y="483.6" textLength="353.8" clip-path="url(#terminal-3818386451-line-19)">ner:OSB-2026-10-09-035#0&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="366" y="483.6" textLength="902.8" clip-path="url(#terminal-3818386451-line-19)">&#160;&#160;&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;description=OSB&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="483.6" textLength="12.2" clip-path="url(#terminal-3818386451-line-19)">
-</text><text class="terminal-3818386451-r5" x="12.2" y="508" textLength="353.8" clip-path="url(#terminal-3818386451-line-20)">ner:OSB-2026-10-21-047#0&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="366" y="508" textLength="902.8" clip-path="url(#terminal-3818386451-line-20)">&#160;&#160;&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;description=OSB&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="508" textLength="12.2" clip-path="url(#terminal-3818386451-line-20)">
-</text><text class="terminal-3818386451-r3" x="1268.8" y="532.4" textLength="12.2" clip-path="url(#terminal-3818386451-line-21)">
-</text><text class="terminal-3818386451-r4" x="0" y="556.8" textLength="817.4" clip-path="url(#terminal-3818386451-line-22)">Relations&#160;(9)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="556.8" textLength="12.2" clip-path="url(#terminal-3818386451-line-22)">
-</text><text class="terminal-3818386451-r3" x="1268.8" y="581.2" textLength="12.2" clip-path="url(#terminal-3818386451-line-23)">
-</text><text class="terminal-3818386451-r7" x="12.2" y="605.6" textLength="36.6" clip-path="url(#terminal-3818386451-line-24)">id&#160;</text><text class="terminal-3818386451-r7" x="85.4" y="605.6" textLength="170.8" clip-path="url(#terminal-3818386451-line-24)">relation&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r7" x="292.8" y="605.6" textLength="353.8" clip-path="url(#terminal-3818386451-line-24)">with&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r7" x="683.2" y="605.6" textLength="122" clip-path="url(#terminal-3818386451-line-24)">valid&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="605.6" textLength="12.2" clip-path="url(#terminal-3818386451-line-24)">
-</text><text class="terminal-3818386451-r3" x="0" y="630" textLength="817.4" clip-path="url(#terminal-3818386451-line-25)">&#160;─────────────────────────────────────────────────────────────────&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="630" textLength="12.2" clip-path="url(#terminal-3818386451-line-25)">
-</text><text class="terminal-3818386451-r3" x="0" y="654.4" textLength="817.4" clip-path="url(#terminal-3818386451-line-26)">&#160;16&#160;&#160;&#160;&#160;←&#160;installed_at&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;2019-01-15&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="654.4" textLength="12.2" clip-path="url(#terminal-3818386451-line-26)">
-</text><text class="terminal-3818386451-r3" x="0" y="678.8" textLength="817.4" clip-path="url(#terminal-3818386451-line-27)">&#160;56&#160;&#160;&#160;&#160;→&#160;shown_on&#160;&#160;&#160;&#160;&#160;&#160;&#160;P&amp;ID&#160;Osprey&#160;B&#160;Gas&#160;compression&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="678.8" textLength="12.2" clip-path="url(#terminal-3818386451-line-27)">
-</text><text class="terminal-3818386451-r3" x="0" y="703.2" textLength="817.4" clip-path="url(#terminal-3818386451-line-28)">&#160;120&#160;&#160;&#160;←&#160;flows_to&#160;&#160;&#160;&#160;&#160;&#160;&#160;Compressor&#160;suction&#160;scrubber&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="703.2" textLength="12.2" clip-path="url(#terminal-3818386451-line-28)">
-</text><text class="terminal-3818386451-r3" x="0" y="727.6" textLength="817.4" clip-path="url(#terminal-3818386451-line-29)">&#160;122&#160;&#160;&#160;→&#160;flows_to&#160;&#160;&#160;&#160;&#160;&#160;&#160;Compressor&#160;aftercooler&#160;a&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="727.6" textLength="12.2" clip-path="url(#terminal-3818386451-line-29)">
-</text><text class="terminal-3818386451-r3" x="0" y="752" textLength="817.4" clip-path="url(#terminal-3818386451-line-30)">&#160;166&#160;&#160;&#160;→&#160;part_of&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Osprey&#160;B&#160;Gas&#160;compression&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="752" textLength="12.2" clip-path="url(#terminal-3818386451-line-30)">
-</text><text class="terminal-3818386451-r3" x="0" y="776.4" textLength="817.4" clip-path="url(#terminal-3818386451-line-31)">&#160;167&#160;&#160;&#160;←&#160;part_of&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;pressure&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="776.4" textLength="12.2" clip-path="url(#terminal-3818386451-line-31)">
-</text><text class="terminal-3818386451-r3" x="0" y="800.8" textLength="817.4" clip-path="url(#terminal-3818386451-line-32)">&#160;168&#160;&#160;&#160;←&#160;part_of&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;temperature&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="800.8" textLength="12.2" clip-path="url(#terminal-3818386451-line-32)">
-</text><text class="terminal-3818386451-r3" x="0" y="825.2" textLength="817.4" clip-path="url(#terminal-3818386451-line-33)">&#160;169&#160;&#160;&#160;←&#160;part_of&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;vibration&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="825.2" textLength="12.2" clip-path="url(#terminal-3818386451-line-33)">
-</text><text class="terminal-3818386451-r3" x="0" y="849.6" textLength="817.4" clip-path="url(#terminal-3818386451-line-34)">&#160;231&#160;&#160;&#160;←&#160;installed_at&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;2019-01-15&#160;</text><text class="terminal-3818386451-r3" x="1268.8" y="849.6" textLength="12.2" clip-path="url(#terminal-3818386451-line-34)">
-</text><text class="terminal-3818386451-r3" x="1268.8" y="874" textLength="12.2" clip-path="url(#terminal-3818386451-line-35)">
-</text><text class="terminal-3818386451-r6" x="0" y="898.4" textLength="671" clip-path="url(#terminal-3818386451-line-36)">Former&#160;ids:&#160;lt-53105ddbeb,&#160;lt-5558bacb7a,&#160;lt-f02f2438cc</text><text class="terminal-3818386451-r3" x="1268.8" y="898.4" textLength="12.2" clip-path="url(#terminal-3818386451-line-36)">
+    <g class="terminal-3430347678-matrix">
+    <text class="terminal-3430347678-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-3430347678-line-0)">$&#160;</text><text class="terminal-3430347678-r2" x="24.4" y="20" textLength="1171.2" clip-path="url(#terminal-3430347678-line-0)">lattice&#160;set&#160;maximo:LOC/OSB/21/K-2101A&#160;criticality=A&#160;&#x27;iso14224_class=Compressors&#160;/&#160;Reciprocating&#x27;</text><text class="terminal-3430347678-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-3430347678-line-0)">
+</text><text class="terminal-3430347678-r4" x="0" y="44.4" textLength="195.2" clip-path="url(#terminal-3430347678-line-1)">Gas&#160;compressor&#160;a</text><text class="terminal-3430347678-r5" x="219.6" y="44.4" textLength="158.6" clip-path="url(#terminal-3430347678-line-1)">lt-9e892a8bc9</text><text class="terminal-3430347678-r6" x="402.6" y="44.4" textLength="36.6" clip-path="url(#terminal-3430347678-line-1)">tag</text><text class="terminal-3430347678-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-3430347678-line-1)">
+</text><text class="terminal-3430347678-r3" x="1268.8" y="68.8" textLength="12.2" clip-path="url(#terminal-3430347678-line-2)">
+</text><text class="terminal-3430347678-r6" x="0" y="93.2" textLength="170.8" clip-path="url(#terminal-3430347678-line-3)">class&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="195.2" y="93.2" textLength="512.4" clip-path="url(#terminal-3430347678-line-3)">compressor&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="93.2" textLength="12.2" clip-path="url(#terminal-3430347678-line-3)">
+</text><text class="terminal-3430347678-r6" x="0" y="117.6" textLength="170.8" clip-path="url(#terminal-3430347678-line-4)">criticality&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="195.2" y="117.6" textLength="12.2" clip-path="url(#terminal-3430347678-line-4)">A</text><text class="terminal-3430347678-r6" x="207.4" y="117.6" textLength="183" clip-path="url(#terminal-3430347678-line-4)">&#160;&#160;(set&#160;by&#160;hand)</text><text class="terminal-3430347678-r3" x="1268.8" y="117.6" textLength="12.2" clip-path="url(#terminal-3430347678-line-4)">
+</text><text class="terminal-3430347678-r6" x="0" y="142" textLength="170.8" clip-path="url(#terminal-3430347678-line-5)">facility&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="195.2" y="142" textLength="512.4" clip-path="url(#terminal-3430347678-line-5)">OSB&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="142" textLength="12.2" clip-path="url(#terminal-3430347678-line-5)">
+</text><text class="terminal-3430347678-r6" x="0" y="166.4" textLength="170.8" clip-path="url(#terminal-3430347678-line-6)">iso14224_class</text><text class="terminal-3430347678-r3" x="195.2" y="166.4" textLength="329.4" clip-path="url(#terminal-3430347678-line-6)">Compressors&#160;/&#160;Reciprocating</text><text class="terminal-3430347678-r6" x="524.6" y="166.4" textLength="183" clip-path="url(#terminal-3430347678-line-6)">&#160;&#160;(set&#160;by&#160;hand)</text><text class="terminal-3430347678-r3" x="1268.8" y="166.4" textLength="12.2" clip-path="url(#terminal-3430347678-line-6)">
+</text><text class="terminal-3430347678-r6" x="0" y="190.8" textLength="170.8" clip-path="url(#terminal-3430347678-line-7)">site&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="195.2" y="190.8" textLength="512.4" clip-path="url(#terminal-3430347678-line-7)">OSB&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="190.8" textLength="12.2" clip-path="url(#terminal-3430347678-line-7)">
+</text><text class="terminal-3430347678-r6" x="0" y="215.2" textLength="170.8" clip-path="url(#terminal-3430347678-line-8)">status&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="195.2" y="215.2" textLength="512.4" clip-path="url(#terminal-3430347678-line-8)">active&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="215.2" textLength="12.2" clip-path="url(#terminal-3430347678-line-8)">
+</text><text class="terminal-3430347678-r3" x="1268.8" y="239.6" textLength="12.2" clip-path="url(#terminal-3430347678-line-9)">
+</text><text class="terminal-3430347678-r4" x="0" y="264" textLength="1268.8" clip-path="url(#terminal-3430347678-line-10)">Records&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="264" textLength="12.2" clip-path="url(#terminal-3430347678-line-10)">
+</text><text class="terminal-3430347678-r3" x="1268.8" y="288.4" textLength="12.2" clip-path="url(#terminal-3430347678-line-11)">
+</text><text class="terminal-3430347678-r7" x="12.2" y="312.8" textLength="353.8" clip-path="url(#terminal-3430347678-line-12)">record&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r7" x="402.6" y="312.8" textLength="195.2" clip-path="url(#terminal-3430347678-line-12)">name&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r7" x="634.4" y="312.8" textLength="622.2" clip-path="url(#terminal-3430347678-line-12)">identifiers&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="312.8" textLength="12.2" clip-path="url(#terminal-3430347678-line-12)">
+</text><text class="terminal-3430347678-r3" x="0" y="337.2" textLength="1268.8" clip-path="url(#terminal-3430347678-line-13)">&#160;──────────────────────────────────────────────────────────────────────────────────────────────────────&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="337.2" textLength="12.2" clip-path="url(#terminal-3430347678-line-13)">
+</text><text class="terminal-3430347678-r5" x="12.2" y="361.6" textLength="353.8" clip-path="url(#terminal-3430347678-line-14)">maximo:LOC/OSB/21/K-2101A&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="366" y="361.6" textLength="902.8" clip-path="url(#terminal-3430347678-line-14)">&#160;&#160;&#160;GAS&#160;COMPRESSOR&#160;A&#160;&#160;&#160;tag_key=OSB21K2101A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="361.6" textLength="12.2" clip-path="url(#terminal-3430347678-line-14)">
+</text><text class="terminal-3430347678-r5" x="12.2" y="386" textLength="353.8" clip-path="url(#terminal-3430347678-line-15)">ner:OSB-2026-09-08-007#0&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="366" y="386" textLength="902.8" clip-path="url(#terminal-3430347678-line-15)">&#160;&#160;&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;description=OSB&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="386" textLength="12.2" clip-path="url(#terminal-3430347678-line-15)">
+</text><text class="terminal-3430347678-r5" x="12.2" y="410.4" textLength="353.8" clip-path="url(#terminal-3430347678-line-16)">pid:OSB-PID-21-001/21-K-2101A</text><text class="terminal-3430347678-r3" x="366" y="410.4" textLength="902.8" clip-path="url(#terminal-3430347678-line-16)">&#160;&#160;&#160;21-K-2101A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;tag_key=OSB21K2101A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="410.4" textLength="12.2" clip-path="url(#terminal-3430347678-line-16)">
+</text><text class="terminal-3430347678-r5" x="12.2" y="434.8" textLength="353.8" clip-path="url(#terminal-3430347678-line-17)">sap:FL/OSB-21-K-2101A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="366" y="434.8" textLength="902.8" clip-path="url(#terminal-3430347678-line-17)">&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;&#160;&#160;description=OSB&#160;gas&#160;compressor&#160;A,&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="434.8" textLength="12.2" clip-path="url(#terminal-3430347678-line-17)">
+</text><text class="terminal-3430347678-r3" x="0" y="459.2" textLength="1268.8" clip-path="url(#terminal-3430347678-line-18)">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;tag_key=OSB21K2101A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="459.2" textLength="12.2" clip-path="url(#terminal-3430347678-line-18)">
+</text><text class="terminal-3430347678-r5" x="12.2" y="483.6" textLength="353.8" clip-path="url(#terminal-3430347678-line-19)">ner:OSB-2026-10-09-035#0&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="366" y="483.6" textLength="902.8" clip-path="url(#terminal-3430347678-line-19)">&#160;&#160;&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;description=OSB&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="483.6" textLength="12.2" clip-path="url(#terminal-3430347678-line-19)">
+</text><text class="terminal-3430347678-r5" x="12.2" y="508" textLength="353.8" clip-path="url(#terminal-3430347678-line-20)">ner:OSB-2026-10-21-047#0&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="366" y="508" textLength="902.8" clip-path="url(#terminal-3430347678-line-20)">&#160;&#160;&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;description=OSB&#160;gas&#160;compresor&#160;A&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="508" textLength="12.2" clip-path="url(#terminal-3430347678-line-20)">
+</text><text class="terminal-3430347678-r3" x="1268.8" y="532.4" textLength="12.2" clip-path="url(#terminal-3430347678-line-21)">
+</text><text class="terminal-3430347678-r4" x="0" y="556.8" textLength="817.4" clip-path="url(#terminal-3430347678-line-22)">Relations&#160;(9)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="556.8" textLength="12.2" clip-path="url(#terminal-3430347678-line-22)">
+</text><text class="terminal-3430347678-r3" x="1268.8" y="581.2" textLength="12.2" clip-path="url(#terminal-3430347678-line-23)">
+</text><text class="terminal-3430347678-r7" x="12.2" y="605.6" textLength="36.6" clip-path="url(#terminal-3430347678-line-24)">id&#160;</text><text class="terminal-3430347678-r7" x="85.4" y="605.6" textLength="170.8" clip-path="url(#terminal-3430347678-line-24)">relation&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r7" x="292.8" y="605.6" textLength="353.8" clip-path="url(#terminal-3430347678-line-24)">with&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r7" x="683.2" y="605.6" textLength="122" clip-path="url(#terminal-3430347678-line-24)">valid&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="605.6" textLength="12.2" clip-path="url(#terminal-3430347678-line-24)">
+</text><text class="terminal-3430347678-r3" x="0" y="630" textLength="817.4" clip-path="url(#terminal-3430347678-line-25)">&#160;─────────────────────────────────────────────────────────────────&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="630" textLength="12.2" clip-path="url(#terminal-3430347678-line-25)">
+</text><text class="terminal-3430347678-r3" x="0" y="654.4" textLength="817.4" clip-path="url(#terminal-3430347678-line-26)">&#160;16&#160;&#160;&#160;&#160;←&#160;installed_at&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;2019-01-15&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="654.4" textLength="12.2" clip-path="url(#terminal-3430347678-line-26)">
+</text><text class="terminal-3430347678-r3" x="0" y="678.8" textLength="817.4" clip-path="url(#terminal-3430347678-line-27)">&#160;57&#160;&#160;&#160;&#160;→&#160;shown_on&#160;&#160;&#160;&#160;&#160;&#160;&#160;P&amp;ID&#160;Osprey&#160;B&#160;Gas&#160;compression&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="678.8" textLength="12.2" clip-path="url(#terminal-3430347678-line-27)">
+</text><text class="terminal-3430347678-r3" x="0" y="703.2" textLength="817.4" clip-path="url(#terminal-3430347678-line-28)">&#160;121&#160;&#160;&#160;←&#160;flows_to&#160;&#160;&#160;&#160;&#160;&#160;&#160;Compressor&#160;suction&#160;scrubber&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="703.2" textLength="12.2" clip-path="url(#terminal-3430347678-line-28)">
+</text><text class="terminal-3430347678-r3" x="0" y="727.6" textLength="817.4" clip-path="url(#terminal-3430347678-line-29)">&#160;123&#160;&#160;&#160;→&#160;flows_to&#160;&#160;&#160;&#160;&#160;&#160;&#160;Compressor&#160;aftercooler&#160;a&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="727.6" textLength="12.2" clip-path="url(#terminal-3430347678-line-29)">
+</text><text class="terminal-3430347678-r3" x="0" y="752" textLength="817.4" clip-path="url(#terminal-3430347678-line-30)">&#160;167&#160;&#160;&#160;→&#160;part_of&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Osprey&#160;B&#160;Gas&#160;compression&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="752" textLength="12.2" clip-path="url(#terminal-3430347678-line-30)">
+</text><text class="terminal-3430347678-r3" x="0" y="776.4" textLength="817.4" clip-path="url(#terminal-3430347678-line-31)">&#160;168&#160;&#160;&#160;←&#160;part_of&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;pressure&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="776.4" textLength="12.2" clip-path="url(#terminal-3430347678-line-31)">
+</text><text class="terminal-3430347678-r3" x="0" y="800.8" textLength="817.4" clip-path="url(#terminal-3430347678-line-32)">&#160;169&#160;&#160;&#160;←&#160;part_of&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;temperature&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="800.8" textLength="12.2" clip-path="url(#terminal-3430347678-line-32)">
+</text><text class="terminal-3430347678-r3" x="0" y="825.2" textLength="817.4" clip-path="url(#terminal-3430347678-line-33)">&#160;170&#160;&#160;&#160;←&#160;part_of&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;vibration&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="825.2" textLength="12.2" clip-path="url(#terminal-3430347678-line-33)">
+</text><text class="terminal-3430347678-r3" x="0" y="849.6" textLength="817.4" clip-path="url(#terminal-3430347678-line-34)">&#160;232&#160;&#160;&#160;←&#160;installed_at&#160;&#160;&#160;Gas&#160;compressor&#160;a&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;2019-01-15&#160;</text><text class="terminal-3430347678-r3" x="1268.8" y="849.6" textLength="12.2" clip-path="url(#terminal-3430347678-line-34)">
+</text><text class="terminal-3430347678-r3" x="1268.8" y="874" textLength="12.2" clip-path="url(#terminal-3430347678-line-35)">
+</text><text class="terminal-3430347678-r6" x="0" y="898.4" textLength="671" clip-path="url(#terminal-3430347678-line-36)">Former&#160;ids:&#160;lt-6dc9a72381,&#160;lt-db2db5799c,&#160;lt-13806ecc5c</text><text class="terminal-3430347678-r3" x="1268.8" y="898.4" textLength="12.2" clip-path="url(#terminal-3430347678-line-36)">
 </text>
     </g>
     </g>

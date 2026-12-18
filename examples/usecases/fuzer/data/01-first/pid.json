@@ -755,6 +755,11 @@
    "type": "shown_on"
   },
   {
+   "from": "pid:OSB-PID-20-001/20-PT-2001B",
+   "to": "tag_key=OSB20P2001A",
+   "type": "part_of"
+  },
+  {
    "from": "pid:OSB-PID-20-001/20-FT-2001B",
    "to": "pid:OSB-PID-20-001",
    "type": "shown_on"

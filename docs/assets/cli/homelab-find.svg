@@ -19,73 +19,73 @@
         font-weight: 700;
     }
 
-    .terminal-1116832037-matrix {
+    .terminal-1872199806-matrix {
         font-family: Fira Code, monospace;
         font-size: 20px;
         line-height: 24.4px;
         font-variant-east-asian: full-width;
     }
 
-    .terminal-1116832037-title {
+    .terminal-1872199806-title {
         font-size: 18px;
         font-weight: bold;
         font-family: arial;
     }
 
-    .terminal-1116832037-r1 { fill: #36e8ff;font-weight: bold }
-.terminal-1116832037-r2 { fill: #f3f1ee;font-weight: bold }
-.terminal-1116832037-r3 { fill: #f3f1ee }
-.terminal-1116832037-r4 { fill: #8aa6c4;font-weight: bold }
-.terminal-1116832037-r5 { fill: #4f74f0 }
-.terminal-1116832037-r6 { fill: #f5b642 }
-.terminal-1116832037-r7 { fill: #6b7280 }
+    .terminal-1872199806-r1 { fill: #36e8ff;font-weight: bold }
+.terminal-1872199806-r2 { fill: #f3f1ee;font-weight: bold }
+.terminal-1872199806-r3 { fill: #f3f1ee }
+.terminal-1872199806-r4 { fill: #8aa6c4;font-weight: bold }
+.terminal-1872199806-r5 { fill: #4f74f0 }
+.terminal-1872199806-r6 { fill: #f5b642 }
+.terminal-1872199806-r7 { fill: #6b7280 }
     </style>
 
     <defs>
-    <clipPath id="terminal-1116832037-clip-terminal">
+    <clipPath id="terminal-1872199806-clip-terminal">
       <rect x="0" y="0" width="1267.8" height="194.2" />
     </clipPath>
-    <clipPath id="terminal-1116832037-line-0">
+    <clipPath id="terminal-1872199806-line-0">
     <rect x="0" y="1.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-1116832037-line-1">
+<clipPath id="terminal-1872199806-line-1">
     <rect x="0" y="25.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-1116832037-line-2">
+<clipPath id="terminal-1872199806-line-2">
     <rect x="0" y="50.3" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-1116832037-line-3">
+<clipPath id="terminal-1872199806-line-3">
     <rect x="0" y="74.7" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-1116832037-line-4">
+<clipPath id="terminal-1872199806-line-4">
     <rect x="0" y="99.1" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-1116832037-line-5">
+<clipPath id="terminal-1872199806-line-5">
     <rect x="0" y="123.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-1116832037-line-6">
+<clipPath id="terminal-1872199806-line-6">
     <rect x="0" y="147.9" width="1268.8" height="24.65"/>
             </clipPath>
     </defs>
 
-    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="243.2" rx="8"/><text class="terminal-1116832037-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;find&#160;octopi</text>
+    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="243.2" rx="8"/><text class="terminal-1872199806-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;find&#160;octopi</text>
             <g transform="translate(26,22)">
             <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
             <circle cx="22" cy="0" r="7" fill="#febc2e"/>
             <circle cx="44" cy="0" r="7" fill="#28c840"/>
             </g>
         
-    <g transform="translate(9, 41)" clip-path="url(#terminal-1116832037-clip-terminal)">
+    <g transform="translate(9, 41)" clip-path="url(#terminal-1872199806-clip-terminal)">
     
-    <g class="terminal-1116832037-matrix">
-    <text class="terminal-1116832037-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-1116832037-line-0)">$&#160;</text><text class="terminal-1116832037-r2" x="24.4" y="20" textLength="231.8" clip-path="url(#terminal-1116832037-line-0)">lattice&#160;find&#160;octopi</text><text class="terminal-1116832037-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-1116832037-line-0)">
-</text><text class="terminal-1116832037-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-1116832037-line-1)">
-</text><text class="terminal-1116832037-r4" x="12.2" y="68.8" textLength="158.6" clip-path="url(#terminal-1116832037-line-2)">id&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1116832037-r4" x="207.4" y="68.8" textLength="73.2" clip-path="url(#terminal-1116832037-line-2)">kind&#160;&#160;</text><text class="terminal-1116832037-r4" x="317.2" y="68.8" textLength="329.4" clip-path="url(#terminal-1116832037-line-2)">name&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1116832037-r4" x="683.2" y="68.8" textLength="170.8" clip-path="url(#terminal-1116832037-line-2)">sources&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1116832037-r4" x="890.6" y="68.8" textLength="122" clip-path="url(#terminal-1116832037-line-2)">records&#160;&#160;&#160;</text><text class="terminal-1116832037-r3" x="1268.8" y="68.8" textLength="12.2" clip-path="url(#terminal-1116832037-line-2)">
-</text><text class="terminal-1116832037-r3" x="0" y="93.2" textLength="1024.8" clip-path="url(#terminal-1116832037-line-3)">&#160;──────────────────────────────────────────────────────────────────────────────────&#160;</text><text class="terminal-1116832037-r3" x="1268.8" y="93.2" textLength="12.2" clip-path="url(#terminal-1116832037-line-3)">
-</text><text class="terminal-1116832037-r5" x="12.2" y="117.6" textLength="158.6" clip-path="url(#terminal-1116832037-line-4)">lt-50177a4c2d</text><text class="terminal-1116832037-r3" x="170.8" y="117.6" textLength="280.6" clip-path="url(#terminal-1116832037-line-4)">&#160;&#160;&#160;device&#160;&#160;&#160;lake/OctoPi</text><text class="terminal-1116832037-r6" x="451.4" y="117.6" textLength="24.4" clip-path="url(#terminal-1116832037-line-4)">&#160;●</text><text class="terminal-1116832037-r3" x="475.8" y="117.6" textLength="549" clip-path="url(#terminal-1116832037-line-4)">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;ha_lake,&#160;unifi&#160;&#160;&#160;3&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1116832037-r3" x="1268.8" y="117.6" textLength="12.2" clip-path="url(#terminal-1116832037-line-4)">
-</text><text class="terminal-1116832037-r5" x="12.2" y="142" textLength="158.6" clip-path="url(#terminal-1116832037-line-5)">lt-0addaa92fd</text><text class="terminal-1116832037-r3" x="170.8" y="142" textLength="854" clip-path="url(#terminal-1116832037-line-5)">&#160;&#160;&#160;sensor&#160;&#160;&#160;lake/OctoPi&#160;cpu&#160;temperature&#160;&#160;&#160;ha_lake&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;1&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1116832037-r3" x="1268.8" y="142" textLength="12.2" clip-path="url(#terminal-1116832037-line-5)">
-</text><text class="terminal-1116832037-r3" x="1268.8" y="166.4" textLength="12.2" clip-path="url(#terminal-1116832037-line-6)">
-</text><text class="terminal-1116832037-r7" x="0" y="190.8" textLength="73.2" clip-path="url(#terminal-1116832037-line-7)">2&#160;of&#160;2</text><text class="terminal-1116832037-r6" x="73.2" y="190.8" textLength="390.4" clip-path="url(#terminal-1116832037-line-7)">&#160;&#160;&#160;●&#160;sources&#160;disagree&#160;on&#160;a&#160;value</text><text class="terminal-1116832037-r3" x="1268.8" y="190.8" textLength="12.2" clip-path="url(#terminal-1116832037-line-7)">
+    <g class="terminal-1872199806-matrix">
+    <text class="terminal-1872199806-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-1872199806-line-0)">$&#160;</text><text class="terminal-1872199806-r2" x="24.4" y="20" textLength="231.8" clip-path="url(#terminal-1872199806-line-0)">lattice&#160;find&#160;octopi</text><text class="terminal-1872199806-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-1872199806-line-0)">
+</text><text class="terminal-1872199806-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-1872199806-line-1)">
+</text><text class="terminal-1872199806-r4" x="12.2" y="68.8" textLength="158.6" clip-path="url(#terminal-1872199806-line-2)">id&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1872199806-r4" x="207.4" y="68.8" textLength="73.2" clip-path="url(#terminal-1872199806-line-2)">kind&#160;&#160;</text><text class="terminal-1872199806-r4" x="317.2" y="68.8" textLength="329.4" clip-path="url(#terminal-1872199806-line-2)">name&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1872199806-r4" x="683.2" y="68.8" textLength="170.8" clip-path="url(#terminal-1872199806-line-2)">sources&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1872199806-r4" x="890.6" y="68.8" textLength="122" clip-path="url(#terminal-1872199806-line-2)">records&#160;&#160;&#160;</text><text class="terminal-1872199806-r3" x="1268.8" y="68.8" textLength="12.2" clip-path="url(#terminal-1872199806-line-2)">
+</text><text class="terminal-1872199806-r3" x="0" y="93.2" textLength="1024.8" clip-path="url(#terminal-1872199806-line-3)">&#160;──────────────────────────────────────────────────────────────────────────────────&#160;</text><text class="terminal-1872199806-r3" x="1268.8" y="93.2" textLength="12.2" clip-path="url(#terminal-1872199806-line-3)">
+</text><text class="terminal-1872199806-r5" x="12.2" y="117.6" textLength="158.6" clip-path="url(#terminal-1872199806-line-4)">lt-9d5d291091</text><text class="terminal-1872199806-r3" x="170.8" y="117.6" textLength="280.6" clip-path="url(#terminal-1872199806-line-4)">&#160;&#160;&#160;device&#160;&#160;&#160;lake/OctoPi</text><text class="terminal-1872199806-r6" x="451.4" y="117.6" textLength="24.4" clip-path="url(#terminal-1872199806-line-4)">&#160;●</text><text class="terminal-1872199806-r3" x="475.8" y="117.6" textLength="549" clip-path="url(#terminal-1872199806-line-4)">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;ha_lake,&#160;unifi&#160;&#160;&#160;3&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1872199806-r3" x="1268.8" y="117.6" textLength="12.2" clip-path="url(#terminal-1872199806-line-4)">
+</text><text class="terminal-1872199806-r5" x="12.2" y="142" textLength="158.6" clip-path="url(#terminal-1872199806-line-5)">lt-b6c67926db</text><text class="terminal-1872199806-r3" x="170.8" y="142" textLength="854" clip-path="url(#terminal-1872199806-line-5)">&#160;&#160;&#160;sensor&#160;&#160;&#160;lake/OctoPi&#160;cpu&#160;temperature&#160;&#160;&#160;ha_lake&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;1&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1872199806-r3" x="1268.8" y="142" textLength="12.2" clip-path="url(#terminal-1872199806-line-5)">
+</text><text class="terminal-1872199806-r3" x="1268.8" y="166.4" textLength="12.2" clip-path="url(#terminal-1872199806-line-6)">
+</text><text class="terminal-1872199806-r7" x="0" y="190.8" textLength="73.2" clip-path="url(#terminal-1872199806-line-7)">2&#160;of&#160;2</text><text class="terminal-1872199806-r6" x="73.2" y="190.8" textLength="390.4" clip-path="url(#terminal-1872199806-line-7)">&#160;&#160;&#160;●&#160;sources&#160;disagree&#160;on&#160;a&#160;value</text><text class="terminal-1872199806-r3" x="1268.8" y="190.8" textLength="12.2" clip-path="url(#terminal-1872199806-line-7)">
 </text>
     </g>
     </g>

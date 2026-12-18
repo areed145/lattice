@@ -95,6 +95,22 @@ ontology doesn't know: add it to the ontology, or fix the connector, before you 
     An issue is Lattice declining to guess. Don't work around it with a decision when the data is wrong: fix the
     data where it lives, and the next sync clears it.
 
+### Read the hierarchy
+
+The ontology declares one hierarchy, `location`: a sensor sits in a device, a device in an area, an area on a floor
+and a floor at a site, through `part_of` and `located_in`. `lattice hierarchies` checks those rules against what the
+sources sent:
+
+```bash
+lattice hierarchies
+```
+
+![lattice hierarchies](../assets/cli/homelab-hierarchies.svg)
+
+227 things in three trees, four levels deep at most, and no problems. A sensor with no device, or a device in two
+rooms, would show here and in `lattice issues`. Rules are checked, not enforced: Lattice keeps what the sources sent
+and lists the break.
+
 ### Go live: strict on
 
 Put `strict` back and apply again. From now on, a record of an undeclared kind or a relation between kinds the
@@ -106,6 +122,14 @@ lattice ontology apply ontology.yaml
 ```
 
 ![Strict on](../assets/cli/homelab-live.svg)
+
+`lattice ontology show` draws what's now in force, with what the data uses next to each part, and
+`lattice ontology graph` draws the schema: the location hierarchy from the top down, then every kind with the
+relations leaving it.
+
+![lattice ontology show](../assets/cli/homelab-ontology.svg)
+
+![lattice ontology graph](../assets/cli/homelab-schema.svg)
 
 ## 2. Discover
 
@@ -176,6 +200,26 @@ disagree on an attribute, `show` lists each source's value next to the one that 
 
 ![lattice neighbors](../assets/cli/homelab-neighbors.svg)
 
+`neighbors` draws a tree: each relation type and direction, then the things at the end of it.
+
+### Where it sits
+
+`lattice path` gives a thing's place in the hierarchy, from the site down. The living room lamp's power sensor:
+
+```bash
+lattice path ha_lake:6f6b026f85023331e39de70f1dab30f9
+```
+
+![lattice path](../assets/cli/homelab-path.svg)
+
+`lattice tree` goes the other way: what sits under a thing, a few levels down, with the rest counted.
+
+```bash
+lattice tree ha_lake:floor/main --depth 2 --limit 6
+```
+
+![lattice tree](../assets/cli/homelab-tree.svg)
+
 ### Status
 
 ![lattice status](../assets/cli/homelab-status.svg)
@@ -187,11 +231,18 @@ That's the cue for review.
 
 ## 3. Review
 
-### The suggestions
+### The review queue
 
-A name only suggests a match, so pairs that share one wait for an answer.
+A name only suggests a match, so pairs that share one wait for an answer in the review queue.
 
-![lattice suggestions](../assets/cli/homelab-suggestions.svg)
+```bash
+lattice queue
+```
+
+![lattice queue](../assets/cli/homelab-queue.svg)
+
+The queue lists every open suggestion, surest first, with how it splits by confidence band, kind, identifier and
+source. `--kind`, `--source`, `--band` and `--sort` narrow and order it when there are more than a few.
 
 ### Answer them
 
@@ -209,6 +260,25 @@ The phone and the printer are the same things seen by Home Assistant and UniFi. 
 not: one is a Sonos, the other an Echo. `[u]ndo` takes back the last answer, and at the end you get one more
 chance before leaving. Every answer is stored with your user name (`--by` sets another) and `--why`, if you give
 one.
+
+Or work it full-screen. `lattice tui` opens the queue with both sides of the selected pair below it: `s` joins
+them, `d` keeps them apart, `k` skips, `u` undoes, `/` filters and `o` changes the order. `?` lists every key.
+
+```bash
+lattice tui
+```
+
+![lattice tui](../assets/cli/homelab-tui.svg)
+
+Each answer closes its pair in the queue, and the close says why. A work system that tracks review tasks follows
+these changes rather than polling, and closes its own tasks to match; who answers, and by when, is its business,
+not Lattice's.
+
+```bash
+lattice queue --changes --since 5
+```
+
+![lattice queue --changes](../assets/cli/homelab-queue-changes.svg)
 
 ### Check the joins
 
@@ -288,7 +358,14 @@ was minted on the first sync and has been stable since.
 
 ![lattice status, at the end](../assets/cli/homelab-final.svg)
 
-253 entities for 253 real things, every relation linked, no suggestions, and one issue you can explain. From here,
+253 entities for 253 real things, every relation linked, no suggestions, and one issue you can explain. In
+`lattice tui`, `2` opens the location tree a level at a time, with the selected thing and where it sits on the
+right. The phone sits at the top: no source places it in a room, and the ontology doesn't require a device to have
+a parent.
+
+![lattice tui, the tree](../assets/cli/homelab-tui-tree.svg)
+
+ From here,
 a scheduled connector keeps it current, and the [review](../workflows/review.md) loop runs when the Suggestions or
 Issues counts go up.
 

@@ -24,7 +24,9 @@ Over four syncs:
   03-next-month     export pump A fails and the spare is installed in its place (installed_at closes and opens, the
                     failed pump goes to the warehouse); a flare knock-out drum is decommissioned (a status, dates and a
                     P&ID revision: nothing is deleted); a test location deleted from Maximo is the one thing retired.
-  04-fixes          after review: Maximo's serial is corrected and Maximo and the P&ID catch up with the renumbering.
+                    The P&ID reader also hangs pump B's pressure transmitter on pump A: two parents, a hierarchy issue.
+  04-fixes          after review: Maximo's serial is corrected, Maximo and the P&ID catch up with the renumbering, and
+                    the P&ID reader puts the transmitter back under pump B alone.
 
     python examples/usecases/fuzer/generate.py
 """
@@ -250,6 +252,11 @@ def main():
                 ds.record(sync, "pid", t["id"], {"key": f"{dwg}/{ptxt}", "kind": "tag", "name": ptxt,
                                                  "identifiers": {"tag_key": tag_str(fac, pt["sys"], pt["typ"], pt["num"], pt["suf"], "key")}})
                 ds.relation(sync, "pid", {"type": "shown_on", "from": f"pid:{dwg}/{ptxt}", "to": f"pid:{dwg}"}, t["id"], f"dwg/{dwg}")
+                # the P&ID reader hangs pump B's pressure transmitter on pump A as well (a leader line read to the
+                # wrong pump): two parents in the physical hierarchy, until the reader is fixed
+                if t["id"] == "tag/OSB20PT2001B" and sync != "04-fixes":
+                    ds.relation(sync, "pid", {"type": "part_of", "from": f"pid:{dwg}/{ptxt}", "to": "tag_key=OSB20P2001A"},
+                                t["id"], "tag/OSB20P2001A")
         for fac in FACILITIES:
             for sys_, (sname, _) in SYSTEMS.items():
                 dwg = f"{fac}-PID-{sys_}-001"

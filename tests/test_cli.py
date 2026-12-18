@@ -81,8 +81,10 @@ def test_removed_records_retire_their_entity(loaded):
 
 
 def test_ontology_show_and_check(loaded):
-    code, out, _ = loaded("ontology", "show")
+    code, out, _ = loaded("ontology", "show", "--yaml")
     assert code == 0 and "email:" in out
+    code, out, _ = loaded("ontology", "show")
+    assert code == 0 and "Identifiers" in out and "person ─works_at→ organization" in out
     assert loaded("ontology", "check")[0] == 0
     strict = loaded.tmp / "strict.yaml"
     strict.write_text("strict: true\nkinds: {person: {}}\nidentifiers: {email: {match: exact}}\n")

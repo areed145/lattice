@@ -127,9 +127,29 @@ class Lattice:
         params = {k: v for k, v in {"kind": kind, "q": q, "source": source, "limit": limit, "offset": offset}.items() if v is not None}
         return self._call("GET", "/entities", params=params)
 
-    def neighbors(self, entity: str, depth: int = 1, type: str | None = None, direction: str = "both"):
-        params = {"depth": depth, "direction": direction, **({"type": type} if type else {})}
+    def neighbors(self, entity: str, depth: int = 1, type: str | None = None, direction: str = "both", at: str | None = None):
+        params = {"depth": depth, "direction": direction, **({"type": type} if type else {}), **({"at": at} if at else {})}
         return self._call("GET", f"/entities/{entity}/neighbors", params=params)
+
+    # hierarchies
+    def hierarchies(self):
+        """each hierarchy the ontology declares, with its size and how many problems it has"""
+        return self._call("GET", "/hierarchies")["hierarchies"]
+
+    def hierarchy_check(self, name: str, limit: int = 500):
+        """a hierarchy's rules checked against the graph: {stats, total, by_rule, problems}"""
+        return self._call("GET", f"/hierarchies/{quote(name, safe='')}/check", params={"limit": limit})
+
+    def tree(self, ref: str | None = None, hierarchy: str | None = None, type: str | None = None, depth: int = 2,
+             limit: int = 25, at: str | None = None):
+        """what sits under a thing (or, with no ref, under the hierarchy's roots), depth levels down"""
+        params = {k: v for k, v in {"root": ref, "type": type, "depth": depth, "limit": limit, "at": at}.items() if v is not None}
+        return self._call("GET", f"/hierarchies/{quote(hierarchy or '-', safe='')}/tree", params=params)
+
+    def path(self, ref: str, hierarchy: str | None = None, type: str | None = None, at: str | None = None):
+        """where a thing sits: its ancestors, from the top of the hierarchy down to it"""
+        params = {k: v for k, v in {"ref": ref, "type": type, "at": at}.items() if v is not None}
+        return self._call("GET", f"/hierarchies/{quote(hierarchy or '-', safe='')}/path", params=params)
 
     def relations(self, entity: str | None = None, type: str | None = None, at: str | None = None):
         params = {k: v for k, v in {"entity": entity, "type": type, "at": at}.items() if v}
@@ -153,12 +173,25 @@ class Lattice:
     def suggestions(self, limit: int = 100):
         return self._call("GET", "/suggestions", params={"limit": limit})["suggestions"]
 
+    def queue(self, kind: str | None = None, source: str | None = None, identifier: str | None = None,
+              match: str | None = None, band: str | None = None, min_score: float | None = None,
+              max_score: float | None = None, sort: str = "score", limit: int = 50, offset: int = 0):
+        """the review queue: open suggestions filtered and in priority order, a page at a time, with facet counts"""
+        params = {k: v for k, v in {"kind": kind, "source": source, "identifier": identifier, "match": match, "band": band,
+                                    "min_score": min_score, "max_score": max_score, "sort": sort, "limit": limit,
+                                    "offset": offset}.items() if v is not None}
+        return self._call("GET", "/review", params=params)
+
+    def queue_changes(self, since: int = 0, limit: int = 500):
+        """pairs that opened or closed in the review queue since a sequence number"""
+        return self._call("GET", "/review/changes", params={"since": since, "limit": limit})["changes"]
+
     def scoring(self):
         """the probabilistic model's prior and per-identifier weights, as fitted at the last resolve"""
         return self._call("GET", "/scoring")
 
-    def issues(self):
-        return self._call("GET", "/issues")["issues"]
+    def issues(self, types: list | None = None):
+        return self._call("GET", "/issues", params={"type": ",".join(types)} if types else None)["issues"]
 
     def events(self, since: int = 0, limit: int = 500, types: list | None = None, entity: str | None = None):
         params = {"since": since, "limit": limit, **({"type": ",".join(types)} if types else {}),

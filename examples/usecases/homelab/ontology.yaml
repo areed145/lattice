@@ -29,6 +29,17 @@ identifiers:
   name:      {match: suggest, normalize: [lower, [":21068$", ""], alnum]}   # house-qualified; HomeKit's port stripped
   ip:        {match: lookup}                                  # moves with DHCP: find by it, never join on it
 
+
+hierarchies:
+  location:
+    label: Location
+    description: Where each thing is, from a sensor up to the house
+    relations: [part_of, located_in]
+    kinds:
+      sensor: {parents: [device], required: true}
+      floor:  {parents: [site], required: true}
+      area:   {parents: [floor, site], required: true}
+
 fields:
   kind:         {priority: [proxmox, manual, ha_lake, ha_hewie, z2m_lake, z2m_hewie, unifi]}
   manufacturer: {priority: [z2m_lake, z2m_hewie, ha_lake, ha_hewie]}

@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS record (
 CREATE TABLE IF NOT EXISTS record_alias (ns TEXT, source TEXT, old_key TEXT, key TEXT, PRIMARY KEY (ns, source, old_key));
 CREATE TABLE IF NOT EXISTS relation (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ns TEXT, source TEXT, rkey TEXT, type TEXT, a TEXT, b TEXT, attributes TEXT,
-  valid_from TEXT, valid_to TEXT, confidence REAL, updated REAL, UNIQUE (ns, source, rkey));
+  valid_from TEXT, valid_to TEXT, confidence REAL, updated REAL, from_entity TEXT, to_entity TEXT,
+  UNIQUE (ns, source, rkey));
 CREATE TABLE IF NOT EXISTS decision (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ns TEXT, a TEXT, b TEXT, same INTEGER, by TEXT, why TEXT, at REAL);
 CREATE TABLE IF NOT EXISTS override (ns TEXT, entity TEXT, field TEXT, value TEXT, by TEXT, at REAL,
@@ -52,6 +53,17 @@ CREATE TABLE IF NOT EXISTS source_sync (ns TEXT, source TEXT, what TEXT, at REAL
 CREATE INDEX IF NOT EXISTS record_entity ON record (ns, entity);
 CREATE INDEX IF NOT EXISTS relation_type ON relation (ns, type);
 CREATE INDEX IF NOT EXISTS event_ns ON event (ns, seq);
+CREATE TABLE IF NOT EXISTS queue (ns TEXT, a TEXT, b TEXT, score REAL, kind TEXT, since REAL, detail TEXT,
+  PRIMARY KEY (ns, a, b));
+CREATE TABLE IF NOT EXISTS queue_change (seq INTEGER PRIMARY KEY AUTOINCREMENT, ns TEXT, at REAL, change TEXT, a TEXT,
+  b TEXT, score REAL, detail TEXT);
+CREATE INDEX IF NOT EXISTS queue_change_ns ON queue_change (ns, seq);
+"""
+# made after the migration below, which adds the columns they index to an older database
+INDEXES = """
+CREATE INDEX IF NOT EXISTS relation_from ON relation (ns, from_entity, type);
+CREATE INDEX IF NOT EXISTS relation_to ON relation (ns, to_entity, type);
+CREATE INDEX IF NOT EXISTS entity_kind ON entity (ns, kind);
 """
 
 
@@ -110,6 +122,13 @@ def ref_string(r) -> str:
 
 
 AUTO = "lattice (auto_join)"          # who an automatic join's decision is by
+QUEUE_MAX = 50000                     # the most open suggestions kept at once
+BANDS = (("high", 0.9), ("medium", 0.7), ("low", 0.0))   # confidence bands: a score at least this is in the band
+QUEUE_SORTS = ("score", "uncertain", "impact", "oldest")
+
+
+def band(score: float) -> str:
+    return next(name for name, lo in BANDS if score >= lo)
 
 
 class Store:
@@ -120,18 +139,30 @@ class Store:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
+        cols = {r["name"] for r in self.q("PRAGMA table_info(relation)")}
+        added = "from_entity" not in cols
+        if added:                                 # a database from before relation ends were stored
+            self.db.execute("ALTER TABLE relation ADD COLUMN from_entity TEXT")
+            self.db.execute("ALTER TABLE relation ADD COLUMN to_entity TEXT")
+        self.db.executescript(INDEXES)
         self.lock = threading.RLock()
         self._onto: dict[str, Ontology] = {}
         self._suggest: dict[str, list] = {}
         self._refs: dict[str, dict] = {}          # ns -> {ref: [entity ids]}, until the next write that moves things
         self._idents: dict[str, dict] = {}        # ns -> {(scheme, normalized value): {entity ids}}
         self._gone: dict[str, dict] = {}          # ns -> {entity id: [refs of its records deleted since the last resolve]}
+        self._hier: dict[str, dict] = {}          # ns -> {hierarchy: its check}, until relations or entities change
+        self._model: dict[str, dict] = {}         # the fitted probabilistic model, per namespace
+        self._queue: dict[str, list] = {}         # ns -> the open suggestions with both sides described, until the next resolve
+        if added:
+            for r in self.q("SELECT name FROM namespace"):
+                self.relink(r["name"])
 
     def _changed(self, ns: str) -> None:
         """forget what was worked out from the records: they, the ontology or the crosswalk changed"""
         self._refs.pop(ns, None)
         self._idents.pop(ns, None)
-        self._model: dict[str, dict] = {}         # the fitted probabilistic model, per namespace
+        self._hier.pop(ns, None)
 
     # ------------------------------------------------------------------ helpers
     def q(self, sql, *args):
@@ -198,17 +229,29 @@ class Store:
             for s, _ in json.loads(r["identifiers"]):
                 schemes[s] = schemes.get(s, 0) + 1
         bad_links = []
-        for rel in self.relations(ns, limit=100000)["relations"]:
-            if rel["from_entity"] and rel["to_entity"] and not o.allows(rel["type"], rel["from_kind"], rel["to_kind"]):
-                bad_links.append({"id": rel["id"], "type": rel["type"], "from_kind": rel["from_kind"], "to_kind": rel["to_kind"]})
+        for c in self.kind_links(ns):
+            if not o.allows(c["type"], c["from_kind"], c["to_kind"]) and len(bad_links) < 500:
+                for r in self.q("SELECT r.id FROM relation r JOIN entity ea ON ea.ns=r.ns AND ea.id=r.from_entity "
+                                "JOIN entity eb ON eb.ns=r.ns AND eb.id=r.to_entity WHERE r.ns=? AND r.type=? AND ea.kind=? "
+                                "AND eb.kind=? ORDER BY r.id LIMIT ?", ns, c["type"], c["from_kind"], c["to_kind"], 500 - len(bad_links)):
+                    bad_links.append({"id": r["id"], "type": c["type"], "from_kind": c["from_kind"], "to_kind": c["to_kind"]})
         return {"ontology": o.doc,
                 "kinds": {k: {"entities": n, "declared": k in o.kinds} for k, n in sorted(kinds.items())},
                 "relations": {k: {"relations": n, "declared": k in o.relations} for k, n in sorted(rtypes.items())},
                 "identifiers": {k: {"records": n, "declared": k in o.identifiers, "match": o.scheme(k)["match"]} for k, n in sorted(schemes.items())},
+                "links": self.kind_links(ns),
+                "hierarchies": {n: {"relations": h["relations"], "direction": h["direction"]} for n, h in o.hierarchies.items()},
                 "undeclared": {"kinds": sorted(k for k in kinds if k and k not in o.kinds),
                                "relations": sorted(k for k in rtypes if k not in o.relations),
                                "identifiers": sorted(k for k in schemes if k not in o.identifiers)},
                 "disallowed_relations": bad_links[:500]}
+
+    def kind_links(self, ns: str) -> list[dict]:
+        """how kinds connect in the data: each relation type with the kinds at its ends, and how many"""
+        return [dict(r) for r in self.q(
+            "SELECT r.type type, coalesce(ea.kind, '') from_kind, coalesce(eb.kind, '') to_kind, count(*) relations "
+            "FROM relation r JOIN entity ea ON ea.ns=r.ns AND ea.id=r.from_entity JOIN entity eb ON eb.ns=r.ns AND eb.id=r.to_entity "
+            "WHERE r.ns=? GROUP BY 1, 2, 3 ORDER BY 1, 2, 3", ns)]
 
     # ------------------------------------------------------------------ records
     def _onto_or_empty(self, ns: str) -> Ontology:
@@ -603,14 +646,16 @@ class Store:
                     self.db.execute("UPDATE entity SET retired=1, members=0, updated=? WHERE ns=? AND id=?", (now, ns, ev["id"]))
                 self.db.execute("INSERT INTO event (ns, at, type, id, detail) VALUES (?,?,?,?,?)",
                                 (ns, now, ev["type"], ev["id"], _j({k: v for k, v in ev.items() if k not in ("type", "id")})))
+            self.relink(ns, res["crosswalk"], recs)
             self.db.execute("DELETE FROM issue WHERE ns=?", (ns,))
             for i in res["issues"]:
                 self.db.execute("INSERT INTO issue (ns, detail) VALUES (?,?)", (ns, _j(i)))
             self._changed(ns)
             model: dict = {}
             self._suggest[ns] = engine.suggestions(recs, res["crosswalk"], self.ontology(ns), decisions, res["entities"],
-                                                   model_out=model)
+                                                   limit=QUEUE_MAX, model_out=model)
             self._model[ns] = model
+            self._sync_queue(ns, self._suggest[ns], res, decisions, cause, now)
         counts = {}
         for ev in res["events"]:
             counts[ev["type"]] = counts.get(ev["type"], 0) + 1
@@ -795,25 +840,169 @@ class Store:
                 out["replaced_by"] = cur.lastrowid
             return {**out, **({"resolve": self.resolve(ns, cause={"what": "undo", "decision": did})} if resolve else {})}
 
-    def suggestions(self, ns: str, limit=100) -> list[dict]:
+    def _open(self, ns: str) -> list[dict]:
+        """the open suggestions, from the last resolve (or the queue table, after a restart)"""
         if ns not in self._suggest:
-            self.resolve(ns)
+            rows = self.q("SELECT detail FROM queue WHERE ns=?", ns)
+            if rows:
+                self._suggest[ns] = sorted(({k: v for k, v in json.loads(r["detail"]).items() if k not in ("a_name", "b_name")}
+                                            for r in rows), key=lambda s: (-s["score"], s["a"], s["b"]))
+            else:
+                self.resolve(ns)
+        return self._suggest.get(ns, [])
+
+    def suggestions(self, ns: str, limit=100) -> list[dict]:
+        return [{k: v for k, v in s.items() if k not in ("since", "key", "band", "a_records", "b_records", "degree")}
+                for s in self._described(ns)[:limit]]
+
+    def _described(self, ns: str) -> list[dict]:
+        """every open suggestion with both sides' kind, name, sources and size, and when it opened"""
+        if ns in self._queue:
+            return self._queue[ns]
+        sugs = self._open(ns)
+        ids = sorted({x for s in sugs for x in (s["a"], s["b"])})
+        ents = {r["id"]: r for r in self._entity_rows(ns, ids)}
+        degree: dict[str, int] = {}
+        for i in range(0, len(ids), 400):
+            chunk = ids[i:i + 400]
+            for side in ("from_entity", "to_entity"):
+                for r in self.q(f"SELECT {side} e, count(*) c FROM relation WHERE ns=? AND {side} IN ({','.join('?' * len(chunk))}) GROUP BY 1",
+                                ns, *chunk):
+                    degree[r["e"]] = degree.get(r["e"], 0) + r["c"]
+        since = {(r["a"], r["b"]): r["since"] for r in self.q("SELECT a, b, since FROM queue WHERE ns=?", ns)}
         out = []
-        for s in self._suggest.get(ns, [])[:limit]:
-            a, b = (self.q("SELECT id, kind, name, sources FROM entity WHERE ns=? AND id=?", ns, x) for x in (s["a"], s["b"]))
-            if a and b:
-                out.append({**s, "a_name": a[0]["name"], "b_name": b[0]["name"], "a_kind": a[0]["kind"], "b_kind": b[0]["kind"],
-                            "a_sources": json.loads(a[0]["sources"] or "[]"), "b_sources": json.loads(b[0]["sources"] or "[]")})
+        for s in sugs:
+            a, b = ents.get(s["a"]), ents.get(s["b"])
+            if not (a and b):
+                continue
+            out.append({**s, "a_name": a["name"], "b_name": b["name"], "a_kind": a["kind"], "b_kind": b["kind"],
+                        "a_sources": json.loads(a["sources"] or "[]"), "b_sources": json.loads(b["sources"] or "[]"),
+                        "a_records": a["members"], "b_records": b["members"],
+                        "degree": a["members"] + b["members"] + degree.get(s["a"], 0) + degree.get(s["b"], 0),
+                        "key": f"{s['a']}|{s['b']}", "band": band(s["score"]), "since": since.get((s["a"], s["b"]))})
+        self._queue[ns] = out
         return out
 
-    def issues(self, ns: str, decided=False) -> list[dict]:
-        """refused joins and relation ends that name nothing. A refusal a "different" decision explains is the
-        decision working, not something to look at: it's left out unless decided=True."""
+    def _sync_queue(self, ns: str, sugs: list, res: dict, decisions, cause: dict | None, now: float) -> None:
+        """keep the queue table in step with the suggestions, and note each pair that opened or closed (and why)
+        in the change feed, for a work system that follows it"""
+        self._queue.pop(ns, None)
+        old = {(r["a"], r["b"]): r for r in self.q("SELECT a, b, score, kind, since, detail FROM queue WHERE ns=?", ns)}
+        new = {(x["a"], x["b"]): x for x in sugs}
+        ents = res["entities"]
+        apart = {frozenset((res["crosswalk"].get(a), res["crosswalk"].get(b))) for a, b, same in decisions if not same}
+        changes, closed, opened, kept = [], [], [], []
+
+        def kind(x):
+            return (ents.get(x["a"]) or {}).get("kind") or (ents.get(x["b"]) or {}).get("kind") or ""
+
+        def names(a, b):
+            return {"a_name": (ents.get(a) or {}).get("name", ""), "b_name": (ents.get(b) or {}).get("name", "")}
+
+        for k, x in new.items():
+            stored = _j({**x, **names(*k)})        # the names too, so a close can say what the pair was
+            if k in old:
+                kept.append((x["score"], kind(x), stored, ns, *k))
+                continue
+            opened.append((ns, *k, x["score"], kind(x), now, stored))
+            changes.append((ns, now, "open", *k, x["score"], _j({"kind": kind(x), **names(*k), "band": band(x["score"]),
+                                                                 "identifiers": sorted({r["identifier"] for r in x.get("reasons") or []})})))
+        for k, r in old.items():
+            if k in new:
+                continue
+            a, b = (self.follow(ns, x) for x in k)
+            why = ("joined" if a and a == b else "kept_apart" if a and b and frozenset((a, b)) in apart else
+                   "changed" if not (a and b) or (a, b) != k and (b, a) != k else "no_longer_suggested")
+            closed.append((ns, *k))
+            d = json.loads(r["detail"])
+            changes.append((ns, now, "close", *k, r["score"], _j({"kind": r["kind"], "a_name": d.get("a_name") or names(*k)["a_name"],
+                                                                  "b_name": d.get("b_name") or names(*k)["b_name"], "reason": why,
+                                                                  **({"now": [x for x in (a, b) if x]} if why == "changed" else {}),
+                                                                  **({"cause": cause} if cause else {})})))
+        if closed:
+            self.db.executemany("DELETE FROM queue WHERE ns=? AND a=? AND b=?", closed)
+        if opened:
+            self.db.executemany("INSERT INTO queue (ns, a, b, score, kind, since, detail) VALUES (?,?,?,?,?,?,?)", opened)
+        if kept:
+            self.db.executemany("UPDATE queue SET score=?, kind=?, detail=? WHERE ns=? AND a=? AND b=?", kept)
+        if changes:
+            self.db.executemany("INSERT INTO queue_change (ns, at, change, a, b, score, detail) VALUES (?,?,?,?,?,?,?)", changes)
+
+    def queue(self, ns: str, kind: str | None = None, source: str | None = None, identifier: str | None = None,
+              match: str | None = None, band: str | None = None, min_score: float | None = None,
+              max_score: float | None = None, sort: str = "score", limit: int = 50, offset: int = 0) -> dict:
+        """The review queue: open suggestions, filtered and in priority order, a page at a time, with how many
+        there are in each slice (each facet counted with the other filters on).
+
+        kind: either side is this kind (a side with no kind, such as a mention, counts too). source: either side
+        has a record from it. identifier, match (same or similar): the evidence. band: high, medium or low.
+        sort: score (surest first), uncertain (nearest an even chance first), impact (the most records and
+        relations at stake first) or oldest (longest open first).
+
+        Who works the queue, by when, and who is told is a work system's business: it reads this, or follows
+        :meth:`queue_changes`."""
+        if sort not in QUEUE_SORTS:
+            raise Invalid(f"sort: one of {', '.join(QUEUE_SORTS)}")
+        if band is not None and band not in {b for b, _ in BANDS}:
+            raise Invalid(f"band: one of {', '.join(b for b, _ in BANDS)}")
+        if match is not None and match not in ("same", "similar"):
+            raise Invalid("match: same or similar")
+        items = self._described(ns)
+        tests = {
+            "kind": (lambda s: kind in (s["a_kind"], s["b_kind"]) and {s["a_kind"], s["b_kind"]} <= {kind, ""}) if kind is not None else None,
+            "source": (lambda s: source in s["a_sources"] or source in s["b_sources"]) if source else None,
+            "identifier": (lambda s: any(r.get("identifier") == identifier for r in s.get("reasons") or [])) if identifier else None,
+            "band": (lambda s: s["band"] == band) if band else None,
+            "match": (lambda s: any(r.get("match") == match for r in s.get("reasons") or [])) if match else None,
+            "score": (lambda s: (min_score is None or s["score"] >= min_score) and (max_score is None or s["score"] <= max_score))
+            if min_score is not None or max_score is not None else None,
+        }
+
+        def keep(s, but=None):
+            return all(t(s) for k, t in tests.items() if t and k != but)
+        facets: dict[str, dict] = {"kind": {}, "source": {}, "identifier": {}, "band": {}}
+        for s in items:
+            for dim in facets:
+                if not keep(s, dim):
+                    continue
+                if dim == "kind":
+                    vals = {s["a_kind"], s["b_kind"]} - {""} or {""}
+                elif dim == "source":
+                    vals = set(s["a_sources"]) | set(s["b_sources"])
+                elif dim == "identifier":
+                    vals = {r.get("identifier") for r in s.get("reasons") or []}
+                else:
+                    vals = {s["band"]}
+                for v in vals:
+                    facets[dim][v] = facets[dim].get(v, 0) + 1
+        hits = [s for s in items if keep(s)]
+        key = {"score": lambda s: (-s["score"], s["key"]), "uncertain": lambda s: (abs(s["score"] - 0.5), -s["score"], s["key"]),
+               "impact": lambda s: (-s["degree"], -s["score"], s["key"]), "oldest": lambda s: (s["since"] or 0, -s["score"], s["key"])}[sort]
+        hits.sort(key=key)
+        return {"total": len(hits), "open": len(items), "sort": sort,
+                "facets": {d: dict(sorted(v.items(), key=lambda kv: (-kv[1], str(kv[0])))) for d, v in facets.items()},
+                "items": hits[offset:offset + limit] if limit else []}
+
+    def queue_changes(self, ns: str, since: int = 0, limit: int = 500) -> list[dict]:
+        """pairs that opened or closed in the queue, oldest first: what a work system follows to keep its own
+        tasks in step (close says why: joined, kept_apart, changed or no_longer_suggested)"""
+        return [{"seq": r["seq"], "at": r["at"], "change": r["change"], "a": r["a"], "b": r["b"], "key": f"{r['a']}|{r['b']}",
+                 "score": r["score"], **json.loads(r["detail"] or "{}")}
+                for r in self.q("SELECT * FROM queue_change WHERE ns=? AND seq>? ORDER BY seq LIMIT ?", ns, since, limit)]
+
+    def issues(self, ns: str, decided=False, types: list | None = None) -> list[dict]:
+        """refused joins, relation ends that name nothing and broken hierarchy rules. A refusal a "different"
+        decision explains is the decision working, not something to look at: it's left out unless decided=True.
+        types: only these (refused, dangling, hierarchy)."""
+        if types:
+            return [i for i in self.issues(ns, decided) if i.get("type") in types]
         out = [d for d in (json.loads(r["detail"]) for r in self.q("SELECT detail FROM issue WHERE ns=?", ns))
                if decided or not d.get("decided")]
-        dangling = [r for r in self.relations(ns, limit=100000)["relations"] if not (r["from_entity"] and r["to_entity"])]
+        dangling = self.q("SELECT id, type, a, b, from_entity FROM relation WHERE ns=? AND (from_entity IS NULL OR to_entity IS NULL) "
+                          "ORDER BY id LIMIT 500", ns)
         out += [{"type": "dangling", "relation": r["id"], "rel_type": r["type"],
-                 "ref": r["from"] if not r["from_entity"] else r["to"]} for r in dangling[:500]]
+                 "ref": r["a"] if not r["from_entity"] else r["b"]} for r in dangling]
+        out += self.hierarchy_issues(ns)
         return out
 
     def events(self, ns: str, since=0, limit=500, types=None, entity: str | None = None) -> list[dict]:
@@ -911,65 +1100,180 @@ class Store:
                                 "confidence=excluded.confidence, updated=excluded.updated", (ns, *row, now))
             for rid in gone:
                 self.db.execute("DELETE FROM relation WHERE id=?", (rid,))
+            if len(write) > 2000:                         # a big batch: map every end at once
+                self.relink(ns)
+            elif write:
+                self._link_rows(ns, [r["id"] for row in write for r in
+                                     self.q("SELECT id FROM relation WHERE ns=? AND source=? AND rkey=?", ns, row[0], row[1])])
             self._synced(ns, sorted({r[0] for r in rows} | ({source} if source else set())), "relations", counts, now)
         if write or gone:
             self._refs.pop(ns, None)
+            self._hier.pop(ns, None)
         return {**counts, "written": len(rows)}
 
     def delete_relation(self, ns: str, rid: int) -> dict:
         if not self.db.execute("DELETE FROM relation WHERE ns=? AND id=?", (ns, rid)).rowcount:
             raise NotFound(f"no relation {rid}")
+        self._hier.pop(ns, None)
         return {"removed": 1}
+
+    # ------------------------------------------------------------------ relation ends
+    def relink(self, ns: str, crosswalk: dict | None = None, records: list[Record] | None = None) -> int:
+        """Work out every relation's ends as live entity ids and store the ones that moved, so reads, neighbors and
+        trees query them through an index instead of mapping each end on every read. Resolve calls it with what it
+        already holds (the crosswalk and the records); with neither it reads them. -> how many relations changed."""
+        rows = self.q("SELECT id, a, b, from_entity, to_entity FROM relation WHERE ns=?", ns)
+        if not rows:
+            return 0
+        if crosswalk is None:
+            crosswalk = {f"{r['source']}:{r['key']}": r["entity"]
+                         for r in self.q("SELECT source, key, entity FROM record WHERE ns=? AND entity IS NOT NULL", ns)}
+        aliases = {(r["source"], r["old_key"]): r["key"] for r in self.q("SELECT source, old_key, key FROM record_alias WHERE ns=?", ns)}
+        fwd = {r["id"]: (r["merged_into"], r["retired"]) for r in self.q("SELECT id, merged_into, retired FROM entity WHERE ns=?", ns)}
+        onto = self.ontology(ns)
+        schemes = set()
+        for r in rows:
+            for ref in (r["a"], r["b"]):
+                if not ENTITY_ID.match(ref) and not RECORD_REF.match(ref):
+                    m = IDENT_REF.match(ref)
+                    if m:
+                        schemes.add(m.group(1))
+        idx: dict = {}
+        if schemes:
+            if records is None:
+                records = [Record(source=r["source"], key=r["key"], identifiers=json.loads(r["identifiers"]))
+                           for r in self.q("SELECT source, key, identifiers FROM record WHERE ns=?", ns)]
+            for rec in records:
+                eid = crosswalk.get(rec.ref)
+                if eid:
+                    for sch, v in rec.identifiers:
+                        if sch in schemes:
+                            idx.setdefault((sch, onto.normalize(sch, v)), set()).add(eid)
+
+        def follow(eid):
+            seen = set()
+            while eid in fwd and eid not in seen:
+                seen.add(eid)
+                into, retired = fwd[eid]
+                if into:
+                    eid = into
+                    continue
+                return None if retired else eid
+            return None
+
+        memo: dict = {}
+
+        def end(ref):
+            if ref in memo:
+                return memo[ref]
+            out = None
+            if ENTITY_ID.match(ref):
+                out = follow(ref)
+            else:
+                m = RECORD_REF.match(ref)
+                if m:
+                    src, key = m.group(1), m.group(2)
+                    out = crosswalk.get(f"{src}:{aliases.get((src, key), key)}")
+                else:
+                    m = IDENT_REF.match(ref)
+                    if m:
+                        hits = idx.get((m.group(1), onto.normalize(m.group(1), m.group(2))), ())
+                        out = next(iter(hits)) if len(hits) == 1 else None
+            memo[ref] = out
+            return out
+
+        moved = [(fa, fb, r["id"]) for r in rows
+                 for fa, fb in [(end(r["a"]), end(r["b"]))] if (fa, fb) != (r["from_entity"], r["to_entity"])]
+        if moved:
+            self.db.executemany("UPDATE relation SET from_entity=?, to_entity=? WHERE id=?", moved)
+            self._hier.pop(ns, None)
+        return len(moved)
+
+    def _link_rows(self, ns: str, ids: list[int]) -> None:
+        """store the ends of a few relations just written, looking each end up"""
+        def one(ref):
+            try:
+                return self.resolve_one(ns, ref)
+            except Invalid:
+                return None
+        for i in range(0, len(ids), 500):
+            chunk = ids[i:i + 500]
+            rows = self.q(f"SELECT id, a, b FROM relation WHERE id IN ({','.join('?' * len(chunk))})", *chunk)
+            self.db.executemany("UPDATE relation SET from_entity=?, to_entity=? WHERE id=?",
+                                [(one(r["a"]), one(r["b"]), r["id"]) for r in rows])
+
+    # ------------------------------------------------------------------ relations
+    REL_SELECT = ("SELECT r.*, ea.kind fk, ea.name fn, eb.kind tk, eb.name tn FROM relation r "
+                  "LEFT JOIN entity ea ON ea.ns=r.ns AND ea.id=r.from_entity "
+                  "LEFT JOIN entity eb ON eb.ns=r.ns AND eb.id=r.to_entity")
+
+    @staticmethod
+    def _rel(r) -> dict:
+        return {"id": r["id"], "source": r["source"], "key": r["rkey"], "type": r["type"], "from": r["a"], "to": r["b"],
+                "from_entity": r["from_entity"], "to_entity": r["to_entity"], "from_kind": r["fk"] or "",
+                "to_kind": r["tk"] or "", "from_name": r["fn"] or "", "to_name": r["tn"] or "",
+                "attributes": json.loads(r["attributes"] or "{}"), "valid_from": r["valid_from"], "valid_to": r["valid_to"],
+                "confidence": r["confidence"]}
+
+    @staticmethod
+    def _at(at: str | None, where: list, args: list, p: str = "r.") -> None:
+        """only relations valid at a time: those that started by then and hadn't ended"""
+        if at:
+            where.append(f"(coalesce({p}valid_from, '') = '' OR {p}valid_from <= ?) AND (coalesce({p}valid_to, '') = '' OR {p}valid_to > ?)")
+            args += [at, at]
 
     def relations(self, ns: str, entity: str | None = None, rtype: str | None = None, at: str | None = None,
                   limit=1000, offset=0) -> dict:
         """relations with both ends mapped to entities. entity: only those touching it. at: only those valid then."""
-        where, args = ["ns=?"], [ns]
+        where, args = ["r.ns=?"], [ns]
         if rtype:
-            where.append("type=?")
+            where.append("r.type=?")
             args.append(rtype)
-        rows = self.q(f"SELECT * FROM relation WHERE {' AND '.join(where)} ORDER BY id", *args)
-        cache: dict[str, str | None] = {}
+        if entity:
+            where.append("r.id IN (SELECT id FROM relation WHERE ns=? AND from_entity=? UNION "
+                         "SELECT id FROM relation WHERE ns=? AND to_entity=?)")
+            args += [ns, entity, ns, entity]
+        self._at(at, where, args)
+        w = " AND ".join(where)
+        total = self.q(f"SELECT count(*) c FROM relation r WHERE {w}", *args)[0]["c"]
+        if not limit:
+            return {"total": total, "relations": []}
+        rows = self.q(f"{self.REL_SELECT} WHERE {w} ORDER BY r.id LIMIT ? OFFSET ?", *args, limit, offset)
+        return {"total": total, "relations": [self._rel(r) for r in rows]}
 
-        def ent(ref):
-            if ref not in cache:
-                try:
-                    cache[ref] = self.resolve_one(ns, ref)
-                except Invalid:
-                    cache[ref] = None
-            return cache[ref]
+    def _touching(self, ns: str, ids: list[str], direction: str, rtypes=None, at=None, cap=None) -> list[dict]:
+        """the relations with a mapped end in ids, both ends mapped, through the index"""
+        out: list[dict] = []
+        sides = [s for s, ok in (("from_entity", direction in ("both", "out")), ("to_entity", direction in ("both", "in"))) if ok]
+        seen = set()
+        for i in range(0, len(ids), 400):
+            chunk = ids[i:i + 400]
+            for side in sides:
+                where = [f"r.ns=?", f"r.{side} IN ({','.join('?' * len(chunk))})", "r.from_entity IS NOT NULL", "r.to_entity IS NOT NULL"]
+                args: list = [ns, *chunk]
+                if rtypes:
+                    where.append(f"r.type IN ({','.join('?' * len(rtypes))})")
+                    args += list(rtypes)
+                self._at(at, where, args)
+                lim = f" LIMIT {int(cap) - len(out) + 1}" if cap else ""
+                for r in self.q(f"{self.REL_SELECT} WHERE {' AND '.join(where)} ORDER BY r.id{lim}", *args):
+                    if r["id"] not in seen:
+                        seen.add(r["id"])
+                        out.append(self._rel(r))
+                if cap and len(out) > cap:
+                    return out
+        return out
 
-        info: dict[str, tuple] = {}
-
-        def meta(eid):
-            if eid and eid not in info:
-                r = self.q("SELECT kind, name FROM entity WHERE ns=? AND id=?", ns, eid)
-                info[eid] = (r[0]["kind"], r[0]["name"]) if r else ("", "")
-            return info.get(eid, ("", ""))
-
-        out = []
-        for r in rows:
-            fa, fb = ent(r["a"]), ent(r["b"])
-            if entity and entity not in (fa, fb):
-                continue
-            if at and ((r["valid_from"] and r["valid_from"] > at) or (r["valid_to"] and r["valid_to"] <= at)):
-                continue
-            out.append({"id": r["id"], "source": r["source"], "key": r["rkey"], "type": r["type"], "from": r["a"], "to": r["b"],
-                        "from_entity": fa, "to_entity": fb, "from_kind": meta(fa)[0], "to_kind": meta(fb)[0],
-                        "from_name": meta(fa)[1], "to_name": meta(fb)[1], "attributes": json.loads(r["attributes"] or "{}"),
-                        "valid_from": r["valid_from"], "valid_to": r["valid_to"], "confidence": r["confidence"]})
-        return {"total": len(out), "relations": out[offset:offset + limit]}
-
-    def neighbors(self, ns: str, eid: str, depth=1, rtype=None, direction="both", limit=500) -> dict:
+    def neighbors(self, ns: str, eid: str, depth=1, rtype=None, direction="both", limit=500, at=None) -> dict:
         """entities within depth hops of one, and the relations between them"""
         start = self.follow(ns, eid)
         if not start:
             raise NotFound(f"no entity {eid}")
-        rels = [r for r in self.relations(ns, rtype=rtype, limit=10 ** 9)["relations"] if r["from_entity"] and r["to_entity"]]
         seen, frontier, edges = {start: 0}, [start], {}
+        rtypes = [t for t in (rtype.split(",") if isinstance(rtype, str) else rtype or []) if t]
         for d in range(1, max(1, int(depth)) + 1):
             nxt = []
-            for r in rels:
+            for r in self._touching(ns, frontier, direction, rtypes, at, cap=limit * 20):
                 for here, there, ok in ((r["from_entity"], r["to_entity"], direction in ("both", "out")),
                                         (r["to_entity"], r["from_entity"], direction in ("both", "in"))):
                     if ok and here in frontier:
@@ -978,20 +1282,304 @@ class Store:
                             seen[there] = d
                             nxt.append(there)
             frontier = nxt
-        nodes = []
-        for i, d in seen.items():
-            r = self.q("SELECT * FROM entity WHERE ns=? AND id=?", ns, i)
-            if r:
-                nodes.append({**self._entity_row(r[0]), "depth": d})
-        return {"root": start, "entities": nodes, "relations": [e for e in edges.values() if e["from_entity"] in seen and e["to_entity"] in seen]}
+            if not frontier:
+                break
+        nodes = [{**self._entity_row(r), "depth": seen[r["id"]]} for r in self._entity_rows(ns, list(seen))]
+        return {"root": start, "entities": nodes, "relations": [e for e in edges.values() if e["from_entity"] in seen and e["to_entity"] in seen],
+                "kind_info": self._kind_info(ns)}
+
+    def _entity_rows(self, ns: str, ids: list[str]) -> list:
+        out = []
+        for i in range(0, len(ids), 500):
+            chunk = ids[i:i + 500]
+            out += self.q(f"SELECT * FROM entity WHERE ns=? AND id IN ({','.join('?' * len(chunk))})", ns, *chunk)
+        return out
 
     def graph(self, ns: str, kind=None, rtype=None, at=None) -> dict:
         """the whole namespace: entities and the relations between them (relations within one entity left out)"""
         ents = self.entities(ns, kind=kind, limit=10 ** 9)["entities"]
         ids = {e["id"] for e in ents}
-        rels = [r for r in self.relations(ns, rtype=rtype, at=at, limit=10 ** 9)["relations"]
-                if r["from_entity"] in ids and r["to_entity"] in ids and r["from_entity"] != r["to_entity"]]
+        where, args = ["r.ns=?", "r.from_entity IS NOT NULL", "r.to_entity IS NOT NULL", "r.from_entity != r.to_entity"], [ns]
+        if rtype:
+            where.append("r.type=?")
+            args.append(rtype)
+        self._at(at, where, args)
+        rels = [self._rel(r) for r in self.q(f"{self.REL_SELECT} WHERE {' AND '.join(where)} ORDER BY r.id", *args)
+                if r["from_entity"] in ids and r["to_entity"] in ids]
         return {"entities": ents, "relations": rels}
+
+    # ------------------------------------------------------------------ hierarchies
+    def _hier_spec(self, ns: str, hierarchy: str | None = None, types=None) -> tuple[str, dict]:
+        """a declared hierarchy, or an ad hoc one from relation types (child -> parent, no rules)"""
+        types = [t for t in (types.split(",") if isinstance(types, str) else types or []) if t]
+        if types:
+            return ",".join(types), {"label": ", ".join(types), "description": "", "relations": types, "direction": "up",
+                                     "single_parent": True, "max_depth": None, "kinds": {}}
+        try:
+            return self.ontology(ns).hierarchy(hierarchy)
+        except KeyError as e:
+            raise (NotFound if hierarchy else Invalid)(str(e).strip("'\""))
+
+    @staticmethod
+    def _sides(spec: dict) -> tuple[str, str]:
+        """(the child's column, the parent's column) on a relation row"""
+        return ("from_entity", "to_entity") if spec["direction"] == "up" else ("to_entity", "from_entity")
+
+    def _edges(self, ns: str, spec: dict, side: str, ids: list[str], at: str | None, per: int | None = None) -> list:
+        """hierarchy relations whose `side` end is one of ids (both ends mapped, no loops), with the other end's
+        entity; per: at most this many for each id, ordered by kind and name"""
+        child, parent = self._sides(spec)
+        other = parent if side == child else child
+        out = []
+        for i in range(0, len(ids), 400):
+            chunk = ids[i:i + 400]
+            where = ["r.ns=?", f"r.{side} IN ({','.join('?' * len(chunk))})", f"r.type IN ({','.join('?' * len(spec['relations']))})",
+                     f"r.{other} IS NOT NULL", "r.from_entity != r.to_entity"]
+            args: list = [ns, *chunk, *spec["relations"]]
+            self._at(at or _now_iso(), where, args)
+            sql = (f"SELECT r.id rid, r.type, r.{side} here, e.id, e.kind, e.name, e.members, e.sources, "
+                   f"ROW_NUMBER() OVER (PARTITION BY r.{side} ORDER BY e.kind, e.name COLLATE NOCASE, e.id) n "
+                   f"FROM relation r JOIN entity e ON e.ns=r.ns AND e.id=r.{other} WHERE {' AND '.join(where)}")
+            if per:
+                sql = f"SELECT * FROM ({sql}) WHERE n <= {int(per)}"
+            out += self.q(sql + " ORDER BY here, n", *args)
+        return out
+
+    def _counts(self, ns: str, spec: dict, ids: list[str], at: str | None) -> dict:
+        """{parent id: {child kind: how many}} for each of ids"""
+        child, parent = self._sides(spec)
+        out: dict = {}
+        for i in range(0, len(ids), 400):
+            chunk = ids[i:i + 400]
+            where = ["r.ns=?", f"r.{parent} IN ({','.join('?' * len(chunk))})", f"r.type IN ({','.join('?' * len(spec['relations']))})",
+                     "r.from_entity != r.to_entity"]
+            args: list = [ns, *chunk, *spec["relations"]]
+            self._at(at or _now_iso(), where, args)
+            for r in self.q(f"SELECT r.{parent} p, coalesce(e.kind, '') k, count(*) c FROM relation r JOIN entity e ON e.ns=r.ns "
+                            f"AND e.id=r.{child} WHERE {' AND '.join(where)} GROUP BY 1, 2", *args):
+                out.setdefault(r["p"], {})[r["k"]] = r["c"]
+        return out
+
+    @staticmethod
+    def _node(r) -> dict:
+        return {"id": r["id"], "kind": r["kind"] or "", "name": r["name"] or "", "records": r["members"],
+                "sources": json.loads(r["sources"] or "[]")}
+
+    def roots(self, ns: str, hierarchy: str | None = None, types=None, at: str | None = None, limit=200) -> list[dict]:
+        """the tops of a hierarchy: things with children in it and no parent"""
+        name, spec = self._hier_spec(ns, hierarchy, types)
+        child, parent = self._sides(spec)
+        marks = ",".join("?" * len(spec["relations"]))
+        w1, a1 = [], []
+        self._at(at or _now_iso(), w1, a1, "r.")
+        w2, a2 = [], []
+        self._at(at or _now_iso(), w2, a2, "x.")
+        rows = self.q(
+            f"SELECT e.* FROM entity e WHERE e.ns=? AND e.merged_into IS NULL AND e.retired=0 AND e.id IN ("
+            f"SELECT DISTINCT r.{parent} FROM relation r WHERE r.ns=? AND r.type IN ({marks}) AND r.{parent} IS NOT NULL "
+            f"AND r.from_entity != r.to_entity {''.join(' AND ' + w for w in w1)}) AND NOT EXISTS (SELECT 1 FROM relation x "
+            f"WHERE x.ns=? AND x.{child}=e.id AND x.type IN ({marks}) AND x.{parent} IS NOT NULL AND x.from_entity != x.to_entity"
+            f"{''.join(' AND ' + w for w in w2)}) ORDER BY e.kind, e.name COLLATE NOCASE LIMIT ?",
+            ns, ns, *spec["relations"], *a1, ns, *spec["relations"], *a2, limit)
+        return [self._node(r) for r in rows]
+
+    def tree(self, ns: str, ref=None, hierarchy: str | None = None, types=None, depth=2, limit=25, at: str | None = None) -> dict:
+        """What sits under a thing in a hierarchy, depth levels down, at most limit children under each (the rest
+        counted by kind). With no ref, from the hierarchy's roots. -> {hierarchy, label, roots: [node]}, where a
+        node is {id, kind, name, records, children: [node], children_total, kinds: {kind: n}, more}."""
+        name, spec = self._hier_spec(ns, hierarchy, types)
+        if ref:
+            eid = self.follow(ns, ref) if ENTITY_ID.match(str(ref)) else self.resolve_one(ns, ref)
+            if not eid:
+                raise NotFound(f"{ref} names no single entity")
+            tops = [self._node(r) for r in self._entity_rows(ns, [eid])]
+        else:
+            tops = self.roots(ns, name if not types else None, types, at)
+        child, parent = self._sides(spec)
+        level, depth = tops, max(0, min(int(depth), 12))
+        seen = {n["id"] for n in tops}
+        for _ in range(depth):
+            if not level:
+                break
+            ids = [n["id"] for n in level]
+            counts = self._counts(ns, spec, ids, at)
+            kids: dict = {}
+            for r in self._edges(ns, spec, parent, ids, at, per=limit):
+                kids.setdefault(r["here"], []).append({**self._node(r), "via": r["type"]})
+            nxt = []
+            for n in level:
+                c = counts.get(n["id"], {})
+                n["kinds"], n["children_total"] = c, sum(c.values())
+                n["children"] = []
+                for k in kids.get(n["id"], []):
+                    if k["id"] in seen:              # a cycle or a second parent: show it, don't descend again
+                        k["seen"] = True
+                    else:
+                        seen.add(k["id"])
+                        nxt.append(k)
+                    n["children"].append(k)
+                n["more"] = n["children_total"] - len(n["children"])
+            level = nxt
+        for n in level:                               # the last level: how much is under each, not what
+            n.setdefault("children", [])
+        if level:
+            counts = self._counts(ns, spec, [n["id"] for n in level], at)
+            for n in level:
+                c = counts.get(n["id"], {})
+                n["kinds"], n["children_total"], n["more"] = c, sum(c.values()), sum(c.values())
+        return {"hierarchy": name, "label": spec["label"], "relations": spec["relations"], "direction": spec["direction"],
+                "kind_info": self._kind_info(ns), "roots": tops}
+
+    def path(self, ns: str, ref, hierarchy: str | None = None, types=None, at: str | None = None) -> dict:
+        """Where a thing sits: its ancestors up to the top of a hierarchy. -> {hierarchy, entity, paths}, each path
+        a list of nodes from the top down to the thing (more than one path only when something has two parents)."""
+        name, spec = self._hier_spec(ns, hierarchy, types)
+        eid = self.follow(ns, ref) if ENTITY_ID.match(str(ref)) else self.resolve_one(ns, ref)
+        if not eid:
+            raise NotFound(f"{ref} names no single entity")
+        child, parent = self._sides(spec)
+        start = self._node(self._entity_rows(ns, [eid])[0])
+        done, todo, cycle = [], [[start]], False
+        while todo and len(done) < 20:
+            p = todo.pop()
+            ups = self._edges(ns, spec, child, [p[-1]["id"]], at)
+            if not ups or len(p) > 64:
+                done.append(p)
+                continue
+            for r in ups:
+                if any(n["id"] == r["id"] for n in p):
+                    cycle = True
+                    done.append(p + [{**self._node(r), "via": r["type"], "cycle": True}])
+                else:
+                    p[-1]["via"] = r["type"]
+                    todo.append([dict(n) for n in p] + [self._node(r)])
+        paths = [list(reversed(p)) for p in done]
+        paths.sort(key=lambda p: (-len(p), [n["name"] for n in p]))
+        return {"hierarchy": name, "label": spec["label"], "relations": spec["relations"], "entity": eid, "paths": paths,
+                "cycle": cycle, "kind_info": self._kind_info(ns)}
+
+    def _kind_info(self, ns: str) -> dict:
+        """each declared kind's label and color, for a view to draw with"""
+        return {k: {"label": v.get("label") or k, "color": v.get("color")} for k, v in self.ontology(ns).kinds.items()}
+
+    def hierarchies(self, ns: str) -> list[dict]:
+        """each declared hierarchy with its size and how many problems it has"""
+        out = []
+        for name, spec in self.ontology(ns).hierarchies.items():
+            c = self.hierarchy_check(ns, name)
+            out.append({"name": name, **{k: spec[k] for k in ("label", "description", "relations", "direction",
+                                                                 "single_parent", "max_depth", "kinds")},
+                        **c["stats"], "problems": c["total"], "by_rule": c["by_rule"]})
+        return out
+
+    def hierarchy_check(self, ns: str, hierarchy: str | None = None, limit=500) -> dict:
+        """Check one hierarchy's rules against the graph as it is now: two parents (single_parent), a kind under a
+        parent it may not have (kinds.K.parents), a kind with no parent where one is required (kinds.K.required),
+        a cycle, and deeper than max_depth. -> {hierarchy, stats, total, by_rule, problems}"""
+        name, spec = self._hier_spec(ns, hierarchy)
+        cache = self._hier.setdefault(ns, {})
+        if name in cache:
+            c = cache[name]
+            return {**c, "problems": c["problems"][:limit]}
+        child, parent = self._sides(spec)
+        marks = ",".join("?" * len(spec["relations"]))
+        where, args = [], []
+        self._at(_now_iso(), where, args)
+        rows = self.q(f"SELECT r.{child} c, r.{parent} p, r.id, r.type FROM relation r WHERE r.ns=? AND r.type IN ({marks}) "
+                      f"AND r.from_entity IS NOT NULL AND r.to_entity IS NOT NULL AND {' AND '.join(where)}",
+                      ns, *spec["relations"], *args)
+        ups: dict[str, set] = {}
+        loops = []
+        for r in rows:
+            if r["c"] == r["p"]:
+                loops.append(r)
+            else:
+                ups.setdefault(r["c"], set()).add(r["p"])
+        nodes = set(ups) | {p for ps in ups.values() for p in ps}
+        info = {r["id"]: r for r in self._entity_rows(ns, list(nodes))} if len(nodes) < 200000 else None
+
+        def meta(i):
+            r = info.get(i) if info is not None else (self._entity_rows(ns, [i]) or [None])[0]
+            return {"entity": i, "kind": (r["kind"] if r else "") or "", "name": (r["name"] if r else "") or ""}
+
+        def kind_of(i):
+            r = info.get(i) if info is not None else (self._entity_rows(ns, [i]) or [None])[0]
+            return (r["kind"] if r else "") or ""
+
+        probs: list[dict] = []
+        by: dict[str, int] = {}
+
+        def add(rule, i, **kw):
+            by[rule] = by.get(rule, 0) + 1
+            if len(probs) < 2000:
+                probs.append({"type": "hierarchy", "hierarchy": name, "rule": rule, **meta(i), **kw})
+
+        for r in loops:
+            add("cycle", r["c"], relation=r["id"], detail=f"{r['type']} itself")
+        if spec["single_parent"]:
+            for c, ps in ups.items():
+                if len(ps) > 1:
+                    add("parents", c, parents=sorted(ps), detail=f"{len(ps)} parents: " + ", ".join(meta(p)["name"] or p for p in sorted(ps)))
+        for k, rule in spec["kinds"].items():
+            if rule["parents"]:
+                ok = set(rule["parents"])
+                for c, ps in ups.items():
+                    if kind_of(c) == k:
+                        for p in sorted(ps):
+                            if kind_of(p) not in ok:
+                                add("parent_kind", c, parent=p, detail=f"under a {kind_of(p) or 'thing with no kind'} "
+                                    f"({meta(p)['name'] or p}); a {k} goes under {', '.join(rule['parents'])}")
+            if rule["required"]:
+                for r in self.q(f"SELECT id, kind, name FROM entity e WHERE e.ns=? AND e.kind=? AND e.merged_into IS NULL AND e.retired=0 "
+                                f"AND NOT EXISTS (SELECT 1 FROM relation x WHERE x.ns=? AND x.{child}=e.id AND x.type IN ({marks}) "
+                                f"AND x.{parent} IS NOT NULL AND x.from_entity != x.to_entity) ORDER BY e.name", ns, k, ns, *spec["relations"]):
+                    by["orphan"] = by.get("orphan", 0) + 1
+                    if len(probs) < 2000:
+                        probs.append({"type": "hierarchy", "hierarchy": name, "rule": "orphan", "entity": r["id"], "kind": r["kind"],
+                                      "name": r["name"], "detail": f"a {k} needs a parent: " + (", ".join(rule["parents"]) or "any")})
+        # depth below the top, and cycles: a walk up from every node, each node finished once
+        depth: dict[str, int] = {}
+        in_cycle: set = set()
+        for n in nodes:
+            if n in depth:
+                continue
+            stack, grey = [(n, iter(ups.get(n, ())))], {n}
+            while stack:
+                x, it = stack[-1]
+                for p in it:
+                    if p in depth:
+                        continue
+                    if p in grey:
+                        if p not in in_cycle:
+                            in_cycle.add(p)
+                            add("cycle", p, detail="its ancestors lead back to it")
+                        continue
+                    grey.add(p)
+                    stack.append((p, iter(ups.get(p, ()))))
+                    break
+                else:
+                    stack.pop()
+                    grey.discard(x)
+                    depth[x] = 1 + max((depth[p] for p in ups.get(x, ()) if p in depth), default=-1)
+        md = spec["max_depth"]
+        if md:
+            for n, d in sorted(depth.items(), key=lambda kv: -kv[1]):
+                if d <= md:
+                    break
+                add("depth", n, depth=d, detail=f"{d} levels below the top; at most {md}")
+        roots = sum(1 for n in nodes if n not in ups)
+        stats = {"nodes": len(nodes), "edges": len(rows), "roots": roots, "depth": max(depth.values(), default=0)}
+        order = {"cycle": 0, "parents": 1, "parent_kind": 2, "orphan": 3, "depth": 4}
+        probs.sort(key=lambda p: (order.get(p["rule"], 9), p.get("kind") or "", p.get("name") or ""))
+        cache[name] = {"hierarchy": name, "label": spec["label"], "stats": stats, "total": sum(by.values()),
+                       "by_rule": by, "problems": probs}
+        return {**cache[name], "problems": probs[:limit]}
+
+    def hierarchy_issues(self, ns: str) -> list[dict]:
+        out = []
+        for name in self.ontology(ns).hierarchies:
+            out += self.hierarchy_check(ns, name, limit=500)["problems"]
+        return out
 
     # ------------------------------------------------------------------ export and import
     def export(self, ns: str) -> dict:

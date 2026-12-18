@@ -48,9 +48,13 @@ What it does today:
 - **Resolution.** Records join on `exact` identifiers and decisions, and `unique` ones refuse bad merges.
 - **Stable ids.** Ids survive renames, merges and splits, and every change is an event.
 - **Relations.** Typed, optionally dated links between entities, which follow every merge.
+- **Hierarchies.** Relation types that form a tree, with rules (one parent, which kinds may hold which) that are
+  checked and listed as issues, and `tree` and `path` to walk them.
 - **Golden values.** Each attribute comes from the best source, and conflicts are listed. Lattice picks between
   values but never interprets them.
-- **Review.** Suggestions and issues wait for a person or a client's scorer, and decisions are kept.
+- **Review.** Suggestions wait in a queue that filters and sorts by kind, source and confidence, issues wait with
+  them, and decisions are kept. Who answers which pair, and by when, is outside: a work system follows the queue's
+  changes.
 - **Ontology.** Each namespace says what its words mean, so Lattice itself stays domain-free.
 
 What would fit, by the same test (ideas, not yet built):
@@ -70,6 +74,7 @@ What would fit, by the same test (ideas, not yet built):
 | Extracting mentions from text (NER) | A pipeline or the client | Calls Lattice to link each mention to an entity |
 | Time series, metrics and state | A time-series database or the client | Stores Lattice ids as the key |
 | Workflows, maintenance and alerting | The systems that do the work | Follows Lattice's events to keep ids current |
+| Assigning review to people, due dates, reminders, SLAs | A work system (tickets, tasks) | Follows the review queue's changes and opens and closes tasks to match |
 | Dashboards and reports | The tools people already use | Reads the graph and lookups |
 
 !!! tip "When a request doesn't fit"

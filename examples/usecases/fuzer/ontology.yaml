@@ -30,6 +30,19 @@ identifiers:
   document:    {match: exact, normalize: [upper, alnum]}
   description: {match: similar, normalize: [lower, ["[^a-z0-9 ]", " "], collapse], threshold: 0.9}   # facility first
 
+
+hierarchies:
+  physical:
+    label: Physical
+    description: Facility, systems, tags and the instruments on them
+    relations: [part_of]
+    max_depth: 6
+    kinds:
+      system: {parents: [facility], required: true}
+      tag:    {parents: [system, tag], required: true}      # every tag sits in exactly one place
+      well:   {parents: [facility, system]}
+      store:  {parents: [facility]}
+
 fields:
   name:         {priority: [sap, maximo, ec, pid, pi, jde], conflicts: false}   # the P&ID and PI name a tag by its number
   manufacturer: {priority: [sap, maximo, jde]}
