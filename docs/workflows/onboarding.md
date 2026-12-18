@@ -80,12 +80,14 @@ If the sources are exports (CSV, JSON or JSON Lines), the [command line](../gett
 without code:
 
 ```bash
-export LATTICE_URL=http://localhost:8099 LATTICE_NAMESPACE=assets
+export LATTICE_URL=http://localhost:8095 LATTICE_NAMESPACE=assets
 lattice ontology apply ontology.yaml
-lattice push records erp erp.csv --replace --no-resolve
-lattice push records cmms cmms.csv --replace --no-resolve
-lattice resolve
+lattice sync exports/ --dry-run        # erp.csv, cmms.csv, ...: what would join, and how many entities
+lattice sync exports/                  # each source's full set, then one resolve
 ```
+
+The dry run is the cheapest trial there is: it shows how many entities the sources would make and which records
+would join, before anything is written.
 
 ## 4. Check, and tighten
 

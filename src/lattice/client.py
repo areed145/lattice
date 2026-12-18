@@ -82,11 +82,21 @@ class Lattice:
     def delete_relation(self, rid: int):
         return self._call("DELETE", f"/relations/{int(rid)}")
 
-    def resolve(self):
-        return self._call("POST", "/resolve")
+    def resolve(self, cause: str | None = None):
+        return self._call("POST", "/resolve", json={"cause": cause} if cause else None)
+
+    def sync(self, sources: list, dry_run: bool = False, force: bool = False, min_ratio: float = 0.5):
+        """several sources' full sets at once, then one resolve: sources is [{source, records, relations}] (leave a
+        key out to leave that part of the source alone). dry_run: say what would change, changing nothing."""
+        return self._call("POST", "/sync", json={"sources": sources, "dry_run": dry_run, "force": force,
+                                                 "min_ratio": min_ratio})
 
     def decide(self, a: str, b: str, same: bool, by: str = "", why: str = ""):
         return self._call("POST", "/decisions", json={"a": a, "b": b, "same": same, "by": by, "why": why})
+
+    def decide_many(self, decisions: list, by: str = "", why: str = ""):
+        """several decisions ({a, b, same, by?, why?}), then one resolve"""
+        return self._call("POST", "/decisions", json={"decisions": decisions, "by": by, "why": why})
 
     def decisions(self):
         return self._call("GET", "/decisions")["decisions"]
@@ -150,8 +160,10 @@ class Lattice:
     def issues(self):
         return self._call("GET", "/issues")["issues"]
 
-    def events(self, since: int = 0, limit: int = 500):
-        return self._call("GET", "/events", params={"since": since, "limit": limit})["events"]
+    def events(self, since: int = 0, limit: int = 500, types: list | None = None, entity: str | None = None):
+        params = {"since": since, "limit": limit, **({"type": ",".join(types)} if types else {}),
+                  **({"entity": entity} if entity else {})}
+        return self._call("GET", "/events", params=params)["events"]
 
     def export(self, format: str = "json"):
         """Lattice's own JSON export (a dict), or bytes in another format: crosswalk.csv, entities.csv,

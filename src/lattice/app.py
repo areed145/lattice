@@ -138,7 +138,18 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return S.sources(known(ns))
 
     async def resolve(request, ns):
-        return S.resolve(known(ns))
+        b = await _body(request)
+        note = b.get("cause") if isinstance(b, dict) else None
+        return S.resolve(known(ns), cause={"what": "resolve", **({"note": str(note)} if note else {})})
+
+    async def sync(request, ns):
+        b = await _body(request)
+        if not isinstance(b, dict):
+            raise Invalid("a mapping: {sources: [{source, records, relations}], dry_run, force, min_ratio}")
+        ratio = b.get("min_ratio", 0.5)
+        if not isinstance(ratio, (int, float)) or not 0 <= ratio <= 1:
+            raise Invalid("min_ratio: a number from 0 to 1")
+        return S.sync(ns, b.get("sources"), dry_run=bool(b.get("dry_run")), force=bool(b.get("force")), min_ratio=ratio)
 
     async def lookup(request, ns):
         known(ns)
@@ -209,6 +220,8 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     async def decisions(request, ns):
         if request.method == "POST":
             b = await _body(request)
+            if isinstance(b, dict) and "decisions" in b:
+                return S.decide_many(known(ns), b["decisions"], by=str(b.get("by") or ""), why=str(b.get("why") or ""))
             if "same" not in b or not isinstance(b["same"], bool):
                 raise Invalid("same: true (one thing) or false (never one thing)")
             return S.decide(known(ns), b.get("a"), b.get("b"), b["same"], by=str(b.get("by") or ""), why=str(b.get("why") or ""))
@@ -221,7 +234,10 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return {"issues": S.issues(known(ns), decided=_flag(request, "decided", False))}
 
     async def events(request, ns):
-        return {"events": S.events(known(ns), since=_int(request, "since", 0), limit=_int(request, "limit", 500, hi=10000))}
+        p = request.query_params
+        types = [t for v in p.getlist("type") for t in v.split(",")] or None
+        return {"events": S.events(known(ns), since=_int(request, "since", 0), limit=_int(request, "limit", 500, hi=10000),
+                                   types=types, entity=p.get("entity"))}
 
     async def export(request, ns):
         fmt = request.query_params.get("format", "json")
@@ -280,6 +296,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         Route(N + "/records/{source}/{key:path}", h(record), methods=["GET", "DELETE"]),
         Route(N + "/sources", h(sources)),
         Route(N + "/resolve", h(resolve), methods=["POST"]),
+        Route(N + "/sync", h(sync), methods=["POST"]),
         Route(N + "/lookup", h(lookup), methods=["GET", "POST"]),
         Route(N + "/entities", h(entities)),
         Route(N + "/entities/{id}", h(entity)),

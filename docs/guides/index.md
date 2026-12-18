@@ -35,17 +35,17 @@ run of the command above it, on the example data in
 
 ```mermaid
 flowchart LR
-  A[1. Onboard<br/>trial ontology, first sync,<br/>report, issues, go live] --> B[2. Discover<br/>next syncs, events,<br/>show, neighbors]
-  B --> C[3. Review<br/>suggestions, joins,<br/>refusals, overrides]
+  A[1. Onboard<br/>trial ontology, dry run,<br/>first sync, report, issues] --> B[2. Discover<br/>dry run, sync, events,<br/>show, neighbors, status]
+  B --> C[3. Review<br/>accept by rule, review,<br/>joins, refusals, overrides]
   C --> D[4. Fix and re-sync<br/>fixes at the source,<br/>nothing moves]
 ```
 
 | Step | Commands | What you're looking for |
 |---|---|---|
-| Onboard | `ontology apply`, `push`, `resolve`, `ontology check`, `issues` | Every kind, relation and identifier declared; issues you can explain. |
-| Discover | `push --replace`, `events`, `find`, `show`, `neighbors`, `status` | Records join without help; new things get ids, gone things retire. |
-| Review | `suggestions`, `review`, `review --joins`, `different`, `set` | No suggestions left, no wrong joins, curation on top. |
-| Fix and re-sync | `push --replace`, `issues`, `events` | Issues cleared at the source; the same sync twice changes nothing. |
+| Onboard | `status`, `ontology apply`, `sync --dry-run`, `sync`, `ontology check`, `issues` | Every kind, relation and identifier declared; issues you can explain. |
+| Discover | `sync --dry-run`, `sync`, `events`, `find`, `show`, `neighbors`, `status` | Records join without help; new things get ids, gone things retire; every source synced recently. |
+| Review | `accept`, `suggestions`, `review`, `review --joins`, `different`, `set` | Clear matches joined by rule, the rest answered, no wrong joins, curation on top. |
+| Fix and re-sync | `sync`, `issues`, `events --entity` | Issues cleared at the source; the same sync twice changes nothing. |
 
 ## Before you start
 
@@ -65,7 +65,8 @@ so the paths match the screenshots.
     Stop the service and delete its data directory (`/tmp/lattice-guide` above). Every step runs again the same way.
 
 The example data comes in four syncs, as a connector would send it: `01-first`, `02-next-week`, `03-next-month`
-and `04-fixes` (the fixes a person made in the source systems after review). Each file is one source's full set:
+and `04-fixes` (the fixes a person made in the source systems after review). Each is a folder with one file per
+source, named for the source (`unifi.json`), and each file is that source's full set:
 
 ```json
 {
@@ -80,8 +81,11 @@ and `04-fixes` (the fixes a person made in the source systems after review). Eac
 }
 ```
 
-`push records` reads the file's `records` and `push relations` its `relations`. A real connector sends the same
-thing to the [HTTP API](../reference/api.md) instead.
+`lattice sync <folder>` sends every file in the folder as one sync: each source's records and relations replace
+what it sent before, and matching runs once at the end. `--dry-run` shows what would change first. A source can
+also be a CSV or JSON Lines file of records, with its relations in `<source>.relations.csv`; see
+[the command line](../getting-started/cli.md#sync-a-folder-of-sources). A real connector sends the same thing to
+`POST /api/ns/{ns}/sync` on the [HTTP API](../reference/api.md) instead.
 
 !!! note "What the guides leave out on purpose"
     Lattice holds what exists, which records are one thing, and how things connect. Readings, work orders, invoices

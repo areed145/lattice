@@ -22,7 +22,7 @@ relations:
   shown_on:     {label: Shown on, from: [tag], to: [document]}
 
 identifiers:
-  tag_key:     {match: exact, normalize: [upper, alnum]}                    # Fuzer's grammar, facility first
+  tag_key:     {match: exact, normalize: [upper, alnum], unique: true}     # Fuzer's grammar, facility first; one per tag (a renumbered tag lists both)
   sap_equnr:   {match: exact, normalize: [digits], unique: true}
   serial:      {match: exact, normalize: [upper, alnum], unique: true}
   well_key:    {match: exact, normalize: [digits], unique: true}           # the UWI
@@ -31,8 +31,18 @@ identifiers:
   description: {match: similar, normalize: [lower, ["[^a-z0-9 ]", " "], collapse], threshold: 0.9}   # facility first
 
 fields:
-  name:         {priority: [sap, maximo, ec, pid, pi, jde]}
+  name:         {priority: [sap, maximo, ec, pid, pi, jde], conflicts: false}   # the P&ID and PI name a tag by its number
   manufacturer: {priority: [sap, maximo, jde]}
   criticality:  {priority: [sap, maximo]}
   uom:          {priority: [pi]}
 source_priority: [sap, maximo, ec, jde, pid, pi]
+
+sources:
+  # Maximo's words for two of SAP's fields, so the same value isn't listed as a disagreement
+  maximo:
+    values:
+      criticality: {"1": A, "2": B, "3": C}
+      status: {OPERATING: active, DECOMMISSIONED: decommissioned}
+  # A mention says which thing a log entry is about, nothing about the thing itself: its label, confidence and
+  # log entry never reach the golden record (a mention that links to nothing keeps its own name)
+  ner: {identity_only: true}

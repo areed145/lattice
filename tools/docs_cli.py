@@ -7,9 +7,9 @@ Run from the repository root:
     python tools/docs_cli.py fuzer           # just one
 
 For each use case in examples/usecases it starts a throwaway Lattice, then follows the guide in
-docs/guides/<use case>.md step by step: onboarding (trial ontology, first sync, report, issues, known decisions),
-discovery (the next syncs, events, show, neighbors), review (suggestions, review, joins, overrides) and the fixes and
-re-sync. Each step that the guide shows runs the CLI's own code, in this process, and what it prints is saved as
+docs/guides/<use case>.md step by step: onboarding (trial ontology, a dry run and the first sync, report, issues,
+known decisions), discovery (the next syncs, events, show, neighbors, status), review (accept by rule, suggestions,
+review, joins, overrides) and the fixes and re-sync. Each step that the guide shows runs the CLI's own code, in this process, and what it prints is saved as
 docs/assets/cli/<use case>-<step>.svg. The interactive review is answered from the use case's truth.json, the way
 the harness answers it. Steps the guide only describes ("answer the rest the same way") run through the harness.
 
@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import contextlib
 import io
-import json
 import os
 import shlex
 import shutil
@@ -40,13 +39,15 @@ OUT = ROOT / "docs" / "assets" / "cli"
 sys.path.insert(0, str(ROOT / "examples" / "usecases"))
 WIDTH = 104
 
-import harness  # noqa: E402
+import harness
 
 # What each guide looks at closely: one thing that several sources describe, and one outside reference.
 FOCUS = {
     "homelab": {"thing": "lake/octopi", "find": "octopi", "external": None},
-    "fuzer": {"thing": "tag/OSB20P2001A", "find": "20-P-2001A", "external": "pi_series"},
-    "customers": {"thing": "person/kofinovak", "find": "Kofi Novak", "external": None},
+    "fuzer": {"thing": "tag/OSB20P2001A", "find": "20-P-2001A", "external": "pi_series",
+              "accept": [["--source", "ner", "--kind", "tag"]]},
+    "customers": {"thing": "person/kofinovak", "find": "Kofi Novak", "external": None,
+                  "accept": [["--kind", "organization"], ["--source", "marketing", "--kind", "person"]]},
 }
 
 
@@ -151,20 +152,14 @@ class Guide:
         return out
 
     # -- a sync, the way the guide writes it
-    def sync(self, folder: str, first: bool = False, step: str | None = None) -> None:
-        argvs = []
-        for fn in sorted(os.listdir(os.path.join(self.work, "data", folder))):
-            src, path = fn[:-5], f"data/{folder}/{fn}"
-            argvs.append(["push", "records", src, path, "--replace"] + (["--no-resolve"] if first else []))
-            argvs.append(["push", "relations", src, path, "--replace", "--force"])
-        shown = (f"for f in data/{folder}/*.json; do\n  s=$(basename \"$f\" .json)\n"
-                 f"  lattice push records \"$s\" \"$f\" --replace{' --no-resolve' if first else ''}\n"
-                 f"  lattice push relations \"$s\" \"$f\" --replace --force\ndone")
+    def sync(self, folder: str, step: str | None = None, dry: str | None = None) -> None:
+        path = f"data/{folder}"
+        if dry:
+            self.shot(dry, ["sync", path, "--dry-run"])
         if step:
-            self.shot(step, *argvs, shown=shown)
+            self.shot(step, ["sync", path])
         else:
-            for a in argvs:
-                self.cli(a)
+            self.cli(["sync", path])
 
     # -- the truth, standing in for the person who knows the things
     def thing_of(self, e: dict) -> str:
@@ -215,12 +210,12 @@ class Guide:
         first, *later = uc.syncs
         cut = uc.syncs.index(sc["review_after"]) + 1 if sc.get("review_after") else len(uc.syncs)
 
-        # 1. onboarding: the ontology with strict off, the first sync as a trial, its report and issues
+        # 1. onboarding: the ontology with strict off, a dry run of the first sync, the sync, its report and issues
+        self.shot("status-new", ["status"])
         trial = dict(uc.ontology, strict=False)
         Path("ontology.yaml").write_text(yaml.safe_dump(trial, sort_keys=False))
         self.shot("apply", ["ontology", "apply", "ontology.yaml"])
-        self.sync(first, first=True, step="first-sync")
-        self.shot("resolve", ["resolve"])
+        self.sync(first, step="first-sync", dry="first-dry")
         self.shot("report", ["ontology", "check"])
         self.shot("issues", ["issues"])
         Path("ontology.yaml").write_text(yaml.safe_dump(uc.ontology, sort_keys=False))
@@ -234,9 +229,9 @@ class Guide:
         run.follow_events()
         run.stage(f"onboarding ({first})")
 
-        # 2. discovery: the next sync, what happened, a thing every source describes
+        # 2. discovery: the next sync (dry run first), what happened, a thing every source describes
         seq = run.seq
-        self.sync(later[0], step="sync")
+        self.sync(later[0], step="sync", dry="sync-dry")
         self.shot("events", ["events", "--since", str(seq), "--limit", "14"])
         run.follow_events()
         run.stage(f"discovery ({later[0]})")
@@ -250,7 +245,13 @@ class Guide:
         self.shot("neighbors", ["neighbors", ref], keep=30)
         self.shot("status", ["status"])
 
-        # 3. review: suggestions, wrong joins, refusals between different things, curation
+        # 3. review: the clear matches by rule, the rest by hand, wrong joins, refusals, curation
+        for i, rule in enumerate(self.focus.get("accept") or []):
+            if i == 0:
+                self.shot("accept-dry", ["accept", *rule, "--dry-run"], keep=40)
+                self.shot("accept", ["accept", *rule], keep=40)
+            else:
+                self.cli(["accept", *rule])
         self.shot("suggestions", ["suggestions", "--limit", "8"])
         answer, restore = self.reviewer()
         try:
@@ -277,8 +278,11 @@ class Guide:
         for d in self.lt.decisions():                  # what the CLI answered, counted the harness's way
             if d.get("by") == "reviewer" and "lattice review" in (d.get("why") or ""):
                 run.review["split" if "--joins" in d["why"] else "same" if d["same"] else "different"] += 1
+            elif d.get("by") == "reviewer" and d.get("why") == "lattice accept":
+                run.review["accepted"] += 1
         run.follow_events()
         run.stage("review", answered=dict(run.review))
+        print(f"   answered: {dict(run.review)}")
 
         # 4. the fixes made at the sources, then the same sync again: nothing moves
         for s in uc.syncs[cut:]:
@@ -295,6 +299,7 @@ class Guide:
             ext = uc.external[self.focus["external"]][0]
             self.shot("lookup", ["show", ext["ref"]])
         self.shot("show-final", ["show", ref])
+        self.shot("history", ["events", "--entity", ref])
         self.shot("final", ["status"])
         run.consumers()
         run.check()

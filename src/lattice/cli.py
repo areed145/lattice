@@ -159,18 +159,21 @@ def cmd_about(a) -> int:
 def cmd_status(a) -> int:
     lt = _client(a, need_ns=False)
     svc = lt.service()
-    names = [a.namespace or os.environ.get("LATTICE_NAMESPACE")] if (a.namespace or os.environ.get("LATTICE_NAMESPACE")) else \
-        [n["name"] for n in svc["namespaces"]]
+    have = [n["name"] for n in svc["namespaces"]]
+    want = a.namespace or os.environ.get("LATTICE_NAMESPACE")
+    missing = want if want and want not in have else None
+    names = [want] if want and not missing else have
     infos = []
     for n in names:
         c = copy.copy(lt)
         c.ns = n
         infos.append(c.info())
     if a.json:
-        _dump({"url": lt.url, "version": svc["version"], "auth": svc["config"]["auth"], "namespaces": infos})
+        _dump({"url": lt.url, "version": svc["version"], "auth": svc["config"]["auth"], "namespaces": infos,
+               **({"missing": missing} if missing else {})})
         return 0
     from .console import status_view
-    _console().print(status_view(lt.url, svc, infos))
+    _console().print(status_view(lt.url, svc, infos, missing=missing, stale_hours=a.stale))
     return 0
 
 
@@ -409,13 +412,17 @@ def cmd_events(a) -> int:
     con = _console()
     from .console import event_line
     since = a.since
+    types = [t.strip() for v in a.type or [] for t in v.split(",") if t.strip()] or None
+    bad = [t for t in types or [] if t not in ("mint", "merge", "split", "retire")]
+    if bad:
+        raise Fail(f"--type: mint, merge, split or retire, not {', '.join(bad)}")
     while True:
-        evs = lt.events(since=since, limit=a.limit)
+        evs = lt.events(since=since, limit=a.limit, types=types, entity=a.entity)
         for ev in evs:
             if a.json:
                 print(json.dumps(ev, default=str), flush=True)      # JSON Lines, so --follow can be piped
             else:
-                con.print(event_line(ev))
+                con.print(event_line(ev), no_wrap=True, overflow="ellipsis")
             since = ev["seq"]
         if not a.follow:
             if not evs and not a.json:
@@ -423,6 +430,159 @@ def cmd_events(a) -> int:
             return 0
         if len(evs) < a.limit:
             time.sleep(a.interval)
+
+
+SYNC_EXTS = (".json", ".yaml", ".yml", ".jsonl", ".ndjson", ".csv")
+
+
+def read_sync_dir(path: str, only: list[str] | None = None) -> list[dict]:
+    """A folder of per-source files -> sync batches. <source>.json or .yaml holds {"records": [...], "relations":
+    [...]}: a key that's there replaces that part of the source, one that's missing leaves it alone. A .csv or
+    .jsonl holds records only; <source>.relations.csv (or .jsonl) holds its relations."""
+    if not os.path.isdir(path):
+        raise Fail(f"{path} isn't a folder: sync reads one file per source from a folder (lattice push sends one file)")
+    batches: dict[str, dict] = {}
+    for fn in sorted(os.listdir(path)):
+        stem, ext = os.path.splitext(fn)
+        if ext.lower() not in SYNC_EXTS or fn.startswith("."):
+            continue
+        what = "records"
+        if stem.endswith(".relations"):
+            stem, what = stem[:-len(".relations")], "relations"
+        elif stem.endswith(".records"):
+            stem = stem[:-len(".records")]
+        if only and stem not in only:
+            continue
+        full = os.path.join(path, fn)
+        b = batches.setdefault(stem, {"source": stem})
+        if ext.lower() in (".json", ".yaml", ".yml") and what == "records":
+            import yaml
+            try:
+                with open(full, encoding="utf-8-sig") as f:
+                    doc = yaml.safe_load(f) if ext.lower() != ".json" else json.load(f)
+            except (OSError, ValueError, yaml.YAMLError) as e:
+                raise Fail(f"{full}: {e}")
+            if isinstance(doc, list):
+                b["records"] = doc
+            elif isinstance(doc, dict) and ("records" in doc or "relations" in doc):
+                for k in ("records", "relations"):
+                    if k in doc:
+                        if not isinstance(doc[k], list):
+                            raise Fail(f"{full}: {k} should be a list")
+                        b[k] = doc[k]
+            else:
+                raise Fail(f"{full}: expected {{\"records\": [...], \"relations\": [...]}} or a list of records")
+        else:
+            b[what] = read_rows(full, what)
+    if not batches:
+        raise Fail(f"no source files in {path} (one per source: <source>.json, .yaml, .csv or .jsonl)")
+    if only:
+        missing = sorted(set(only) - set(batches))
+        if missing:
+            raise Fail(f"no file in {path} for {', '.join(missing)}")
+    return list(batches.values())
+
+
+def cmd_sync(a) -> int:
+    lt = _client(a)
+    batches = read_sync_dir(a.dir, a.only)
+    res = lt.sync(batches, dry_run=a.dry_run, force=a.force, min_ratio=a.min_ratio)
+    if a.json:
+        _dump(res)
+        return 0
+    from .console import sync_view
+    con = _console()
+    con.print(sync_view(res))
+    if a.dry_run and res.get("shrinks"):
+        con.print(_warn("A real sync would be refused: " + "; ".join(res["shrinks"]) + ". Pass --force if the sources really shrank."))
+        return 1
+    return 0
+
+
+def _warn(msg: str):
+    from rich.text import Text
+
+    from .console import WARN
+    return Text(msg, style=WARN)
+
+
+def _sides_match(s: dict, a) -> bool:
+    """whether a suggestion fits accept's filters"""
+    if s["score"] < a.min_score:
+        return False
+    if a.identifier and not any(r.get("identifier") == a.identifier for r in s.get("reasons") or []):
+        return False
+    if a.kind:
+        kinds = {s.get("a_kind") or "", s.get("b_kind") or ""}
+        if a.kind not in kinds or not kinds <= {a.kind, ""}:
+            return False
+    if a.source and [a.source] not in (s.get("a_sources"), s.get("b_sources")):
+        return False
+    return not a.match or any(r.get("match") == a.match for r in s.get("reasons") or [])
+
+
+def clear_matches(sugs: list[dict], one_side: str | None = None) -> tuple[list, list]:
+    """The pairs a rule can settle without a person -> (those, the rest). A pair is clear when it is each side's
+    single best match. With one_side (accept's --source), the side made only of that source's records must be
+    single best, and the other side only best: several mentions may join one tag, but a mention with two equally
+    good tags is a choice for a person."""
+    scores: dict[str, list] = {}
+    for s in sugs:
+        for x in (s["a"], s["b"]):
+            scores.setdefault(x, []).append(s["score"])
+
+    def best(x, score):
+        return max(scores[x]) == score
+
+    def only(x, score):
+        return best(x, score) and scores[x].count(score) == 1
+
+    def ok(s):
+        a, b, sc = s["a"], s["b"], s["score"]
+        if one_side:
+            la, lb = s.get("a_sources") == [one_side], s.get("b_sources") == [one_side]
+            if la != lb:
+                leaf, hub = (a, b) if la else (b, a)
+                return only(leaf, sc) and best(hub, sc)
+        return only(a, sc) and only(b, sc)
+    clear = [s for s in sugs if ok(s)]
+    return clear, [s for s in sugs if s not in clear]
+
+
+def cmd_accept(a) -> int:
+    """answer "same thing" for every suggestion that fits a rule, at once"""
+    lt = _client(a)
+    if not (a.min_score or a.identifier or a.kind or a.source or a.match):
+        raise Fail("accept answers many pairs at once, so give it a rule: --min-score, --identifier, --kind, --source "
+                   "or --match (see `lattice accept --help`)")
+    sugs = [s for s in lt.suggestions(limit=10 ** 4) if _sides_match(s, a)]
+    clear, unsure = clear_matches(sugs, a.source)
+    if a.limit:
+        clear = clear[:a.limit]
+    from .console import accept_table
+    con = _console()
+    if a.json:
+        out = {"accepted": [] if a.dry_run else None, "pairs": clear, "left_for_review": unsure}
+        if not a.dry_run and clear:
+            out["accepted"] = lt.decide_many([{"a": s["a"], "b": s["b"], "same": True} for s in clear], by=_who(a),
+                                             why=a.why or "lattice accept")
+        _dump(out)
+        return 0
+    if not clear:
+        con.print("No suggestion fits that rule." + (f" {len(unsure)} fit it, but aren't each other's clear best match: review them." if unsure else ""))
+        return 0
+    con.print(accept_table(clear))
+    if unsure:
+        con.print(_warn(f"{len(unsure)} more fit the rule but aren't each other's clear best match: left for `lattice review`."))
+    if a.dry_run:
+        con.print(f"Dry run: {len(clear)} pair{'s' * (len(clear) != 1)} would be joined. Run it again without --dry-run to join them.")
+        return 0
+    res = lt.decide_many([{"a": s["a"], "b": s["b"], "same": True} for s in clear], by=_who(a), why=a.why or "lattice accept")
+    left = len(lt.suggestions(limit=10 ** 4))
+    con.print(f"Joined {len(res['ids'])} pair{'s' * (len(res['ids']) != 1)} (decisions {res['ids'][0]} to {res['ids'][-1]}), "
+              f"now {res['resolve']['entities']} entities. "
+              + (f"{left} suggestion{'s' * (left != 1)} left." if left else "No suggestions left."))
+    return 0
 
 
 def _ask(prompt: str) -> str:
@@ -859,7 +1019,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     add("about", "show the banner and version").set_defaults(fn=cmd_about)
 
-    p = add("status", "the service, and each namespace's counts", (conn, out))
+    p = add("status", "the service, each namespace's counts, and when each source last synced", (conn, out))
+    p.add_argument("--stale", type=float, default=24.0, metavar="HOURS",
+                   help="mark a source that hasn't synced for this many hours (default 24)")
     p.set_defaults(fn=cmd_status)
 
     p = add("ontology", "show, check or apply a namespace's ontology")
@@ -890,6 +1052,19 @@ def build_parser() -> argparse.ArgumentParser:
                            help="with --replace, refuse a set smaller than R times what the source has now (default 0.5)")
             o.add_argument("--no-resolve", action="store_true", help="don't resolve after this batch (run `lattice resolve` after the last)")
     p.set_defaults(fn=cmd_push)
+
+    p = add("sync", "send a folder of sources' full sets at once, then resolve once", (conn, out),
+            description="Send every source's full set from a folder, one file per source, then resolve once. "
+                        "<source>.json or .yaml holds {\"records\": [...], \"relations\": [...]}: a key that's there "
+                        "replaces that part of the source, a missing one leaves it alone. A .csv or .jsonl file holds "
+                        "records; <source>.relations.csv holds relations. --dry-run says what would change first.")
+    p.add_argument("dir", help="the folder")
+    p.add_argument("--dry-run", action="store_true", help="change nothing: show what each source would change and which ids would move")
+    p.add_argument("--only", action="append", metavar="SOURCE", help="only this source's file (repeatable)")
+    p.add_argument("--force", action="store_true", help="send even a source whose records shrank a lot")
+    p.add_argument("--min-ratio", type=float, default=0.5, metavar="R",
+                   help="refuse a source whose records would fall below R times what it has now (default 0.5)")
+    p.set_defaults(fn=cmd_sync)
 
     add("resolve", "resolve the namespace again", (conn, out)).set_defaults(fn=cmd_resolve)
 
@@ -928,6 +1103,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", help="who is deciding (default: your user name)")
     p.add_argument("--why", help="a note stored with each decision (default: lattice review)")
     p.set_defaults(fn=cmd_review, json=False)
+
+    p = add("accept", "answer \"same thing\" for every suggestion that fits a rule, at once", (conn, out),
+            description="Answer \"same thing\" for every suggestion that fits a rule, at once, and resolve once. "
+                        "Rules combine: --source ner --kind tag joins each mention to the one tag it was matched to. "
+                        "A pair is joined only when it is one side's single best match and the other side's best: several mentions can join one tag, but a mention with two equally good matches is left for review. "
+                        "Use --dry-run first; each answer is an ordinary decision, so `lattice decisions undo` "
+                        "takes one back.")
+    p.add_argument("--min-score", type=float, default=0.0, help="only pairs scoring at least this")
+    p.add_argument("--identifier", metavar="SCHEME", help="only pairs suggested by this identifier")
+    p.add_argument("--match", choices=["same", "similar"], help="only pairs whose evidence is an equal value, or a close one")
+    p.add_argument("--kind", help="only pairs of this kind (a side with no kind, such as a mention, counts)")
+    p.add_argument("--source", help="only pairs where one side is only this source's records (a mention not linked yet, say)")
+    p.add_argument("--limit", type=int, default=0, help="join at most this many")
+    p.add_argument("--dry-run", action="store_true", help="list the pairs, join nothing")
+    p.add_argument("--by", help="who is deciding (default: your user name)")
+    p.add_argument("--why", help="a note stored with each decision (default: lattice accept)")
+    p.set_defaults(fn=cmd_accept)
 
     p = add("suggestions", "pairs that may be one thing, with their evidence", (conn, out))
     p.add_argument("--limit", type=int, default=100)
@@ -995,6 +1187,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("events", "the history: new, merged, split and retired ids", (conn, out))
     p.add_argument("--since", type=int, default=0, help="only events after this sequence number")
     p.add_argument("--limit", type=int, default=500)
+    p.add_argument("--type", action="append", metavar="TYPE", help="only mint, merge, split or retire (repeatable, or comma-separated)")
+    p.add_argument("--entity", metavar="REF", help="only events about this entity (an id, former id, source:key or scheme=value)")
     p.add_argument("-f", "--follow", action="store_true", help="keep printing new events as they happen")
     p.add_argument("--interval", type=float, default=5.0, help="with --follow, seconds between checks")
     p.set_defaults(fn=cmd_events)
