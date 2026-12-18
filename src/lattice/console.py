@@ -1,4 +1,5 @@
-"""Terminal presentation for the ``lattice`` command: the banner, and the tables and panels its subcommands print.
+"""Terminal presentation for the ``lattice`` command: the banner, and the tables and panels the console draws
+and the scripting commands print.
 
 Built on `rich <https://github.com/Textualize/rich>`_ and `pyfiglet <https://github.com/pwaller/pyfiglet>`_.
 Colors follow the logo's Steel to violet ramp: the figlet title steps down it one line at a time, beside a
@@ -7,7 +8,8 @@ truss L drawn in box characters with its corner node in the strongest color.
 rich drops color when stdout is not a terminal or ``NO_COLOR`` is set, and :func:`print_banner` prints nothing
 at all off a terminal, so container logs stay clean.
 
-Every view takes the API's JSON as it comes back, so ``--json`` and the tables always show the same thing.
+Every view takes the API's JSON as it comes back, so ``--json``, the console and the tables always show the same
+thing.
 """
 from __future__ import annotations
 
@@ -296,8 +298,8 @@ def suggestions_table(sugs: list[dict], footer: bool = True) -> Group:
                   Text.assemble((s.get("b_name") or "", INK), "\n", (s["b"], ACCENT)), ev)
     if not footer:
         return Group(t)
-    return Group(t, Text(f"{len(sugs)} suggestion{'s' * (len(sugs) != 1)}. Settle them with `lattice review`, "
-                         "or `lattice accept` with a rule.", style=DIM))
+    return Group(t, Text(f"{len(sugs)} suggestion{'s' * (len(sugs) != 1)}. Settle them in the console's Queue tab, "
+                         "or with `lattice accept` and a rule.", style=DIM))
 
 
 def accept_table(sugs: list[dict]) -> Table:
@@ -318,7 +320,7 @@ def accept_table(sugs: list[dict]) -> Table:
 
 
 def pair_view(s: dict, a: dict, b: dict, pos: str = "") -> Panel:
-    """one suggestion, both sides next to each other, for `lattice review`"""
+    """one suggestion, both sides next to each other, for the console's Queue tab"""
     hot = {(r["identifier"], x) for r in s["reasons"] for x in (r["value"] if isinstance(r["value"], list) else [r["value"]])}
     t = Table(box=box.SIMPLE_HEAD, header_style=f"bold {INK}", pad_edge=False, expand=True)
     t.add_column("", style=DIM, no_wrap=True)
@@ -359,7 +361,7 @@ def decisions_table(ds: list[dict]) -> Group:
     for d in reversed(ds):
         t.add_row(str(d["id"]), Text("same" if d["same"] else "different", style=GOOD if d["same"] else BAD), d["a"], d["b"],
                   d.get("by") or "", d.get("why") or "", _when(d.get("at")))
-    return Group(t, Text("Newest first. `lattice decisions undo ID` takes one back.", style=DIM))
+    return Group(t, Text("Newest first. z takes the highlighted one back.", style=DIM))
 
 
 def issues_table(issues: list[dict]) -> Group:
@@ -524,7 +526,7 @@ def report_view(rep: dict, title: str = "Ontology report") -> Group:
 
 
 def join_view(e: dict, pos: str = "") -> Panel:
-    """one joined entity and its records, numbered, with the values its sources disagree on, for `lattice review --joins`"""
+    """one joined entity and its records, numbered, with the values its sources disagree on, for the console's Entities tab"""
     conflicts = e.get("conflicts") or {}
     fields = [f for f in conflicts if f not in ("name", "kind")][:4]
     t = Table(box=box.SIMPLE_HEAD, header_style=f"bold {INK}", pad_edge=False, expand=True)
@@ -616,7 +618,7 @@ def _more(n: dict) -> str:
 
 
 def tree_view(res: dict) -> Group:
-    """`lattice tree`: what sits under a thing, as a tree, children collapsed past the limit"""
+    """The Tree tab: what sits under a thing, as a tree, children collapsed past the limit"""
     info = res.get("kind_info") or {}
     head = Text.assemble((res.get("label") or res["hierarchy"], f"bold {INK}"),
                          (f"  {' · '.join(res.get('relations') or [])}", DIM))
@@ -678,7 +680,7 @@ def path_view(res: dict) -> Group:
     if len(paths) == 1 and len(paths[0]) == 1:
         parts.append(Text("It has no parent here: it's at the top, or not in this hierarchy.", style=DIM))
     if res.get("cycle"):
-        parts.append(Text("↻ the path comes back on itself: a cycle (see `lattice hierarchies`).", style=BAD))
+        parts.append(Text("↻ the path comes back on itself: a cycle (see the Issues tab).", style=BAD))
     return Group(*parts)
 
 
@@ -907,7 +909,7 @@ def schema_tree(doc: dict, report: dict | None = None, ns: str = "") -> Group:
 def hierarchies_view(hs: list[dict]) -> Group:
     if not hs:
         return Group(Text("No hierarchies. Declare one in the ontology (hierarchies:, or hierarchy: true on a relation type) "
-                          "to check its rules and browse it with `lattice tree`.", style=DIM))
+                          "to check its rules and browse it in the Tree tab.", style=DIM))
     t = _table("hierarchy", "relations", "things", "tops", "depth", "problems", title="Hierarchies")
     for h in hs:
         probs = Text(str(h["problems"]), style=BAD if h["problems"] else GOOD)
@@ -915,7 +917,7 @@ def hierarchies_view(hs: list[dict]) -> Group:
             probs.append("  " + ", ".join(f"{n} {RULE_WORDS.get(r, r)}" for r, n in h["by_rule"].items()), style=DIM)
         t.add_row(Text(h["name"], style=f"bold {INK}"), Text(", ".join(h["relations"]), style=ACCENT), str(h["nodes"]),
                   str(h["roots"]), str(h["depth"]), probs)
-    return Group(t, Text("`lattice hierarchies NAME` lists one's problems; `lattice tree` browses it.", style=DIM))
+    return Group(t, Text("The Issues tab lists each one's problems; the Tree tab browses it.", style=DIM))
 
 
 RULE_WORDS = {"parents": "with two parents", "parent_kind": "under the wrong kind", "orphan": "with no parent",
@@ -954,7 +956,7 @@ def facet_line(name: str, counts: dict, chosen=None, width: int = 6) -> Text:
 
 
 def queue_view(q: dict, filters: dict | None = None) -> Group:
-    """`lattice queue`: the open suggestions as a work list, with how the queue splits"""
+    """The review queue: the open suggestions as a work list, with how the queue splits"""
     filters = {k: v for k, v in (filters or {}).items() if v not in (None, "", False)}
     head = Text.assemble(("Review queue", f"bold {INK}"), (f"   {q['open']} open", ACCENT))
     if filters:
@@ -979,7 +981,7 @@ def queue_view(q: dict, filters: dict | None = None) -> Group:
                       side("a"), side("b"), Text(ev, style=DIM), Text(_ago(s.get("since")) if s.get("since") else "", style=DIM))
         parts += [Text(""), t]
         shown = f"{start + 1}–{start + len(items)} of {q['total']}"
-        parts.append(Text(f"{shown}. Work them with `lattice review` (same filters), or `lattice tui`.", style=DIM))
+        parts.append(Text(f"{shown}. Work them in the console's Queue tab.", style=DIM))
     else:
         parts.append(Text("No open suggestion matches.", style=DIM))
     return Group(*parts)

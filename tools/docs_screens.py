@@ -9,8 +9,10 @@ It starts a throwaway Lattice on a free port, loads a small, made-up asset regis
 part of the picture), and writes:
 
     docs/assets/screens/<screen>-light.png and -dark.png
-    docs/assets/cli/banner.svg, and a capture of each of: status, show, review, review-joins,
-    ontology-check and issues (.svg)
+    docs/assets/cli/banner.svg, help.svg and ontology-check.svg, and the console's tabs:
+    console-home, console-queue, console-joins, console-issues and console-history (.svg)
+
+`--terminal` writes only the docs/assets/cli captures, which need no browser.
 
 The data is generic on purpose: Lattice serves any domain, so the screenshots don't lean on one.
 """
@@ -131,7 +133,7 @@ def start(data_dir: str) -> tuple[subprocess.Popen, str]:
     env = dict(os.environ, LATTICE_DATA_DIR=data_dir, PORT=str(port), LATTICE_HOST="127.0.0.1",
                LATTICE_CONFIG=os.path.join(data_dir, "none.yaml"))
     env.pop("LATTICE_TOKEN", None)
-    proc = subprocess.Popen([sys.executable, "-m", "lattice"], env=env, stdout=subprocess.DEVNULL,
+    proc = subprocess.Popen([sys.executable, "-m", "lattice", "serve"], env=env, stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
     url = f"http://127.0.0.1:{port}"
     for _ in range(100):
@@ -203,7 +205,7 @@ def screens(url: str) -> None:
         browser.close()
 
 
-def _terminal(name: str, title: str, *renderables) -> None:
+def _terminal(name: str, title: str, *renderables, width: int = 92) -> None:
     """save what a command prints as docs/assets/cli/<name>.svg, on the docs' dark surface"""
     from rich.console import Console
     from rich.terminal_theme import TerminalTheme
@@ -213,7 +215,7 @@ def _terminal(name: str, title: str, *renderables) -> None:
                           [(17, 18, 23), (248, 113, 113), (74, 222, 128), (251, 191, 36), (54, 232, 255),
                            (241, 122, 166), (79, 194, 142), (243, 241, 238)])
     CLI.mkdir(parents=True, exist_ok=True)
-    con = Console(record=True, width=92, force_terminal=True, color_system="truecolor", highlight=False,
+    con = Console(record=True, width=width, force_terminal=True, color_system="truecolor", highlight=False,
                   file=open(os.devnull, "w"))
     for r in renderables:
         con.print(r)
@@ -227,8 +229,41 @@ def banner() -> None:
     _terminal("banner", "lattice", make())
 
 
+def console_shot(lt, name: str, keys: list[str], script=None) -> None:
+    """the console after some keys, saved by Textual as docs/assets/cli/<name>.svg"""
+    import asyncio
+
+    from lattice.tui import LatticeTUI
+
+    async def go():
+        app = LatticeTUI(lt, by="reviewer", refresh=0, splash=False, namespaces=[lt.ns])
+        async with app.run_test(size=(130, 40)) as pilot:
+            async def settle():
+                quiet = 0
+                for _ in range(400):
+                    await pilot.pause(0.05)
+                    quiet = 0 if any(not w.is_finished for w in app.workers) else quiet + 1
+                    if quiet >= 4:
+                        return
+            await settle()
+            for k in keys:
+                await pilot.press(k)
+                await settle()
+            if script:
+                await script(app, pilot, settle)
+            await pilot.pause(0.3)
+            svg = app.export_screenshot(title=f"lattice  ·  {lt.ns}")
+        CLI.mkdir(parents=True, exist_ok=True)
+        (CLI / f"{name}.svg").write_text(svg.replace(lt.url, "http://localhost:8095"))     # not the throwaway port
+        print(f"   {name}")
+    asyncio.run(go())
+
+
 def terminal(url: str) -> None:
-    """the CLI's views, from the same data as the screenshots (before any decision is made)"""
+    """the command line's help and checks, and the console's tabs, from the same data as the screenshots"""
+    import contextlib
+    import io
+
     import yaml
     from rich.text import Text
 
@@ -236,31 +271,45 @@ def terminal(url: str) -> None:
     from lattice.client import Lattice
 
     lt = Lattice(url, NS)
-    svc = lt.service()
-    _terminal("status", "lattice status", v.status_view("http://localhost:8095", svc, [lt.info()]))   # not the throwaway port
-    _terminal("show", "lattice show serial=SN-40123", v.entity_view(lt.entity(entity_id(url, "erp:EQ-1001"))))
-    sugs = lt.suggestions()
-    s = sugs[0]
-    _terminal("review", "lattice review", v.pair_view(s, lt.entity(s["a"]), lt.entity(s["b"]), f"1 of {len(sugs)}"),
-              Text("[s]ame thing  [d]ifferent  s[k]ip  [u]ndo  [q]uit > "))
-    pump = lt.entity(entity_id(url, "erp:EQ-1001"))
-    _terminal("review-joins", "lattice review --joins", v.join_view(pump, "1 of 3"),
-              Text("[k]eep together  [x N] split record N off  [u]ndo  [q]uit > "))
+    buf = io.StringIO()
+    saved = {k: os.environ.get(k) for k in ("FORCE_COLOR", "COLUMNS")}
+    os.environ.update(FORCE_COLOR="1", COLUMNS="104")
+    try:
+        with contextlib.redirect_stdout(buf):
+            cli.main(["--help"])
+    finally:
+        for k, val in saved.items():
+            os.environ.pop(k) if val is None else os.environ.__setitem__(k, val)
+    _terminal("help", "lattice --help", v.banner(), Text.from_ansi(buf.getvalue().rstrip()), width=104)
     trial = {**ONTOLOGY, "strict": True, "kinds": {k: v_ for k, v_ in ONTOLOGY["kinds"].items() if k != "vendor"}}
     out = cli.check_ontology(lt, yaml.safe_load(yaml.safe_dump(trial)))
     _terminal("ontology-check", "lattice ontology check trial.yaml",
               v.report_view({k: out["report"][k] for k in ("kinds",)}, "Trying trial.yaml on assets"),
               Text("\n".join(f"  • {p}" for p in out["problems"][:3]), style="#f87171"))
-    _terminal("issues", "lattice issues", v.issues_table(lt.issues()))
+    console_shot(lt, "console-home", [])
+    console_shot(lt, "console-queue", ["2"])
+    console_shot(lt, "console-joins", ["3", "c"])
+    console_shot(lt, "console-issues", ["7"])
+
+    async def answer(app, pilot, settle):                   # one join, so History has something in it
+        await pilot.press("s")
+        await settle()
+        await pilot.press("8")
+        await settle()
+    console_shot(lt, "console-history", ["2"], answer)
+    for d in lt.decisions():                                # and back, so the page's screenshots start clean
+        lt.undecide(d["id"])
 
 
 def main() -> None:
+    only_terminal = "--terminal" in sys.argv[1:]
     with tempfile.TemporaryDirectory() as data:
         proc, url = start(data)
         try:
             load(url)
             terminal(url)
-            screens(url)
+            if not only_terminal:
+                screens(url)
         finally:
             proc.terminate()
     banner()

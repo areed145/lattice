@@ -19,56 +19,56 @@
         font-weight: 700;
     }
 
-    .terminal-1042456488-matrix {
+    .terminal-4103708481-matrix {
         font-family: Fira Code, monospace;
         font-size: 20px;
         line-height: 24.4px;
         font-variant-east-asian: full-width;
     }
 
-    .terminal-1042456488-title {
+    .terminal-4103708481-title {
         font-size: 18px;
         font-weight: bold;
         font-family: arial;
     }
 
-    .terminal-1042456488-r1 { fill: #36e8ff;font-weight: bold }
-.terminal-1042456488-r2 { fill: #f3f1ee;font-weight: bold }
-.terminal-1042456488-r3 { fill: #f3f1ee }
-.terminal-1042456488-r4 { fill: #6b7280 }
-.terminal-1042456488-r5 { fill: #4f74f0 }
-.terminal-1042456488-r6 { fill: #e5e7eb }
+    .terminal-4103708481-r1 { fill: #36e8ff;font-weight: bold }
+.terminal-4103708481-r2 { fill: #f3f1ee;font-weight: bold }
+.terminal-4103708481-r3 { fill: #f3f1ee }
+.terminal-4103708481-r4 { fill: #6b7280 }
+.terminal-4103708481-r5 { fill: #4f74f0 }
+.terminal-4103708481-r6 { fill: #e5e7eb }
     </style>
 
     <defs>
-    <clipPath id="terminal-1042456488-clip-terminal">
+    <clipPath id="terminal-4103708481-clip-terminal">
       <rect x="0" y="0" width="1267.8" height="96.6" />
     </clipPath>
-    <clipPath id="terminal-1042456488-line-0">
+    <clipPath id="terminal-4103708481-line-0">
     <rect x="0" y="1.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-1042456488-line-1">
+<clipPath id="terminal-4103708481-line-1">
     <rect x="0" y="25.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-1042456488-line-2">
+<clipPath id="terminal-4103708481-line-2">
     <rect x="0" y="50.3" width="1268.8" height="24.65"/>
             </clipPath>
     </defs>
 
-    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="145.6" rx="8"/><text class="terminal-1042456488-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;queue&#160;--changes&#160;--since&#160;5</text>
+    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="145.6" rx="8"/><text class="terminal-4103708481-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;events&#160;--queue&#160;--since&#160;5</text>
             <g transform="translate(26,22)">
             <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
             <circle cx="22" cy="0" r="7" fill="#febc2e"/>
             <circle cx="44" cy="0" r="7" fill="#28c840"/>
             </g>
         
-    <g transform="translate(9, 41)" clip-path="url(#terminal-1042456488-clip-terminal)">
+    <g transform="translate(9, 41)" clip-path="url(#terminal-4103708481-clip-terminal)">
     
-    <g class="terminal-1042456488-matrix">
-    <text class="terminal-1042456488-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-1042456488-line-0)">$&#160;</text><text class="terminal-1042456488-r2" x="24.4" y="20" textLength="402.6" clip-path="url(#terminal-1042456488-line-0)">lattice&#160;queue&#160;--changes&#160;--since&#160;5</text><text class="terminal-1042456488-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-1042456488-line-0)">
-</text><text class="terminal-1042456488-r4" x="0" y="44.4" textLength="170.8" clip-path="url(#terminal-1042456488-line-1)">&#160;&#160;&#160;&#160;6&#160;&#160;02:11&#160;&#160;</text><text class="terminal-1042456488-r5" x="170.8" y="44.4" textLength="73.2" clip-path="url(#terminal-1042456488-line-1)">close&#160;</text><text class="terminal-1042456488-r4" x="244" y="44.4" textLength="61" clip-path="url(#terminal-1042456488-line-1)">&#160;0.90</text><text class="terminal-1042456488-r6" x="305" y="44.4" textLength="244" clip-path="url(#terminal-1042456488-line-1)">&#160;&#160;lake/adams-iphone&#160;</text><text class="terminal-1042456488-r4" x="549" y="44.4" textLength="24.4" clip-path="url(#terminal-1042456488-line-1)">~&#160;</text><text class="terminal-1042456488-r6" x="573.4" y="44.4" textLength="219.6" clip-path="url(#terminal-1042456488-line-1)">lake/Adam&#x27;s&#160;iPhone</text><text class="terminal-1042456488-r4" x="793" y="44.4" textLength="97.6" clip-path="url(#terminal-1042456488-line-1)">&#160;&#160;device</text><text class="terminal-1042456488-r6" x="890.6" y="44.4" textLength="97.6" clip-path="url(#terminal-1042456488-line-1)">&#160;&#160;joined</text><text class="terminal-1042456488-r4" x="988.2" y="44.4" textLength="280.6" clip-path="url(#terminal-1042456488-line-1)">&#160;←&#160;decision&#160;1&#160;(same)&#160;b…</text><text class="terminal-1042456488-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-1042456488-line-1)">
-</text><text class="terminal-1042456488-r4" x="0" y="68.8" textLength="170.8" clip-path="url(#terminal-1042456488-line-2)">&#160;&#160;&#160;&#160;7&#160;&#160;02:11&#160;&#160;</text><text class="terminal-1042456488-r5" x="170.8" y="68.8" textLength="73.2" clip-path="url(#terminal-1042456488-line-2)">close&#160;</text><text class="terminal-1042456488-r4" x="244" y="68.8" textLength="61" clip-path="url(#terminal-1042456488-line-2)">&#160;0.90</text><text class="terminal-1042456488-r6" x="305" y="68.8" textLength="268.4" clip-path="url(#terminal-1042456488-line-2)">&#160;&#160;lake/Office&#160;Printer&#160;</text><text class="terminal-1042456488-r4" x="573.4" y="68.8" textLength="24.4" clip-path="url(#terminal-1042456488-line-2)">~&#160;</text><text class="terminal-1042456488-r6" x="597.8" y="68.8" textLength="231.8" clip-path="url(#terminal-1042456488-line-2)">lake/office-printer</text><text class="terminal-1042456488-r4" x="829.6" y="68.8" textLength="97.6" clip-path="url(#terminal-1042456488-line-2)">&#160;&#160;device</text><text class="terminal-1042456488-r6" x="927.2" y="68.8" textLength="97.6" clip-path="url(#terminal-1042456488-line-2)">&#160;&#160;joined</text><text class="terminal-1042456488-r4" x="1024.8" y="68.8" textLength="244" clip-path="url(#terminal-1042456488-line-2)">&#160;←&#160;decision&#160;2&#160;(same…</text><text class="terminal-1042456488-r3" x="1268.8" y="68.8" textLength="12.2" clip-path="url(#terminal-1042456488-line-2)">
-</text><text class="terminal-1042456488-r4" x="0" y="93.2" textLength="170.8" clip-path="url(#terminal-1042456488-line-3)">&#160;&#160;&#160;&#160;8&#160;&#160;02:11&#160;&#160;</text><text class="terminal-1042456488-r5" x="170.8" y="93.2" textLength="73.2" clip-path="url(#terminal-1042456488-line-3)">close&#160;</text><text class="terminal-1042456488-r4" x="244" y="93.2" textLength="61" clip-path="url(#terminal-1042456488-line-3)">&#160;0.90</text><text class="terminal-1042456488-r6" x="305" y="93.2" textLength="292.8" clip-path="url(#terminal-1042456488-line-3)">&#160;&#160;hewie/kitchen-speaker&#160;</text><text class="terminal-1042456488-r4" x="597.8" y="93.2" textLength="24.4" clip-path="url(#terminal-1042456488-line-3)">~&#160;</text><text class="terminal-1042456488-r6" x="622.2" y="93.2" textLength="256.2" clip-path="url(#terminal-1042456488-line-3)">hewie/Kitchen&#160;Speaker</text><text class="terminal-1042456488-r4" x="878.4" y="93.2" textLength="97.6" clip-path="url(#terminal-1042456488-line-3)">&#160;&#160;device</text><text class="terminal-1042456488-r6" x="976" y="93.2" textLength="146.4" clip-path="url(#terminal-1042456488-line-3)">&#160;&#160;kept&#160;apart</text><text class="terminal-1042456488-r4" x="1122.4" y="93.2" textLength="146.4" clip-path="url(#terminal-1042456488-line-3)">&#160;←&#160;decision…</text><text class="terminal-1042456488-r3" x="1268.8" y="93.2" textLength="12.2" clip-path="url(#terminal-1042456488-line-3)">
+    <g class="terminal-4103708481-matrix">
+    <text class="terminal-4103708481-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-4103708481-line-0)">$&#160;</text><text class="terminal-4103708481-r2" x="24.4" y="20" textLength="390.4" clip-path="url(#terminal-4103708481-line-0)">lattice&#160;events&#160;--queue&#160;--since&#160;5</text><text class="terminal-4103708481-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-4103708481-line-0)">
+</text><text class="terminal-4103708481-r4" x="0" y="44.4" textLength="170.8" clip-path="url(#terminal-4103708481-line-1)">&#160;&#160;&#160;&#160;6&#160;&#160;10:49&#160;&#160;</text><text class="terminal-4103708481-r5" x="170.8" y="44.4" textLength="73.2" clip-path="url(#terminal-4103708481-line-1)">close&#160;</text><text class="terminal-4103708481-r4" x="244" y="44.4" textLength="61" clip-path="url(#terminal-4103708481-line-1)">&#160;0.90</text><text class="terminal-4103708481-r6" x="305" y="44.4" textLength="292.8" clip-path="url(#terminal-4103708481-line-1)">&#160;&#160;hewie/Kitchen&#160;Speaker&#160;</text><text class="terminal-4103708481-r4" x="597.8" y="44.4" textLength="24.4" clip-path="url(#terminal-4103708481-line-1)">~&#160;</text><text class="terminal-4103708481-r6" x="622.2" y="44.4" textLength="256.2" clip-path="url(#terminal-4103708481-line-1)">hewie/kitchen-speaker</text><text class="terminal-4103708481-r4" x="878.4" y="44.4" textLength="97.6" clip-path="url(#terminal-4103708481-line-1)">&#160;&#160;device</text><text class="terminal-4103708481-r6" x="976" y="44.4" textLength="146.4" clip-path="url(#terminal-4103708481-line-1)">&#160;&#160;kept&#160;apart</text><text class="terminal-4103708481-r4" x="1122.4" y="44.4" textLength="146.4" clip-path="url(#terminal-4103708481-line-1)">&#160;←&#160;decision…</text><text class="terminal-4103708481-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-4103708481-line-1)">
+</text><text class="terminal-4103708481-r4" x="0" y="68.8" textLength="170.8" clip-path="url(#terminal-4103708481-line-2)">&#160;&#160;&#160;&#160;7&#160;&#160;10:49&#160;&#160;</text><text class="terminal-4103708481-r5" x="170.8" y="68.8" textLength="73.2" clip-path="url(#terminal-4103708481-line-2)">close&#160;</text><text class="terminal-4103708481-r4" x="244" y="68.8" textLength="61" clip-path="url(#terminal-4103708481-line-2)">&#160;0.90</text><text class="terminal-4103708481-r6" x="305" y="68.8" textLength="268.4" clip-path="url(#terminal-4103708481-line-2)">&#160;&#160;lake/office-printer&#160;</text><text class="terminal-4103708481-r4" x="573.4" y="68.8" textLength="24.4" clip-path="url(#terminal-4103708481-line-2)">~&#160;</text><text class="terminal-4103708481-r6" x="597.8" y="68.8" textLength="231.8" clip-path="url(#terminal-4103708481-line-2)">lake/Office&#160;Printer</text><text class="terminal-4103708481-r4" x="829.6" y="68.8" textLength="97.6" clip-path="url(#terminal-4103708481-line-2)">&#160;&#160;device</text><text class="terminal-4103708481-r6" x="927.2" y="68.8" textLength="97.6" clip-path="url(#terminal-4103708481-line-2)">&#160;&#160;joined</text><text class="terminal-4103708481-r4" x="1024.8" y="68.8" textLength="244" clip-path="url(#terminal-4103708481-line-2)">&#160;←&#160;decision&#160;2&#160;(same…</text><text class="terminal-4103708481-r3" x="1268.8" y="68.8" textLength="12.2" clip-path="url(#terminal-4103708481-line-2)">
+</text><text class="terminal-4103708481-r4" x="0" y="93.2" textLength="170.8" clip-path="url(#terminal-4103708481-line-3)">&#160;&#160;&#160;&#160;8&#160;&#160;10:49&#160;&#160;</text><text class="terminal-4103708481-r5" x="170.8" y="93.2" textLength="73.2" clip-path="url(#terminal-4103708481-line-3)">close&#160;</text><text class="terminal-4103708481-r4" x="244" y="93.2" textLength="61" clip-path="url(#terminal-4103708481-line-3)">&#160;0.90</text><text class="terminal-4103708481-r6" x="305" y="93.2" textLength="244" clip-path="url(#terminal-4103708481-line-3)">&#160;&#160;lake/adams-iphone&#160;</text><text class="terminal-4103708481-r4" x="549" y="93.2" textLength="24.4" clip-path="url(#terminal-4103708481-line-3)">~&#160;</text><text class="terminal-4103708481-r6" x="573.4" y="93.2" textLength="219.6" clip-path="url(#terminal-4103708481-line-3)">lake/Adam&#x27;s&#160;iPhone</text><text class="terminal-4103708481-r4" x="793" y="93.2" textLength="97.6" clip-path="url(#terminal-4103708481-line-3)">&#160;&#160;device</text><text class="terminal-4103708481-r6" x="890.6" y="93.2" textLength="97.6" clip-path="url(#terminal-4103708481-line-3)">&#160;&#160;joined</text><text class="terminal-4103708481-r4" x="988.2" y="93.2" textLength="280.6" clip-path="url(#terminal-4103708481-line-3)">&#160;←&#160;decision&#160;4&#160;(same)&#160;b…</text><text class="terminal-4103708481-r3" x="1268.8" y="93.2" textLength="12.2" clip-path="url(#terminal-4103708481-line-3)">
 </text>
     </g>
     </g>

@@ -1,78 +1,43 @@
-# Command line
+# Command line: the console or headless
 
-`lattice` runs the service, and works with a running one from a terminal: check an ontology before you apply it,
-load a source from a file, look things up, and settle suggested matches.
+There are two ways to run Lattice, and the `lattice` command starts either:
+
+| You want | Run | What you get |
+|---|---|---|
+| To work with it by hand | `lattice` | The [keyboard console](console.md): see what's in it, clear the review queue, search and correct entities, browse hierarchies and neighbors, read the ontology, issues and history |
+| To leave it running | `lattice serve` | Headless: the [HTTP API](../reference/api.md) and the [page](../screens/index.md) |
+| To script a step | `lattice sync`, `push`, `ontology check`, ... | The few steps a pipeline or a cron job runs without a person |
+
+Everything that used to be a one-shot command for a person (`status`, `find`, `show`, `tree`, `queue`, `review`,
+`same`, `different`, `split`, `set`, `issues`, `decisions` and the rest) is a tab or a key in the console. Anything
+else a program needs is in the [HTTP API](../reference/api.md) or the Python client, `lattice.client.Lattice`.
+
+![lattice --help](../assets/cli/help.svg)
+
+## The console
 
 ```bash
-lattice serve                                    # the service (a bare `lattice` does the same)
-lattice status                                   # what's in it
-lattice ontology check ontology.yaml             # try an ontology on the data, changing nothing
-lattice sync data/ --dry-run                     # what a folder of sources' full sets would change
-lattice sync data/                               # send them all, then resolve once
-lattice accept --source ner --kind tag           # settle the clear matches by rule
-lattice review                                   # and the rest one at a time
-lattice tui                                      # or all of it full-screen
+lattice                                          # on $LATTICE_URL, else http://localhost:8095
+lattice --url https://lattice.example.com -n plant
+lattice --by alice --refresh 10 --no-splash
 ```
 
-| Command | What it does |
-|---|---|
-| `serve` | Runs the service. |
-| `about` | Shows the banner and version. |
-| `status` | The version, whether writes need a token, each namespace's counts, and when each source last synced. |
-| `ontology show` | Draws the ontology in force: kinds, relations, identifiers, hierarchies and sources, with what the data uses. `--yaml` prints the document. |
-| `ontology graph` | Draws the schema: each hierarchy's kinds from the top down, then every kind with the relations leaving it, and any the ontology doesn't allow. |
-| `ontology check [FILE]` | Tries an ontology file on a copy of the namespace and reports. With no file, reports on the current one. |
-| `ontology apply FILE` | Sets the ontology, and resolves the namespace again. |
-| `push records SOURCE FILE` | Sends records from JSON, JSON Lines, YAML or CSV. |
-| `push relations SOURCE FILE` | The same, for relations. |
-| `sync DIR` | Sends a folder of sources' full sets (one file per source), then resolves once. `--dry-run` shows what would change first. |
-| `resolve` | Resolves the whole namespace again. |
-| `find [TEXT]` | Searches entities by name, `--kind` or `--source`. |
-| `show REF` | One entity: its values, conflicts, records and relations. |
-| `neighbors REF` | The entities around one, through its relations, drawn as a tree. `--at DATE` uses the relations of that day. |
-| `tree [REF]` | What sits under a thing in a [hierarchy](../how-it-works/ontology.md#hierarchies), a few levels down. With no ref, from the tops. |
-| `path REF` | Where a thing sits: its parents up to the top of a hierarchy. |
-| `hierarchies [NAME]` | Each hierarchy's size and broken rules; with a name, its problems. Exits `1` when a rule is broken. |
-| `queue` | The [review queue](../workflows/review.md#the-review-queue): open suggestions, filtered and sorted, with counts. `--changes` lists pairs as they open and close. |
-| `review` | Walks through the queue and records each answer. With `--joins`, checks joined entities instead. |
-| `tui` | A full-screen terminal UI: the queue with single-key answers, the hierarchy tree, neighbors and the ontology. |
-| `suggestions` | Lists pairs that may be one thing, with their evidence (`queue` adds filters and counts). |
-| `accept` | Answers "same thing" for every suggestion that fits a rule (`--source`, `--kind`, `--identifier`, `--match`, `--min-score`), at once. |
-| `scoring` | Shows what each identifier's agreement is worth, with [probabilistic scoring](../how-it-works/ontology.md#scoring). |
-| `same A B` / `different A B` | Records a decision. |
-| `split REF RECORD` | Splits a record off an entity it doesn't belong to. |
-| `decisions` / `decisions undo ID` | Lists decisions, or takes one back. |
-| `decisions import FILE` | Records decisions from a file, such as an old system's alias list. |
-| `set REF field=value` | Sets an entity's value by hand, overriding every source. `--clear field` removes it. |
-| `delete record SOURCE:KEY` / `delete relation ID` | Deletes one record or relation. |
-| `export [-f FORMAT] [-o FILE]` | Saves the namespace: a backup, or a format other tools read. |
-| `import FILE` | Loads a backup into an empty namespace, keeping its ids. |
-| `issues` | Lists refused joins, relations that point at nothing and broken hierarchy rules. `--type` picks some. |
-| `events [--since N] [--type T] [--entity REF] [-f]` | Prints the history: what moved, what it is, and why. With `-f` keeps printing new events. |
-
-`lattice <command> --help` lists each command's options.
-
-## Connecting
-
-Every command but `serve` and `about` talks to a running Lattice over its [HTTP API](../reference/api.md), so it
-works the same against your laptop or a server.
-
-| Option | Environment | Default |
+| Option | Environment | What it does |
 |---|---|---|
-| `--url` | `LATTICE_URL` | `http://localhost:8095` |
-| `--token` | `LATTICE_TOKEN` | none (reads work, writes need it if the server has one) |
-| `-n`, `--namespace` | `LATTICE_NAMESPACE` | the only namespace, if there is just one |
+| `--url URL` | `LATTICE_URL` | Lattice's address (default `http://localhost:8095`) |
+| `--token TOKEN` | `LATTICE_TOKEN` | API token, for the decisions and values the console writes |
+| `-n`, `--namespace NAME` | `LATTICE_NAMESPACE` | Which namespace to open (default: the first; `N` switches) |
+| `--by NAME` | | Who is deciding, stored on every decision (default: your user name) |
+| `--refresh 30` | | Seconds between automatic refreshes of Home, Issues and History (`0` for never) |
+| `--no-splash` | | Skip the banner at launch |
 
-The options go before the command or after it. A `REF` is anything that names one entity: its id, a record
-(`erp:EQ-1001`) or an identifier (`serial=SN-40123`).
+It's built on [Textual](https://textual.textualize.io), runs in any terminal and over SSH, and talks to Lattice
+over its HTTP API, so it works the same against your laptop or a server. [The console](console.md) page walks
+through every tab and key.
 
-Reads take `--json` to print the API's own JSON instead of a table, for `jq` and scripts. `events --json` prints
-one event per line, so `events -f --json` can feed another program.
+![The console: home](../assets/cli/console-home.svg)
 
-Exit codes: `0` done, `1` something to look at (`ontology check` found problems, or a `REF` names no entity, or
-more than one), `2` a usage error, an error from Lattice, or Lattice can't be reached.
-
-## Run the service
+## Headless: the service
 
 ```bash
 LATTICE_DATA_DIR=./data lattice serve
@@ -85,6 +50,9 @@ LATTICE_DATA_DIR=./data lattice serve
 | Address | `--host` | | `0.0.0.0` |
 | Port | `--port` | `PORT` | `8095` |
 | API token | | `LATTICE_TOKEN` (or the name in `auth.token_env`) | none |
+
+`lattice serve` is the only command that doesn't need a running Lattice: it is one. The Docker image and the
+systemd unit run it.
 
 Options win over the config file, and the config file wins over the environment. In a terminal, the service opens
 with a banner, then logs one line saying where it listens and where its data is:
@@ -99,14 +67,38 @@ with a banner, then logs one line saying where it listens and where its data is:
     Without `$LATTICE_TOKEN`, the start-up line says so: anyone who can reach the port can write. Set a token
     before Lattice listens anywhere but your own machine. See [Configuration](configuration.md).
 
-`lattice status` shows the same from the outside, with what each namespace holds. For one namespace (the only one,
-or the one `-n` names), it also lists each source: its records and relations, when it last synced, and what that
-sync changed. A source that hasn't synced for a day is marked **stale** (`--stale HOURS` sets the limit), the sign
-of a connector that stopped.
+The console's Home tab shows the same from the outside, with what each namespace holds and when each source last
+synced. A source that hasn't synced for a day is marked **stale**, the sign of a connector that stopped.
 
-![lattice status: one namespace with its counts, then each source with its records, relations, last sync and changes](../assets/cli/status.svg)
+## Scripting commands
 
-If `$LATTICE_NAMESPACE` names a namespace that doesn't exist yet, `status` says so and lists the others.
+| Command | What it does |
+|---|---|
+| `sync DIR` | Sends a folder of sources' full sets (one file per source), then resolves once. `--dry-run` shows what would change first. |
+| `push records SOURCE FILE` | Sends records from JSON, JSON Lines, YAML or CSV. |
+| `push relations SOURCE FILE` | The same, for relations. |
+| `resolve` | Resolves the whole namespace again (after `push --no-resolve`). |
+| `ontology check [FILE]` | Tries an ontology file on a copy of the namespace and reports. With no file, reports on the current one. Exits `1` on a problem. |
+| `ontology apply FILE` | Sets the ontology, and resolves the namespace again. |
+| `ontology show` | Prints the ontology in force as YAML (`--json` for JSON), to edit and check in. The console's Ontology tab draws it. |
+| `accept` | Answers "same thing" for every suggestion that fits a rule (`--source`, `--kind`, `--identifier`, `--match`, `--min-score`), at once. |
+| `events [--since N] [--type T] [--entity REF] [-f]` | Prints the history: what moved, what it is, and why. `--queue` prints review pairs opening and closing instead. `-f` keeps following. |
+| `export [-f FORMAT] [-o FILE]` | Saves the namespace: a backup, or a format other tools read. |
+| `import FILE` | Loads a backup into an empty namespace, keeping its ids. `--decisions` records a list of decisions instead. |
+
+`lattice <command> --help` lists each command's options.
+
+### Connecting
+
+The scripting commands take the same connection options as the console (`--url`, `--token`, `-n`), before the
+command or after it. With one namespace, `-n` can be left out. A `REF` is anything that names one entity: its id, a
+record (`erp:EQ-1001`) or an identifier (`serial=SN-40123`).
+
+They take `--json` to print the API's own JSON instead of a table, for `jq` and scripts. `events --json` prints one
+event per line, so `events -f --json` can feed another program.
+
+Exit codes: `0` done, `1` something to look at (`ontology check` found problems, a dry run would be refused, a
+decision in an imported file failed), `2` a usage error, an error from Lattice, or Lattice can't be reached.
 
 ## Check an ontology
 
@@ -169,103 +161,7 @@ A sync that changes nothing says so, and doesn't resolve:
 
 ![lattice sync with nothing changed: every source says no change](../assets/cli/homelab-resync.svg)
 
-## Look things up
-
-`find` searches, `show` opens one entity, and `neighbors` follows its relations (`--depth`, `--type`,
-`--direction`).
-
-![lattice show: an entity's values with a manufacturer conflict, its two records and three relations](../assets/cli/show.svg)
-
-An amber dot marks a value the sources disagree on, with each source's value after it.
-
-## Hierarchies
-
-When the ontology declares a [hierarchy](../how-it-works/ontology.md#hierarchies), `tree` and `path` walk it.
-`-H NAME` picks one when there are several; `--type part_of` walks any relation types instead, declared or not.
-`--at DATE` uses the relations of that day.
-
-```bash
-lattice path pi:OSB.20PT2001B.PV                 # where it sits, from the top down
-lattice tree sap:FL/OSB-20 --depth 2 --limit 6   # what's under it, the rest counted by kind
-lattice tree                                     # from the tops
-lattice hierarchies                              # size and broken rules of each
-lattice hierarchies physical                     # one's problems, listed
-```
-
-A thing with two parents shows two paths, and appears twice in a tree, the second time marked. Both read stored,
-indexed relation ends, so they answer in milliseconds on a million records. Broken rules are also listed by
-`lattice issues --type hierarchy`.
-
-## Review matches
-
-`lattice queue` lists the [review queue](../workflows/review.md#the-review-queue): every open suggestion, surest
-first, with counts by confidence band, kind, identifier and source. Its filters narrow it, and `queue` and `review`
-both take them (in `lattice tui`, `/` sets them):
-
-| Option | Keeps |
-|---|---|
-| `--kind KIND` | pairs of this kind (a side with no kind, such as a mention, counts) |
-| `--source SOURCE` | pairs with a record from this source on either side |
-| `--identifier SCHEME` | pairs suggested by this identifier |
-| `--match same\|similar` | pairs whose evidence is an equal value, or a close one |
-| `--band high\|medium\|low` | one confidence band (high ≥ 0.9, medium ≥ 0.7) |
-| `--min-score` / `--max-score` | pairs scoring in that range |
-| `--sort` | `score` (surest first), `uncertain` (nearest an even chance), `impact` (most records and relations at stake) or `oldest` |
-
-`lattice queue --changes --since N` lists pairs as they opened and closed, each close with its reason, and `-f`
-keeps printing them. That's how a work system follows the queue; see
-[Review](../workflows/review.md#follow-the-queue-from-a-work-system).
-
-`lattice review` walks through the queue, best first. Each pair shows
-both sides next to each other, with the identifiers that are the evidence in green and differing values in amber.
-
-![lattice review: two boilers side by side, their shared description highlighted, and the prompt](../assets/cli/review.svg)
-
-| Key | Answer |
-|---|---|
-| `s` | Same thing: they join. |
-| `d` | Different: they stay apart for good. |
-| `k` | Skip: ask again next time. |
-| `u` | Undo the last answer, and show that pair again. |
-| `q` | Quit. |
-
-When you join two things that disagree on a value (a name, a manufacturer), review lists each source's value and
-asks which one wins. Your pick is set on the entity as an override, so it holds through later syncs and wins over
-the ontology's source priorities. Press Enter to keep the value those priorities chose, or pass `--no-pick` to skip
-these questions.
-
-Each answer is a decision, stored by `--by` (your user name by default) with `--why` (default `lattice review`).
-Undo takes back the decision and any value you picked with it. After the last pair, review offers one more undo
-before it ends. `--min-score` leaves out weaker pairs and `--limit` stops after that many answers. With
-[probabilistic scoring](../how-it-works/ontology.md#scoring), each pair shows its match probability and the weight of
-each piece of evidence, and `--uncertain` puts the hard cases first: the pairs nearest an even chance. Review needs a
-terminal; in a script, use `suggestions --json` with `same` and `different`:
-
-```bash
-lattice same erp:EQ-1005 inventory:INV-5540 --why "same nameplate"
-lattice decisions                       # newest first, with ids
-lattice decisions undo 7
-```
-
-### Full-screen
-
-`lattice tui` is the same work in one keyboard-driven screen, with four tabs:
-
-| Key | Does |
-|---|---|
-| `1` | The review queue, with both sides of the selected pair below it. |
-| `2` | The hierarchy tree: `→` opens a level, `←` closes it, `h` switches hierarchy. The selected thing and its path show on the right. |
-| `3` | The selected thing's neighbors, grouped by relation: `→` opens the next hop, Enter on a thing shows it. |
-| `4` | The ontology, drawn. |
-| `s` / `d` / `k` / `u` | In the queue: same, different, skip, undo. |
-| `/` | Filter the queue: `kind=person band=medium source=crm` (a bare word is a kind). |
-| `o` | Change the queue's order. |
-| `g` / `n` | Go to any thing by reference; show the selected thing's neighbors. |
-| `r` / `?` / `q` | Reload, list every key, quit. |
-
-Answers are decisions by `--by` (your user name by default), with the reason `lattice tui`.
-
-### Many answers by rule
+## Many answers by rule
 
 On a big first load, many suggestions have the same answer. `lattice accept` answers "same thing" for every
 suggestion that fits a rule, in one go, and resolves once:
@@ -280,42 +176,16 @@ suggestion that fits a rule, in one go, and resolves once:
 
 The options combine, and `accept` needs at least one. A pair is joined only when it is one side's single best
 match and the other side's best: several mentions may join one tag, but a mention with two equally good tags is a
-choice, and stays for `lattice review`. `--dry-run` lists the pairs first.
+choice, and stays for the console's [review queue](console.md#queue). `--dry-run` lists the pairs first.
 
 ![lattice accept: the mention and tag pairs it would join, and the ones it leaves for review](../assets/cli/fuzer-accept.svg)
 
-Each answer is an ordinary decision (`--why` defaults to `lattice accept`), so `lattice decisions undo` takes one
-back.
+Each answer is an ordinary decision (`--why` defaults to `lattice accept`), so `z` on the console's
+[History](console.md#history) tab takes one back.
 
-### Wrong joins
+## Decisions from elsewhere
 
-`lattice review --joins` goes the other way: it walks through entities that hold more than one record and whose
-sources disagree, most disagreements first. Each one lists its records, numbered, with the values in conflict.
-
-![lattice review --joins: a pump's two records, numbered, with the manufacturer and name they disagree on](../assets/cli/review-joins.svg)
-
-| Key | Answer |
-|---|---|
-| `k` | Keep together: the join is right. |
-| `x N` | Split record `N` off: it isn't this thing. |
-| `u` | Undo the last split. |
-| `q` | Quit. |
-
-A split is a "different" decision between that record and the rest of the entity, the same as **Not this thing**
-on the page, so it holds through every later sync. `--all` includes entities whose sources agree, and `--kind` and
-`--source` narrow the list. Outside review, `lattice split REF RECORD` does the same for one record:
-
-```bash
-lattice split serial=SN-40123 cmms:P-17 --why "different pump, same tag"
-```
-
-`lattice issues` lists the joins Lattice refused and the relations that point at nothing:
-
-![lattice issues: a refused join and a relation end that names no entity](../assets/cli/issues.svg)
-
-### Decisions from elsewhere
-
-When pairs were already matched somewhere else, `decisions import` records them all at once. The file is CSV, JSON
+When pairs were already matched somewhere else, `lattice import --decisions FILE` records them all at once. The file is CSV, JSON
 or JSON Lines, with `a`, `b` and `same` (`true`/`false`, `yes`/`no` or `same`/`different`), and optionally `by`
 and `why`. Every row that fails is listed, and the command exits `1` if any did.
 
@@ -323,12 +193,6 @@ and `why`. Every row that fails is listed, and the command exits `1` if any did.
 a,b,same,why
 erp:EQ-1003,inventory:INV-5531,yes,old alias list
 ```
-
-### Values by hand
-
-`lattice set REF field=value ...` sets values on an entity, the same as an override over the API. They win over
-every source and carry over when the entity merges. `--clear field` removes one, so the sources' value is back.
-Numbers, `true`/`false` and JSON lists are kept as such.
 
 ## Export and import
 
@@ -365,9 +229,13 @@ lattice events --since 120               # what happened after event 120
 lattice events --type merge,split        # only joins and splits
 lattice events --entity serial=SN-40123  # one thing's history, former ids included
 lattice events -f --json | my-consumer   # keep following, one JSON event per line
+lattice events --queue --since 40 -f     # review pairs opening and closing
 ```
 
 Each line has the id, its kind and name, the records behind it, and what caused it: a sync, a source's records, a
 decision and who made it, an override, or the ontology.
 
 ![lattice events: new and retired ids with their kind, name and records, each caused by a sync](../assets/cli/homelab-events.svg)
+
+`events --queue` lists review pairs as they opened and closed instead, each close with its reason. That's how a
+work system follows the queue; see [Review](../workflows/review.md#follow-the-queue-from-a-work-system).

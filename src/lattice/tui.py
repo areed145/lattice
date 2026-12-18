@@ -1,63 +1,121 @@
-"""``lattice tui``: a full-screen, keyboard-driven terminal UI on a running Lattice, built on Textual.
+"""The keyboard console: Lattice's interactive interface, opened by ``lattice`` with no command.
 
-Four screens, one key each:
+(The other way to run Lattice is headless, ``lattice serve``: see :mod:`lattice.app`. Pipelines and cron jobs use
+the few scripting commands in :mod:`lattice.cli`.)
 
-  1 Queue      the review queue, filtered and sorted; s same, d different, k skip, u undo, with both sides
-               side by side below the list
-  2 Tree       a hierarchy, opened a level at a time; the selected thing and where it sits on the right
-  3 Neighbors  the things around one entity, grouped by relation, opened a hop at a time
-  4 Ontology   the ontology drawn, and the schema as trees
+It opens on a splash of the ``lattice`` banner (any key skips it), then eight tabs:
 
-g goes to any reference (an id, source:key or scheme=value), n shows the selected thing's neighbors, / filters
-the queue, o changes its order, r reloads, ? lists every key, q quits.
+* **Home**: the banner, the service and each namespace at a glance (entities, records, suggestions, issues), its
+  sources and when each last synced, and the latest events.
+* **Queue**: the review queue, filtered and sorted; the highlighted pair's two sides are shown below. ``s`` same
+  thing, ``d`` different, ``k`` skip, ``u`` undo, ``/`` filter, ``o`` change the order.
+* **Entities**: search by name, kind or source (``/``); the highlighted entity is shown below. ``c`` lists joined
+  entities whose sources disagree, ``e`` sets values by hand, ``x`` splits a record off, and ``j`` / ``a`` join it
+  with, or keep it apart from, any other thing.
+* **Tree**: a hierarchy, opened a level at a time; the selected thing and where it sits on the right. ``h`` the
+  next hierarchy.
+* **Neighbors**: the things around one entity, grouped by relation, opened a hop at a time.
+* **Ontology**: the ontology drawn, the schema as trees, and the probabilistic model's weights.
+* **Issues**: refused joins, relations that point at nothing, and each hierarchy's broken rules.
+* **History**: every decision, newest first (``z`` takes the highlighted one back, after a confirmation), and the
+  latest events.
 
-Everything goes through :class:`lattice.client.Lattice`, like the rest of the CLI, and draws with the same Rich
-views (lattice.console), so the TUI and the commands always agree. Lattice's calls run in worker threads, so the
-screen never waits on a resolve.
+``1``-``8`` switch tabs, ``g`` goes to any reference (an id, ``source:key`` or ``scheme=value``), ``n`` shows the
+selected thing's neighbors, ``N`` switches namespace, ``r`` refreshes, ``?`` shows the keys and ``q`` quits.
+
+Everything goes through :class:`lattice.client.Lattice`, like the scripting commands, and draws with the same Rich
+views (:mod:`lattice.console`), so the console and the commands always agree. Lattice's calls run in worker
+threads, so the screen never waits on a resolve. Built on `Textual <https://textual.textualize.io>`_; it runs in
+any terminal and over SSH.
+
+The console writes only what a person decides: decisions (and undoing them), values set by hand, and records split
+off. Sources, ontologies and syncs come from the scripting commands or the API.
 """
 from __future__ import annotations
 
+import copy
+import functools
 import getpass
+import io
+import json
+import shlex
+from typing import Any
 
-from rich.console import Group
+from rich.console import Console, Group
 from rich.text import Text
 from textual import on, work
+from textual.worker import get_current_worker
 from textual.app import App, ComposeResult
 from textual.binding import Binding
-from textual.containers import Horizontal, VerticalScroll
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import DataTable, Footer, Header, Input, Static, TabbedContent, TabPane, Tree
 
 from . import console as C
 
+BG, PANEL, BORDER, ACCENT = "#181b1f", "#111217", "#2c3036", C.RAMP[4]
 SORTS = ["score", "uncertain", "impact", "oldest"]
 FILTER_KEYS = {"kind": "kind", "source": "source", "identifier": "identifier", "id": "identifier", "band": "band",
                "match": "match", "min": "min_score", "max": "max_score", "sort": "sort"}
-HELP = """\
-[b]Anywhere[/]
-  1 2 3 4     queue, tree, neighbors, ontology
-  g           go to a thing: an id, source:key or scheme=value
-  n           the neighbors of the selected thing
-  r           reload
-  ?           this list
-  q           quit
+TABS = ["home", "queue", "entities", "tree", "neighbors", "ontology", "issues", "history"]
+FOCUS = {"home": "#home-scroll", "queue": "#qtable", "entities": "#ents", "tree": "#htree", "neighbors": "#nbrs",
+         "ontology": "#onto-scroll", "issues": "#issues-scroll", "history": "#decs"}
 
-[b]Queue[/]
-  ↑ ↓         move through the open pairs (both sides show below)
-  s           same thing: join them
-  d           different: keep them apart for good
-  k           skip this pair for now
-  u           undo your last answer
-  /           filter: kind=tag source=ner band=high id=description min=0.8 sort=impact
-  o           change the order: score, uncertain, impact, oldest
+HELP = f"""[b {ACCENT}]Keys[/]
 
-[b]Tree[/]
-  → or enter  open a level;  ←  close it
-  h           the next hierarchy
+  [b]1-8[/]          Home, Queue, Entities, Tree, Neighbors, Ontology,
+               Issues, History
+  [b]↑ ↓ PgUp PgDn[/] move in the list
+  [b]enter[/]        jump to the detail pane (tab or esc to come back)
+  [b]g[/]            go to a thing: an id, source:key or scheme=value
+  [b]n[/]            the neighbors of the selected thing
+  [b]N[/]            the next namespace
+  [b]r[/]            refresh now
 
-[b]Neighbors[/]
-  → or enter  open the next hop;  enter on a thing shows it
-"""
+  [b {ACCENT}]Queue[/]
+  [b]s[/] same thing   [b]d[/] different   [b]k[/] skip   [b]u[/] undo
+  [b]/[/]            filter: kind=tag source=ner band=high id=description
+               min=0.8 sort=impact
+  [b]o[/]            order: score, uncertain, impact, oldest
+
+  [b {ACCENT}]Entities[/]
+  [b]/[/]            search: words in the name, kind=tag source=erp
+  [b]c[/]            only joins whose sources disagree (and back)
+
+  [b {ACCENT}]The selected thing[/] (on any tab)
+  [b]e[/]            set values by hand: field=value; field= clears one
+  [b]x[/]            split a record off (its number or source:key)
+  [b]j[/] / [b]a[/]        join with / keep apart from another thing, for good
+
+  [b {ACCENT}]Tree[/] and [b {ACCENT}]Neighbors[/]
+  [b]→[/] or [b]enter[/]   open a level;  [b]←[/]  close it
+  [b]h[/]            the next hierarchy
+
+  [b {ACCENT}]History[/]
+  [b]z[/]            take the highlighted decision back (asks first)
+
+  [b]?[/] this help    [b]q[/] quit
+
+[dim]press any key[/]"""
+
+
+def bg(**kw):
+    """@work(thread=True) that also notes the namespace the worker started in, for LatticeTUI.post"""
+    def wrap(fn):
+        @functools.wraps(fn)
+        def run(self, *a, **k):
+            get_current_worker()._lattice_ns = self.lt.ns
+            return fn(self, *a, **k)
+        return work(thread=True, **kw)(run)
+    return wrap
+
+
+def paint(renderable: Any, width: int) -> Text:
+    """Render a Rich renderable into styled Text that any Textual widget can show, at a given width."""
+    buf = io.StringIO()
+    con = Console(file=buf, width=max(40, width), force_terminal=True, color_system="truecolor", highlight=False)
+    con.print(renderable)
+    return Text.from_ansi(buf.getvalue().rstrip("\n"))
 
 
 def parse_filter(text: str) -> dict:
@@ -76,39 +134,177 @@ def parse_filter(text: str) -> dict:
     return out
 
 
-class GoTo(ModalScreen[str]):
-    """ask for a reference"""
-    BINDINGS = [Binding("escape", "dismiss('')", "cancel")]
+def parse_search(text: str) -> dict:
+    """'pump kind=equipment source=erp' -> entity search arguments; bare words are the name"""
+    out: dict = {}
+    words = []
+    for tok in text.split():
+        k, eq, v = tok.partition("=")
+        if eq and k.lower() in ("kind", "source"):
+            out[k.lower()] = v
+        elif eq:
+            raise ValueError(f"{k}: kind or source (bare words search the name)")
+        else:
+            words.append(tok)
+    if words:
+        out["q"] = " ".join(words)
+    return out
 
-    def compose(self) -> ComposeResult:
-        yield Input(placeholder="an entity id, source:key, or scheme=value", id="goto")
 
-    @on(Input.Submitted)
-    def done(self, ev: Input.Submitted) -> None:
-        self.dismiss(ev.value.strip())
+def parse_value(v: str):
+    """a value typed by hand: JSON when it parses as a number, true/false, null, a list or a mapping; otherwise the
+    text as given"""
+    try:
+        x = json.loads(v)
+    except ValueError:
+        return v
+    return x if not isinstance(x, str) else v
 
 
-class FilterBox(ModalScreen[str]):
+def parse_values(text: str) -> dict:
+    """'location=Lake rack=3 notes=' -> overrides; an empty value clears that field's override. A value with spaces
+    is quoted: name="Main pump"."""
+    try:
+        toks = shlex.split(text)
+    except ValueError as e:                     # an unclosed quote
+        raise ValueError(f"{e}: quote a value with spaces, name=\"Main pump\"")
+    out = {}
+    for tok in toks:
+        k, eq, v = tok.partition("=")
+        if not eq or not k:
+            raise ValueError(f"{tok}: use field=value (field= clears it)")
+        out[k] = parse_value(v) if v else None
+    return out
+
+
+def split_off(lt, e: dict, ref: str, by: str, why: str) -> dict:
+    """split one record off an entity: a "different" decision between it and another of the entity's records,
+    which (like the page's "Not this thing") keeps it apart from the whole entity"""
+    members = [m["ref"] for m in e.get("members") or []]
+    if ref.isdigit() and 1 <= int(ref) <= len(members):
+        ref = members[int(ref) - 1]
+    if ref not in members:
+        raise ValueError(f"{ref} isn't one of {e['id']}'s records: {', '.join(members)}")
+    if len(members) < 2:
+        raise ValueError(f"{e['id']} has only one record: there's nothing to split it from")
+    other = next(m for m in members if m != ref)
+    res = lt.decide(ref, other, same=False, by=by, why=why)
+    res["entity"], res["record"] = lt.lookup(ref), ref
+    return res
+
+
+# ---------------------------------------------------------------------------------------------- widgets
+
+class Panel(Static):
+    """A Static that re-renders its Rich view at its own width (on resize too)."""
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self._make = None
+        self.plain = ""                       # what it shows, as plain text
+
+    def show(self, make) -> None:
+        """make: a view, or a function of the width that returns one"""
+        self._make = make if callable(make) else (lambda w, v=make: v)
+        self._paint()
+
+    def _paint(self) -> None:
+        if self._make is None:
+            return
+        w = (self.size.width or self.app.size.width) - 1
+        try:
+            t = paint(self._make(w), w)
+        except Exception as e:  # keep the console up whatever one panel does
+            t = Text(f"could not draw this: {type(e).__name__}: {e}", style=C.BAD)
+        self.plain = t.plain
+        self.update(t)
+
+    def on_resize(self) -> None:
+        self._paint()
+
+
+class Ask(ModalScreen[str]):
+    """one line of input: enter answers, esc cancels (None)"""
     BINDINGS = [Binding("escape", "dismiss(None)", "cancel")]
+    DEFAULT_CSS = f"""
+    Ask {{ align: center middle; background: {BG} 60%; }}
+    Ask > Vertical {{ width: 86; height: auto; padding: 1 2; background: {PANEL}; border: round {ACCENT}; }}
+    Ask Static {{ margin-bottom: 1; }}
+    """
 
-    def __init__(self, current: str):
+    def __init__(self, prompt: str, placeholder: str = "", value: str = ""):
         super().__init__()
-        self.current = current
+        self.prompt, self.placeholder, self.value = prompt, placeholder, value
 
     def compose(self) -> ComposeResult:
-        yield Input(value=self.current, placeholder="kind=tag source=ner band=high id=description min=0.8 sort=impact",
-                    id="filter")
+        with Vertical():
+            yield Static(self.prompt)
+            yield Input(value=self.value, placeholder=self.placeholder, id="ask")
 
     @on(Input.Submitted)
     def done(self, ev: Input.Submitted) -> None:
         self.dismiss(ev.value.strip())
 
 
-class Help(ModalScreen[None]):
-    BINDINGS = [Binding("escape,question_mark,q", "dismiss", "close")]
+class HelpScreen(ModalScreen):
+    DEFAULT_CSS = f"""
+    HelpScreen {{ align: center middle; background: {BG} 60%; }}
+    HelpScreen > VerticalScroll {{ width: 74; height: auto; max-height: 90%; padding: 1 3; background: {PANEL};
+                                   border: round {ACCENT}; }}
+    """
 
     def compose(self) -> ComposeResult:
-        yield VerticalScroll(Static(HELP, id="help"))
+        yield VerticalScroll(Static(HELP))
+
+    def on_key(self, event) -> None:
+        if event.key not in ("up", "down", "pageup", "pagedown"):
+            event.stop()
+            self.dismiss()
+
+
+class ConfirmScreen(ModalScreen[bool]):
+    """A yes/no question: ``y`` answers yes, any other key no."""
+    DEFAULT_CSS = f"""
+    ConfirmScreen {{ align: center middle; background: {BG} 60%; }}
+    ConfirmScreen > Static {{ width: 70; padding: 1 3; background: {PANEL}; border: round {C.BAD}; }}
+    """
+
+    def __init__(self, question: str):
+        super().__init__()
+        self.question = question
+
+    def compose(self) -> ComposeResult:
+        yield Static(self.question + "\n\n[dim]y yes, any other key no[/]")
+
+    def on_key(self, event) -> None:
+        event.stop()
+        self.dismiss(event.key == "y")
+
+
+class SplashScreen(ModalScreen):
+    """The ``lattice`` banner at launch; any key or ``seconds`` later it goes."""
+    DEFAULT_CSS = f"""
+    SplashScreen {{ align: center middle; background: {BG}; }}
+    SplashScreen > Static {{ width: auto; height: auto; padding: 1 4; background: {BG}; }}
+    """
+
+    def __init__(self, seconds: float = 2.0):
+        super().__init__()
+        self.seconds = seconds
+
+    def compose(self) -> ComposeResult:
+        yield Static(paint(C.banner(), 100))
+
+    def on_mount(self) -> None:
+        self.set_timer(self.seconds, self._close)
+
+    def _close(self) -> None:
+        if self.is_current:
+            self.dismiss()
+
+    def on_key(self, event) -> None:
+        event.stop()
+        self._close()
 
 
 class QueueTable(DataTable):
@@ -120,6 +316,19 @@ class QueueTable(DataTable):
         Binding("slash", "app.filter", "filter"),
         Binding("o", "app.order", "order"),
     ]
+
+
+class EntityTable(DataTable):
+    BINDINGS = [
+        Binding("slash", "app.search", "search"),
+        Binding("c", "app.conflicts", "disagree"),
+        Binding("e", "app.set_values", "set values"),
+        Binding("x", "app.split", "split off"),
+    ]
+
+
+class DecisionTable(DataTable):
+    BINDINGS = [Binding("z", "app.undecide", "undo decision")]
 
 
 class OpenTree(Tree):
@@ -147,114 +356,274 @@ class HierTree(OpenTree):
     BINDINGS = [Binding("h", "app.next_hierarchy", "hierarchy")]
 
 
+# ---------------------------------------------------------------------------------------------- the console
+
 class LatticeTUI(App):
-    TITLE = "Lattice"
-    CSS = """
-    Screen { background: #111217; }
-    TabbedContent { height: 1fr; }
-    #qhead { height: auto; padding: 0 1; }
-    #queue { height: 1fr; }
-    #pair { height: 1fr; border-top: solid #4f74f0; }
-    #tree, #nbrs { width: 45%; border-right: solid #4f74f0; }
-    .side { width: 1fr; padding: 0 1; }
-    #status { height: 1; padding: 0 1; color: #9ca3af; }
-    GoTo, FilterBox { align: center middle; }
-    GoTo Input, FilterBox Input { width: 80; }
-    Help { align: center middle; }
-    Help VerticalScroll { width: 70; height: 80%; border: solid #4f74f0; background: #181b1f; padding: 1 2; }
+    TITLE = "lattice"
+    CSS = f"""
+    Screen {{ background: {BG}; }}
+    Header {{ background: {PANEL}; color: {ACCENT}; }}
+    Footer {{ background: {PANEL}; }}
+    TabbedContent {{ height: 1fr; }}
+    Tabs {{ background: {PANEL}; }}
+    TabPane {{ padding: 0; }}
+    DataTable {{ height: auto; max-height: 45%; background: {BG}; border: round {BORDER}; }}
+    DataTable:focus {{ border: round {ACCENT}; }}
+    DataTable > .datatable--header {{ background: {PANEL}; color: {C.INK}; text-style: bold; }}
+    DataTable > .datatable--cursor {{ background: #23284a; }}
+    Tree {{ background: {BG}; border: round {BORDER}; }}
+    Tree:focus {{ border: round {ACCENT}; }}
+    .head {{ height: auto; padding: 0 1; }}
+    .detail {{ height: 1fr; border: round {BORDER}; background: {BG}; padding: 0 1; }}
+    .detail:focus-within {{ border: round {ACCENT}; }}
+    .page {{ height: 1fr; border: round {BORDER}; padding: 0 1; }}
+    .page:focus {{ border: round {ACCENT}; }}
+    #htree, #nbrs {{ width: 45%; }}
+    #status {{ height: 1; padding: 0 1; background: {PANEL}; color: {C.DIM}; }}
     """
     BINDINGS = [
-        Binding("1", "tab('queue')", "queue"), Binding("2", "tab('tree')", "tree"),
-        Binding("3", "tab('neighbors')", "neighbors"), Binding("4", "tab('ontology')", "ontology"),
-        Binding("g", "goto", "go to"), Binding("n", "neighbors", "neighbors", show=False),
-        Binding("r", "reload", "reload"), Binding("question_mark", "help", "keys"), Binding("q", "quit", "quit"),
+        Binding("q", "quit", "quit"),
+        Binding("question_mark", "help", "keys"),
+        Binding("1", "tab('home')", "home"),
+        Binding("2", "tab('queue')", "queue"),
+        Binding("3", "tab('entities')", "entities"),
+        Binding("4", "tab('tree')", "tree"),
+        Binding("5", "tab('neighbors')", "neighbors"),
+        Binding("6", "tab('ontology')", "ontology", show=False),
+        Binding("7", "tab('issues')", "issues", show=False),
+        Binding("8", "tab('history')", "history", show=False),
+        Binding("g", "goto", "go to"),
+        Binding("n", "neighbors", "neighbors", show=False),
+        Binding("N", "next_namespace", "namespace", show=False),
+        Binding("r", "refresh", "refresh"),
+        Binding("e", "set_values", "set values", show=False),       # these act on the selected thing, on any tab
+        Binding("x", "split", "split off", show=False),
+        Binding("j", "pair('same')", "join with", show=False),
+        Binding("a", "pair('different')", "keep apart", show=False),
     ]
 
-    def __init__(self, lt, by: str = ""):
+    def __init__(self, lt, by: str = "", refresh: float = 30.0, splash: bool = True,
+                 namespaces: list[str] | None = None):
         super().__init__()
         self.lt = lt
         self.by = by or _user()
+        self.every, self.splash = refresh, splash
+        self.namespaces = list(namespaces or ([lt.ns] if lt.ns and lt.ns != "-" else []))
         self.filters: dict = {}
         self.sort = "score"
         self.items: list[dict] = []
         self.skipped: set = set()
         self.undo_stack: list[dict] = []
+        self.search: dict = {}
+        self.conflicts_only = False
+        self.ents: list[dict] = []
+        self.decs: list[dict] = []
         self.hiers: list[dict] = []
         self.hier: str | None = None
-        self.selected: str | None = None          # the entity the tree or neighbors last showed
+        self.selected: str | None = None          # the entity last shown anywhere: what n, e and x act on
         self.focus_id: str | None = None          # the neighbors screen's root
 
     # ------------------------------------------------------------------ layout
     def compose(self) -> ComposeResult:
-        yield Header()
-        with TabbedContent(initial="queue-tab"):
-            with TabPane("Queue", id="queue-tab"):
-                yield Static(id="qhead")
-                yield QueueTable(id="queue", cursor_type="row", zebra_stripes=True)
-                yield VerticalScroll(Static(id="pairview"), id="pair")
-            with TabPane("Tree", id="tree-tab"):
+        yield Header(show_clock=True)
+        with TabbedContent(initial="home", id="tabs"):
+            with TabPane("1 Home", id="home"):
+                with VerticalScroll(id="home-scroll", classes="page"):
+                    yield Panel(id="home-panel")
+            with TabPane("2 Queue", id="queue"):
+                with Vertical():
+                    yield Static(id="qhead", classes="head")
+                    yield QueueTable(id="qtable", cursor_type="row")
+                    with VerticalScroll(classes="detail", id="pair-scroll"):
+                        yield Panel(id="pairview")
+            with TabPane("3 Entities", id="entities"):
+                with Vertical():
+                    yield Static(id="ehead", classes="head")
+                    yield EntityTable(id="ents", cursor_type="row")
+                    with VerticalScroll(classes="detail", id="ent-scroll"):
+                        yield Panel(id="entview")
+            with TabPane("4 Tree", id="tree"):
                 with Horizontal():
-                    yield HierTree("hierarchy", id="tree")
-                    yield VerticalScroll(Static(id="treeside"), classes="side")
-            with TabPane("Neighbors", id="neighbors-tab"):
+                    yield HierTree("hierarchy", id="htree")
+                    with VerticalScroll(classes="detail", id="tree-scroll"):
+                        yield Panel(id="treeside")
+            with TabPane("5 Neighbors", id="neighbors"):
                 with Horizontal():
                     yield OpenTree("neighbors", id="nbrs")
-                    yield VerticalScroll(Static(id="nbrside"), classes="side")
-            with TabPane("Ontology", id="ontology-tab"):
-                yield VerticalScroll(Static(id="onto"))
+                    with VerticalScroll(classes="detail", id="nbr-scroll"):
+                        yield Panel(id="nbrside")
+            with TabPane("6 Ontology", id="ontology"):
+                with VerticalScroll(id="onto-scroll", classes="page"):
+                    yield Panel(id="onto")
+            with TabPane("7 Issues", id="issues"):
+                with VerticalScroll(id="issues-scroll", classes="page"):
+                    yield Panel(id="issues-panel")
+            with TabPane("8 History", id="history"):
+                with Vertical():
+                    yield DecisionTable(id="decs", cursor_type="row")
+                    with VerticalScroll(classes="detail", id="events-scroll"):
+                        yield Panel(id="events-panel")
         yield Static(id="status")
         yield Footer()
 
     def on_mount(self) -> None:
-        self.sub_title = self.lt.ns
-        t = self.query_one("#queue", DataTable)
-        t.add_columns("#", "score", "one side", "kind", "the other", "kind ", "evidence")
-        self.query_one("#tree", Tree).show_root = False
+        self.sub_title = f"{self.lt.ns}  ·  {self.lt.url}"
+        self.query_one("#qtable", DataTable).add_columns("#", "score", "one side", "kind", "the other", "kind ", "evidence")
+        self.query_one("#ents", DataTable).add_columns("id", "kind", "name", "sources", "records", "disagree on")
+        self.query_one("#decs", DataTable).add_columns("id", "decision", "a", "b", "by", "why", "when")
+        self.query_one("#htree", Tree).show_root = False
         self.query_one("#nbrs", Tree).show_root = False
-        self.load_queue()
-        self.load_hierarchies()
-        self.load_ontology()
-        t.focus()
+        self.action_refresh()
+        if self.every:
+            self.set_interval(self.every, self._auto_refresh)
+        self.query_one("#home-scroll").focus()
+        if self.splash:
+            self.push_screen(SplashScreen())
+
+    def post(self, fn, *args) -> None:
+        """From a worker: run fn(*args) on the screen, unless the namespace changed (or the worker was replaced)
+        since the worker started, so a slow answer never paints over a newer one."""
+        ns = getattr(get_current_worker(), "_lattice_ns", None)
+        if get_current_worker().is_cancelled:
+            return
+
+        def go():
+            if ns is None or ns == self.lt.ns:
+                fn(*args)
+        self.call_from_thread(go)
 
     def say(self, msg: str, style: str = "") -> None:
-        self.query_one("#status", Static).update(Text(msg, style=style or C.DIM))
+        line = Text.assemble((self.lt.ns, f"bold {ACCENT}"), ("  ·  ", C.DIM), (msg, style or C.DIM))
+        self.query_one("#status", Static).update(line)
+
+    def check_action(self, action: str, parameters: tuple) -> bool | None:
+        if len(self.screen_stack) > 1 and action != "quit":
+            return False  # the main screen's keys sleep while a dialog is open
+        return True
 
     def action_tab(self, name: str) -> None:
-        self.query_one(TabbedContent).active = f"{name}-tab"
-        target = {"queue": "#queue", "tree": "#tree", "neighbors": "#nbrs"}.get(name)
+        self.query_one("#tabs", TabbedContent).active = name
+        self.query_one(FOCUS[name]).focus()
+
+    def action_detail(self) -> None:
+        tab = self.query_one("#tabs", TabbedContent).active
+        target = {"queue": "#pair-scroll", "entities": "#ent-scroll", "history": "#events-scroll",
+                  "tree": "#tree-scroll", "neighbors": "#nbr-scroll"}.get(tab)
         if target:
             self.query_one(target).focus()
 
-    def action_help(self) -> None:
-        self.push_screen(Help())
+    @on(TabbedContent.TabActivated)
+    def _tab_activated(self, ev: TabbedContent.TabActivated) -> None:
+        pane = ev.pane.id if ev.pane is not None else None
+        target = FOCUS.get(pane)
+        if target and not (self.focused and ev.pane in self.focused.ancestors):
+            self.query_one(target).focus()
 
-    def action_reload(self) -> None:
+    @on(DataTable.RowSelected)
+    def _row_selected(self, ev: DataTable.RowSelected) -> None:
+        self.action_detail()
+
+    def on_key(self, event) -> None:
+        if event.key == "escape" and len(self.screen_stack) == 1:
+            self.action_tab(self.query_one("#tabs", TabbedContent).active)
+
+    def action_help(self) -> None:
+        self.push_screen(HelpScreen())
+
+    def _auto_refresh(self) -> None:
+        if len(self.screen_stack) == 1:
+            self.load_home()
+            self.load_issues()
+            self.load_history()
+
+    def action_refresh(self) -> None:
+        self.load_home()
         self.load_queue()
+        self.load_entities()
         self.load_hierarchies()
         self.load_ontology()
+        self.load_issues()
+        self.load_history()
         if self.focus_id:
             self.load_neighbors(self.focus_id)
 
+    def action_next_namespace(self) -> None:
+        if len(self.namespaces) < 2:
+            self.say("this Lattice has only one namespace" if self.namespaces else "no namespaces yet", C.WARN)
+            return
+        i = self.namespaces.index(self.lt.ns) if self.lt.ns in self.namespaces else -1
+        self.lt.ns = self.namespaces[(i + 1) % len(self.namespaces)]
+        self.sub_title = f"{self.lt.ns}  ·  {self.lt.url}"
+        self.filters, self.search, self.skipped, self.undo_stack = {}, {}, set(), []
+        self.selected = self.focus_id = None
+        self.query_one("#nbrs", Tree).clear()
+        self.query_one("#nbrside", Panel).show(Text("g goes to a thing; n shows the selected thing's neighbors.", style=C.DIM))
+        self.say(f"namespace {self.lt.ns}")
+        self.action_refresh()
+
+    # ------------------------------------------------------------------ home
+    @bg(exclusive=True, group="home")
+    def load_home(self) -> None:
+        try:
+            svc = self.lt.service()
+            self.namespaces = [n["name"] for n in svc["namespaces"]]
+            infos = []
+            for n in self.namespaces:
+                other = copy.copy(self.lt)          # never move self.lt: other workers are using it
+                other.ns = n
+                infos.append(other.info())
+            evs = self._latest_events(12) if self.lt.ns in self.namespaces else []
+        except Exception as e:  # shown, not raised: the screen stays up
+            self.call_from_thread(self.say, f"home: {e}", C.BAD)
+            return
+        mine = [i for i in infos if i["name"] == self.lt.ns]
+
+        def view(w):
+            parts = [C.banner(), C.status_view(self.lt.url, svc, infos)]
+            if len(infos) > 1 and mine and mine[0].get("sources"):
+                parts += [Text(""), C.sources_table(mine[0], 24.0)]
+            if evs:
+                parts += [Text(""), Text("Latest events", style=f"bold {C.INK}")]
+                parts += [C.event_line(ev) for ev in evs]
+            if not self.namespaces:
+                parts += [Text(""), Text("Load a first source with `lattice sync FOLDER` or `lattice push`, then press r.",
+                                         style=C.DIM)]
+            elif len(self.namespaces) > 1:
+                parts += [Text(""), Text(f"Showing {self.lt.ns}: N for the next namespace.", style=C.DIM)]
+            return Group(*parts)
+        self.post(self.query_one("#home-panel", Panel).show, view)
+
+    def _latest_events(self, n: int) -> list[dict]:
+        """the newest n events, oldest of them first"""
+        evs: list = []
+        since = 0
+        while True:
+            page = self.lt.events(since=since, limit=5000)
+            evs = (evs + page)[-n:]
+            if len(page) < 5000:
+                return evs
+            since = page[-1]["seq"]
+
     # ------------------------------------------------------------------ the queue
-    @work(thread=True, exclusive=True, group="queue")
+    @bg(exclusive=True, group="queue")
     def load_queue(self, keep: int | None = None) -> None:
         try:
             q = self.lt.queue(**self.filters, sort=self.sort, limit=500 + len(self.skipped))
-        except Exception as e:  # shown, not raised: the screen stays up
+        except Exception as e:
             self.call_from_thread(self.say, f"queue: {e}", C.BAD)
             return
-        self.call_from_thread(self._show_queue, q, keep)
+        self.post(self._show_queue, q, keep)
 
     def _show_queue(self, q: dict, keep: int | None) -> None:
         self.items = [s for s in q["items"] if s["key"] not in self.skipped]
-        head = [Text.assemble(("Review queue", f"bold {C.INK}"), (f"   {q['open']} open", C.ACCENT),
+        head = [Text.assemble(("Review queue", f"bold {C.INK}"), (f"   {q['open']} open", ACCENT),
                               (f"   {q['total']} match" if self.filters else "", C.INK),
                               ("   " + " ".join(f"{k}={v}" for k, v in self.filters.items()) if self.filters else "", C.DIM),
                               (f"   by {self.sort}", C.DIM), (f"   {len(self.skipped)} skipped" if self.skipped else "", C.DIM))]
         f = q.get("facets") or {}
         head += [C.facet_line(d, f.get(d) or {}, self.filters.get(d)) for d in ("band", "kind", "source") if f.get(d)]
         self.query_one("#qhead", Static).update(Group(*head))
-        t = self.query_one("#queue", DataTable)
+        t = self.query_one("#qtable", DataTable)
         t.clear()
         for i, s in enumerate(self.items, 1):
             ev = "; ".join(f"{r['identifier']} " + ("equal" if r.get("match") == "same" else f"{round((r.get('ratio') or 0) * 100)}%")
@@ -264,19 +633,19 @@ class LatticeTUI(App):
                       Text(C._fit(s.get("b_name") or s["b"], 30), style=C.INK), Text(s.get("b_kind") or "—", style=C.DIM),
                       Text(C._fit(ev, 40), style=C.DIM), key=s["key"])
         if not self.items:
-            self.query_one("#pairview", Static).update(Text("Nothing waiting here. " + (
+            self.query_one("#pairview", Panel).show(Text("Nothing waiting here. " + (
                 "Clear the filter with / and an empty line." if self.filters else "Every suggestion is settled."), style=C.DIM))
             return
         row = min(keep or 0, len(self.items) - 1)
         t.move_cursor(row=row)
         self.show_pair(self.items[row])
 
-    @on(DataTable.RowHighlighted, "#queue")
+    @on(DataTable.RowHighlighted, "#qtable")
     def _highlight(self, ev: DataTable.RowHighlighted) -> None:
         if 0 <= ev.cursor_row < len(self.items):
             self.show_pair(self.items[ev.cursor_row])
 
-    @work(thread=True, exclusive=True, group="pair")
+    @bg(exclusive=True, group="pair")
     def show_pair(self, s: dict) -> None:
         try:
             a, b = self.lt.entity(s["a"]), self.lt.entity(s["b"])
@@ -284,11 +653,11 @@ class LatticeTUI(App):
             self.call_from_thread(self.say, f"{e}", C.WARN)
             return
         pos = f"{self.items.index(s) + 1 if s in self.items else '?'} of {len(self.items)}"
-        self.call_from_thread(self.query_one("#pairview", Static).update, C.pair_view(s, a, b, pos))
+        self.post(self.query_one("#pairview", Panel).show, C.pair_view(s, a, b, pos))
         self.selected = s["a"]
 
     def _current(self) -> tuple[int, dict | None]:
-        t = self.query_one("#queue", DataTable)
+        t = self.query_one("#qtable", DataTable)
         i = t.cursor_row
         return i, (self.items[i] if 0 <= i < len(self.items) else None)
 
@@ -297,19 +666,23 @@ class LatticeTUI(App):
         if s:
             self.decide(s, what == "same", i)
 
-    @work(thread=True, group="decide")
+    @bg(group="decide")
     def decide(self, s: dict, same: bool, row: int) -> None:
         self.call_from_thread(self.say, f"{'joining' if same else 'keeping apart'} {s.get('a_name')} and {s.get('b_name')}…")
         try:
-            res = self.lt.decide(s["a"], s["b"], same=same, by=self.by, why="lattice tui")
+            res = self.lt.decide(s["a"], s["b"], same=same, by=self.by, why="lattice console")
         except Exception as e:
             self.call_from_thread(self.say, f"not recorded: {e}", C.BAD)
             return
         self.undo_stack.append({"decision": res["id"], "pair": s})
         word = f"joined, now {res.get('entity')}" if same else "kept apart"
-        self.call_from_thread(self.say, f"decision {res['id']}: {s.get('a_name')} and {s.get('b_name')} {word}. u undoes it.",
-                              C.GOOD if same else C.ACCENT)
+        tail = " e on the Entities tab picks a value where they disagree." if same else ""
+        self.call_from_thread(self.say, f"decision {res['id']}: {s.get('a_name')} and {s.get('b_name')} {word}. u undoes it.{tail}",
+                              C.GOOD if same else ACCENT)
+        if same and res.get("entity"):
+            self.selected = res["entity"]
         self.call_from_thread(self.load_queue, row)
+        self.call_from_thread(self.load_history)
 
     def action_skip(self) -> None:
         i, s = self._current()
@@ -318,7 +691,7 @@ class LatticeTUI(App):
             self.say(f"skipped {s.get('a_name')} and {s.get('b_name')} for this session")
             self.load_queue(i)
 
-    @work(thread=True, group="decide")
+    @bg(group="decide")
     def action_undo(self) -> None:
         if not self.undo_stack:
             self.call_from_thread(self.say, "nothing to undo in this session", C.WARN)
@@ -331,6 +704,7 @@ class LatticeTUI(App):
             return
         self.call_from_thread(self.say, f"undid decision {last['decision']}")
         self.call_from_thread(self.load_queue, 0)
+        self.call_from_thread(self.load_history)
 
     def action_filter(self) -> None:
         now = " ".join(f"{k}={v}" for k, v in self.filters.items())
@@ -349,15 +723,158 @@ class LatticeTUI(App):
                 self.sort = "score"
             self.filters = f
             self.load_queue(0)
-        self.push_screen(FilterBox(now), done)
+        self.push_screen(Ask("Filter the queue", "kind=tag source=ner band=high id=description min=0.8 sort=impact", now), done)
 
     def action_order(self) -> None:
         self.sort = SORTS[(SORTS.index(self.sort) + 1) % len(SORTS)]
         self.say(f"order: {self.sort}")
         self.load_queue(0)
 
+    # ------------------------------------------------------------------ entities
+    @bg(exclusive=True, group="ents")
+    def load_entities(self, keep: str | None = None) -> None:
+        try:
+            if self.conflicts_only:
+                es = [e for e in self.lt.entities(kind=self.search.get("kind"), source=self.search.get("source"),
+                                                  q=self.search.get("q"), limit=100000)["entities"]
+                      if e.get("records", 0) > 1 and e.get("conflicts")]
+                es.sort(key=lambda e: (-len(e.get("conflicts") or []), -len(e.get("sources") or []), e.get("name") or ""))
+                res = {"entities": es[:500], "total": len(es)}
+            else:
+                res = self.lt.entities(kind=self.search.get("kind"), source=self.search.get("source"),
+                                       q=self.search.get("q"), limit=500)
+        except Exception as e:
+            self.call_from_thread(self.say, f"entities: {e}", C.BAD)
+            return
+        self.post(self._show_entities, res, keep)
+
+    def _show_entities(self, res: dict, keep: str | None) -> None:
+        self.ents = res["entities"]
+        what = "Joins whose sources disagree" if self.conflicts_only else "Entities"
+        filt = " ".join(f"{k}={v}" if k != "q" else v for k, v in self.search.items())
+        self.query_one("#ehead", Static).update(Text.assemble(
+            (what, f"bold {C.INK}"), (f"   {res.get('total', len(self.ents))}", ACCENT),
+            (f"   {filt}" if filt else "", C.DIM), (f"   showing {len(self.ents)}" if len(self.ents) < res.get("total", 0) else "", C.DIM),
+            ("   / search  c " + ("all entities" if self.conflicts_only else "only disagreements"), C.DIM)))
+        t = self.query_one("#ents", DataTable)
+        t.clear()
+        for e in self.ents:
+            t.add_row(Text(e["id"], style=ACCENT), Text(e.get("kind") or "—", style=C.DIM), Text(C._fit(e.get("name") or "", 36), style=C.INK),
+                      Text(C._fit(", ".join(e.get("sources") or []), 30), style=C.DIM), str(e.get("records", "")),
+                      Text(C._fit(", ".join(e.get("conflicts") or []), 30), style=C.WARN), key=e["id"])
+        if not self.ents:
+            self.query_one("#entview", Panel).show(Text("Nothing matches. / and an empty line clears the search.", style=C.DIM))
+            return
+        ids = [e["id"] for e in self.ents]
+        t.move_cursor(row=ids.index(keep) if keep in ids else 0)
+        self.show_entity(self.ents[t.cursor_row]["id"], "#entview")
+
+    @on(DataTable.RowHighlighted, "#ents")
+    def _ent_highlight(self, ev: DataTable.RowHighlighted) -> None:
+        if 0 <= ev.cursor_row < len(self.ents):
+            self.selected = self.ents[ev.cursor_row]["id"]
+            self.show_entity(self.selected, "#entview")
+
+    def action_search(self) -> None:
+        now = " ".join(f"{k}={v}" if k != "q" else v for k, v in self.search.items())
+
+        def done(text: str | None) -> None:
+            if text is None:
+                return
+            try:
+                self.search = parse_search(text)
+            except ValueError as e:
+                self.say(str(e), C.BAD)
+                return
+            self.load_entities()
+        self.push_screen(Ask("Search entities", "words in the name, kind=equipment source=erp", now), done)
+
+    def action_conflicts(self) -> None:
+        self.conflicts_only = not self.conflicts_only
+        self.say("joined entities whose sources disagree, most disagreements first" if self.conflicts_only else "every entity")
+        self.load_entities()
+
+    def action_set_values(self) -> None:
+        eid = self.selected
+        if not eid:
+            self.say("select a thing first", C.WARN)
+            return
+
+        def done(text: str | None) -> None:
+            if not text:
+                return
+            try:
+                fields = parse_values(text)
+            except ValueError as e:
+                self.say(str(e), C.BAD)
+                return
+            self.set_values(eid, fields)
+        self.push_screen(Ask(f"Set values on {eid} by hand, overriding every source",
+                             "field=value ... (field= clears one, so the sources' value is back)"), done)
+
+    @bg(group="decide")
+    def set_values(self, eid: str, fields: dict) -> None:
+        try:
+            self.lt.set_overrides(eid, fields, by=self.by)
+        except Exception as e:
+            self.call_from_thread(self.say, f"not set: {e}", C.BAD)
+            return
+        self.call_from_thread(self.say, f"{eid}: " + ", ".join(f"{k} = {v}" if v is not None else f"{k} cleared" for k, v in fields.items()),
+                              C.GOOD)
+        self.call_from_thread(self.load_entities, eid)
+
+    def action_split(self) -> None:
+        eid = self.selected
+        if not eid:
+            self.say("select a thing first", C.WARN)
+            return
+
+        def done(ref: str | None) -> None:
+            if ref:
+                self.split(eid, ref)
+        self.push_screen(Ask(f"Split a record off {eid}: it becomes its own thing, kept apart from the rest for good",
+                             "the record's number in the Records list, or source:key"), done)
+
+    @bg(group="decide")
+    def split(self, eid: str, ref: str) -> None:
+        try:
+            res = split_off(self.lt, self.lt.entity(eid), ref, self.by, "lattice console: split")
+        except Exception as e:
+            self.call_from_thread(self.say, f"not split: {e}", C.BAD)
+            return
+        self.call_from_thread(self.say, f"decision {res['id']}: {res['record']} split off {eid}" +
+                              (f", now {res['entity']}" if res.get("entity") else "") + ". z on the History tab undoes it.", C.WARN)
+        self.call_from_thread(self.load_entities, eid)
+        self.call_from_thread(self.load_history)
+
+    def action_pair(self, what: str) -> None:
+        eid = self.selected
+        if not eid:
+            self.say("select a thing first", C.WARN)
+            return
+        same = what == "same"
+
+        def done(ref: str | None) -> None:
+            if ref:
+                self.decide_with(eid, ref, same)
+        q = (f"Join {eid} with another thing: they are one" if same else
+             f"Keep {eid} apart from another thing, for good (a refused join between different things, say)")
+        self.push_screen(Ask(q, "an entity id, source:key, or scheme=value"), done)
+
+    @bg(group="decide")
+    def decide_with(self, eid: str, ref: str, same: bool) -> None:
+        try:
+            res = self.lt.decide(eid, ref, same=same, by=self.by, why="lattice console")
+        except Exception as e:
+            self.call_from_thread(self.say, f"not recorded: {e}", C.BAD)
+            return
+        word = f"joined, now {res.get('entity')}" if same else "kept apart"
+        self.call_from_thread(self.say, f"decision {res['id']}: {eid} and {ref} {word}. z on the History tab undoes it.",
+                              C.GOOD if same else ACCENT)
+        self.call_from_thread(self.action_refresh)
+
     # ------------------------------------------------------------------ the tree
-    @work(thread=True, exclusive=True, group="tree")
+    @bg(exclusive=True, group="tree")
     def load_hierarchies(self) -> None:
         try:
             self.hiers = self.lt.hierarchies()
@@ -366,20 +883,19 @@ class LatticeTUI(App):
             return
         if self.hiers and self.hier not in {h["name"] for h in self.hiers}:
             self.hier = self.hiers[0]["name"]
-        self.call_from_thread(self._tree_roots)
+        self.post(self._tree_roots)
 
     def _tree_roots(self) -> None:
-        tree = self.query_one("#tree", Tree)
+        tree = self.query_one("#htree", Tree)
         tree.clear()
-        side = self.query_one("#treeside", Static)
+        side = self.query_one("#treeside", Panel)
         if not self.hiers:
-            side.update(Text("No hierarchies: declare one in the ontology (hierarchies:, or hierarchy: true on a relation "
-                             "type) to browse it here.", style=C.DIM))
+            side.show(Text("No hierarchies: declare one in the ontology (hierarchies:, or hierarchy: true on a relation "
+                           "type) to browse it here.", style=C.DIM))
             return
         h = next(x for x in self.hiers if x["name"] == self.hier)
         tree.root.set_label(h["label"])
-        side.update(Group(C.hierarchies_view(self.hiers), Text(""),
-                          Text("h for the next hierarchy; → opens a level.", style=C.DIM)))
+        side.show(Group(C.hierarchies_view(self.hiers), Text(""), Text("h for the next hierarchy; → opens a level.", style=C.DIM)))
         self.fill(tree.root, None)
 
     def action_next_hierarchy(self) -> None:
@@ -388,7 +904,7 @@ class LatticeTUI(App):
             self.hier = names[(names.index(self.hier) + 1) % len(names)]
             self._tree_roots()
 
-    @work(thread=True, group="tree-fill")
+    @bg(group="tree-fill")
     def fill(self, node, eid: str | None) -> None:
         try:
             res = self.lt.tree(eid, hierarchy=self.hier, depth=1, limit=500)
@@ -397,7 +913,7 @@ class LatticeTUI(App):
             return
         kids = res["roots"] if eid is None else (res["roots"][0].get("children") or [])
         more = 0 if eid is None else res["roots"][0].get("more", 0)
-        self.call_from_thread(self._add_kids, node, kids, more, res.get("kind_info") or {})
+        self.post(self._add_kids, node, kids, more, res.get("kind_info") or {})
 
     def _add_kids(self, node, kids: list, more: int, info: dict) -> None:
         node.remove_children()
@@ -410,23 +926,23 @@ class LatticeTUI(App):
             node.add_leaf(Text(f"… {more} more", style=C.DIM))
         node.data = {**(node.data or {}), "loaded": True}
         if node.is_root and node.children:
-            self.query_one("#tree", Tree).move_cursor(node.children[0])
+            self.query_one("#htree", Tree).move_cursor(node.children[0])
 
-    @on(Tree.NodeExpanded, "#tree")
+    @on(Tree.NodeExpanded, "#htree")
     def _tree_open(self, ev: Tree.NodeExpanded) -> None:
         d = ev.node.data or {}
         if d.get("id") and not d.get("loaded"):
             ev.node.add_leaf(Text("…", style=C.DIM))
             self.fill(ev.node, d["id"])
 
-    @on(Tree.NodeHighlighted, "#tree")
+    @on(Tree.NodeHighlighted, "#htree")
     def _tree_pick(self, ev: Tree.NodeHighlighted) -> None:
         d = ev.node.data or {}
         if d.get("id"):
             self.selected = d["id"]
             self.show_entity(d["id"], "#treeside")
 
-    @work(thread=True, exclusive=True, group="side")
+    @bg(exclusive=True, group="side")
     def show_entity(self, eid: str, where: str) -> None:
         try:
             e = self.lt.entity(eid)
@@ -438,13 +954,15 @@ class LatticeTUI(App):
         except Exception as ex:
             self.call_from_thread(self.say, f"{ex}", C.WARN)
             return
-        parts = []
+        parts: list = []
         for label, p in paths:
             for x in p["paths"]:
                 parts.append(Text.assemble((f"{label}  ", C.DIM), C.breadcrumb(x, p.get("kind_info"))))
         if parts:
             parts.append(Text(""))
-        self.call_from_thread(self.query_one(where, Static).update, Group(*parts, C.entity_view(e)))
+        parts.append(C.join_view(e) if where == "#entview" and len(e.get("members") or []) > 1 else Text(""))
+        parts.append(C.entity_view(e))
+        self.post(self.query_one(where, Panel).show, Group(*parts))
 
     # ------------------------------------------------------------------ neighbors
     def action_neighbors(self) -> None:
@@ -453,12 +971,12 @@ class LatticeTUI(App):
             self.action_tab("neighbors")
 
     def action_goto(self) -> None:
-        def done(ref: str) -> None:
+        def done(ref: str | None) -> None:
             if ref:
                 self.find(ref)
-        self.push_screen(GoTo(), done)
+        self.push_screen(Ask("Go to a thing", "an entity id, source:key, or scheme=value"), done)
 
-    @work(thread=True, group="find")
+    @bg(group="find")
     def find(self, ref: str) -> None:
         try:
             hits = self.lt.lookup_all(ref) if not ref.startswith("lt-") else [self.lt.entity(ref)["id"]]
@@ -472,7 +990,7 @@ class LatticeTUI(App):
         self.call_from_thread(self.load_neighbors, hits[0])
         self.call_from_thread(self.action_tab, "neighbors")
 
-    @work(thread=True, exclusive=True, group="nbrs")
+    @bg(exclusive=True, group="nbrs")
     def load_neighbors(self, eid: str) -> None:
         try:
             res = self.lt.neighbors(eid, depth=1)
@@ -480,7 +998,7 @@ class LatticeTUI(App):
             self.call_from_thread(self.say, f"neighbors: {e}", C.BAD)
             return
         self.focus_id = res["root"]
-        self.call_from_thread(self._nbrs_root, res)
+        self.post(self._nbrs_root, res)
         self.show_entity(res["root"], "#nbrside")
 
     def _nbrs_root(self, res: dict) -> None:
@@ -502,7 +1020,7 @@ class LatticeTUI(App):
             elif r["to_entity"] == eid and r["from_entity"] not in skip:
                 groups.setdefault(("in", r["type"]), []).append((r["from_entity"], r))
         for (d, typ), items in sorted(groups.items(), key=lambda kv: (kv[0][0] != "out", kv[0][1])):
-            g = node.add(Text.assemble(("→ " if d == "out" else "← ", C.ACCENT), (typ, f"bold {C.RAMP[2]}"), (f"  {len(items)}", C.DIM)),
+            g = node.add(Text.assemble(("→ " if d == "out" else "← ", ACCENT), (typ, f"bold {C.RAMP[2]}"), (f"  {len(items)}", C.DIM)),
                          expand=len(groups) <= 6)
             for other, r in sorted(items, key=lambda x: ((ents.get(x[0]) or {}).get("kind") or "", (ents.get(x[0]) or {}).get("name") or "")):
                 lab = C.node_label(ents.get(other) or {"id": other}, info, show_id=False)
@@ -518,14 +1036,14 @@ class LatticeTUI(App):
             d["loaded"] = True
             self.hop(ev.node, d["id"], d.get("from"))
 
-    @work(thread=True, group="hop")
+    @bg(group="hop")
     def hop(self, node, eid: str, came_from: str | None) -> None:
         try:
             res = self.lt.neighbors(eid, depth=1)
         except Exception as e:
             self.call_from_thread(self.say, f"neighbors: {e}", C.BAD)
             return
-        self.call_from_thread(self._add_hops, node, res, eid, {came_from} if came_from else set())
+        self.post(self._add_hops, node, res, eid, {came_from} if came_from else set())
 
     @on(Tree.NodeHighlighted, "#nbrs")
     def _nbr_pick(self, ev: Tree.NodeHighlighted) -> None:
@@ -535,25 +1053,100 @@ class LatticeTUI(App):
             self.show_entity(d["id"], "#nbrside")
 
     # ------------------------------------------------------------------ the ontology
-    @work(thread=True, exclusive=True, group="onto")
+    @bg(exclusive=True, group="onto")
     def load_ontology(self) -> None:
         try:
             rep = self.lt.ontology_report()
+            model = self.lt.scoring()
         except Exception as e:
             self.call_from_thread(self.say, f"ontology: {e}", C.BAD)
             return
-        view = Group(C.ontology_view(rep["ontology"], rep, self.lt.ns), Text(""), C.schema_tree(rep["ontology"], rep, self.lt.ns))
-        self.call_from_thread(self.query_one("#onto", Static).update, view)
+        ns = self.lt.ns
+        view = Group(C.ontology_view(rep["ontology"], rep, ns), Text(""), C.schema_tree(rep["ontology"], rep, ns),
+                     Text(""), C.scoring_view(model, ns))
+        self.post(self.query_one("#onto", Panel).show, view)
+
+    # ------------------------------------------------------------------ issues
+    @bg(exclusive=True, group="issues")
+    def load_issues(self) -> None:
+        try:
+            issues = [i for i in self.lt.issues() if i.get("type") != "hierarchy"]
+            hs = self.lt.hierarchies()
+            checks = [self.lt.hierarchy_check(h["name"], limit=100) for h in hs if h.get("problems")]
+        except Exception as e:
+            self.call_from_thread(self.say, f"issues: {e}", C.BAD)
+            return
+        parts: list = [Text("Issues", style=f"bold {C.INK}"), C.issues_table(issues)]
+        if hs:
+            parts += [Text(""), C.hierarchies_view(hs)]
+        for c in checks:
+            parts += [Text(""), C.hierarchy_check_view(c)]
+        self.post(self.query_one("#issues-panel", Panel).show, Group(*parts))
+
+    # ------------------------------------------------------------------ history
+    @bg(exclusive=True, group="history")
+    def load_history(self) -> None:
+        try:
+            ds = list(reversed(self.lt.decisions()))
+            evs = self._latest_events(200)
+        except Exception as e:
+            self.call_from_thread(self.say, f"history: {e}", C.BAD)
+            return
+        self.post(self._show_history, ds, evs)
+
+    def _show_history(self, ds: list[dict], evs: list[dict]) -> None:
+        t = self.query_one("#decs", DataTable)
+        keep = t.cursor_row
+        self.decs = ds
+        t.clear()
+        for d in ds:
+            t.add_row(Text(str(d["id"]), style=C.DIM), Text("same" if d["same"] else "different", style=C.GOOD if d["same"] else C.BAD),
+                      Text(C._fit(d["a"], 34), style=C.INK), Text(C._fit(d["b"], 34), style=C.INK), d.get("by") or "",
+                      Text(C._fit(d.get("why") or "", 30), style=C.DIM), Text(C._when(d.get("at")), style=C.DIM), key=str(d["id"]))
+        if ds:
+            t.move_cursor(row=min(keep, len(ds) - 1))
+        parts: list = [Text.assemble(("Decisions", f"bold {C.INK}"), (f"   {len(ds)}", ACCENT),
+                                     ("   newest first above; z takes the highlighted one back", C.DIM))]
+        if not ds:
+            parts.append(Text("No decisions yet: answer pairs on the Queue tab.", style=C.DIM))
+        parts += [Text(""), Text.assemble(("Latest events", f"bold {C.INK}"), ("   newest last; `lattice events -f` follows them", C.DIM))]
+        parts += [C.event_line(ev) for ev in evs] or [Text("No events yet.", style=C.DIM)]
+        self.query_one("#events-panel", Panel).show(Group(*parts))
+
+    def action_undecide(self) -> None:
+        t = self.query_one("#decs", DataTable)
+        i = t.cursor_row
+        if not 0 <= i < len(self.decs):
+            return
+        d = self.decs[i]
+        word = "one thing" if d["same"] else "different things"
+
+        def done(yes: bool | None) -> None:
+            if yes:
+                self.undecide(d)
+        self.push_screen(ConfirmScreen(f"Take back decision {d['id']}?\n\n{d['a']} and {d['b']} are {word}"
+                                       f" ({d.get('by') or 'someone'}, {C._when(d.get('at'))})."), done)
+
+    @bg(group="decide")
+    def undecide(self, d: dict) -> None:
+        try:
+            res = self.lt.undecide(d["id"])
+        except Exception as e:
+            self.call_from_thread(self.say, f"couldn't undo decision {d['id']}: {e}", C.BAD)
+            return
+        extra = (f" It was an automatic join, so the pair is now recorded as different (decision {res['replaced_by']})."
+                 if res.get("replaced_by") else "")
+        self.call_from_thread(self.say, f"decision {d['id']} taken back.{extra}", C.WARN)
+        self.call_from_thread(self.action_refresh)
 
 
 def _user() -> str:
     try:
         return getpass.getuser()
     except Exception:  # no user name in this environment
-        return "tui"
+        return "console"
 
 
-def run(lt, a) -> int:
-    lt.info()                                   # fail here, with the CLI's message, if Lattice isn't there
-    LatticeTUI(lt, by=getattr(a, "by", None) or "").run()
+def run_tui(lt, by: str = "", refresh: float = 30.0, splash: bool = True, namespaces: list[str] | None = None) -> int:
+    LatticeTUI(lt, by=by, refresh=refresh, splash=splash, namespaces=namespaces).run()
     return 0

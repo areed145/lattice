@@ -22,6 +22,10 @@ cd examples/usecases/customers
 export LATTICE_NAMESPACE=customers
 ```
 
+The commands below send data and check the ontology. Everything you read and answer by hand happens in the
+console: run `lattice` in a second terminal, and keep it open. [The console](../getting-started/console.md) lists
+every key.
+
 ## 1. Onboard
 
 ### Apply the ontology, with strict off
@@ -60,7 +64,9 @@ away), and a person known to billing, the CRM and the help desk joined on their 
 
 ### Read the issues
 
-![lattice issues](../assets/cli/customers-issues.svg)
+`7` in the console opens the Issues tab:
+
+![The console's Issues tab](../assets/cli/customers-issues.svg)
 
 None: no two records share one identifier and disagree on another. That doesn't make every join right. A CRM
 account that has only a website joins whatever else has that website, and step 3 catches the ones that are wrong.
@@ -68,16 +74,8 @@ account that has only a website joins whatever else has that website, and step 3
 ### Read the hierarchy
 
 The ontology declares one hierarchy, `corporate`: a company's parent is the company it's a `subsidiary_of`, and a
-company has at most one.
-
-```bash
-lattice hierarchies
-```
-
-![lattice hierarchies](../assets/cli/customers-hierarchies.svg)
-
-Twelve companies in six families, one level deep, no problems. A company the data provider put under two parents
-would show here and in `lattice issues`.
+company has at most one. Below the issues, the same tab checks it: twelve companies in six families, one level
+deep, no problems. A company the data provider put under two parents would be listed there.
 
 ### Go live
 
@@ -88,12 +86,10 @@ lattice ontology apply ontology.yaml
 
 ![Strict on](../assets/cli/customers-live.svg)
 
-`lattice ontology show` draws what's now in force, with what the data uses next to each part, and
-`lattice ontology graph` draws the schema: every kind with the relations leaving it.
+`6` in the console draws what's now in force, with what the data uses next to each part; scroll down for the
+schema, every kind with the relations leaving it.
 
-![lattice ontology show](../assets/cli/customers-ontology.svg)
-
-![lattice ontology graph](../assets/cli/customers-schema.svg)
+![The console's Ontology tab](../assets/cli/customers-ontology.svg)
 
 87 suggestions are waiting already: people and companies that only a name connects.
 
@@ -131,50 +127,34 @@ a consumer asks to be forgotten: the shop and the newsletter remove her. That sy
 
 ### Look at one person
 
-```bash
-lattice find "Kofi Novak"
-```
+In the console, `3` opens the Entities tab, and `/` searches it: `Kofi Novak` and Enter.
 
-![lattice find](../assets/cli/customers-find.svg)
+![The console's Entities tab, searched for Kofi Novak](../assets/cli/customers-find.svg)
 
 Kofi Novak is three entities: the old CRM contact at Northwind Holdings, the new one at Oakridge Analytics, and a
 shop account with a personal email. No identifier connects them; review will.
 
-```bash
-lattice show crm:CON-10052
-lattice neighbors crm:CON-10052
-```
+`g` and `crm:CON-10052` opens the old CRM contact on the Neighbors tab: each relation type and direction, then the
+things at the end of it, with the contact itself on the right.
 
-![lattice show](../assets/cli/customers-show.svg)
-
-![lattice neighbors](../assets/cli/customers-neighbors.svg)
-
-`neighbors` draws a tree: each relation type and direction, then the things at the end of it.
+![The console's Neighbors tab](../assets/cli/customers-neighbors.svg)
 
 ### Corporate families
 
-`lattice path` gives a company's place in its family, from the ultimate parent down. Billing's account for the UK
-arm of Lucerne Health:
+Every company shows its place in its family above its values, from the ultimate parent down. Billing's account for
+the UK arm of Lucerne Health (`g`, then `billing:CUST-C200073`):
 
-```bash
-lattice path billing:CUST-C200073
-```
+![The console: Lucerne Health UK and its family](../assets/cli/customers-path.svg)
 
-![lattice path](../assets/cli/customers-path.svg)
+The Tree tab (`4`) starts from the tops: the six parents, each with its UK subsidiary.
 
-`lattice tree` with no thing starts from the tops: the six parents, each with its UK subsidiary.
+![The console's Tree tab](../assets/cli/customers-tree.svg)
 
-```bash
-lattice tree --depth 2 --limit 6
-```
+### Home
 
-![lattice tree](../assets/cli/customers-tree.svg)
+![The console's Home tab](../assets/cli/customers-home.svg)
 
-### Status
-
-![lattice status](../assets/cli/customers-status.svg)
-
-The sources table shows the month's last sync: the CRM opened the new contact and closed the old one (`+1 ~1`), and
+The sources table on the Home tab (`1`) shows the month's last sync: the CRM opened the new contact and closed the old one (`+1 ~1`), and
 the shop and the newsletter each removed the erased consumer (`-1`). 89 suggestions wait.
 
 ## 3. Review
@@ -205,24 +185,18 @@ each rule's dry run against what you know before running it.
 
 ### The review queue
 
-```bash
-lattice queue --limit 6
-```
+`2` in the console:
 
-![lattice queue](../assets/cli/customers-queue.svg)
+![The console's Queue tab](../assets/cli/customers-queue.svg)
 
-The queue is every open suggestion, surest first, with how it splits: by confidence band, by kind, by the identifier
-that suggested it and by source. All 47 rest on a name. Filter it to work one slice at a time, such as the people
-whose names are only alike:
+The queue is every open suggestion, surest first, with how it splits: by confidence band, by kind and by source,
+and the highlighted pair's two sides below. All 47 rest on a name. Filter it to work one slice at a time, such as
+the people whose names are only alike: `/`, then `kind=person band=medium`.
 
-```bash
-lattice queue --kind person --band medium --limit 6
-```
+![The console's Queue tab, a slice](../assets/cli/customers-queue-slice.svg)
 
-![lattice queue, a slice](../assets/cli/customers-queue-slice.svg)
-
-Hana and Ana Kowalski, Sara and Tara Trujillo: one letter apart, and most likely different people. `lattice review`
-takes the same filters, and `--sort uncertain` puts the pairs nearest an even chance first.
+Hana and Ana Kowalski, Sara and Tara Trujillo: one letter apart, and most likely different people. `sort=uncertain`
+in the filter (or `o`) puts the pairs nearest an even chance first.
 
 !!! note "Who works the queue is not Lattice's business"
     The queue says which identity questions are open, how sure Lattice is, and what each is about. Assigning them to
@@ -231,30 +205,19 @@ takes the same filters, and `--sort uncertain` puts the pairs nearest an even ch
 
 ### Answer the rest
 
-```bash
-lattice review
-```
+`s` says the highlighted pair is the same thing, `d` that it's different, `k` skips it and `u` undoes your last
+answer.
 
-![lattice review](../assets/cli/customers-review.svg)
+![The console's Queue tab after two answers](../assets/cli/customers-review.svg)
 
 Look past the name to what else each side holds: a phone, a city, a company. A newsletter subscriber with a
 personal address may well be the CRM contact of the same name; two John Smiths at different companies are not one
-person. After joining a company across billing, the CRM and the data provider, the value
-picker shows each source's name; Enter keeps the one the ontology's priorities chose.
+person. After joining a company across billing, the CRM and the data provider, the joined company keeps the name
+the ontology's priorities chose; `e` sets another for good.
 
 !!! tip "About 45 answers"
-    The two rules settled 41 pairs, which leaves about 45 answers, down from 85. `--limit 25` works in sittings,
-    and `[q]uit` keeps every answer so far. The screenshot stops after three.
-
-Or work it full-screen. `lattice tui` opens the queue with both sides of the selected pair below it: `s` joins
-them, `d` keeps them apart, `k` skips, `u` undoes, `/` filters (`kind=person band=medium`) and `o` changes the
-order. `?` lists every key.
-
-```bash
-lattice tui
-```
-
-![lattice tui](../assets/cli/customers-tui.svg)
+    The two rules settled 41 pairs, which leaves about 45 answers, down from 85. Every answer is kept the moment
+    you give it, so work in sittings: `q`, and come back later.
 
 ### Follow the queue from a work system
 
@@ -263,38 +226,34 @@ Every pair that opens or closes in the queue is a change with a sequence number,
 that caused it. The accept rules above closed these:
 
 ```bash
-lattice queue --changes --since 89
+lattice events --queue --since 89
 ```
 
-![lattice queue --changes](../assets/cli/customers-queue-changes.svg)
+![lattice events --queue](../assets/cli/customers-queue-changes.svg)
 
 A work system that turns review into tasks follows these changes, `--follow` from the command line or
 `GET /review/changes?since=` over the API, and closes its own tasks to match.
 
 ### Check the joins
 
-Joins on an exact identifier can still be wrong when a source reuses one. `review --joins` puts the entities with
-the most disagreement first:
+Joins on an exact identifier can still be wrong when a source reuses one. On the Entities tab, `c` puts the joined
+entities with the most disagreement first, each with its records numbered:
 
-```bash
-lattice review --joins
-```
+![The console's Entities tab with c](../assets/cli/customers-joins.svg)
 
-![lattice review --joins](../assets/cli/customers-joins.svg)
+Each UK subsidiary was entered in the CRM with its parent's website, so the domain joined it to the parent. `x`,
+then `3` and Enter, splits the UK record off, and the data provider's `subsidiary_of` relation links it to its
+parent instead. Further down the list, two people who share billing's `ap@` mailbox are split the same way. The
+History tab (`8`) lists every decision, and `z` takes one back:
 
-Each UK subsidiary was entered in the CRM with its parent's website, so the domain joined it to the parent. `x 3`
-splits the UK record off, and the data provider's `subsidiary_of` relation links it to its parent instead. Later in
-the same walk, two people who share billing's `ap@` mailbox are split the same way.
+![The console's History tab](../assets/cli/customers-decisions.svg)
 
 ### Curate
 
-Tier and account manager are decisions the business makes, not facts any source holds:
+Tier and account manager are decisions the business makes, not facts any source holds: `g` and
+`billing:CUST-C900002`, then `e` and `tier=strategic account_manager=jlee`.
 
-```bash
-lattice set billing:CUST-C900002 tier=strategic account_manager=jlee
-```
-
-![lattice set](../assets/cli/customers-set.svg)
+![The console: the account with its values set by hand](../assets/cli/customers-set.svg)
 
 ## 4. Fix at the source, then re-sync
 
@@ -309,7 +268,7 @@ lattice sync data/04-fixes
 
 Billing's two records change, and no id moves: the decisions made in review already split those people.
 
-![lattice issues after the fixes](../assets/cli/customers-issues-after.svg)
+![The Issues tab after the fixes](../assets/cli/customers-issues-after.svg)
 
 The same sync again changes nothing:
 
@@ -319,7 +278,7 @@ The same sync again changes nothing:
 
 ### Where it ended
 
-![lattice show, after review](../assets/cli/customers-show-final.svg)
+![Kofi Novak, after review](../assets/cli/customers-show-final.svg)
 
 Kofi Novak is one person: both CRM contacts and the shop account. `works_at` is dated, so Northwind Holdings is
 right until October and Oakridge Analytics after it. The former ids still resolve to this entity, so an order or a
@@ -334,14 +293,14 @@ lattice events --entity crm:CON-10052
 
 Kofi Novak's history: three ids minted as the records arrived, then two decisions in review that merged them.
 
-![lattice status, at the end](../assets/cli/customers-final.svg)
+![The console's Home tab, at the end](../assets/cli/customers-final.svg)
 
 512 entities for 512 real people, companies and accounts. The erased consumer's records left with the sources
 that held them, and her entity was retired with an event, so every system that kept her id can follow.
 
-In `lattice tui`, `2` opens the corporate families, with the selected company and its place on the right:
+`4` opens the corporate families, with the selected company and its place on the right:
 
-![lattice tui, the tree](../assets/cli/customers-tui-tree.svg)
+![The console's Tree tab](../assets/cli/customers-tui-tree.svg)
 
 ## Next
 

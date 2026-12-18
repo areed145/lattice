@@ -1,0 +1,136 @@
+# The console
+
+`lattice` with no command opens the console: a keyboard-driven, full-screen view of a running Lattice, with
+everything a person does by hand in one place. It opens on the banner (any key skips it, `--no-splash` leaves it
+out), then on eight tabs. The number keys switch between them.
+
+```bash
+lattice                                  # on $LATTICE_URL, else http://localhost:8095
+lattice -n plant --by alice              # one namespace, deciding as alice
+```
+
+The console talks to Lattice over its [HTTP API](../reference/api.md), so it runs against your laptop or a server,
+in any terminal and over SSH. Every call runs in the background, so the screen never waits on a resolve. It writes
+only what a person decides: decisions and undoing them, values set by hand, and records split off. Sources,
+ontologies and syncs come from the [scripting commands](cli.md#scripting-commands) or the API.
+
+| Key | Anywhere |
+|---|---|
+| `1` to `8` | Home, Queue, Entities, Tree, Neighbors, Ontology, Issues, History |
+| `↑` `↓` `PgUp` `PgDn` | Move in the list |
+| `enter` | Jump to the detail pane (`tab` or `esc` to come back) |
+| `g` | Go to any thing: an id, `source:key` or `scheme=value` |
+| `e` `x` `j` `a` | Set values on, split, join or keep apart the selected thing (see [Entities](#entities)) |
+| `n` | The selected thing's neighbors |
+| `N` | The next namespace |
+| `r` | Refresh now (Home, Issues and History also refresh every `--refresh` seconds) |
+| `?` / `q` | Every key / quit |
+
+## Home
+
+The service at a glance: its version and address, whether writes need a token, each namespace's entities,
+records, relations, suggestions and issues, then each source of the open namespace with its records and relations,
+when it last synced and what that sync changed. A source that hasn't synced for a day is marked **stale**, the sign
+of a connector that stopped. The latest events follow.
+
+![The console's Home tab: the banner, the namespace's counts and its sources](../assets/cli/console-home.svg)
+
+## Queue
+
+The [review queue](../workflows/review.md#the-review-queue): every open suggestion, surest first, with how it
+splits by confidence band, kind and source. Below the list, the highlighted pair's two sides are side by side, with
+the identifiers that are the evidence in green and differing values in amber.
+
+![The console's Queue tab: two boilers side by side, their shared description highlighted](../assets/cli/console-queue.svg)
+
+| Key | Answer |
+|---|---|
+| `s` | Same thing: they join. |
+| `d` | Different: they stay apart for good. |
+| `k` | Skip, for this session. |
+| `u` | Undo your last answer. |
+| `/` | Filter: `kind=person band=medium source=crm id=email min=0.8 sort=impact` (a bare word is a kind). |
+| `o` | Change the order: `score` (surest first), `uncertain` (nearest an even chance), `impact` (most records and relations at stake) or `oldest`. |
+
+Each answer is a decision, stored with your name (`--by`) and the reason `lattice console`. With
+[probabilistic scoring](../how-it-works/ontology.md#scoring), each pair shows its match probability and the weight
+of each piece of evidence, and `o` to `uncertain` puts the hard cases first.
+
+When two things you join disagree on a value (a name, a manufacturer), the joined entity keeps the value the
+ontology's source priorities chose. To settle it for good, open it on the Entities tab and press `e`.
+
+On a big first load, many suggestions have the same answer: [`lattice accept`](cli.md#many-answers-by-rule) answers
+them by rule, and leaves the rest here.
+
+## Entities
+
+Every entity, with its kind, sources, record count and the fields its sources disagree on. The highlighted one is
+shown below: its values (an amber dot marks a value the sources disagree on, with each source's value after it),
+its records and its relations, and where it sits in each hierarchy.
+
+| Key | Does |
+|---|---|
+| `/` | Search: words in the name, `kind=equipment`, `source=erp`. |
+| `c` | Only joins whose sources disagree, most disagreements first (and back). |
+
+These act on the selected thing: the highlighted entity here, or whatever the Tree, Neighbors or `g` last showed.
+
+| Key | Does |
+|---|---|
+| `e` | Set values by hand: `field=value ...`, quoted when the value has spaces (`name="Main pump"`); `field=` clears one, so the sources' value is back. |
+| `x` | Split a record off: its number in the Records list, or `source:key`. |
+| `j` | Join it with another thing, by reference: a decision that they're one. |
+| `a` | Keep it apart from another thing, for good: a refused join between things that really are different, say. |
+
+`c` is how to check the joins that exact identifiers made without asking. Each entity of more than one record shows
+its records numbered, with the values they disagree on:
+
+![The console's Entities tab with c: joins whose sources disagree, a pump's records numbered](../assets/cli/console-joins.svg)
+
+A split is a "different" decision between that record and the rest of the entity, the same as **Not this thing**
+on the page, so it holds through every later sync. A value set by hand wins over every source and carries over when
+the entity merges. Numbers, `true`/`false` and JSON lists are kept as such.
+
+!!! tip "Most conflicts are harmless"
+    Two sources spelling a name differently is a conflict too. Use `/` to narrow the list, `e` to settle a value
+    for good, and `conflicts: false` on a field in the ontology to stop counting it as a conflict at all.
+
+## Tree
+
+When the ontology declares a [hierarchy](../how-it-works/ontology.md#hierarchies), the Tree tab walks it from the
+tops: `→` or `enter` opens a level, `←` closes it, and `h` switches hierarchy. On the right, the selected thing and
+its path from the top. A thing with two parents shows two paths. The tree reads stored, indexed relation ends, so it
+answers in milliseconds on a million records.
+
+## Neighbors
+
+The things around one entity, grouped by relation type and direction: `→` opens the next hop. `g` goes to any
+thing by reference, and `n` opens the neighbors of whatever is selected on another tab.
+
+## Ontology
+
+The ontology in force, drawn: kinds, relations, identifiers, hierarchies and sources, with what the data uses next
+to each part; the schema as trees (each hierarchy's kinds from the top down, then every kind with the relations
+leaving it); and, with probabilistic scoring, what each identifier's agreement is worth. To change it, edit the
+YAML (`lattice ontology show`), try it with `lattice ontology check FILE` and apply it with
+`lattice ontology apply FILE`.
+
+## Issues
+
+The joins Lattice refused, the relations that point at nothing, and each hierarchy's size and broken rules, with
+the things that break them.
+
+![The console's Issues tab: a refused join and a relation end that names no entity](../assets/cli/console-issues.svg)
+
+Fix them in the source that sent them; the next sync clears them. See
+[Review](../workflows/review.md#issues).
+
+## History
+
+Every decision, newest first, with who made it, why and when, and the latest events below. `z` takes the
+highlighted decision back, after a confirmation. Taking back an automatic join records the pair as different, or the
+next resolve would join it again.
+
+![The console's History tab: one decision and the events it caused](../assets/cli/console-history.svg)
+
+Downstream systems follow the same events with [`lattice events -f`](cli.md#follow-the-history) or `GET /events`.

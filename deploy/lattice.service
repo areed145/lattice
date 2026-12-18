@@ -10,7 +10,7 @@ User=lattice
 Group=lattice
 EnvironmentFile=-/etc/lattice/lattice.env
 Environment=LATTICE_CONFIG=/etc/lattice/config.yaml LATTICE_DATA_DIR=/var/lib/lattice PYTHONUNBUFFERED=1
-ExecStart=/opt/lattice/venv/bin/lattice
+ExecStart=/opt/lattice/venv/bin/lattice serve
 Restart=always
 RestartSec=10
 NoNewPrivileges=true

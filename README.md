@@ -40,8 +40,7 @@ pip install "git+https://github.com/areed145/lattice"
 LATTICE_DATA_DIR=./data lattice serve &
 python examples/demo.py http://localhost:8095      # a crm and a plant namespace
 # open http://localhost:8095
-lattice status
-lattice -n crm review                              # settle suggested matches in the terminal
+lattice -n crm                                     # the console: settle suggested matches, browse, correct
 ```
 
 ```bash
@@ -60,7 +59,7 @@ Lattice and scores each step against the truth. See [the write-up](docs/workflow
 ## Docs
 
 - [Overview](docs/index.md)
-- [Getting started](docs/getting-started/index.md) · [Install](docs/getting-started/install.md) · [Configuration](docs/getting-started/configuration.md) · [Command line](docs/getting-started/cli.md)
+- [Getting started](docs/getting-started/index.md) · [Install](docs/getting-started/install.md) · [Configuration](docs/getting-started/configuration.md) · [The console](docs/getting-started/console.md) · [Command line](docs/getting-started/cli.md)
 - [How it works](docs/how-it-works/index.md) · [The ontology](docs/how-it-works/ontology.md)
 - [Three use cases, tested](docs/workflows/use-cases.md)
 - [Writing a client](docs/clients/index.md) · [Homelab](docs/clients/homelab.md) · [Fuzer](docs/clients/fuzer.md)

@@ -1,4 +1,5 @@
-"""The lattice command against the real app, in process: each subcommand, its --json, and its exit codes."""
+"""The lattice command against the real app, in process: the scripting commands, their --json and exit codes, and
+the shape of the command line (a bare `lattice` is the console, `serve` is headless)."""
 import json
 
 import pytest
@@ -21,37 +22,24 @@ def test_read_rows_csv_columns(tmp_path):
     assert cli.read_rows(str(p), "relations") == [{"type": "feeds", "from": "a:1", "to": "b:2", "confidence": 0.5}]
 
 
-def test_push_and_find(loaded):
-    code, out, _ = loaded("find", "-n", "crm")
-    assert code == 0 and "Ana Trujillo" in out and "3 of 3" in out
-    code, out, _ = loaded("find", "trujillo", "-n", "crm", "--json")
-    res = json.loads(out)
-    assert res["total"] == 1 and res["entities"][0]["sources"] == ["billing", "crm"]
+def api(ns="crm"):
+    return client.Lattice("http://testserver", ns)
+
+
+def test_push(loaded):
+    res = api().entities()
+    assert res["total"] == 3
+    ana = next(e for e in res["entities"] if e["name"] == "Ana Trujillo")
+    assert ana["sources"] == ["billing", "crm"]
+    code, out, _ = loaded("push", "records", "crm", loaded.tmp / "crm.csv", "--json", "--replace")
+    assert code == 0 and json.loads(out)["unchanged"] == 2
 
 
 def test_the_only_namespace_is_the_default(loaded):
-    assert loaded("find")[0] == 0
+    assert loaded("resolve")[0] == 0
     loaded("ontology", "apply", loaded.tmp / "ontology.yaml", "-n", "other")
-    code, _, err = loaded("find")
+    code, _, err = loaded("resolve")
     assert code == 2 and "which namespace" in err and "crm, other" in err
-
-
-def test_status(loaded):
-    code, out, _ = loaded("status")
-    assert code == 0 and "crm" in out and "open to anyone" in out
-    s = json.loads(loaded("status", "--json")[1])
-    assert s["namespaces"][0]["entities"] == 3 and s["namespaces"][0]["suggestions"] == 1
-
-
-def test_show_and_neighbors_take_any_reference(loaded):
-    code, out, _ = loaded("show", "email=ana@example.com")
-    assert code == 0 and "Ana Trujillo" in out and "billing:U-5" in out and "works_at" in out
-    eid = json.loads(loaded("show", "crm:P-1", "--json")[1])["id"]
-    assert json.loads(loaded("show", eid, "--json")[1])["id"] == eid
-    nb = json.loads(loaded("neighbors", "crm:P-1", "--json")[1])
-    assert {e["name"] for e in nb["entities"]} == {"Ana Trujillo", "Northwind"}
-    code, _, err = loaded("show", "crm:nope")
-    assert code == 1 and "names no entity" in err
 
 
 def test_replace_guard(loaded):
@@ -73,18 +61,17 @@ def test_replace_guard(loaded):
 def test_removed_records_retire_their_entity(loaded):
     one = loaded.tmp / "one.csv"
     one.write_text("key,kind,name,id.email\nP-1,person,Ana Trujillo,ana@example.com\n")
-    before = json.loads(loaded("show", "crm:C-1", "--json")[1])["id"]
+    before = api().lookup("crm:C-1")
     loaded("push", "records", "crm", one, "--replace", "--force")
-    after = {e["id"] for e in json.loads(loaded("find", "--json")[1])["entities"]}
+    after = {e["id"] for e in api().entities()["entities"]}
     assert len(after) == 2 and before not in after          # Northwind's only record is gone, so its entity retires
     assert any(e["type"] == "retire" for e in map(json.loads, loaded("events", "--json")[1].splitlines()))
 
 
 def test_ontology_show_and_check(loaded):
-    code, out, _ = loaded("ontology", "show", "--yaml")
-    assert code == 0 and "email:" in out
     code, out, _ = loaded("ontology", "show")
-    assert code == 0 and "Identifiers" in out and "person ─works_at→ organization" in out
+    assert code == 0 and "email:" in out                     # YAML, to edit and check in
+    assert json.loads(loaded("ontology", "show", "--json")[1])["identifiers"]["email"]["match"] == "exact"
     assert loaded("ontology", "check")[0] == 0
     strict = loaded.tmp / "strict.yaml"
     strict.write_text("strict: true\nkinds: {person: {}}\nidentifiers: {email: {match: exact}}\n")
@@ -92,142 +79,39 @@ def test_ontology_show_and_check(loaded):
     assert code == 1 and "organization is used but not declared" in out and "strict will refuse" in out
     res = json.loads(loaded("ontology", "check", strict, "--json")[1])
     assert res["before"]["suggestions"] == 1 and res["after"]["suggestions"] == 0
-    assert json.loads(loaded("status", "--json")[1])["namespaces"][0]["suggestions"] == 1   # nothing changed
+    assert api().info()["suggestions"] == 1                  # nothing changed
     bad = loaded.tmp / "bad.yaml"
     bad.write_text("kinds: 3\n")
     code, _, err = loaded("ontology", "check", bad)
     assert code == 1 and "isn't valid" in err
 
 
-def test_same_different_and_undo(loaded):
-    s = json.loads(loaded("suggestions", "--json")[1])
-    assert len(s) == 1
-    code, out, _ = loaded("same", "crm:C-1", "billing:O-9", "--by", "me", "--why", "checked")
-    assert code == 0 and "one thing" in out
-    assert json.loads(loaded("suggestions", "--json")[1]) == []
-    ds = json.loads(loaded("decisions", "--json")[1])
-    assert ds[0]["by"] == "me" and ds[0]["why"] == "checked"
-    assert loaded("decisions", "undo", ds[0]["id"])[0] == 0
-    loaded("different", "crm:C-1", "billing:O-9")
-    assert json.loads(loaded("suggestions", "--json")[1]) == []
-    assert json.loads(loaded("find", "--json")[1])["total"] == 3
+def test_accept(loaded):
+    code, out, _ = loaded("accept", "--kind", "organization", "--dry-run")
+    assert code == 0 and "would be joined" in out and api().info()["suggestions"] == 1
+    code, out, _ = loaded("accept")
+    assert code == 2                                         # a rule is required
+    code, out, _ = loaded("accept", "--kind", "organization", "--by", "rule")
+    assert code == 0 and "Joined 1 pair" in out
+    assert api().decisions()[0]["by"] == "rule" and api().info()["suggestions"] == 0
 
 
-def _answers(monkeypatch, *answers):
-    """script review's prompts; fails if it asks more than expected"""
-    it = iter(answers)
-    asked = []
-
-    def ask(prompt):
-        asked.append(prompt)
-        return next(it)
-    monkeypatch.setattr(cli, "_ask", ask)
-    return asked
-
-
-def test_review_walks_the_suggestions(loaded, monkeypatch):
-    asked = _answers(monkeypatch, "?", "s", "", "q")       # junk, same, keep the name, leave
-    code, out, _ = loaded("review", "--by", "tester")
-    assert code == 0 and "Same thing?" in out and "Evidence" in out and "1 joined" in out and "No suggestions left" in out
-    assert any("which name wins" in p for p in asked) and "That's all" in asked[-1]
-    assert json.loads(loaded("decisions", "--json")[1])[0]["by"] == "tester"
-
-
-def test_review_picks_the_winning_value(loaded, monkeypatch):
-    _answers(monkeypatch, "s", "2", "q")                     # the second name: billing's "northwind"
-    loaded("review", "--by", "tester")
-    e = json.loads(loaded("show", "crm:C-1", "--json")[1])
-    assert e["name"] == "northwind" and e["overrides"]["name"]["by"] == "tester"
-    _answers(monkeypatch, "s", "q")
-    assert "which name wins" not in loaded("review")[1]      # nothing left to ask about
-
-
-def test_review_no_pick(loaded, monkeypatch):
-    asked = _answers(monkeypatch, "s", "q")
-    loaded("review", "--no-pick")
-    assert not any("wins" in p for p in asked)
-    assert json.loads(loaded("show", "crm:C-1", "--json")[1])["overrides"] == {}
-
-
-def test_review_undo(loaded, monkeypatch):
-    _answers(monkeypatch, "s", "2", "u", "d", "u", "k", "q")   # join and pick, undo; different, undo; skip
-    code, out, _ = loaded("review")
-    assert code == 0 and out.count("Undid decision") == 2 and "1 skipped" in out
-    assert json.loads(loaded("decisions", "--json")[1]) == []
-    e = json.loads(loaded("show", "crm:C-1", "--json")[1])
-    assert e["overrides"] == {} and e["records"] == 1             # apart again, and the picked name is gone
-
-
-def test_review_undo_puts_an_earlier_override_back(loaded, monkeypatch):
-    eid = json.loads(loaded("show", "crm:C-1", "--json")[1])["id"]
-    client.Lattice("http://testserver", "crm").set_overrides(eid, {"name": "Northwind Ltd"}, by="earlier")
-    _answers(monkeypatch, "s", "1", "u", "q")
-    loaded("review")
-    e = json.loads(loaded("show", "crm:C-1", "--json")[1])
-    assert e["name"] == "Northwind Ltd" and e["records"] == 1      # the earlier override is back on its own
-    assert json.loads(loaded("show", "billing:O-9", "--json")[1])["name"] == "northwind"
-
-
-def test_review_skip_and_quit(loaded, monkeypatch):
-    _answers(monkeypatch, "k")
-    code, out, _ = loaded("review")
-    assert code == 0 and "1 skipped" in out and "1 suggestion left" in out
-    _answers(monkeypatch, "q")
-    assert "0 joined" in loaded("review")[1]
-    assert json.loads(loaded("decisions", "--json")[1]) == []
-
-
-def test_review_joins_split_and_undo(loaded, monkeypatch):
-    _answers(monkeypatch, "x 9", "x 2", "u", "k", "q")          # out of range, split billing's record, undo, keep
-    code, out, _ = loaded("review", "--joins")
-    assert code == 0 and "Right join?" in out and "Undid decision" in out and "1 kept together, 0 split" in out
-    assert json.loads(loaded("show", "crm:P-1", "--json")[1])["records"] == 2
-    _answers(monkeypatch, "x 2", "q")
-    out = loaded("review", "--joins")[1]
-    assert "1 split" in out
-    assert json.loads(loaded("show", "crm:P-1", "--json")[1])["records"] == 1
-    _answers(monkeypatch)                                         # nothing left to review, so no questions
-    assert "0 kept together, 0 split" in loaded("review", "--joins")[1]
-
-
-def test_split(loaded):
-    code, out, _ = loaded("split", "email=ana@example.com", "billing:U-5", "--why", "not her")
-    assert code == 0 and "split off" in out
-    assert json.loads(loaded("show", "billing:U-5", "--json")[1])["records"] == 1
-    assert json.loads(loaded("decisions", "--json")[1])[0]["why"] == "not her"
-    code, _, err = loaded("split", "crm:P-1", "crm:C-1")
-    assert code == 1 and "isn't one of" in err
-    code, _, err = loaded("split", "crm:P-1", "crm:P-1")
-    assert code == 1 and "only one record" in err
-
-
-def test_review_needs_a_terminal(loaded, monkeypatch):
-    monkeypatch.setattr("sys.stdin.isatty", lambda: False)
-    code, _, err = loaded("review")
-    assert code == 2 and "needs a terminal" in err
-
-
-def test_issues_and_events(loaded):
-    code, out, _ = loaded("issues")
-    assert code == 0 and "No issues" in out
-    dup = loaded.tmp / "dup.csv"
-    dup.write_text("key,kind,id.email\nZ,person,other@example.com\n")
-    dangling = loaded.tmp / "dangling.json"
-    dangling.write_text(json.dumps([{"type": "works_at", "from": "crm:P-1", "to": "crm:missing"}]))
-    loaded("push", "relations", "hr", dangling)
-    issues = json.loads(loaded("issues", "--json")[1])
-    assert issues and issues[0]["type"] == "dangling"
-    assert "relation end not found" in loaded("issues")[1]
+def test_events_and_queue_changes(loaded):
     evs = [json.loads(ln) for ln in loaded("events", "--json")[1].splitlines()]
     assert evs and all(e["type"] == "mint" for e in evs)
     assert "mint" in loaded("events", "--since", evs[0]["seq"])[1]
+    code, _, err = loaded("events", "--type", "nope")
+    assert code == 2 and "mint, merge, split or retire" in err
+    cs = [json.loads(ln) for ln in loaded("events", "--queue", "--json")[1].splitlines()]
+    assert cs and cs[0]["change"] == "open"
+    loaded("accept", "--kind", "organization")
+    last = loaded("events", "--queue", "--since", cs[-1]["seq"])[1]
+    assert "close" in last
 
 
 def test_errors(run):
-    code, _, err = run("find", "-n", "nope")
-    assert code == 2 and "no namespace nope" in err
-    with pytest.raises(SystemExit):
-        cli.main(["decisions", "undo"])
+    code, _, err = run("resolve", "-n", "nope")
+    assert code == 2 and "nope" in err
 
 
 def test_token_is_sent(tmp_path, monkeypatch, capsys):
@@ -247,16 +131,37 @@ def test_token_is_sent(tmp_path, monkeypatch, capsys):
 
 def test_unreachable(monkeypatch, capsys):
     monkeypatch.delenv("LATTICE_NAMESPACE", raising=False)
-    assert cli.main(["status", "--url", "http://127.0.0.1:9"]) == 2
+    assert cli.main(["resolve", "--url", "http://127.0.0.1:9"]) == 2
     assert "can't reach Lattice at http://127.0.0.1:9" in capsys.readouterr().err
+    assert cli.main(["--url", "http://127.0.0.1:9", "--no-splash"]) == 2      # the console, too
 
 
-def test_help_lists_every_command(capsys):
-    with pytest.raises(SystemExit):
-        cli.main(["--help"])
+def test_help_has_the_console_and_headless(capsys):
+    assert cli.main(["--help"]) == 0
     out = capsys.readouterr().out
-    for c in ("serve", "status", "ontology", "push", "review", "suggestions", "same", "different", "issues", "events"):
+    assert "Console (The Default)" in out and "Headless And Scripting" in out
+    for c in ("serve", "sync", "push", "resolve", "ontology", "accept", "events", "export", "import", "--no-splash"):
         assert c in out
+    cmds = out[out.index("Headless And Scripting"):]
+    for gone in ("review ", "suggestions", "status", "tui ", "find ", "show "):
+        assert f"    {gone}" not in cmds
+
+
+def test_a_bare_lattice_opens_the_console(loaded, monkeypatch):
+    seen = {}
+    import lattice.tui
+
+    def fake(lt, **kw):
+        seen.update(ns=lt.ns, **kw)
+        return 0
+    monkeypatch.setattr(lattice.tui, "run_tui", fake)
+    assert loaded("--by", "me", "--refresh", "0", "--no-splash")[0] == 0
+    assert seen == {"ns": "crm", "by": "me", "refresh": 0.0, "splash": False, "namespaces": ["crm"]}
+    loaded("ontology", "apply", loaded.tmp / "ontology.yaml", "-n", "other")
+    assert loaded()[0] == 0 and seen["ns"] == "crm" and seen["namespaces"] == ["crm", "other"]   # the first; N switches
+    assert loaded("-n", "other")[0] == 0 and seen["ns"] == "other"
+    code, _, err = loaded("-n", "nope")
+    assert code == 2 and "no namespace nope" in err
 
 
 def test_export_formats_and_import(loaded):
@@ -270,7 +175,7 @@ def test_export_formats_and_import(loaded):
     loaded("export", "-o", backup)
     code, out, _ = loaded("import", backup, "-n", "copy")
     assert code == 0 and "Imported" in out
-    a, b = (json.loads(loaded("find", "--json", "-n", ns)[1]) for ns in ("crm", "copy"))
+    a, b = (api(ns).entities() for ns in ("crm", "copy"))
     assert {e["id"] for e in a["entities"]} == {e["id"] for e in b["entities"]}        # ids survive the move
     code, _, err = loaded("import", backup, "-n", "copy")
     assert code == 2 and "already has records" in err
@@ -282,53 +187,7 @@ def test_export_formats_and_import(loaded):
 def test_decisions_import(loaded):
     f = loaded.tmp / "pairs.csv"
     f.write_text("a,b,same,why\ncrm:C-1,billing:O-9,yes,alias list\ncrm:nope,billing:O-9,no,\ncrm:P-1,billing:O-9,maybe,\n")
-    code, out, _ = loaded("decisions", "import", f, "--by", "migration")
+    code, out, _ = loaded("import", "--decisions", f, "--by", "migration")
     assert code == 1 and "1 decision recorded, 2 failed" in out and "maybe" in out
-    (d,) = json.loads(loaded("decisions", "--json")[1])
+    (d,) = api().decisions()
     assert d["same"] and d["by"] == "migration" and d["why"] == "alias list"
-
-
-def test_set_and_clear(loaded):
-    code, out, _ = loaded("set", "crm:P-1", "title=Lead buyer", "rank=3")
-    assert code == 0 and "set by hand" in out
-    e = json.loads(loaded("show", "crm:P-1", "--json")[1])
-    assert e["attributes"]["title"] == "Lead buyer" and e["attributes"]["rank"] == 3
-    e = json.loads(loaded("set", "crm:P-1", "--clear", "title", "--clear", "rank", "--json")[1])
-    assert e["overrides"] == {} and e["attributes"]["title"] == "Buyer"
-    assert loaded("set", "crm:P-1")[0] == 2
-
-
-def test_delete(loaded):
-    rel = json.loads(loaded("show", "crm:P-1", "--json")[1])["relations"][0]["id"]
-    assert loaded("delete", "relation", rel)[0] == 0
-    assert json.loads(loaded("show", "crm:P-1", "--json")[1])["relations"] == []
-    assert loaded("delete", "record", "billing:O-9")[0] == 0
-    assert loaded("show", "billing:O-9")[0] == 1
-    assert loaded("delete", "record", "nocolon")[0] == 2
-
-
-def test_scoring_and_uncertain_review(run, monkeypatch):
-    import sys
-    sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
-    from test_scoring import ONTO, people
-    onto = run.tmp / "o.json"
-    onto.write_text(json.dumps({**ONTO, "scoring": {"model": "probabilistic"}}))    # YAML is a superset of JSON
-    assert run("ontology", "apply", onto, "-n", "p")[0] == 0
-    crm, bill = people()
-    for src, rows in (("crm", crm), ("billing", bill)):
-        f = run.tmp / f"{src}.json"
-        f.write_text(json.dumps(rows))
-        assert run("push", "records", src, f, "-n", "p")[0] == 0
-    code, out, _ = run("scoring", "-n", "p")
-    assert code == 0 and "Probabilistic scoring" in out and "phone" in out
-    m = json.loads(run("scoring", "-n", "p", "--json")[1])
-    assert m["model"] == "probabilistic" and m["weights"]
-    sugs = json.loads(run("suggestions", "-n", "p", "--json", "--limit", "1000")[1])
-    nearest = min(sugs, key=lambda s: abs(s["score"] - 0.5))
-    _answers(monkeypatch, "q")
-    out = run("review", "-n", "p", "--uncertain")[1]
-    assert "match probability" in out and nearest["a"] in out and "Weights" in out
-    plain = run.tmp / "plain.yaml"
-    plain.write_text(ONTOLOGY)
-    run("ontology", "apply", plain, "-n", "r")
-    assert "by rules" in run("scoring", "-n", "r")[1]

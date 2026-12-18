@@ -9,4 +9,4 @@ ENV LATTICE_CONFIG=/etc/lattice/config.yaml LATTICE_DATA_DIR=/var/lib/lattice PY
 EXPOSE 8095
 VOLUME ["/var/lib/lattice"]
 HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8095/healthz')"
-CMD ["lattice"]
+CMD ["lattice", "serve"]

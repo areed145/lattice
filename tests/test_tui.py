@@ -1,4 +1,4 @@
-"""The terminal UI, driven by keys through Textual's test pilot against an in-process Lattice."""
+"""The console, driven by keys through Textual's test pilot against an in-process Lattice."""
 import asyncio
 
 import pytest
@@ -6,7 +6,7 @@ import pytest
 pytest.importorskip("textual")
 
 from lattice import client  # noqa: E402
-from lattice.tui import LatticeTUI, parse_filter  # noqa: E402
+from lattice.tui import LatticeTUI, parse_filter, parse_search, parse_values  # noqa: E402
 
 
 def test_parse_filter():
@@ -17,11 +17,51 @@ def test_parse_filter():
         parse_filter("colour=red")
 
 
+def test_parse_search_and_values():
+    assert parse_search("north wind kind=organization source=crm") == {"q": "north wind", "kind": "organization",
+                                                                       "source": "crm"}
+    assert parse_search("") == {}
+    with pytest.raises(ValueError):
+        parse_search("colour=red")
+    assert parse_values("title=Lead rank=3 tags=[1,2] notes=") == {"title": "Lead", "rank": 3, "tags": [1, 2], "notes": None}
+    assert parse_values('name="Main pump" site=north') == {"name": "Main pump", "site": "north"}
+    with pytest.raises(ValueError):
+        parse_values("title")
+
+
 async def settle(app, pilot):
-    for _ in range(40):
+    """until no worker has run for a few checks in a row (a worker's result can start another)"""
+    quiet = 0
+    for _ in range(200):
         await pilot.pause(0.05)
-        if not any(w.is_running for w in app.workers):
+        quiet = 0 if any(not w.is_finished for w in app.workers) else quiet + 1
+        if quiet >= 4:
             return
+
+
+def console(lt, **kw):
+    return LatticeTUI(lt, by="tester", refresh=0, splash=False, namespaces=[lt.ns], **kw)
+
+
+def text(app, sel):
+    w = app.query_one(sel)
+    return " ".join((getattr(w, "plain", None) or str(w.render())).split())     # however it wrapped
+
+
+def test_home_and_splash(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = LatticeTUI(lt, by="tester", refresh=0, splash=True)
+        async with app.run_test(size=(140, 44)) as pilot:
+            assert app.screen.__class__.__name__ == "SplashScreen"
+            await pilot.press("space")                 # any key skips it
+            await settle(app, pilot)
+            assert len(app.screen_stack) == 1
+            home = text(app, "#home-panel")
+            assert "crm" in home and "open to anyone" in home and "Latest events" in home
+            assert app.namespaces == ["crm"]
+    asyncio.run(go())
 
 
 def test_review_with_single_keys(loaded):
@@ -29,26 +69,123 @@ def test_review_with_single_keys(loaded):
     assert lt.queue()["open"] == 1
 
     async def go():
-        app = LatticeTUI(lt, by="tester")
+        app = console(lt)
         async with app.run_test(size=(140, 40)) as pilot:
             await settle(app, pilot)
+            await pilot.press("2")
             assert len(app.items) == 1
             await pilot.press("s")                     # same thing
             await settle(app, pilot)
             assert lt.queue()["open"] == 0 and app.undo_stack
             d = lt.decisions()[-1]
-            assert d["same"] and d["by"] == "tester" and d["why"] == "lattice tui"
+            assert d["same"] and d["by"] == "tester" and d["why"] == "lattice console"
             await pilot.press("u")                     # undo
             await settle(app, pilot)
             assert lt.queue()["open"] == 1 and not lt.decisions()
             await pilot.press("k")                     # skip: gone from this session's list only
             await settle(app, pilot)
             assert app.items == [] and lt.queue()["open"] == 1
-            await pilot.press("3")
             await pilot.press("g")
             await pilot.press(*"crm:P-1", "enter")
             await settle(app, pilot)
             assert app.focus_id == lt.lookup("crm:P-1")
-            await pilot.press("4")
+            assert app.query_one("#tabs").active == "neighbors"
+            await pilot.press("6")
             await settle(app, pilot)
+            assert "Identifiers" in text(app, "#onto")
+    asyncio.run(go())
+
+
+def test_entities_search_set_and_split(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    ana = lt.lookup("crm:P-1")
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(140, 44)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("3")
+            assert len(app.ents) == 3
+            await pilot.press("slash", *"trujillo", "enter")      # search by name
+            await settle(app, pilot)
+            assert [e["id"] for e in app.ents] == [ana] and app.selected == ana
+            await pilot.press("e", *"title=Lead rank=3", "enter")  # set values by hand
+            await settle(app, pilot)
+            e = lt.entity(ana)
+            assert e["attributes"]["title"] == "Lead" and e["attributes"]["rank"] == 3
+            assert e["overrides"]["title"]["by"] == "tester"
+            await pilot.press("e", *"title= rank=", "enter")       # and clear them
+            await settle(app, pilot)
+            assert lt.entity(ana)["overrides"] == {}
+            await pilot.press("x", *"9", "enter")                  # not one of its records: nothing happens
+            await settle(app, pilot)
+            assert lt.entity(ana)["records"] == 2 and "not split" in text(app, "#status")
+            await pilot.press("x", *"billing:U-5", "enter")        # split billing's record off
+            await settle(app, pilot)
+            assert lt.entity(ana)["records"] == 1 and lt.lookup("billing:U-5") != ana
+            d = lt.decisions()[-1]
+            assert not d["same"] and d["by"] == "tester"
+
+            await pilot.press("slash", "enter")                    # every entity again
+            await settle(app, pilot)
+            org = lt.lookup("crm:C-1")
+            app.selected = org
+            await pilot.press("a", *"billing:O-9", "enter")        # keep Northwind apart from billing's northwind
+            await settle(app, pilot)
+            assert not lt.decisions()[-1]["same"] and lt.queue()["open"] == 0
+            lt.undecide(lt.decisions()[-1]["id"])
+            await pilot.press("r")
+            await settle(app, pilot)
+
+            await pilot.press("8")                                 # History: take the split back
+            await settle(app, pilot)
+            assert app.decs[0]["id"] == d["id"]
+            await pilot.press("z", "n")                            # asked, and no
+            await settle(app, pilot)
+            assert lt.decisions()
+            await pilot.press("r")
+            await settle(app, pilot)
+            await pilot.press("z", "y")
+            await settle(app, pilot)
+            assert not lt.decisions() and lt.entity(ana)["records"] == 2
+    asyncio.run(go())
+
+
+def test_joins_whose_sources_disagree(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    lt.decide("crm:C-1", "billing:O-9", same=True)            # Northwind and northwind: names disagree
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(140, 44)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("3", "c")
+            await settle(app, pilot)
+            assert {e["id"] for e in app.ents} == {lt.lookup("crm:C-1"), lt.lookup("crm:P-1")}
+            assert all(e["records"] > 1 and e["conflicts"] for e in app.ents)
+            assert "Right join?" in text(app, "#entview")
+            lt.put_records("crm", [{"key": "P-2", "kind": "person", "name": "Solo"}])
+            await pilot.press("c")
+            await settle(app, pilot)
+            assert not app.conflicts_only and "Solo" in {e["name"] for e in app.ents}
+    asyncio.run(go())
+
+
+def test_issues_and_namespaces(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    lt.put_relations("hr", [{"type": "works_at", "from": "crm:P-1", "to": "crm:missing"}])
+    other = client.Lattice("http://testserver", "other")
+    other.put_records("x", [{"key": "1", "name": "Only one"}])
+
+    async def go():
+        app = LatticeTUI(lt, by="tester", refresh=0, splash=False, namespaces=["crm", "other"])
+        async with app.run_test(size=(140, 44)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("7")
+            await settle(app, pilot)
+            assert "relation end not found" in text(app, "#issues-panel")
+            await pilot.press("N")                                 # the next namespace
+            await settle(app, pilot)
+            assert lt.ns == "other" and [e["name"] for e in app.ents] == ["Only one"]
+            assert "No issues" in text(app, "#issues-panel")
     asyncio.run(go())

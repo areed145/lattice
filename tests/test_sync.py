@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from lattice import client
 from lattice.engine import Record, golden
 from lattice.ontology import Ontology, validate
 from lattice.store import Invalid, Store
@@ -150,22 +151,31 @@ def test_events_command_filters(loaded, monkeypatch):
     assert code == 0 and all(json.loads(x)["type"] == "mint" for x in out.splitlines())
 
 
-def test_status_lists_sources_and_a_missing_namespace(loaded, monkeypatch):
-    code, out, _ = loaded("status", "-n", "crm")
-    assert code == 0 and "Sources in crm" in out and "just now" in out
-    monkeypatch.setenv("LATTICE_NAMESPACE", "nope")
-    code, out, _ = loaded("status")
-    assert code == 0 and "No namespace nope yet" in out
+def test_status_lists_sources_and_a_missing_namespace(loaded):
+    """the console's Home tab draws this"""
+    from rich.console import Console
+
+    from lattice import client
+    from lattice.console import status_view
+    lt = client.Lattice("http://testserver", "crm")
+
+    def show(view):
+        con = Console(width=140, record=True, file=open(__import__("os").devnull, "w"))
+        con.print(view)
+        return con.export_text()
+    out = show(status_view(lt.url, lt.service(), [lt.info()]))
+    assert "Sources in crm" in out and "just now" in out
+    assert "No namespace nope yet" in show(status_view(lt.url, lt.service(), [], missing="nope"))
 
 
 def test_accept_needs_a_rule_and_joins_clear_pairs(loaded):
     assert loaded("accept", "-n", "crm")[0] == 2
     code, out, _ = loaded("accept", "--kind", "organization", "--dry-run", "-n", "crm")
     assert code == 0 and "would be joined" in out and "Northwind" in out
-    assert loaded("suggestions", "--json", "-n", "crm")[1].count('"score"') == 1
+    assert len(client.Lattice("http://testserver", "crm").suggestions()) == 1
     code, out, _ = loaded("accept", "--kind", "organization", "-n", "crm")
     assert code == 0 and "Joined 1 pair" in out and "No suggestions left" in out
-    assert json.loads(loaded("decisions", "--json", "-n", "crm")[1])[0]["why"] == "lattice accept"
+    assert client.Lattice("http://testserver", "crm").decisions()[0]["why"] == "lattice accept"
 
 
 def test_clear_matches_leave_ties_for_a_person():

@@ -121,7 +121,7 @@ Relations are kept as written. Each end is also stored as the entity it resolves
 indexed, so they follow every merge and split and an entity's relations are one indexed read, even on a million
 records. An end that names no entity (or more than one) is listed as an issue. When some relation types form a
 tree (a part in a system, a subsidiary under its parent), the ontology can declare it a
-[hierarchy](ontology.md#hierarchies) with rules, and `tree` and `path` walk it. `valid_from` and `valid_to` make a relation dated; `?at=`
+[hierarchy](ontology.md#hierarchies) with rules, and the console's Tree tab and the API's `tree` and `path` walk it. `valid_from` and `valid_to` make a relation dated; `?at=`
 on a read keeps only those valid then. A relation's identity is its source and `key` (default: type, from and to),
 and a batch with `replace: true` is that source's full set, as for records.
 
