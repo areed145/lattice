@@ -70,30 +70,35 @@ nav:
       - getting-started/index.md
       - Install: getting-started/install.md
       - Configuration: getting-started/configuration.md
-      - Command line: getting-started/cli.md
-  - User guides:
-      - guides/index.md
-      - Homelab: guides/homelab.md
-      - Asset register: guides/fuzer.md
-      - Customer 360: guides/customers.md
-  - Workflows:
-      - workflows/index.md
-      - Onboard a source: workflows/onboarding.md
-      - Automated discovery: workflows/discovery.md
-      - Review: workflows/review.md
-      - Three use cases, tested: workflows/use-cases.md
-  - Screens: screens/index.md
-  - How it works:
+  - Concepts:
       - how-it-works/index.md
       - Principle and scope: how-it-works/scope.md
       - The ontology: how-it-works/ontology.md
-  - Clients:
-      - clients/index.md
-      - Homelab: clients/homelab.md
-      - Fuzer: clients/fuzer.md
+      - The three workflows: workflows/index.md
+  - Guides:
+      - guides/index.md
+      - Use cases:
+          - Homelab: guides/homelab.md
+          - Asset register: guides/fuzer.md
+          - Customer 360: guides/customers.md
+      - Workflows:
+          - Onboard a source: workflows/onboarding.md
+          - Automated discovery: workflows/discovery.md
+          - Review: workflows/review.md
+      - The page: screens/index.md
+      - Clients:
+          - Writing a client: clients/index.md
+          - Homelab: clients/homelab.md
+          - Fuzer: clients/fuzer.md
   - Reference:
       - reference/index.md
+      - Command line: getting-started/cli.md
       - HTTP API: reference/api.md
+  - Operations:
+      - operations/index.md
+  - Project:
+      - project/index.md
+      - Three use cases, tested: workflows/use-cases.md
 
 validation:
   anchors: warn
