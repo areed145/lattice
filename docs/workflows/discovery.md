@@ -75,9 +75,16 @@ def sync():
     lt.put_relations("cmms", read_cmms_relations(), replace=True)
 ```
 
-When a source is an export file rather than an API, the loop can be one line per source:
-`lattice push records erp /exports/erp.csv --replace`. With `--replace`, it refuses an empty or much smaller file,
-so a failed export doesn't remove a source's records.
+When the sources are export files rather than APIs, the whole loop is one command over the folder they land in:
+
+```bash
+lattice sync /exports/          # erp.csv, cmms.json, ... : each source's full set, then one resolve
+```
+
+It refuses a source whose file is empty or much smaller than what it has now, so a failed export doesn't remove its
+records. Before a connector's first run, or after changing it, `lattice sync /exports/ --dry-run` shows what it
+would add, remove, mint and retire, and changes nothing. A client in Python does the same with `lt.sync(...)`, or
+`POST /sync`.
 
 Run it from a systemd timer, cron or your scheduler, as often as the sources change. Every 10 to 60 minutes suits
 most registers.
@@ -88,7 +95,11 @@ most registers.
 
 !!! tip "One source per batch"
     Send each source as its own batch, even when one connector reads several. A failure in one then can't remove
-    another's records, and the per-source pills on the page show which one stopped.
+    another's records, and `lattice status` shows which one stopped: each source's last sync, marked **stale**
+    after a day.
+
+The reply counts what changed for records and relations alike. A sync that sends the same data again reports
+everything `unchanged`, so a log line or an alert can tell a quiet run from a busy one.
 
 ## Following the ids
 
@@ -106,8 +117,10 @@ for ev in lt.events(since=seen):
 save_last_seq(seen)
 ```
 
-A merged id keeps working on every read (it returns the winner with `requested`), so this can run behind. The
-History tab shows the same events:
+A merged id keeps working on every read (it returns the winner with `requested`), so this can run behind. Each
+event names the entity's kind and name, the records behind it and its cause (the sync, a decision, an override),
+and `?type=` or `?entity=` narrow the list. `lattice events` prints the same in a terminal. The History tab shows
+them too:
 
 ![The History tab: a merge at the top, then the new entities from the first sync](../assets/screens/history-light.png#only-light)
 ![The History tab: a merge at the top, then the new entities from the first sync](../assets/screens/history-dark.png#only-dark)

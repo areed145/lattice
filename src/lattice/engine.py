@@ -120,7 +120,11 @@ def _pick(values, priority):
 
 
 def golden(members: list[Record], onto: Ontology, overrides: dict | None = None) -> dict:
-    """-> {"kind", "name", "attributes", "conflicts", "sources"}"""
+    """-> {"kind", "name", "attributes", "conflicts", "sources"}
+
+    Each source's values are read in the register's words first (``sources.<source>.values``). A source that is
+    ``identity_only`` (mentions found in text, say) only gives a name or kind no other member has, and its
+    attributes only while it's the entity's only source; it's never part of a conflict. A field with ``conflicts: false`` is never listed as one."""
     overrides = overrides or {}
 
     def choose(fieldname, values):
@@ -128,19 +132,32 @@ def golden(members: list[Record], onto: Ontology, overrides: dict | None = None)
             return overrides[fieldname]
         return _pick(values, onto.priority(fieldname)) if values else None
 
-    kinds = [(r.source, r.observed_at, r.seq, r.kind) for r in members if r.kind]
-    names = [(r.source, r.observed_at, r.seq, r.name) for r in members if r.name]
-    per_field: dict[str, list] = {}
-    for r in members:
-        for k, v in (r.attributes or {}).items():
-            if v is not None:
-                per_field.setdefault(k, []).append((r.source, r.observed_at, r.seq, v))
+    def gather(get, fill: bool) -> dict[str, list]:
+        full: dict[str, list] = {}
+        backup: dict[str, list] = {}
+        for r in members:
+            for k, v in get(r):
+                if v is None or v == "":
+                    continue
+                v = onto.map_value(r.source, k, v)
+                (backup if onto.identity_only(r.source) else full).setdefault(k, []).append((r.source, r.observed_at, r.seq, v))
+        for k, vs in backup.items():
+            if fill or alone:
+                full.setdefault(k, vs)      # a name or kind no other source gives; attributes only when it's alone
+        return full
+
+    alone = all(onto.identity_only(r.source) for r in members)
+    core = gather(lambda r: (("kind", r.kind), ("name", r.name)), fill=True)
+    kinds, names = core.get("kind", []), core.get("name", [])
+    per_field = gather(lambda r: (r.attributes or {}).items(), fill=False)
     attrs = {k: choose(k, vs) for k, vs in sorted(per_field.items())}
     for k, v in overrides.items():
         if k not in ("name", "kind"):
             attrs[k] = v
     conflicts = {}
     for k, vs in [("name", names), ("kind", kinds), *per_field.items()]:
+        if onto.mutes(k):
+            continue
         distinct = {repr(v[3]) for v in vs}
         if len(distinct) > 1:
             conflicts[k] = [{"source": s, "value": v} for s, _, _, v in vs]

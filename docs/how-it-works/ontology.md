@@ -38,8 +38,9 @@ source_priority: [sap, maximo, jde]
 | `kinds` | `{kind: {label, description, color}}` | What entities can be. The color is used on the graph. |
 | `relations` | `{type: {label, description, from, to, dated}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. |
 | `identifiers` | `{scheme: {...}}` | How records name what they describe. See below. |
-| `fields` | `{field: {priority: [sources]}}` | Which source wins for one attribute (and for `name` and `kind`). |
+| `fields` | `{field: {priority: [sources], conflicts: false}}` | Which source wins for one attribute (and for `name` and `kind`). `conflicts: false`: sources may differ on this field without it being listed as a conflict. |
 | `source_priority` | `[sources]` | The order for every field without its own. |
+| `sources` | `{source: {identity_only, values}}` | What one source's records may say. See [Sources](#sources). |
 | `scoring` | `{model, suggest_above, auto_join}` | How suggestions are scored. See [Scoring](#scoring). |
 
 ## Identifiers
@@ -58,6 +59,29 @@ doesn't prove two records are one thing: a name, or an IP address that moves.
 Lattice doesn't parse identifiers. A domain grammar (Fuzer's tag parser that reads `OSB-20-PT1001A`,
 `OSB.20PT1001A.PV` and `27PT1001A_PV` as one key) belongs in the client, which sends the canonical key as the
 identifier. `normalize` only covers the simple cases.
+
+## Sources
+
+Some sources speak their own dialect, and some only say *which* thing a record is about. `sources` tells Lattice,
+so the golden record stays clean and review isn't flooded with differences that aren't real.
+
+```yaml
+sources:
+  maximo:
+    values:                                   # Maximo's words, in the register's
+      criticality: {"1": A, "2": B, "3": C}
+      status: {OPERATING: active, DECOMMISSIONED: decommissioned}
+  ner: {identity_only: true}                  # mentions found in log text
+fields:
+  log_entry: {conflicts: false}               # expected to differ; not worth a look
+```
+
+| Setting | What it does |
+|---|---|
+| `values` | `{field: {source value: value}}`. The source's value is read in the register's words before anything else: before priority picks a winner, and before conflicts are listed. `OPERATING` from Maximo and `active` from SAP are then the same value, not a conflict. |
+| `identity_only` | The source links records to things and says nothing about them. Its name and kind are used only where no other source gives one (so a mention that links to nothing keeps its own name), its attributes only while it's the entity's only source, and it's never part of a conflict. |
+
+The mapping changes how values are read, not what's stored: each record keeps what its source sent.
 
 ## Scoring
 

@@ -37,8 +37,9 @@ and `{"scheme": ..., "value": ...}` work too.
 | `GET /api/ns/<ns>/records` | | `{total, records}`. `?source=`, `?limit=` (500), `?offset=`. |
 | `GET /api/ns/<ns>/records/<source>/<key>` | | One record, with the entity it resolved to. An old key from `previous_keys` works. |
 | `DELETE /api/ns/<ns>/records/<source>/<key>` | | Removes it and resolves again. |
-| `GET /api/ns/<ns>/sources` | | `[{source, records, last_update}]`. |
-| `POST /api/ns/<ns>/resolve` | | Resolves again: `{entities, changed, events, issues}`. |
+| `GET /api/ns/<ns>/sources` | | `[{source, records, relations, last_sync, last_update, last_counts}]`. `last_sync` is when the source last sent records or relations, even if nothing changed; `last_update` when one of its records last changed; `last_counts` what its last sync of each changed. |
+| `POST /api/ns/<ns>/sync` | `{sources: [{source, records, relations}], dry_run, force, min_ratio}` | Several sources' full sets at once, then one resolve. A key that's there replaces that part of the source; a missing one leaves it alone. Returns `{sources: {source: {records, relations}}, resolve}`, each with added, updated, unchanged and removed. A source whose records would fall below `min_ratio` (default 0.5) of what it has is refused unless `force`. With `dry_run: true` nothing changes, and the answer says what would: `{sources, entities: {now, after}, events, changes, refused, shrinks}`, where `changes` lists each id that would be minted (as `new-1`, `new-2`...), merged, split or retired. |
+| `POST /api/ns/<ns>/resolve` | `{cause}` (optional) | Resolves again: `{entities, changed, events, issues}`. The cause is kept with the events. |
 
 A record is `{source, key, kind, name, identifiers, attributes, observed_at, previous_keys}`; see
 [records](../how-it-works/index.md#records). With `replace: true`, the batch is the source's full set.
@@ -58,7 +59,7 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 
 | Method and path | Body | Returns |
 |---|---|---|
-| `POST /api/ns/<ns>/relations` | `{source, replace, relations: [{type, from, to, key, attributes, valid_from, valid_to, confidence}]}` | `{written, removed}`. |
+| `POST /api/ns/<ns>/relations` | `{source, replace, relations: [{type, from, to, key, attributes, valid_from, valid_to, confidence}]}` | `{added, updated, unchanged, removed, written}`: a relation sent again as it was is `unchanged`. `written` counts the whole batch. |
 | `GET /api/ns/<ns>/relations` | | `{total, relations}` with each end's entity, kind and name. `?entity=`, `?type=`, `?at=<ISO date>`. |
 | `DELETE /api/ns/<ns>/relations/<id>` | | Removes one. |
 | `GET /api/ns/<ns>/graph` | | `{entities, relations}`: the whole namespace, `?kind=`, `?type=`, `?at=`. |
@@ -70,10 +71,11 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 | `GET /api/ns/<ns>/suggestions` | | `{suggestions: [{a, b, score, reasons, a_name, b_name, ...}]}`. |
 | `GET /api/ns/<ns>/scoring` | | With probabilistic scoring, the fitted prior and each identifier's weights. |
 | `POST /api/ns/<ns>/decisions` | `{a, b, same, by, why}` | Records a decision and resolves again. With `same: true`, `entity` is the result. |
+| `POST /api/ns/<ns>/decisions` | `{decisions: [{a, b, same, by, why}], by, why}` | Several decisions, then one resolve: `{ids, resolve}`. If one is wrong, none is recorded. |
 | `GET /api/ns/<ns>/decisions` | | Every decision, with the entity each side is in now. |
 | `DELETE /api/ns/<ns>/decisions/<id>` | | Undoes one. |
 | `GET /api/ns/<ns>/issues` | | Refused joins (with the reason) and relation ends that name no entity. |
-| `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. |
+| `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. Each has the entity's `kind` and `name`, the `records` behind it (up to five, with `record_count`), and its `cause`: a sync, a source's records, a decision, an override, the ontology. `?type=merge,split` keeps those types; `?entity=<ref>` only one entity's history (a former id or a record works too). |
 | `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk. |
 | `GET /api/ns/<ns>/export?format=<f>` | | The namespace in another tool's format: `crosswalk.csv`, `entities.csv`, `entities.jsonl`, `relations.csv`, `graphml` or `neo4j` (a zip). See [Export and import](../getting-started/cli.md#export-and-import). |
 | `POST /api/ns/<ns>/import` | an export | Loads it into an empty namespace, keeping the entity ids. |
@@ -87,8 +89,7 @@ from lattice.client import Lattice
 
 lt = Lattice("http://lattice.lan:8095", "crm", token=os.environ["LATTICE_TOKEN"])
 lt.put_ontology(yaml.safe_load(open("ontology.yaml")))
-lt.put_records("crm", records, replace=True)
-lt.put_relations("crm", relations, replace=True)
+lt.sync([{"source": "crm", "records": records, "relations": relations}])   # full sets, one resolve
 acme = lt.lookup("domain=acme.example")              # one id, or None
 lt.neighbors(acme, depth=2)
 lt.decide("crm:0031x", "billing:C-2207", same=True, by="review")
@@ -97,7 +98,7 @@ lt.decide("crm:0031x", "billing:C-2207", same=True, by="review")
 It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_report`, `sources`, `records`,
 `record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `relations`, `graph`, `suggestions`, `decisions`,
 `scoring`, `issues`, `events` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
-`delete_relation`, `resolve`, `decide`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The
+`delete_relation`, `sync`, `resolve`, `decide`, `decide_many`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The
 [command line](../getting-started/cli.md) is built on it.
 
 An error from Lattice raises `LatticeError`, with `.status`.

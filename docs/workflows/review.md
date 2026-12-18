@@ -29,9 +29,25 @@ Every decision is listed under the suggestions, newest first, with **Undo**.
     or `q`. After a join, it asks which value wins where the two sides disagree.
     See [Command line](../getting-started/cli.md#review-matches).
 
+### Review at scale
+
+A big first load can raise a hundred questions. Most of them have the same answer for the same reason, so settle
+those by rule and keep people for the real choices:
+
+1. **Teach the ontology what's certain.** A scheme a thing has one value of (`unique: true`, such as a tag key or
+   a serial) keeps two things with different values out of the suggestions altogether. In the asset register
+   guide this alone cut the "different" answers from 82 to 16.
+2. **Map each source's words.** `sources.<source>.values` reads `OPERATING` as `active`, so a join isn't listed
+   as a disagreement over spelling. `identity_only` keeps mentions' fields out of the golden record, and
+   `fields.<field>.conflicts: false` mutes a field expected to differ. See [Sources](../how-it-works/ontology.md#sources).
+3. **Accept the clear matches by rule.** `lattice accept --source ner --kind tag` joins each mention to the one tag
+   it matches, and leaves a mention with two equally good tags for a person. `--dry-run` lists them first.
+   See [Command line](../getting-started/cli.md#many-answers-by-rule).
+
 !!! tip "Let a scorer answer the easy ones"
-    A client with its own matching logic can post decisions directly (`POST /decisions` with `by` and `why`), and
-    leave only the close calls for people. The `by` field shows later who or what decided.
+    A client with its own matching logic can post decisions directly (`POST /decisions` with `by` and `why`, or a
+    list of them as `{decisions: [...]}` with one resolve at the end), and leave only the close calls for people.
+    The `by` field shows later who or what decided.
 
 ## Issues
 

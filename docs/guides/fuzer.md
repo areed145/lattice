@@ -26,11 +26,36 @@ export LATTICE_NAMESPACE=plant
 
 ## 1. Onboard
 
-### Apply the ontology, with strict off
+### The ontology
 
 The plant ontology declares seven kinds, five relation types with the kinds allowed at each end, and identifier
 rules: `tag_key`, `serial` and the SAP equipment number match exactly, a description matches when it's 90% alike,
-and `fields` say whose value wins (SAP's manufacturer over Maximo's spelling).
+and `fields` say whose value wins (SAP's manufacturer over Maximo's spelling). Three settings keep review short
+in a register this size:
+
+```yaml title="ontology.yaml (excerpt)"
+identifiers:
+  tag_key: {match: exact, normalize: [upper, alnum], unique: true}   # one per tag
+fields:
+  name: {priority: [sap, maximo, ec, pid, pi, jde], conflicts: false}
+sources:
+  maximo:
+    values:
+      criticality: {"1": A, "2": B, "3": C}
+      status: {OPERATING: active, DECOMMISSIONED: decommissioned}
+  ner: {identity_only: true}
+```
+
+| Setting | What it does |
+|---|---|
+| `unique: true` on `tag_key` | A tag has one key, so two records with different keys are different tags. Lattice stops suggesting that two pumps with similar descriptions might be one. |
+| `conflicts: false` on `name` | The P&ID names a tag `20-P-2001A` and SAP `Oil export pump a`. Both are right, so a different name isn't counted as a disagreement in `review --joins`. |
+| `sources.maximo.values` | Maximo writes criticality as `1` and status as `OPERATING`. The mapping turns them into SAP's `A` and `active`, so they agree instead of conflicting. |
+| `ner: {identity_only: true}` | A log mention says which thing it's about and nothing about the thing. Its label, confidence and log entry never reach the golden record. |
+
+See [the ontology](../how-it-works/ontology.md#sources) for every key.
+
+### Apply it, with strict off
 
 ```bash
 sed -i 's/^strict: true/strict: false/' ontology.yaml
@@ -39,11 +64,22 @@ lattice ontology apply ontology.yaml
 
 ![lattice ontology apply](../assets/cli/fuzer-apply.svg)
 
-### Send the first sync, then resolve once
+### Preview and send the first sync
 
-![The first sync](../assets/cli/fuzer-first-sync.svg)
+```bash
+lattice sync data/01-first --dry-run
+```
 
-![lattice resolve](../assets/cli/fuzer-resolve.svg)
+![lattice sync --dry-run](../assets/cli/fuzer-first-dry.svg)
+
+The dry run lists what would be minted, biggest first: the tags every source knows come to the top, with the
+records behind each. Two joins would be refused; the issues below say why.
+
+```bash
+lattice sync data/01-first
+```
+
+![lattice sync](../assets/cli/fuzer-first-sync.svg)
 
 392 records became 170 entities on keys alone. Tags join across SAP, Maximo, PI and the P&ID on `tag_key`;
 equipment joins on serial and SAP number.
@@ -97,7 +133,20 @@ lattice decisions import known.yaml --by migration
 
 ### The next sync
 
-![The second sync](../assets/cli/fuzer-sync.svg)
+```bash
+lattice sync data/02-next-week --dry-run
+```
+
+![lattice sync --dry-run, a week later](../assets/cli/fuzer-sync-dry.svg)
+
+Twenty new log mentions, and one SAP record changed. The ten mentions with no tag key would be minted, each named
+by what the log entry said; the rest link to their tag by key without minting anything.
+
+```bash
+lattice sync data/02-next-week
+```
+
+![lattice sync, a week later](../assets/cli/fuzer-sync.svg)
 
 A heater's SAP functional location was renumbered. SAP sends the record's old key in `previous_keys`, so the
 entity keeps its id, and the former tag key as a second `tag_key`, so Maximo, the P&ID and old log entries still
@@ -109,11 +158,12 @@ lattice events --since 171 --limit 14
 
 ![lattice events](../assets/cli/fuzer-events.svg)
 
-The new log entries' mentions are minted. Each is its own entity until it links: by tag key on its own, or by
-description through review.
+Each mention is its own entity until it links: by tag key on its own, or by description through review. The event
+shows the words the log used ("gas compresor A"), which is how you tell a typo from a new thing.
 
 A month later, export pump A fails and the spare is installed in its place, a flare knock-out drum is
-decommissioned, and a test location is deleted from Maximo. The guide sends that sync the same way.
+decommissioned, and a test location is deleted from Maximo. The guide sends that sync the same way
+(`lattice sync data/03-next-month`).
 
 ### Look at one thing
 
@@ -129,8 +179,9 @@ the facility, which keeps them apart.
 
 ![lattice show](../assets/cli/fuzer-show.svg)
 
-Osprey B's export pump A position: three records, the values each source gave (Maximo says `OPERATING` where SAP
-says `active`), and its relations. `installed_at` is dated: the failed pump's installation closed on the day the
+Osprey B's export pump A position: three records, one value per field, and its relations. Maximo sends status
+`OPERATING` and criticality `1`; the ontology maps them to SAP's `active` and `A`, so they agree and `show` has
+nothing to flag. `installed_at` is dated: the failed pump's installation closed on the day the
 spare's opened.
 
 ![lattice neighbors](../assets/cli/fuzer-neighbors.svg)
@@ -139,10 +190,37 @@ spare's opened.
 
 ![lattice status](../assets/cli/fuzer-status.svg)
 
-200 suggestions: mostly mentions waiting to link by description, and JDE assets, which have no tag key. That's a
-real review, not a handful of questions.
+200 suggestions: mostly mentions waiting to link by description, and JDE assets, which have no tag key. The
+sources table shows what the last sync did to each: `ner` added 28 mentions, the P&ID lost two tags.
 
 ## 3. Review
+
+### Accept the clear ones by rule
+
+Most of the 200 are a log mention and the tag it names, with the same description. Accept those by rule rather
+than one at a time. `lattice accept` joins the pairs that fit the rule *and* are each other's clear best match;
+anything ambiguous is left for review. Try it with `--dry-run` first:
+
+```bash
+lattice accept --source ner --kind tag --dry-run
+```
+
+![lattice accept --dry-run](../assets/cli/fuzer-accept-dry.svg)
+
+`--source ner` means one side comes only from `ner`; `--kind tag` means the pair is a tag (a mention has no kind
+yet, shown as `—`). Each line says why it matched. A mention that names two tags equally well isn't the clear best
+match for either, so it stays among the 30 or so left for review. The list looks right, so run it:
+
+```bash
+lattice accept --source ner --kind tag
+```
+
+![lattice accept](../assets/cli/fuzer-accept.svg)
+
+26 pairs joined as one batch of decisions, stored with your name and the reason `lattice accept`, so
+`lattice undo` takes any of them back. 58 suggestions are left. Other rules narrow by `--identifier`,
+`--match same` (equal values only) or `--min-score`; check each against a dry run, because a rule that's wrong
+once is wrong at scale.
 
 ### The suggestions
 
@@ -152,7 +230,7 @@ lattice suggestions --limit 8
 
 ![lattice suggestions](../assets/cli/fuzer-suggestions.svg)
 
-### Answer them
+### Answer the rest
 
 ```bash
 lattice review
@@ -160,15 +238,17 @@ lattice review
 
 ![lattice review](../assets/cli/fuzer-review.svg)
 
-Read the records, not just the names. A mention of "OSB compressor aftercooler B" in a log is about the tag (the
-position in the process), not the heat exchanger installed there, so it's **different** from JDE's equipment record
-with the same description. JDE's record and SAP's equipment are the same heat exchanger: **same**. The screenshot
-stops after three answers (`--limit 3`).
+What's left needs judgment. Several mentions of the same misspelled thing ("flare drum pmp B") are one thing;
+a mention of the crane in one facility's logs is the same crane as in the next entry. Read the records, not just
+the names: a mention of "OSB compressor aftercooler B" is about the tag (the position in the process), not the heat
+exchanger installed there, so it's **different** from JDE's equipment record with the same description. The
+screenshot stops after three answers (`--limit 3`).
 
-!!! tip "A big review"
-    This one takes about 130 answers. Work in sittings: `--limit 25` stops after 25, and `[q]uit` keeps every
-    answer so far. `--uncertain` puts the pairs nearest an even chance first; `--min-score 0.95` only the strong
-    ones. Answers settle other pairs as they go, so the count falls faster than one per answer.
+!!! tip "Answers settle other pairs"
+    After the rule, the rest takes 25 answers (23 same, 2 different), down from about 130 one at a time. Each
+    answer settles other pairs as it goes, so the count falls faster than one per answer (58, 55, 53 above).
+    Work in sittings: `--limit 25` stops after 25, and `[q]uit` keeps every answer so far. `--uncertain` puts the
+    pairs nearest an even chance first.
 
 ### Check the joins
 
@@ -178,9 +258,9 @@ lattice review --joins
 
 ![lattice review --joins](../assets/cli/fuzer-joins.svg)
 
-Every join here is right, so each is kept with `k`. Here too, `--limit 3` keeps the screenshot short. Most conflicts in this register are spelling (`OPERATING`
-against `active`, criticality `1` against `A`): the sources agree on what the thing is and describe it in their
-own words. Narrow the walk with `--kind` and `--source`.
+Every join here is right, so each is kept with `k`. Here too, `--limit 3` keeps the screenshot short. With names
+muted and Maximo's values mapped, 32 joins are left to check, and what's left is worth a look: a manufacturer
+spelled two ways is fine, a serial that differs would not be. Narrow the walk with `--kind` and `--source`.
 
 ### Settle the refusal between different things
 
@@ -207,9 +287,17 @@ lattice set maximo:LOC/OSB/21/K-2101A criticality=A 'iso14224_class=Compressors 
 
 Maximo's serial is corrected, and Maximo and the P&ID catch up with the renumbered heater.
 
+```bash
+lattice sync data/04-fixes
+```
+
 ![The fixes sync](../assets/cli/fuzer-fixes.svg)
 
+The corrected serial lets Maximo's pump B join SAP's: one merge, and no issues left.
+
 ![lattice issues after the fixes](../assets/cli/fuzer-issues-after.svg)
+
+The same sync again changes nothing and writes no event:
 
 ![The same sync again](../assets/cli/fuzer-resync.svg)
 
@@ -232,8 +320,18 @@ A client resolves many at once with `POST /lookup`; all 243 references in the ex
 
 ![lattice show, after review](../assets/cli/fuzer-show-final.svg)
 
-Two log mentions now link to the pump position, one of them with a typo ("oil exprot pmp A") that review settled.
-The former ids are the mentions' own, kept so a reference to either still resolves.
+Two log mentions now link to the pump position: one by the accept rule, and one with a typo ("oil exprot pmp A")
+that review settled. Neither changed the golden record: `ner` is identity only. The former ids are the mentions' own, kept so a
+reference to either still resolves.
+
+```bash
+lattice events --entity maximo:LOC/OSB/20/P-2001A
+```
+
+![lattice events --entity](../assets/cli/fuzer-history.svg)
+
+The position's whole history: minted on the first sync, each mention minted when its log entry arrived, then
+merged into the position, one by the batch of 26 accepted decisions and one by a decision in review.
 
 ![lattice status, at the end](../assets/cli/fuzer-final.svg)
 

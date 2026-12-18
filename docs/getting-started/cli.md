@@ -7,26 +7,30 @@ load a source from a file, look things up, and settle suggested matches.
 lattice serve                                    # the service (a bare `lattice` does the same)
 lattice status                                   # what's in it
 lattice ontology check ontology.yaml             # try an ontology on the data, changing nothing
-lattice push records erp erp.csv --replace       # a source's full set
-lattice review                                   # settle suggested matches one at a time
+lattice sync data/ --dry-run                     # what a folder of sources' full sets would change
+lattice sync data/                               # send them all, then resolve once
+lattice accept --source ner --kind tag           # settle the clear matches by rule
+lattice review                                   # and the rest one at a time
 ```
 
 | Command | What it does |
 |---|---|
 | `serve` | Runs the service. |
 | `about` | Shows the banner and version. |
-| `status` | The version, whether writes need a token, and each namespace's counts. |
+| `status` | The version, whether writes need a token, each namespace's counts, and when each source last synced. |
 | `ontology show` | Prints the ontology as YAML. |
 | `ontology check [FILE]` | Tries an ontology file on a copy of the namespace and reports. With no file, reports on the current one. |
 | `ontology apply FILE` | Sets the ontology, and resolves the namespace again. |
 | `push records SOURCE FILE` | Sends records from JSON, JSON Lines, YAML or CSV. |
 | `push relations SOURCE FILE` | The same, for relations. |
+| `sync DIR` | Sends a folder of sources' full sets (one file per source), then resolves once. `--dry-run` shows what would change first. |
 | `resolve` | Resolves the namespace again. |
 | `find [TEXT]` | Searches entities by name, `--kind` or `--source`. |
 | `show REF` | One entity: its values, conflicts, records and relations. |
 | `neighbors REF` | The entities around one, through its relations. |
 | `review` | Walks through the suggestions and records each answer. With `--joins`, checks joined entities instead. |
 | `suggestions` | Lists pairs that may be one thing, with their evidence. |
+| `accept` | Answers "same thing" for every suggestion that fits a rule (`--source`, `--kind`, `--identifier`, `--match`, `--min-score`), at once. |
 | `scoring` | Shows what each identifier's agreement is worth, with [probabilistic scoring](../how-it-works/ontology.md#scoring). |
 | `same A B` / `different A B` | Records a decision. |
 | `split REF RECORD` | Splits a record off an entity it doesn't belong to. |
@@ -37,7 +41,7 @@ lattice review                                   # settle suggested matches one 
 | `export [-f FORMAT] [-o FILE]` | Saves the namespace: a backup, or a format other tools read. |
 | `import FILE` | Loads a backup into an empty namespace, keeping its ids. |
 | `issues` | Lists refused joins and relations that point at nothing. |
-| `events [--since N] [-f]` | Prints the history, and with `-f` keeps printing new events. |
+| `events [--since N] [--type T] [--entity REF] [-f]` | Prints the history: what moved, what it is, and why. With `-f` keeps printing new events. |
 
 `lattice <command> --help` lists each command's options.
 
@@ -88,9 +92,14 @@ with a banner, then logs one line saying where it listens and where its data is:
     Without `$LATTICE_TOKEN`, the start-up line says so: anyone who can reach the port can write. Set a token
     before Lattice listens anywhere but your own machine. See [Configuration](configuration.md).
 
-`lattice status` shows the same from the outside, with what each namespace holds:
+`lattice status` shows the same from the outside, with what each namespace holds. For one namespace (the only one,
+or the one `-n` names), it also lists each source: its records and relations, when it last synced, and what that
+sync changed. A source that hasn't synced for a day is marked **stale** (`--stale HOURS` sets the limit), the sign
+of a connector that stopped.
 
-![lattice status: one namespace with its entity, record and relation counts, its sources, and 2 suggestions and 2 issues](../assets/cli/status.svg)
+![lattice status: one namespace with its counts, then each source with its records, relations, last sync and changes](../assets/cli/status.svg)
+
+If `$LATTICE_NAMESPACE` names a namespace that doesn't exist yet, `status` says so and lists the others.
 
 ## Check an ontology
 
@@ -125,7 +134,33 @@ For relations, the fields are `type`, `from`, `to`, `key`, `valid_from`, `valid_
 failed export looks like an empty one, `--replace` refuses an empty file, and a file with fewer than half the
 records the source has now (`--min-ratio` sets the share). Pass `--force` when the source really shrank.
 
-For a first load of several sources, `--no-resolve` on each and one `lattice resolve` at the end is faster.
+For a first load of several sources, `--no-resolve` on each and one `lattice resolve` at the end is faster. Better
+still, use `sync`.
+
+## Sync a folder of sources
+
+A connector that exports files usually writes one per source. `lattice sync DIR` sends them all as each source's
+full set, then resolves once.
+
+| File | Holds |
+|---|---|
+| `<source>.json` or `.yaml` | `{"records": [...], "relations": [...]}`. A key that's there replaces that part of the source; a missing key leaves it alone, so a file without `relations` never removes any. |
+| `<source>.csv` or `.jsonl` | Records. |
+| `<source>.relations.csv` or `.jsonl` | Relations. |
+
+`--dry-run` works out what the sync would do and changes nothing: what each source would add, update and remove,
+and which ids would be minted (shown as `new-1`, `new-2`...), merged, split or retired, with their names. Use it on
+a first load, and whenever a connector changes.
+
+![lattice sync --dry-run: each source's changes, the entity count before and after, and the ids that would move](../assets/cli/homelab-sync-dry.svg)
+
+Like `push --replace`, a sync refuses a source whose records would fall below half of what it has now
+(`--min-ratio`), because a broken export looks like a shrunken one; a dry run says so and exits `1`. `--force`
+sends it anyway. `--only SOURCE` syncs one file of the folder.
+
+A sync that changes nothing says so, and doesn't resolve:
+
+![lattice sync with nothing changed: every source says no change](../assets/cli/homelab-resync.svg)
 
 ## Look things up
 
@@ -168,6 +203,28 @@ lattice same erp:EQ-1005 inventory:INV-5540 --why "same nameplate"
 lattice decisions                       # newest first, with ids
 lattice decisions undo 7
 ```
+
+### Many answers by rule
+
+On a big first load, many suggestions have the same answer. `lattice accept` answers "same thing" for every
+suggestion that fits a rule, in one go, and resolves once:
+
+| Option | Keeps pairs |
+|---|---|
+| `--source S` | where one side is only source `S`'s records: a mention not linked yet, a new shop account |
+| `--kind K` | of kind `K` (a side with no kind, such as a mention, counts) |
+| `--identifier SCHEME` | suggested by that identifier |
+| `--match same` or `similar` | whose evidence is an equal value, or a close one |
+| `--min-score X` | scoring at least `X` |
+
+The options combine, and `accept` needs at least one. A pair is joined only when it is one side's single best
+match and the other side's best: several mentions may join one tag, but a mention with two equally good tags is a
+choice, and stays for `lattice review`. `--dry-run` lists the pairs first.
+
+![lattice accept: the mention and tag pairs it would join, and the ones it leaves for review](../assets/cli/fuzer-accept.svg)
+
+Each answer is an ordinary decision (`--why` defaults to `lattice accept`), so `lattice decisions undo` takes one
+back.
 
 ### Wrong joins
 
@@ -244,5 +301,12 @@ links to the old server still resolve. The same formats are at `GET /api/ns/<ns>
 
 ```bash
 lattice events --since 120               # what happened after event 120
+lattice events --type merge,split        # only joins and splits
+lattice events --entity serial=SN-40123  # one thing's history, former ids included
 lattice events -f --json | my-consumer   # keep following, one JSON event per line
 ```
+
+Each line has the id, its kind and name, the records behind it, and what caused it: a sync, a source's records, a
+decision and who made it, an override, or the ontology.
+
+![lattice events: new and retired ids with their kind, name and records, each caused by a sync](../assets/cli/homelab-events.svg)

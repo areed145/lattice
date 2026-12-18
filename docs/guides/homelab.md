@@ -23,6 +23,14 @@ export LATTICE_NAMESPACE=homelab
 
 ## 1. Onboard
 
+Start by asking Lattice what it knows. The namespace doesn't exist yet, and `status` says so and how to make it.
+
+```bash
+lattice status
+```
+
+![lattice status, before anything](../assets/cli/homelab-status-new.svg)
+
 ### Apply the ontology, with strict off
 
 The [ontology](../how-it-works/ontology.md) says which kinds of thing exist, how they may relate and how each
@@ -37,17 +45,30 @@ lattice ontology apply ontology.yaml
 
 ![lattice ontology apply](../assets/cli/homelab-apply.svg)
 
-### Send the first sync, then resolve once
+### Preview the first sync
 
-Each file is one source's full set. `--replace` says so: anything the source sent before and doesn't send now is
-removed. `--no-resolve` holds the matching until the last file is in, so the first resolve sees everything at
-once. Relations go with `--force` because some sources have none, and an empty full set is still a full set.
+`lattice sync` takes a folder with one file per source. Each file is that source's full set: anything the source
+sent before and doesn't send now is removed. `--dry-run` works out what the sync would do and changes nothing.
 
-![The first sync](../assets/cli/homelab-first-sync.svg)
+```bash
+lattice sync data/01-first --dry-run
+```
 
-![lattice resolve](../assets/cli/homelab-resolve.svg)
+![lattice sync --dry-run](../assets/cli/homelab-first-dry.svg)
 
-320 records became 241 entities. Most devices are known to two or three systems (Home Assistant, Zigbee2MQTT and
+Every record and relation is new, 241 entities would be minted, and one join would be refused. The table lists the
+first changes with the records behind each; `--json` lists them all.
+
+### Send it
+
+```bash
+lattice sync data/01-first
+```
+
+![lattice sync](../assets/cli/homelab-first-sync.svg)
+
+The sync puts every source first and then resolves once, so matching sees everything together. 320 records became
+241 entities. Most devices are known to two or three systems (Home Assistant, Zigbee2MQTT and
 UniFi), and their MACs and Zigbee addresses joined them without help.
 
 ### Read the ontology report
@@ -90,13 +111,31 @@ lattice ontology apply ontology.yaml
 
 ### The next sync
 
-A week later the connector sends every source's full set again, this time letting each push resolve. Nobody
-watches this step in real life: it runs on a schedule.
+A week later the sources send their full sets again. Preview it first:
 
-![The second sync](../assets/cli/homelab-sync.svg)
+```bash
+lattice sync data/02-next-week --dry-run
+```
 
-Each line says what changed for that source. New devices are `added`, ones that left are `removed`, and the
-resolve after each push says how many entities moved.
+![lattice sync --dry-run, a week later](../assets/cli/homelab-sync-dry.svg)
+
+Each source's line counts what changed: `+` added, `~` updated, `-` removed, and how many records and relations
+are unchanged. The change table says which entities would retire and which would be minted, by name. The garage
+plug died and was replaced, so its device and both sensors retire and the new plug is minted. The phone's private
+MAC changed, so UniFi's old record leaves.
+
+!!! tip "A sync that would shrink a source is refused"
+    If a source's file has far fewer records than the source has now, a broken export is more likely than a mass
+    removal. The dry run warns, and the real sync refuses that source unless you pass `--force` (or lower
+    `--min-ratio`). Nobody watches a scheduled sync, so this is the guard that matters.
+
+Then send it. In real life this runs on a schedule.
+
+```bash
+lattice sync data/02-next-week
+```
+
+![lattice sync, a week later](../assets/cli/homelab-sync.svg)
 
 ### What happened, as events
 
@@ -109,8 +148,10 @@ lattice events --since 241 --limit 14
 
 ![lattice events](../assets/cli/homelab-events.svg)
 
-New devices are minted, including the plug paired to replace the garage plug that died. The retired ids are
-records that left: the dead plug, and the phone's old UniFi record, since its private MAC changed. Run `lattice events` with no `--since` to see the whole history.
+Each event names the entity and its kind, says what caused it (`← sync of 7 sources`) and lists the records it
+covers. A retired id keeps the name it had, so you can tell what left without looking it up. Run `lattice events`
+with no `--since` to see the whole history, `--type merge,split` to see only joins and splits, and `--entity` to
+follow one thing (see [the end of this guide](#where-it-ended)).
 
 ### Look at one thing
 
@@ -139,7 +180,10 @@ disagree on an attribute, `show` lists each source's value next to the one that 
 
 ![lattice status](../assets/cli/homelab-status.svg)
 
-Three suggestions and three issues wait for a person. That's the cue for review.
+With one namespace, `status` also lists its sources: how many records and relations each holds, when it last
+synced, and what that sync changed. A source that hasn't synced in a day is marked stale (`--stale HOURS` sets the
+limit), which is how you notice a connector that stopped. Three suggestions and three issues wait for a person.
+That's the cue for review.
 
 ## 3. Review
 
@@ -182,8 +226,10 @@ lattice review --joins
 kept the same way.
 
 !!! tip "Most conflicts are harmless"
-    Two sources spelling a vendor differently is a conflict too. Use `--kind`, `--source` or `--limit` to keep a
-    joins review short, and `lattice set` to settle a value for good.
+    Two sources spelling a name differently is a conflict too. Use `--kind`, `--source` or `--limit` to keep a
+    joins review short, `lattice set` to settle a value for good, and `conflicts: false` on a field in the
+    ontology to stop counting it as a conflict at all. The [asset register guide](fuzer.md#the-ontology) does
+    that for names.
 
 ### Curate
 
@@ -203,7 +249,13 @@ lattice set manual:lake/pve2 'name=lake/pve2 (media)' role=media
 After review, the owners fix what Lattice pointed at: the serial typo in the YAML, the clone's MAC, and the access
 point gets adopted.
 
+```bash
+lattice sync data/04-fixes
+```
+
 ![The fixes sync](../assets/cli/homelab-fixes.svg)
+
+The serial fix updates one `manual` record, and the two server records merge.
 
 ![lattice issues after the fixes](../assets/cli/homelab-issues-after.svg)
 
@@ -218,11 +270,21 @@ This is the test of a stable register. Send the last sync again:
 
 ![No events](../assets/cli/homelab-resync-events.svg)
 
-Every record is `unchanged`, no event was written, and no question came back. Your decisions held.
+Every source says `no change`, so Lattice doesn't even resolve. No event was written and no question came back.
+Your decisions held.
 
 ### Where it ended
 
 ![lattice show, after review](../assets/cli/homelab-show-final.svg)
+
+```bash
+lattice events --entity ha_lake:cd678b447a320adc67d5cf47a05b0512
+```
+
+![lattice events --entity](../assets/cli/homelab-history.svg)
+
+`--entity` takes any reference and lists that thing's history, including the ids that merged into it. The OctoPi
+was minted on the first sync and has been stable since.
 
 ![lattice status, at the end](../assets/cli/homelab-final.svg)
 

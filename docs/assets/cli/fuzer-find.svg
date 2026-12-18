@@ -19,73 +19,72 @@
         font-weight: 700;
     }
 
-    .terminal-2286656675-matrix {
+    .terminal-841225320-matrix {
         font-family: Fira Code, monospace;
         font-size: 20px;
         line-height: 24.4px;
         font-variant-east-asian: full-width;
     }
 
-    .terminal-2286656675-title {
+    .terminal-841225320-title {
         font-size: 18px;
         font-weight: bold;
         font-family: arial;
     }
 
-    .terminal-2286656675-r1 { fill: #36e8ff;font-weight: bold }
-.terminal-2286656675-r2 { fill: #f3f1ee;font-weight: bold }
-.terminal-2286656675-r3 { fill: #f3f1ee }
-.terminal-2286656675-r4 { fill: #8aa6c4;font-weight: bold }
-.terminal-2286656675-r5 { fill: #4f74f0 }
-.terminal-2286656675-r6 { fill: #f5b642 }
-.terminal-2286656675-r7 { fill: #6b7280 }
+    .terminal-841225320-r1 { fill: #36e8ff;font-weight: bold }
+.terminal-841225320-r2 { fill: #f3f1ee;font-weight: bold }
+.terminal-841225320-r3 { fill: #f3f1ee }
+.terminal-841225320-r4 { fill: #8aa6c4;font-weight: bold }
+.terminal-841225320-r5 { fill: #4f74f0 }
+.terminal-841225320-r6 { fill: #6b7280 }
     </style>
 
     <defs>
-    <clipPath id="terminal-2286656675-clip-terminal">
+    <clipPath id="terminal-841225320-clip-terminal">
       <rect x="0" y="0" width="1267.8" height="194.2" />
     </clipPath>
-    <clipPath id="terminal-2286656675-line-0">
+    <clipPath id="terminal-841225320-line-0">
     <rect x="0" y="1.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2286656675-line-1">
+<clipPath id="terminal-841225320-line-1">
     <rect x="0" y="25.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2286656675-line-2">
+<clipPath id="terminal-841225320-line-2">
     <rect x="0" y="50.3" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2286656675-line-3">
+<clipPath id="terminal-841225320-line-3">
     <rect x="0" y="74.7" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2286656675-line-4">
+<clipPath id="terminal-841225320-line-4">
     <rect x="0" y="99.1" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2286656675-line-5">
+<clipPath id="terminal-841225320-line-5">
     <rect x="0" y="123.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2286656675-line-6">
+<clipPath id="terminal-841225320-line-6">
     <rect x="0" y="147.9" width="1268.8" height="24.65"/>
             </clipPath>
     </defs>
 
-    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="243.2" rx="8"/><text class="terminal-2286656675-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;find&#160;20-P-2001A</text>
+    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="243.2" rx="8"/><text class="terminal-841225320-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;find&#160;20-P-2001A</text>
             <g transform="translate(26,22)">
             <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
             <circle cx="22" cy="0" r="7" fill="#febc2e"/>
             <circle cx="44" cy="0" r="7" fill="#28c840"/>
             </g>
         
-    <g transform="translate(9, 41)" clip-path="url(#terminal-2286656675-clip-terminal)">
+    <g transform="translate(9, 41)" clip-path="url(#terminal-841225320-clip-terminal)">
     
-    <g class="terminal-2286656675-matrix">
-    <text class="terminal-2286656675-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-2286656675-line-0)">$&#160;</text><text class="terminal-2286656675-r2" x="24.4" y="20" textLength="280.6" clip-path="url(#terminal-2286656675-line-0)">lattice&#160;find&#160;20-P-2001A</text><text class="terminal-2286656675-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-2286656675-line-0)">
-</text><text class="terminal-2286656675-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-2286656675-line-1)">
-</text><text class="terminal-2286656675-r4" x="12.2" y="68.8" textLength="158.6" clip-path="url(#terminal-2286656675-line-2)">id&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2286656675-r4" x="207.4" y="68.8" textLength="48.8" clip-path="url(#terminal-2286656675-line-2)">kind</text><text class="terminal-2286656675-r4" x="292.8" y="68.8" textLength="231.8" clip-path="url(#terminal-2286656675-line-2)">name&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2286656675-r4" x="561.2" y="68.8" textLength="256.2" clip-path="url(#terminal-2286656675-line-2)">sources&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2286656675-r4" x="854" y="68.8" textLength="85.4" clip-path="url(#terminal-2286656675-line-2)">records</text><text class="terminal-2286656675-r3" x="1268.8" y="68.8" textLength="12.2" clip-path="url(#terminal-2286656675-line-2)">
-</text><text class="terminal-2286656675-r3" x="0" y="93.2" textLength="951.6" clip-path="url(#terminal-2286656675-line-3)">&#160;────────────────────────────────────────────────────────────────────────────&#160;</text><text class="terminal-2286656675-r3" x="1268.8" y="93.2" textLength="12.2" clip-path="url(#terminal-2286656675-line-3)">
-</text><text class="terminal-2286656675-r5" x="12.2" y="117.6" textLength="158.6" clip-path="url(#terminal-2286656675-line-4)">lt-03abd9ef07</text><text class="terminal-2286656675-r3" x="170.8" y="117.6" textLength="329.4" clip-path="url(#terminal-2286656675-line-4)">&#160;&#160;&#160;tag&#160;&#160;&#160;&#160;Oil&#160;export&#160;pump&#160;a</text><text class="terminal-2286656675-r6" x="500.2" y="117.6" textLength="24.4" clip-path="url(#terminal-2286656675-line-4)">&#160;●</text><text class="terminal-2286656675-r3" x="524.6" y="117.6" textLength="427" clip-path="url(#terminal-2286656675-line-4)">&#160;&#160;&#160;maximo,&#160;pid,&#160;sap&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;3&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2286656675-r3" x="1268.8" y="117.6" textLength="12.2" clip-path="url(#terminal-2286656675-line-4)">
-</text><text class="terminal-2286656675-r5" x="12.2" y="142" textLength="158.6" clip-path="url(#terminal-2286656675-line-5)">lt-71f862bee2</text><text class="terminal-2286656675-r3" x="170.8" y="142" textLength="329.4" clip-path="url(#terminal-2286656675-line-5)">&#160;&#160;&#160;tag&#160;&#160;&#160;&#160;Oil&#160;export&#160;pump&#160;a</text><text class="terminal-2286656675-r6" x="500.2" y="142" textLength="24.4" clip-path="url(#terminal-2286656675-line-5)">&#160;●</text><text class="terminal-2286656675-r3" x="524.6" y="142" textLength="427" clip-path="url(#terminal-2286656675-line-5)">&#160;&#160;&#160;maximo,&#160;ner,&#160;pid,&#160;sap&#160;&#160;&#160;4&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2286656675-r3" x="1268.8" y="142" textLength="12.2" clip-path="url(#terminal-2286656675-line-5)">
-</text><text class="terminal-2286656675-r3" x="1268.8" y="166.4" textLength="12.2" clip-path="url(#terminal-2286656675-line-6)">
-</text><text class="terminal-2286656675-r7" x="0" y="190.8" textLength="73.2" clip-path="url(#terminal-2286656675-line-7)">2&#160;of&#160;2</text><text class="terminal-2286656675-r6" x="73.2" y="190.8" textLength="390.4" clip-path="url(#terminal-2286656675-line-7)">&#160;&#160;&#160;●&#160;sources&#160;disagree&#160;on&#160;a&#160;value</text><text class="terminal-2286656675-r3" x="1268.8" y="190.8" textLength="12.2" clip-path="url(#terminal-2286656675-line-7)">
+    <g class="terminal-841225320-matrix">
+    <text class="terminal-841225320-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-841225320-line-0)">$&#160;</text><text class="terminal-841225320-r2" x="24.4" y="20" textLength="280.6" clip-path="url(#terminal-841225320-line-0)">lattice&#160;find&#160;20-P-2001A</text><text class="terminal-841225320-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-841225320-line-0)">
+</text><text class="terminal-841225320-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-841225320-line-1)">
+</text><text class="terminal-841225320-r4" x="12.2" y="68.8" textLength="158.6" clip-path="url(#terminal-841225320-line-2)">id&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-841225320-r4" x="207.4" y="68.8" textLength="48.8" clip-path="url(#terminal-841225320-line-2)">kind</text><text class="terminal-841225320-r4" x="292.8" y="68.8" textLength="207.4" clip-path="url(#terminal-841225320-line-2)">name&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-841225320-r4" x="536.8" y="68.8" textLength="256.2" clip-path="url(#terminal-841225320-line-2)">sources&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-841225320-r4" x="829.6" y="68.8" textLength="122" clip-path="url(#terminal-841225320-line-2)">records&#160;&#160;&#160;</text><text class="terminal-841225320-r3" x="1268.8" y="68.8" textLength="12.2" clip-path="url(#terminal-841225320-line-2)">
+</text><text class="terminal-841225320-r3" x="0" y="93.2" textLength="963.8" clip-path="url(#terminal-841225320-line-3)">&#160;─────────────────────────────────────────────────────────────────────────────&#160;</text><text class="terminal-841225320-r3" x="1268.8" y="93.2" textLength="12.2" clip-path="url(#terminal-841225320-line-3)">
+</text><text class="terminal-841225320-r5" x="12.2" y="117.6" textLength="158.6" clip-path="url(#terminal-841225320-line-4)">lt-3e65883720</text><text class="terminal-841225320-r3" x="170.8" y="117.6" textLength="793" clip-path="url(#terminal-841225320-line-4)">&#160;&#160;&#160;tag&#160;&#160;&#160;&#160;Oil&#160;export&#160;pump&#160;a&#160;&#160;&#160;maximo,&#160;ner,&#160;pid,&#160;sap&#160;&#160;&#160;4&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-841225320-r3" x="1268.8" y="117.6" textLength="12.2" clip-path="url(#terminal-841225320-line-4)">
+</text><text class="terminal-841225320-r5" x="12.2" y="142" textLength="158.6" clip-path="url(#terminal-841225320-line-5)">lt-c9064694c2</text><text class="terminal-841225320-r3" x="170.8" y="142" textLength="793" clip-path="url(#terminal-841225320-line-5)">&#160;&#160;&#160;tag&#160;&#160;&#160;&#160;Oil&#160;export&#160;pump&#160;a&#160;&#160;&#160;maximo,&#160;pid,&#160;sap&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;3&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-841225320-r3" x="1268.8" y="142" textLength="12.2" clip-path="url(#terminal-841225320-line-5)">
+</text><text class="terminal-841225320-r3" x="1268.8" y="166.4" textLength="12.2" clip-path="url(#terminal-841225320-line-6)">
+</text><text class="terminal-841225320-r6" x="0" y="190.8" textLength="73.2" clip-path="url(#terminal-841225320-line-7)">2&#160;of&#160;2</text><text class="terminal-841225320-r3" x="1268.8" y="190.8" textLength="12.2" clip-path="url(#terminal-841225320-line-7)">
 </text>
     </g>
     </g>

@@ -66,11 +66,16 @@ python examples/usecases/harness.py --url http://lattice.local:8095 --token $LAT
 | Use case | After onboarding | After discovery | After review and fixes | Review | Outside references |
 |---|---|---|---|---|---|
 | Homelab | precision 1.0, recall 0.96 | precision 0.976 (a cloned VM) | 1.0 and 1.0, relations 1.0 | 2 same, 1 different, 1 split | 158 of 158 |
-| Fuzer | precision 1.0, recall 0.82 | recall 0.70 (new mentions wait for review) | 1.0 and 1.0, relations 1.0 | 49 same, about 85 different, 1 refusal settled | 243 of 243 |
+| Fuzer | precision 1.0, recall 0.82 | recall 0.70 (new mentions wait for review) | 1.0 and 1.0, relations 1.0 | 49 same, about 12 different, 1 refusal settled | 243 of 243 |
 | Customer 360 | precision 0.977, recall 0.81 | about the same | 1.0 and 1.0, relations 1.0 | 78 same, 7 different, 7 split | 405 of 405 |
 
 The "different" count for Fuzer moves by a few between runs: entity ids are random, so the order the reviewer meets
-the pairs in changes, and one answer can settle another pair.
+the pairs in changes, and one answer can settle another pair. It was about 85 before the plant ontology made
+`tag_key` unique, which tells Lattice that two tags with different keys are never one tag.
+
+The harness answers every pair one at a time. The [user guides](../guides/index.md) accept the clear matches by
+rule first (`lattice accept`), which leaves 25 answers for Fuzer instead of about 60 and about 45 for Customer 360
+instead of 92.
 
 ## Homelab
 
@@ -155,7 +160,7 @@ Running real-shaped data found four gaps, now fixed:
 ## Limits seen
 
 - Each decision resolves the namespace again: about 0.1 s at 1,100 records, so the 92 answers in the customer review
-  take about 15 s. A client posting many decisions at once would want a batch form.
+  take about 15 s one by one. `POST /decisions` with a list (and `lattice accept`) records them all and resolves once.
 - Suggestions are computed 200 at a time; a big first review works through them in rounds.
 - Field priority applies to every kind alike. The customer register wants the CRM's name for people and the data
   provider's for companies, and uses `legal_name` as a separate field to get it.

@@ -37,11 +37,19 @@ lattice ontology apply ontology.yaml
 
 ![lattice ontology apply](../assets/cli/customers-apply.svg)
 
-### Send the first sync, then resolve once
+### Preview and send the first sync
 
-![The first sync](../assets/cli/customers-first-sync.svg)
+```bash
+lattice sync data/01-first --dry-run
+```
 
-![lattice resolve](../assets/cli/customers-resolve.svg)
+![lattice sync --dry-run](../assets/cli/customers-first-dry.svg)
+
+```bash
+lattice sync data/01-first
+```
+
+![lattice sync](../assets/cli/customers-first-sync.svg)
 
 1,094 records became 573 entities. The CRM's duplicate accounts joined on their domain (`www.` is normalized
 away), and a person known to billing, the CRM and the help desk joined on their email.
@@ -72,10 +80,23 @@ lattice ontology apply ontology.yaml
 
 ### The next sync
 
-![The second sync](../assets/cli/customers-sync.svg)
+```bash
+lattice sync data/02-next-week --dry-run
+```
 
-A contact changed her surname; her email didn't change, so she stays one entity and the CRM's new name wins. New
-contacts, subscribers and shoppers are minted:
+![lattice sync --dry-run, a week later](../assets/cli/customers-sync-dry.svg)
+
+The CRM updates one contact (`~1`): she changed her surname, and her email didn't change, so she stays one entity
+and nothing about her shows in the change table. Three subscribers, ten shoppers and two help desk users are new;
+some join a person Lattice already knows by email, and ten are minted.
+
+```bash
+lattice sync data/02-next-week
+```
+
+![lattice sync, a week later](../assets/cli/customers-sync.svg)
+
+The events name each new person and the source that brought them:
 
 ```bash
 lattice events --since 573 --limit 14
@@ -84,7 +105,8 @@ lattice events --since 573 --limit 14
 ![lattice events](../assets/cli/customers-events.svg)
 
 A month later, a contact changes jobs (the CRM closes her old contact and opens a new one at her new company), and
-a consumer asks to be forgotten: the shop and the newsletter remove her.
+a consumer asks to be forgotten: the shop and the newsletter remove her. That sync goes the same way
+(`lattice sync data/03-next-month`).
 
 ### Look at one person
 
@@ -110,7 +132,34 @@ lattice neighbors crm:CON-10052
 
 ![lattice status](../assets/cli/customers-status.svg)
 
+The sources table shows the month's last sync: the CRM opened the new contact and closed the old one (`+1 ~1`), and
+the shop and the newsletter each removed the erased consumer (`-1`). 89 suggestions wait.
+
 ## 3. Review
+
+### Accept the clear ones by rule
+
+Many suggestions are one company written two ways: `Harbor Energy Ltd` in billing, `Harbor Energy` in the CRM. Names
+are compared with the legal suffix stripped, so these are equal. Accept the pairs that are each other's clear best
+match, after a dry run:
+
+```bash
+lattice accept --kind organization --dry-run
+lattice accept --kind organization
+```
+
+![lattice accept](../assets/cli/customers-accept.svg)
+
+27 companies joined. The 19 that fit the rule but have a rival (two CRM accounts both called `Alpine Logistics`, say)
+are left for review. A second rule joins newsletter subscribers to the person of the same name, when that's the
+only person it could be:
+
+```bash
+lattice accept --source marketing --kind person
+```
+
+That joins 14 more. A rule for every person with the same name would be wrong: there are two John Smiths. Check
+each rule's dry run against what you know before running it.
 
 ### The suggestions
 
@@ -120,7 +169,7 @@ lattice suggestions --limit 8
 
 ![lattice suggestions](../assets/cli/customers-suggestions.svg)
 
-### Answer them
+### Answer the rest
 
 ```bash
 lattice review
@@ -133,8 +182,9 @@ personal address may well be the CRM contact of the same name; two John Smiths a
 person. After joining a company across billing, the CRM and the data provider, the value
 picker shows each source's name; Enter keeps the one the ontology's priorities chose.
 
-!!! tip "About 85 answers"
-    `--limit 25` works in sittings, and `[q]uit` keeps every answer so far. The screenshot stops after three.
+!!! tip "About 45 answers"
+    The two rules settled 41 pairs, which leaves about 45 answers, down from 85. `--limit 25` works in sittings,
+    and `[q]uit` keeps every answer so far. The screenshot stops after three.
 
 ### Check the joins
 
@@ -166,9 +216,17 @@ lattice set billing:CUST-C900002 tier=strategic account_manager=jlee
 After review, the connector sends shared mailboxes such as `ap@` as a lookup-only scheme, so they find people
 without proving two people are one.
 
+```bash
+lattice sync data/04-fixes
+```
+
 ![The fixes sync](../assets/cli/customers-fixes.svg)
 
+Billing's two records change, and no id moves: the decisions made in review already split those people.
+
 ![lattice issues after the fixes](../assets/cli/customers-issues-after.svg)
+
+The same sync again changes nothing:
 
 ![The same sync again](../assets/cli/customers-resync.svg)
 
@@ -182,6 +240,14 @@ Kofi Novak is one person: both CRM contacts and the shop account. `works_at` is 
 right until October and Oakridge Analytics after it. The former ids still resolve to this entity, so an order or a
 ticket that kept one isn't lost. The ● values are the CRM's two contacts disagreeing on title and status, the old
 and the new job.
+
+```bash
+lattice events --entity crm:CON-10052
+```
+
+![lattice events --entity](../assets/cli/customers-history.svg)
+
+Kofi Novak's history: three ids minted as the records arrived, then two decisions in review that merged them.
 
 ![lattice status, at the end](../assets/cli/customers-final.svg)
 

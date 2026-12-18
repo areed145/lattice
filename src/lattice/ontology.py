@@ -16,7 +16,13 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
       phone:  {match: lookup}
     fields:                             # which source wins for an attribute
       manufacturer: {priority: [sap, maximo, jde]}
+      log_entry: {conflicts: false}     # sources may differ here without it being listed as a conflict
     source_priority: [sap, maximo, jde] # the default order for every field (and for name and kind)
+    sources:                            # what one source's records may say
+      maximo:
+        values:                         # its words for a field's values, mapped to the register's
+          status: {OPERATING: active, DECOMMISSIONED: decommissioned}
+      ner: {identity_only: true}        # it links records to things; its values never reach the golden record
     scoring:                            # how suggestions are scored (see scoring.py)
       model: probabilistic              # rules (the default) or probabilistic: one match probability per pair
       suggest_above: 0.05               # leave out pairs less likely than this
@@ -39,7 +45,9 @@ import re
 MATCH_MODES = ("exact", "suggest", "similar", "lookup")
 NORMALIZERS = ("trim", "lower", "upper", "alnum", "collapse", "digits")
 NAME = re.compile(r"^[A-Za-z][\w.-]{0,63}$")
-KEYS = {"strict", "kinds", "relations", "identifiers", "fields", "source_priority", "label", "description", "scoring"}
+KEYS = {"strict", "kinds", "relations", "identifiers", "fields", "source_priority", "label", "description", "scoring",
+        "sources"}
+SOURCE_KEYS = {"identity_only", "values"}
 SCORING_MODELS = ("rules", "probabilistic")
 DEFAULT_SCORING = {"model": "rules", "suggest_above": 0.05, "auto_join": None}
 DEFAULT_SCHEME = {"match": "exact", "normalize": ["trim"], "unique": False, "across_kinds": False}
@@ -52,7 +60,7 @@ def validate(o) -> list[str]:
     if not isinstance(o, dict):
         return ["the ontology must be a mapping"]
     errs = [f"unknown key {k}" for k in o if k not in KEYS]
-    for section in ("kinds", "relations", "identifiers", "fields"):
+    for section in ("kinds", "relations", "identifiers", "fields", "sources"):
         v = o.get(section)
         if v is None:
             continue
@@ -88,6 +96,18 @@ def validate(o) -> list[str]:
     for name, spec in sections["fields"].items():
         if isinstance(spec, dict) and spec.get("priority") is not None and not isinstance(spec["priority"], list):
             errs.append(f"fields.{name}.priority: a list of sources")
+        if isinstance(spec, dict) and spec.get("conflicts") is not None and not isinstance(spec["conflicts"], bool):
+            errs.append(f"fields.{name}.conflicts: true or false")
+    for name, spec in (o.get("sources") if isinstance(o.get("sources"), dict) else {}).items():
+        if not isinstance(spec, dict):
+            continue
+        errs += [f"sources.{name}: unknown key {k}" for k in spec if k not in SOURCE_KEYS]
+        if spec.get("identity_only") is not None and not isinstance(spec["identity_only"], bool):
+            errs.append(f"sources.{name}.identity_only: true or false")
+        vals = spec.get("values")
+        if vals is not None:
+            if not isinstance(vals, dict) or not all(isinstance(m, dict) for m in vals.values()):
+                errs.append(f"sources.{name}.values: a mapping of field to {{source value: value}}")
     if o.get("source_priority") is not None and not isinstance(o["source_priority"], list):
         errs.append("source_priority: a list of sources")
     sc = o.get("scoring")
@@ -124,6 +144,7 @@ class Ontology:
         self.identifiers = {k: {**DEFAULT_SCHEME, **(v or {})} for k, v in (doc.get("identifiers") or {}).items()}
         self.fields = {k: v or {} for k, v in (doc.get("fields") or {}).items()}
         self.source_priority = list(doc.get("source_priority") or [])
+        self.sources = {k: v or {} for k, v in (doc.get("sources") or {}).items()}
         self.scoring = {**DEFAULT_SCORING, **(doc.get("scoring") or {})}
 
     def scheme(self, name: str) -> dict:
@@ -151,6 +172,22 @@ class Ontology:
     def priority(self, field: str) -> list[str]:
         """the sources, best first, for one field ("name" and "kind" included)"""
         return list((self.fields.get(field) or {}).get("priority") or self.source_priority)
+
+    def identity_only(self, source: str) -> bool:
+        """whether a source only links records to things: its names, kinds and attributes are used only where no
+        other source gives one, and never listed as conflicts"""
+        return bool((self.sources.get(source) or {}).get("identity_only"))
+
+    def map_value(self, source: str, field: str, value):
+        """a source's value for a field, in the register's words (sources.<source>.values.<field>)"""
+        m = ((self.sources.get(source) or {}).get("values") or {}).get(field)
+        if not m or isinstance(value, (list, dict)):
+            return value
+        return m.get(value, m.get(str(value), value)) if value is not None else value
+
+    def mutes(self, field: str) -> bool:
+        """whether sources may disagree on a field without it being listed as a conflict"""
+        return (self.fields.get(field) or {}).get("conflicts") is False
 
     def check_record(self, kind: str, schemes) -> list[str]:
         if not self.strict:
