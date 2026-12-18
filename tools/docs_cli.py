@@ -46,7 +46,7 @@ import harness
 
 # What each guide looks at closely: one thing that several sources describe, and one outside reference.
 # Each also has a place in its hierarchy to show (path: a thing to find the place of, tree: where to start the tree
-# and how deep), a slice of the review queue (queue: the filters) and, optionally, the keys that walk the tree in
+# and how deep), a slice of the review queue (queue: the filter, as typed at the console's /) and, optionally, the keys that walk the tree in
 # the console (tui_tree).
 FOCUS = {
     "homelab": {"thing": "lake/octopi", "find": "octopi", "external": None,
