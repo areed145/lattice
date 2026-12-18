@@ -25,6 +25,15 @@ identifiers:
   name:         {match: similar, normalize: [lower, [",? (inc|llc|ltd|corp|co)\\.?$", ""], collapse], threshold: 0.92}
   phone:        {match: lookup, normalize: [digits]}                 # shared lines: find by one, never join on one
 
+
+hierarchies:
+  corporate:
+    label: Corporate family
+    description: Subsidiaries up to their ultimate parent
+    relations: [subsidiary_of]
+    kinds:
+      organization: {parents: [organization]}
+
 fields:
   name:       {priority: [crm, billing, dnb, shop, support, marketing]}
   legal_name: {priority: [dnb, billing]}

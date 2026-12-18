@@ -1,0 +1,227 @@
+"""Hierarchies, the indexed relation ends they walk, and the review queue."""
+import json
+
+import pytest
+
+from lattice.ontology import Ontology, validate
+from lattice.store import Invalid, NotFound, Store
+
+PLANT = {
+    "kinds": {"facility": {}, "system": {}, "tag": {}},
+    "relations": {"part_of": {}, "flows_to": {}},
+    "identifiers": {"tag_key": {"match": "exact", "normalize": ["upper", "alnum"]},
+                    "desc": {"match": "suggest", "normalize": ["lower", "alnum"]}},
+    "hierarchies": {"physical": {"relations": ["part_of"], "max_depth": 3,
+                                 "kinds": {"system": {"parents": ["facility"], "required": True},
+                                           "tag": {"parents": ["system", "tag"], "required": True}}}},
+}
+
+
+def plant(s: Store, extra_rels=(), extra_recs=()):
+    s.set_ontology("p", PLANT)
+    recs = [{"key": "F", "kind": "facility", "name": "Osprey", "identifiers": {"tag_key": "F"}},
+            {"key": "S1", "kind": "system", "name": "Oil export", "identifiers": {"tag_key": "S1"}},
+            {"key": "S2", "kind": "system", "name": "Gas", "identifiers": {"tag_key": "S2"}}]
+    recs += [{"key": f"P{i}", "kind": "tag", "name": f"Pump {i}", "identifiers": {"tag_key": f"P{i}"}} for i in range(5)]
+    recs += [{"key": "PT0", "kind": "tag", "name": "Pump 0 pressure", "identifiers": {"tag_key": "PT0"}}]
+    s.put_records("p", recs + list(extra_recs), source="sap", replace=True)
+    rels = [{"type": "part_of", "from": "sap:S1", "to": "sap:F"}, {"type": "part_of", "from": "sap:S2", "to": "sap:F"},
+            {"type": "part_of", "from": "sap:PT0", "to": "tag_key=P0"}]
+    rels += [{"type": "part_of", "from": f"sap:P{i}", "to": "sap:S1" if i < 4 else "sap:S2"} for i in range(5)]
+    s.put_relations("p", rels + list(extra_rels), source="sap", replace=True)
+    return s
+
+
+def eid(s, ref):
+    return s.resolve_one("p", ref)
+
+
+def test_hierarchies_validate():
+    assert validate(PLANT) == []
+    bad = {"hierarchies": {"h": {"relations": "part of", "direction": "sideways", "max_depth": 0,
+                                 "kinds": {"tag": {"parents": "system", "required": "yes", "x": 1}}}}}
+    errs = validate(bad)
+    assert any("relations" in e for e in errs) and any("direction" in e for e in errs) and any("max_depth" in e for e in errs)
+    assert any("parents" in e for e in errs) and any("required" in e for e in errs) and any("unknown key x" in e for e in errs)
+    o = Ontology({"relations": {"subsidiary_of": {"hierarchy": True}}})
+    assert o.hierarchy() == ("subsidiary_of", {**o.hierarchies["subsidiary_of"]})
+    with pytest.raises(KeyError):
+        Ontology({}).hierarchy()
+
+
+def test_relation_ends_are_stored_and_follow_merges(store):
+    plant(store)
+    r = {x["from"]: x for x in store.relations("p")["relations"]}
+    assert r["sap:PT0"]["to_entity"] == eid(store, "sap:P0")            # an identifier end, mapped once
+    # another source names pump 0 too: it joins, and the stored ends still name the live entity
+    store.put_records("p", [{"key": "M-P0", "kind": "tag", "name": "PUMP 0", "identifiers": {"tag_key": "p0"}}], source="maximo")
+    store.put_relations("p", [{"type": "flows_to", "from": "maximo:M-P0", "to": "sap:P1"}], source="maximo")
+    got = store.relations("p", entity=eid(store, "sap:P0"))
+    assert got["total"] == 3 and {x["type"] for x in got["relations"]} == {"part_of", "flows_to"}
+    old = store.db.execute("SELECT from_entity, to_entity FROM relation WHERE type='flows_to'").fetchone()
+    store.decide("p", "maximo:M-P0", "sap:P0", same=False)            # split it back off
+    new = store.db.execute("SELECT from_entity, to_entity FROM relation WHERE type='flows_to'").fetchone()
+    assert old[0] != new[0] and new[0] == eid(store, "maximo:M-P0")
+
+
+def test_an_older_database_gets_its_relation_ends(tmp_path):
+    path = str(tmp_path / "old.db")
+    s = plant(Store(path))
+    s.db.execute("UPDATE relation SET from_entity=NULL, to_entity=NULL")
+    s.db.execute("DROP INDEX relation_from")
+    s.db.execute("DROP INDEX relation_to")
+    s.db.execute("ALTER TABLE relation DROP COLUMN from_entity")
+    s.db.execute("ALTER TABLE relation DROP COLUMN to_entity")
+    s.db.close()
+    s = Store(path)
+    assert all(r["from_entity"] and r["to_entity"] for r in s.relations("p")["relations"])
+
+
+def test_tree_and_path(store):
+    plant(store)
+    t = store.tree("p", depth=3, limit=2)
+    (root,) = t["roots"]
+    assert root["name"] == "Osprey" and root["children_total"] == 2
+    oil = next(c for c in root["children"] if c["name"] == "Oil export")
+    assert oil["children_total"] == 4 and len(oil["children"]) == 2 and oil["more"] == 2 and oil["kinds"] == {"tag": 4}
+    pump0 = next(c for c in oil["children"] if c["name"] == "Pump 0")
+    assert pump0["children"][0]["name"] == "Pump 0 pressure"
+    sub = store.tree("p", "sap:S2", depth=1)
+    assert [c["name"] for c in sub["roots"][0]["children"]] == ["Pump 4"]
+    p = store.path("p", "sap:PT0")
+    assert [[n["name"] for n in x] for x in p["paths"]] == [["Osprey", "Oil export", "Pump 0", "Pump 0 pressure"]]
+    assert p["paths"][0][-1]["via"] == "part_of"
+    adhoc = store.path("p", "sap:PT0", types="part_of")              # any relation types, no hierarchy declared
+    assert len(adhoc["paths"][0]) == 4
+    with pytest.raises(NotFound):
+        store.tree("p", hierarchy="nope")
+
+
+def test_hierarchy_rules(store):
+    plant(store, extra_rels=[{"type": "part_of", "from": "sap:P3", "to": "sap:S2"},        # two parents
+                             {"type": "part_of", "from": "sap:S2", "to": "sap:P4"},        # a system under its own tag: a cycle
+                             {"type": "part_of", "from": "sap:L1", "to": "sap:L2"},        # too deep, below
+                             {"type": "part_of", "from": "sap:L2", "to": "sap:L3"},
+                             {"type": "part_of", "from": "sap:L3", "to": "sap:PT0"}],
+          extra_recs=[{"key": "ORPHAN", "kind": "tag", "name": "Lonely"}] +
+                     [{"key": f"L{i}", "kind": "tag", "name": f"Level {i}"} for i in (1, 2, 3)])
+    c = store.hierarchy_check("p", "physical")
+    rules = {(p["rule"], p["name"]) for p in c["problems"]}
+    assert ("parents", "Pump 3") in rules and ("parents", "Gas") in rules
+    assert ("parent_kind", "Gas") in rules
+    assert ("orphan", "Lonely") in rules
+    assert any(r == "cycle" for r, _ in rules)
+    assert any(r == "depth" for r, _ in rules)
+    assert store.path("p", "sap:P4")["cycle"]                            # a walk up a cycle stops
+    issues = store.issues("p", types=["hierarchy"])
+    assert issues and all(i["type"] == "hierarchy" for i in issues)
+    summary = store.hierarchies("p")[0]
+    assert summary["problems"] == c["total"] and summary["by_rule"]["orphan"] == 1
+    # fixing the source clears them
+    plant(store)
+    assert store.hierarchy_check("p", "physical")["total"] == 0
+
+
+def test_dated_relations_and_at(store):
+    plant(store, extra_rels=[{"type": "part_of", "from": "sap:P3", "to": "sap:S2", "valid_to": "2020-01-01"}])
+    assert store.hierarchy_check("p")["total"] == 0                      # the old parent has ended
+    assert len(store.path("p", "sap:P3", at="2019-06-01")["paths"]) == 2  # but then it had two
+
+
+def suggest(s: Store):
+    s.set_ontology("p", PLANT)
+    recs = [{"key": f"A{i}", "kind": "tag", "name": f"Pump {i}", "identifiers": {"desc": f"pump {i}"}} for i in range(4)]
+    recs += [{"key": "X", "kind": "system", "name": "Pump system", "identifiers": {"desc": "pump system"}}]
+    s.put_records("p", recs, source="sap")
+    s.put_records("p", [{"key": f"B{i}", "kind": "tag", "name": f"PUMP {i}", "identifiers": {"desc": f"PUMP {i}"}} for i in range(3)]
+                  + [{"key": "Y", "name": "pump system", "identifiers": {"desc": "pump system"}}], source="ner")
+    s.put_relations("p", [{"type": "flows_to", "from": "sap:A2", "to": f"sap:A{i}"} for i in (0, 1, 3)], source="sap")
+    return s
+
+
+def test_queue_filters_sorts_and_facets(store):
+    suggest(store)
+    q = store.queue("p")
+    assert q["open"] == q["total"] == 4
+    assert q["facets"]["kind"] == {"tag": 3, "system": 1} and q["facets"]["source"] == {"ner": 4, "sap": 4}
+    assert store.queue("p", kind="tag")["total"] == 3
+    assert store.queue("p", kind="system")["total"] == 1                # the side with no kind counts
+    assert store.queue("p", source="nope")["total"] == 0
+    assert store.queue("p", band="high")["total"] == 4 and store.queue("p", band="low")["total"] == 0
+    first = store.queue("p", sort="impact", limit=1)["items"][0]
+    assert {first["a_name"], first["b_name"]} == {"Pump 2", "PUMP 2"}   # the most relations at stake
+    assert all(i["since"] and i["key"] == f"{i['a']}|{i['b']}" for i in store.queue("p")["items"])
+    with pytest.raises(Invalid):
+        store.queue("p", sort="random")
+    page = store.queue("p", limit=2, offset=2)
+    assert len(page["items"]) == 2 and page["total"] == 4
+
+
+def test_queue_changes_say_why_a_pair_closed(store):
+    suggest(store)
+    opened = store.queue_changes("p")
+    assert [c["change"] for c in opened] == ["open"] * 4
+    items = {i["a_name"].lower(): i for i in store.queue("p")["items"]}
+    one, two = items["pump 0"], items["pump 1"]
+    store.decide("p", one["a"], one["b"], same=True, by="ana")
+    store.decide("p", two["a"], two["b"], same=False, by="ana")
+    closed = store.queue_changes("p", since=opened[-1]["seq"])
+    why = {c["key"]: c for c in closed}
+    assert why[one["key"]]["reason"] == "joined" and why[one["key"]]["cause"]["by"] == "ana"
+    assert why[two["key"]]["reason"] == "kept_apart"
+    assert store.queue("p")["open"] == 2
+    # the queue survives a restart without a resolve
+    s2 = Store.__new__(Store)
+    s2.__dict__.update(store.__dict__)
+    s2._suggest, s2._queue = {}, {}
+    assert s2.queue("p")["open"] == 2
+
+
+def test_api_routes(loaded):
+    from lattice import client
+    lt = client.Lattice("http://testserver", "crm")
+    q = lt.queue(kind="organization")
+    assert q["total"] == 1 and q["items"][0]["band"] == "high"
+    assert lt.queue_changes()[0]["change"] == "open"
+    assert lt.hierarchies() == []
+    with pytest.raises(client.LatticeError) as e:
+        lt.tree()
+    assert e.value.status == 400
+    t = lt.tree(type="works_at")
+    assert t["roots"][0]["name"] == "Northwind" and t["roots"][0]["children"][0]["name"] == "Ana Trujillo"
+    p = lt.path("crm:P-1", type="works_at")
+    assert [n["name"] for n in p["paths"][0]] == ["Northwind", "Ana Trujillo"]
+
+
+def test_cli_tree_path_hierarchies_and_queue(run):
+    (run.tmp / "o.json").write_text(json.dumps(PLANT))
+    import yaml
+    (run.tmp / "o.yaml").write_text(yaml.safe_dump(PLANT))
+    assert run("ontology", "apply", run.tmp / "o.yaml", "-n", "p")[0] == 0
+    recs = [{"key": "F", "kind": "facility", "name": "Osprey"}, {"key": "S1", "kind": "system", "name": "Oil export"}]
+    recs += [{"key": f"P{i}", "kind": "tag", "name": f"Pump {i}", "identifiers": {"desc": f"pump {i}"}} for i in range(4)]
+    recs += [{"key": "Q0", "kind": "tag", "name": "pump 0", "identifiers": {"desc": "PUMP 0"}}]
+    (run.tmp / "sap.json").write_text(json.dumps(recs))
+    rels = [{"type": "part_of", "from": "sap:S1", "to": "sap:F"}] + \
+           [{"type": "part_of", "from": f"sap:P{i}", "to": "sap:S1"} for i in range(4)]
+    (run.tmp / "rels.json").write_text(json.dumps(rels))
+    assert run("-n", "p", "push", "records", "sap", run.tmp / "sap.json")[0] == 0
+    assert run("-n", "p", "push", "relations", "sap", run.tmp / "rels.json")[0] == 0
+    code, out, _ = run("-n", "p", "tree", "--limit", "2")
+    assert code == 0 and "Osprey" in out and "Pump 0" in out and "2 more tags" in out
+    code, out, _ = run("-n", "p", "path", "sap:P1")
+    assert code == 0 and "Osprey  ›  Oil export  ›  Pump 1" in out
+    code, out, _ = run("-n", "p", "hierarchies")
+    assert code == 1 and "with no parent" in out                         # Q0 has no system
+    code, out, _ = run("-n", "p", "hierarchies", "physical")
+    assert code == 1 and "pump 0" in out
+    code, out, _ = run("-n", "p", "queue")
+    assert code == 0 and "1 open" in out and "Pump 0" in out
+    code, out, _ = run("-n", "p", "queue", "--changes")
+    assert code == 0 and "open" in out
+    code, out, _ = run("-n", "p", "ontology", "graph")
+    assert code == 0 and "Hierarchy" in out and "─part_of→" in out
+    code, out, _ = run("-n", "p", "neighbors", "sap:S1")
+    assert code == 0 and "← part_of" in out
+    code, out, _ = run("-n", "p", "issues", "--type", "hierarchy")
+    assert code == 0 and "physical" in out and "not joined" not in out

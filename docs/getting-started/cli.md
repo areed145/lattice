@@ -11,6 +11,7 @@ lattice sync data/ --dry-run                     # what a folder of sources' ful
 lattice sync data/                               # send them all, then resolve once
 lattice accept --source ner --kind tag           # settle the clear matches by rule
 lattice review                                   # and the rest one at a time
+lattice tui                                      # or all of it full-screen
 ```
 
 | Command | What it does |
@@ -18,7 +19,8 @@ lattice review                                   # and the rest one at a time
 | `serve` | Runs the service. |
 | `about` | Shows the banner and version. |
 | `status` | The version, whether writes need a token, each namespace's counts, and when each source last synced. |
-| `ontology show` | Prints the ontology as YAML. |
+| `ontology show` | Draws the ontology in force: kinds, relations, identifiers, hierarchies and sources, with what the data uses. `--yaml` prints the document. |
+| `ontology graph` | Draws the schema: each hierarchy's kinds from the top down, then every kind with the relations leaving it, and any the ontology doesn't allow. |
 | `ontology check [FILE]` | Tries an ontology file on a copy of the namespace and reports. With no file, reports on the current one. |
 | `ontology apply FILE` | Sets the ontology, and resolves the namespace again. |
 | `push records SOURCE FILE` | Sends records from JSON, JSON Lines, YAML or CSV. |
@@ -27,9 +29,14 @@ lattice review                                   # and the rest one at a time
 | `resolve` | Resolves the namespace again. |
 | `find [TEXT]` | Searches entities by name, `--kind` or `--source`. |
 | `show REF` | One entity: its values, conflicts, records and relations. |
-| `neighbors REF` | The entities around one, through its relations. |
-| `review` | Walks through the suggestions and records each answer. With `--joins`, checks joined entities instead. |
-| `suggestions` | Lists pairs that may be one thing, with their evidence. |
+| `neighbors REF` | The entities around one, through its relations, drawn as a tree. `--at DATE` uses the relations of that day. |
+| `tree [REF]` | What sits under a thing in a [hierarchy](../how-it-works/ontology.md#hierarchies), a few levels down. With no ref, from the tops. |
+| `path REF` | Where a thing sits: its parents up to the top of a hierarchy. |
+| `hierarchies [NAME]` | Each hierarchy's size and broken rules; with a name, its problems. Exits `1` when a rule is broken. |
+| `queue` | The [review queue](../workflows/review.md#the-review-queue): open suggestions, filtered and sorted, with counts. `--changes` lists pairs as they open and close. |
+| `review` | Walks through the queue and records each answer. With `--joins`, checks joined entities instead. |
+| `tui` | A full-screen terminal UI: the queue with single-key answers, the hierarchy tree, neighbors and the ontology. |
+| `suggestions` | Lists pairs that may be one thing, with their evidence (`queue` adds filters and counts). |
 | `accept` | Answers "same thing" for every suggestion that fits a rule (`--source`, `--kind`, `--identifier`, `--match`, `--min-score`), at once. |
 | `scoring` | Shows what each identifier's agreement is worth, with [probabilistic scoring](../how-it-works/ontology.md#scoring). |
 | `same A B` / `different A B` | Records a decision. |
@@ -40,7 +47,7 @@ lattice review                                   # and the rest one at a time
 | `delete record SOURCE:KEY` / `delete relation ID` | Deletes one record or relation. |
 | `export [-f FORMAT] [-o FILE]` | Saves the namespace: a backup, or a format other tools read. |
 | `import FILE` | Loads a backup into an empty namespace, keeping its ids. |
-| `issues` | Lists refused joins and relations that point at nothing. |
+| `issues` | Lists refused joins, relations that point at nothing and broken hierarchy rules. `--type` picks some. |
 | `events [--since N] [--type T] [--entity REF] [-f]` | Prints the history: what moved, what it is, and why. With `-f` keeps printing new events. |
 
 `lattice <command> --help` lists each command's options.
@@ -171,9 +178,45 @@ A sync that changes nothing says so, and doesn't resolve:
 
 An amber dot marks a value the sources disagree on, with each source's value after it.
 
+## Hierarchies
+
+When the ontology declares a [hierarchy](../how-it-works/ontology.md#hierarchies), `tree` and `path` walk it.
+`-H NAME` picks one when there are several; `--type part_of` walks any relation types instead, declared or not.
+`--at DATE` uses the relations of that day.
+
+```bash
+lattice path pi:OSB.20PT2001B.PV                 # where it sits, from the top down
+lattice tree sap:FL/OSB-20 --depth 2 --limit 6   # what's under it, the rest counted by kind
+lattice tree                                     # from the tops
+lattice hierarchies                              # size and broken rules of each
+lattice hierarchies physical                     # one's problems, listed
+```
+
+A thing with two parents shows two paths, and appears twice in a tree, the second time marked. Both read stored,
+indexed relation ends, so they answer in milliseconds on a million records. Broken rules are also listed by
+`lattice issues --type hierarchy`.
+
 ## Review matches
 
-`lattice review` walks through the [suggestions](../workflows/review.md#suggestions), best first. Each pair shows
+`lattice queue` lists the [review queue](../workflows/review.md#the-review-queue): every open suggestion, surest
+first, with counts by confidence band, kind, identifier and source. Its filters narrow it, and `queue` and `review`
+both take them (in `lattice tui`, `/` sets them):
+
+| Option | Keeps |
+|---|---|
+| `--kind KIND` | pairs of this kind (a side with no kind, such as a mention, counts) |
+| `--source SOURCE` | pairs with a record from this source on either side |
+| `--identifier SCHEME` | pairs suggested by this identifier |
+| `--match same\|similar` | pairs whose evidence is an equal value, or a close one |
+| `--band high\|medium\|low` | one confidence band (high ≥ 0.9, medium ≥ 0.7) |
+| `--min-score` / `--max-score` | pairs scoring in that range |
+| `--sort` | `score` (surest first), `uncertain` (nearest an even chance), `impact` (most records and relations at stake) or `oldest` |
+
+`lattice queue --changes --since N` lists pairs as they opened and closed, each close with its reason, and `-f`
+keeps printing them. That's how a work system follows the queue; see
+[Review](../workflows/review.md#follow-the-queue-from-a-work-system).
+
+`lattice review` walks through the queue, best first. Each pair shows
 both sides next to each other, with the identifiers that are the evidence in green and differing values in amber.
 
 ![lattice review: two boilers side by side, their shared description highlighted, and the prompt](../assets/cli/review.svg)
@@ -203,6 +246,24 @@ lattice same erp:EQ-1005 inventory:INV-5540 --why "same nameplate"
 lattice decisions                       # newest first, with ids
 lattice decisions undo 7
 ```
+
+### Full-screen
+
+`lattice tui` is the same work in one keyboard-driven screen, with four tabs:
+
+| Key | Does |
+|---|---|
+| `1` | The review queue, with both sides of the selected pair below it. |
+| `2` | The hierarchy tree: `→` opens a level, `←` closes it, `h` switches hierarchy. The selected thing and its path show on the right. |
+| `3` | The selected thing's neighbors, grouped by relation: `→` opens the next hop, Enter on a thing shows it. |
+| `4` | The ontology, drawn. |
+| `s` / `d` / `k` / `u` | In the queue: same, different, skip, undo. |
+| `/` | Filter the queue: `kind=person band=medium source=crm` (a bare word is a kind). |
+| `o` | Change the queue's order. |
+| `g` / `n` | Go to any thing by reference; show the selected thing's neighbors. |
+| `r` / `?` / `q` | Reload, list every key, quit. |
+
+Answers are decisions by `--by` (your user name by default), with the reason `lattice tui`.
 
 ### Many answers by rule
 

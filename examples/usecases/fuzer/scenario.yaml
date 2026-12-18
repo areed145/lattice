@@ -17,7 +17,8 @@ expect:
   issues: {}
   events: [mint, merge, retire]
   stages:
-    onboarding: {issues: {refused: 2}}               # Maximo's copied serial: refused both ways
+    onboarding: {issues: {refused: 2, hierarchy: 2}} # Maximo's copied serial: refused both ways; a transmitter
+                                                     # under two pumps, and Maximo's test location under nothing
 
 checks:
   # entity matching across every source, NER mentions linked by tag key and by description
@@ -32,6 +33,9 @@ checks:
   - path: "@tag/OSB20PT2001A"
     via: [part_of, part_of, part_of]
     reaches: "@fac/OSB"
+  - place: "@tag/OSB20PT2001B"                      # one place in the physical hierarchy, once the P&ID reader is fixed
+    hierarchy: physical
+    is: ["@fac/OSB", "@sys/OSB20", "@tag/OSB20P2001B", "@tag/OSB20PT2001B"]
   - related: "@eq/OSB20P2001A"
     type: installed_at
     to: "@tag/OSB20P2001A"

@@ -1,4 +1,4 @@
-<svg class="rich-terminal" viewBox="0 0 1287 342.79999999999995" xmlns="http://www.w3.org/2000/svg">
+<svg class="rich-terminal" viewBox="0 0 1287 172.0" xmlns="http://www.w3.org/2000/svg">
     <!-- Generated with Rich https://www.textualize.io -->
     <style>
 
@@ -19,87 +19,64 @@
         font-weight: 700;
     }
 
-    .terminal-2779451141-matrix {
+    .terminal-1408627472-matrix {
         font-family: Fira Code, monospace;
         font-size: 20px;
         line-height: 24.4px;
         font-variant-east-asian: full-width;
     }
 
-    .terminal-2779451141-title {
+    .terminal-1408627472-title {
         font-size: 18px;
         font-weight: bold;
         font-family: arial;
     }
 
-    .terminal-2779451141-r1 { fill: #36e8ff;font-weight: bold }
-.terminal-2779451141-r2 { fill: #f3f1ee;font-weight: bold }
-.terminal-2779451141-r3 { fill: #f3f1ee }
-.terminal-2779451141-r4 { fill: #8aa6c4;font-weight: bold }
-.terminal-2779451141-r5 { fill: #4f74f0 }
+    .terminal-1408627472-r1 { fill: #36e8ff;font-weight: bold }
+.terminal-1408627472-r2 { fill: #f3f1ee;font-weight: bold }
+.terminal-1408627472-r3 { fill: #f3f1ee }
+.terminal-1408627472-r4 { fill: #5b8fe0 }
+.terminal-1408627472-r5 { fill: #e5e7eb;font-weight: bold }
+.terminal-1408627472-r6 { fill: #6b7280 }
+.terminal-1408627472-r7 { fill: #8aa6c4 }
+.terminal-1408627472-r8 { fill: #4f74f0 }
+.terminal-1408627472-r9 { fill: #8aa6c4;font-weight: bold }
+.terminal-1408627472-r10 { fill: #9b7bf7 }
     </style>
 
     <defs>
-    <clipPath id="terminal-2779451141-clip-terminal">
-      <rect x="0" y="0" width="1267.8" height="291.79999999999995" />
+    <clipPath id="terminal-1408627472-clip-terminal">
+      <rect x="0" y="0" width="1267.8" height="121.0" />
     </clipPath>
-    <clipPath id="terminal-2779451141-line-0">
+    <clipPath id="terminal-1408627472-line-0">
     <rect x="0" y="1.5" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2779451141-line-1">
+<clipPath id="terminal-1408627472-line-1">
     <rect x="0" y="25.9" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2779451141-line-2">
+<clipPath id="terminal-1408627472-line-2">
     <rect x="0" y="50.3" width="1268.8" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2779451141-line-3">
+<clipPath id="terminal-1408627472-line-3">
     <rect x="0" y="74.7" width="1268.8" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-2779451141-line-4">
-    <rect x="0" y="99.1" width="1268.8" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-2779451141-line-5">
-    <rect x="0" y="123.5" width="1268.8" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-2779451141-line-6">
-    <rect x="0" y="147.9" width="1268.8" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-2779451141-line-7">
-    <rect x="0" y="172.3" width="1268.8" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-2779451141-line-8">
-    <rect x="0" y="196.7" width="1268.8" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-2779451141-line-9">
-    <rect x="0" y="221.1" width="1268.8" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-2779451141-line-10">
-    <rect x="0" y="245.5" width="1268.8" height="24.65"/>
             </clipPath>
     </defs>
 
-    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="340.8" rx="8"/><text class="terminal-2779451141-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;neighbors&#160;crm:CON-10052</text>
+    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="170" rx="8"/><text class="terminal-1408627472-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;neighbors&#160;crm:CON-10052</text>
             <g transform="translate(26,22)">
             <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
             <circle cx="22" cy="0" r="7" fill="#febc2e"/>
             <circle cx="44" cy="0" r="7" fill="#28c840"/>
             </g>
         
-    <g transform="translate(9, 41)" clip-path="url(#terminal-2779451141-clip-terminal)">
+    <g transform="translate(9, 41)" clip-path="url(#terminal-1408627472-clip-terminal)">
     
-    <g class="terminal-2779451141-matrix">
-    <text class="terminal-2779451141-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-2779451141-line-0)">$&#160;</text><text class="terminal-2779451141-r2" x="24.4" y="20" textLength="378.2" clip-path="url(#terminal-2779451141-line-0)">lattice&#160;neighbors&#160;crm:CON-10052</text><text class="terminal-2779451141-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-2779451141-line-0)">
-</text><text class="terminal-2779451141-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-2779451141-line-1)">
-</text><text class="terminal-2779451141-r4" x="12.2" y="68.8" textLength="61" clip-path="url(#terminal-2779451141-line-2)">depth</text><text class="terminal-2779451141-r4" x="109.8" y="68.8" textLength="158.6" clip-path="url(#terminal-2779451141-line-2)">id&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2779451141-r4" x="305" y="68.8" textLength="146.4" clip-path="url(#terminal-2779451141-line-2)">kind&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2779451141-r4" x="488" y="68.8" textLength="219.6" clip-path="url(#terminal-2779451141-line-2)">name&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2779451141-r3" x="1268.8" y="68.8" textLength="12.2" clip-path="url(#terminal-2779451141-line-2)">
-</text><text class="terminal-2779451141-r3" x="0" y="93.2" textLength="719.8" clip-path="url(#terminal-2779451141-line-3)">&#160;─────────────────────────────────────────────────────────&#160;</text><text class="terminal-2779451141-r3" x="1268.8" y="93.2" textLength="12.2" clip-path="url(#terminal-2779451141-line-3)">
-</text><text class="terminal-2779451141-r3" x="0" y="117.6" textLength="109.8" clip-path="url(#terminal-2779451141-line-4)">&#160;0&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2779451141-r5" x="109.8" y="117.6" textLength="158.6" clip-path="url(#terminal-2779451141-line-4)">lt-3e522d93f7</text><text class="terminal-2779451141-r3" x="268.4" y="117.6" textLength="451.4" clip-path="url(#terminal-2779451141-line-4)">&#160;&#160;&#160;person&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Kofi&#160;Novak&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2779451141-r3" x="1268.8" y="117.6" textLength="12.2" clip-path="url(#terminal-2779451141-line-4)">
-</text><text class="terminal-2779451141-r3" x="0" y="142" textLength="109.8" clip-path="url(#terminal-2779451141-line-5)">&#160;1&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2779451141-r5" x="109.8" y="142" textLength="158.6" clip-path="url(#terminal-2779451141-line-5)">lt-dfe1d08e67</text><text class="terminal-2779451141-r3" x="268.4" y="142" textLength="451.4" clip-path="url(#terminal-2779451141-line-5)">&#160;&#160;&#160;organization&#160;&#160;&#160;Northwind&#160;Holdings&#160;</text><text class="terminal-2779451141-r3" x="1268.8" y="142" textLength="12.2" clip-path="url(#terminal-2779451141-line-5)">
-</text><text class="terminal-2779451141-r3" x="1268.8" y="166.4" textLength="12.2" clip-path="url(#terminal-2779451141-line-6)">
-</text><text class="terminal-2779451141-r3" x="1268.8" y="190.8" textLength="12.2" clip-path="url(#terminal-2779451141-line-7)">
-</text><text class="terminal-2779451141-r4" x="12.2" y="215.2" textLength="97.6" clip-path="url(#terminal-2779451141-line-8)">relation</text><text class="terminal-2779451141-r4" x="146.4" y="215.2" textLength="122" clip-path="url(#terminal-2779451141-line-8)">from&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2779451141-r4" x="305" y="215.2" textLength="219.6" clip-path="url(#terminal-2779451141-line-8)">to&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2779451141-r3" x="1268.8" y="215.2" textLength="12.2" clip-path="url(#terminal-2779451141-line-8)">
-</text><text class="terminal-2779451141-r3" x="0" y="239.6" textLength="536.8" clip-path="url(#terminal-2779451141-line-9)">&#160;──────────────────────────────────────────&#160;</text><text class="terminal-2779451141-r3" x="1268.8" y="239.6" textLength="12.2" clip-path="url(#terminal-2779451141-line-9)">
-</text><text class="terminal-2779451141-r3" x="0" y="264" textLength="536.8" clip-path="url(#terminal-2779451141-line-10)">&#160;works_at&#160;&#160;&#160;Kofi&#160;Novak&#160;&#160;&#160;Northwind&#160;Holdings&#160;</text><text class="terminal-2779451141-r3" x="1268.8" y="264" textLength="12.2" clip-path="url(#terminal-2779451141-line-10)">
-</text><text class="terminal-2779451141-r3" x="1268.8" y="288.4" textLength="12.2" clip-path="url(#terminal-2779451141-line-11)">
+    <g class="terminal-1408627472-matrix">
+    <text class="terminal-1408627472-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-1408627472-line-0)">$&#160;</text><text class="terminal-1408627472-r2" x="24.4" y="20" textLength="378.2" clip-path="url(#terminal-1408627472-line-0)">lattice&#160;neighbors&#160;crm:CON-10052</text><text class="terminal-1408627472-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-1408627472-line-0)">
+</text><text class="terminal-1408627472-r4" x="0" y="44.4" textLength="24.4" clip-path="url(#terminal-1408627472-line-1)">■&#160;</text><text class="terminal-1408627472-r5" x="24.4" y="44.4" textLength="122" clip-path="url(#terminal-1408627472-line-1)">Kofi&#160;Novak</text><text class="terminal-1408627472-r4" x="146.4" y="44.4" textLength="97.6" clip-path="url(#terminal-1408627472-line-1)">&#160;&#160;person</text><text class="terminal-1408627472-r6" x="244" y="44.4" textLength="183" clip-path="url(#terminal-1408627472-line-1)">&#160;&#160;lt-2d33187c09</text><text class="terminal-1408627472-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-1408627472-line-1)">
+</text><text class="terminal-1408627472-r7" x="0" y="68.8" textLength="48.8" clip-path="url(#terminal-1408627472-line-2)">└──&#160;</text><text class="terminal-1408627472-r8" x="48.8" y="68.8" textLength="24.4" clip-path="url(#terminal-1408627472-line-2)">→&#160;</text><text class="terminal-1408627472-r9" x="73.2" y="68.8" textLength="97.6" clip-path="url(#terminal-1408627472-line-2)">works_at</text><text class="terminal-1408627472-r6" x="170.8" y="68.8" textLength="36.6" clip-path="url(#terminal-1408627472-line-2)">&#160;&#160;1</text><text class="terminal-1408627472-r3" x="1268.8" y="68.8" textLength="12.2" clip-path="url(#terminal-1408627472-line-2)">
+</text><text class="terminal-1408627472-r7" x="48.8" y="93.2" textLength="48.8" clip-path="url(#terminal-1408627472-line-3)">└──&#160;</text><text class="terminal-1408627472-r10" x="97.6" y="93.2" textLength="24.4" clip-path="url(#terminal-1408627472-line-3)">■&#160;</text><text class="terminal-1408627472-r5" x="122" y="93.2" textLength="219.6" clip-path="url(#terminal-1408627472-line-3)">Northwind&#160;Holdings</text><text class="terminal-1408627472-r10" x="341.6" y="93.2" textLength="170.8" clip-path="url(#terminal-1408627472-line-3)">&#160;&#160;organization</text><text class="terminal-1408627472-r6" x="512.4" y="93.2" textLength="183" clip-path="url(#terminal-1408627472-line-3)">&#160;&#160;lt-d753bb83e3</text><text class="terminal-1408627472-r6" x="695.4" y="93.2" textLength="317.2" clip-path="url(#terminal-1408627472-line-3)">&#160;&#160;2021-04-01&#160;to&#160;2026-10-01</text><text class="terminal-1408627472-r3" x="1268.8" y="93.2" textLength="12.2" clip-path="url(#terminal-1408627472-line-3)">
+</text><text class="terminal-1408627472-r6" x="0" y="117.6" textLength="414.8" clip-path="url(#terminal-1408627472-line-4)">1&#160;thing&#160;within&#160;1&#160;hop,&#160;1&#160;relations.</text><text class="terminal-1408627472-r3" x="1268.8" y="117.6" textLength="12.2" clip-path="url(#terminal-1408627472-line-4)">
 </text>
     </g>
     </g>

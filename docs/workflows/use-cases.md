@@ -49,6 +49,7 @@ flowchart LR
 | Discovery | Sends the syncs after review: the fixes a person makes in the source systems. | Every record in the right entity, every relation right, no issues but expected ones. |
 | Re-sync | Sends the last sync again. | Nothing added, updated or removed, no events, no question comes back. |
 | Outside references | Resolves every reference outside systems hold with `POST /lookup`. | Each names its thing. |
+| Checks | The scenario's expectations: things that must be one, or apart, and where a thing sits in a hierarchy (`place`). | Each holds. |
 
 Scores are pairwise precision and recall of the entities against the truth, and the share of relations that link
 the right two things.
@@ -111,7 +112,7 @@ stay in Maximo, time series in PI and the log text in the operator log.
 | **Named entity recognition and linking** | Each mention the NER finds in a log entry is a record with no kind. A tag the grammar can read links by its key; a description, typos included ("oil exprot pmp A"), is suggested and linked in review; a mention of something the register doesn't hold (the crane) stays on its own: a NIL link. The log system keeps a reference to each mention, which resolves to the tag. |
 | **Ontology** | Kinds, relation types with allowed ends, identifier rules and field priorities as data, `strict` once onboarding is clean. |
 | **Master data** | Golden values by field priority (SAP's manufacturer over Maximo's spelling), conflicts listed, and the copied serial in Maximo refused both ways until it's fixed at the source. |
-| **Physical relationships** | Part of (instrument, tag, system, facility), installed at (dated), stored at, flows to (wells to the manifold, along the process), shown on (drawings). |
+| **Physical relationships** | Part of (instrument, tag, system, facility), installed at (dated), stored at, flows to (wells to the manifold, along the process), shown on (drawings). Part of is the `physical` hierarchy: the P&ID reader hangs a transmitter on the wrong pump as well as the right one, which is listed as a hierarchy issue until the fixes sync, and the run checks the transmitter's path from the facility down. |
 | **Maintenance** | Export pump A fails: its installation closes, the spare's opens on the same day, and the failed pump goes to the warehouse. `GET /relations?at=` answers "what was installed here then". A flare drum is decommissioned with a status and dates, not deleted, so its history still links. |
 | **Curation** | Fuzer's must-link and cannot-link pins imported as decisions before go-live, a reviewer's criticality and ISO 14224 class as overrides, a renumbered tag keeping its former key as a second tag key so old logs still link. |
 

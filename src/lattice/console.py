@@ -110,7 +110,8 @@ GOOD, WARN, BAD = "#4ade80", "#f5b642", "#f87171"
 
 
 # columns that may wrap; every other column keeps to one line
-WRAP = {"name", "sources", "detail", "evidence", "why", "a", "b", "identifiers", "label", "with", "records"}
+WRAP = {"name", "sources", "detail", "evidence", "why", "a", "b", "identifiers", "label", "with", "records", "rules",
+        "which source wins", "description", "one side", "the other"}
 
 
 def _table(*cols: str, title: str | None = None) -> Table:
@@ -264,17 +265,6 @@ def entity_view(e: dict) -> Group:
     return Group(*parts)
 
 
-def neighbors_view(res: dict) -> Group:
-    names = {x["id"]: x.get("name") or x["id"] for x in res["entities"]}
-    t = _table("depth", "id", "kind", "name")
-    for x in sorted(res["entities"], key=lambda x: (x.get("depth", 0), x.get("name") or "")):
-        t.add_row(str(x.get("depth", "")), Text(x["id"], style=ACCENT), x.get("kind") or "", x.get("name") or "")
-    r = _table("relation", "from", "to")
-    for x in res.get("relations") or []:
-        r.add_row(x["type"], names.get(x.get("from_entity"), x.get("from")), names.get(x.get("to_entity"), x.get("to")))
-    return Group(t, r)
-
-
 def _evidence(reason: dict) -> str:
     v = reason.get("value")
     if reason.get("match") == "similar" and isinstance(v, list):
@@ -380,6 +370,9 @@ def issues_table(issues: list[dict]) -> Group:
         if i.get("type") == "refused":
             ident = i.get("identifier") or ["", ""]
             t.add_row(Text("not joined", style=WARN), f"{i['a']} and {i['b']} share {ident[0]}={ident[1]}, but {i.get('why', '')}")
+        elif i.get("type") == "hierarchy":
+            t.add_row(Text(f"{i.get('hierarchy')}: {RULE_WORDS.get(i.get('rule'), i.get('rule'))}", style=WARN),
+                      f"{i.get('name') or i.get('entity')} ({i.get('kind') or 'no kind'}, {i.get('entity')}): {i.get('detail', '')}")
         elif i.get("type") == "dangling":
             t.add_row(Text("relation end not found", style=WARN), f"relation {i['relation']} ({i.get('rel_type', '')}): {i.get('ref', '')} names no single entity")
         else:
@@ -569,3 +562,443 @@ def scoring_view(m: dict, ns: str) -> Group:
                 (f"Pairs at {m['auto_join']} or above are joined automatically." if m.get("auto_join") else "Nothing is joined automatically."),
                 style=DIM)
     return Group(head, t, tail)
+
+
+# ---------------------------------------------------------------------------------------------- the graph and the ontology
+
+from rich.tree import Tree  # noqa: E402
+
+KIND_FALLBACK = [RAMP[3], RAMP[5], "#3fb6a8", "#e0a03a", "#d0605e", "#c27ba0", RAMP[2], "#8e7cc3"]
+
+
+def kind_color(kind: str, info: dict | None = None) -> str:
+    """a kind's color: the ontology's, or a steady one picked from its name"""
+    c = ((info or {}).get(kind) or {}).get("color")
+    if c:
+        return c
+    if not kind:
+        return DIM
+    return KIND_FALLBACK[sum(map(ord, kind)) % len(KIND_FALLBACK)]
+
+
+def swatch(kind: str, info: dict | None = None) -> Text:
+    return Text("■ ", style=kind_color(kind, info))
+
+
+def node_label(n: dict, info: dict | None = None, show_id: bool = True) -> Text:
+    """one thing on a line: a swatch in its kind's color, its name, its kind and its id"""
+    out = swatch(n.get("kind") or "", info)
+    out.append(n.get("name") or n["id"], style=f"bold {INK}")
+    if n.get("kind"):
+        out.append(f"  {n['kind']}", style=kind_color(n["kind"], info))
+    if show_id:
+        out.append(f"  {n['id']}", style=DIM)
+    return out
+
+
+def _plural(n: int, word: str) -> str:
+    if n == 1 or not word:
+        return f"{n} {word or 'more'}".strip()
+    return f"{n} {word}{'es' if word.endswith(('s', 'x', 'ch', 'sh')) else 's'}"
+
+
+def _more(n: dict) -> str:
+    """the children a tree node didn't show, counted by kind: '22 more tags, 3 more systems'"""
+    shown: dict = {}
+    for c in n.get("children") or []:
+        shown[c.get("kind") or ""] = shown.get(c.get("kind") or "", 0) + 1
+    parts = []
+    for k, total in sorted((n.get("kinds") or {}).items(), key=lambda kv: -kv[1]):
+        left = total - shown.get(k, 0)
+        if left > 0:
+            parts.append(f"{left} more {_plural(left, k or 'thing').split(' ', 1)[1]}")
+    return ", ".join(parts)
+
+
+def tree_view(res: dict) -> Group:
+    """`lattice tree`: what sits under a thing, as a tree, children collapsed past the limit"""
+    info = res.get("kind_info") or {}
+    head = Text.assemble((res.get("label") or res["hierarchy"], f"bold {INK}"),
+                         (f"  {' · '.join(res.get('relations') or [])}", DIM))
+    if not res.get("roots"):
+        return Group(head, Text("Nothing in this hierarchy yet: no relations of its types link two things.", style=DIM))
+
+    def add(t: Tree, n: dict):
+        lab = node_label(n, info)
+        if n.get("seen"):
+            lab.append("  ↻ also above: a second parent", style=WARN)
+        elif n.get("children_total") and not n.get("children"):
+            lab.append(f"  ▸ {n['children_total']} below", style=DIM)
+        br = t.add(lab)
+        for c in n.get("children") or []:
+            add(br, c)
+        if n.get("children") and n.get("more"):
+            br.add(Text(f"… {_more(n)}", style=DIM))
+
+    parts: list = [head]
+    for r in res["roots"]:
+        t = Tree(node_label(r, info), guide_style=RAMP[2])
+        for c in r.get("children") or []:
+            add(t, c)
+        if r.get("children") and r.get("more"):
+            t.add(Text(f"… {_more(r)}", style=DIM))
+        elif r.get("children_total") and not r.get("children"):
+            t.label.append(f"  ▸ {r['children_total']} below", style=DIM)
+        parts.append(t)
+    return Group(*parts)
+
+
+def breadcrumb(path: list[dict], info: dict | None = None) -> Text:
+    out = Text()
+    for i, n in enumerate(path):
+        if i:
+            out.append("  ›  ", style=DIM)
+        last = i == len(path) - 1
+        out.append(n.get("name") or n["id"], style=(f"bold {kind_color(n.get('kind') or '', info)}" if last else INK))
+        if n.get("cycle"):
+            out.append(" ↻", style=BAD)
+    return out
+
+
+def path_view(res: dict) -> Group:
+    """`lattice path`: where a thing sits, from the top down"""
+    info = res.get("kind_info") or {}
+    head = Text.assemble((res.get("label") or res["hierarchy"], f"bold {INK}"), (f"  {' · '.join(res.get('relations') or [])}", DIM))
+    parts: list = [head]
+    paths = res.get("paths") or []
+    if len(paths) > 1:
+        parts.append(Text(f"{len(paths)} paths: something on the way has more than one parent.", style=WARN))
+    for p in paths:
+        parts += [Text(""), breadcrumb(p, info)]
+        t = _table("level", "kind", "name", "id", "via")
+        for i, n in enumerate(p):
+            t.add_row(str(i), Text(n.get("kind") or "", style=kind_color(n.get("kind") or "", info)),
+                      Text(("  " * i) + (n.get("name") or ""), style=INK), Text(n["id"], style=ACCENT), Text(n.get("via") or "", style=DIM))
+        parts.append(t)
+    if len(paths) == 1 and len(paths[0]) == 1:
+        parts.append(Text("It has no parent here: it's at the top, or not in this hierarchy.", style=DIM))
+    if res.get("cycle"):
+        parts.append(Text("↻ the path comes back on itself: a cycle (see `lattice hierarchies`).", style=BAD))
+    return Group(*parts)
+
+
+def neighbors_view(res: dict) -> Group:
+    """the things around one, as a tree: grouped by relation and direction, then the next hop under each"""
+    info = res.get("kind_info") or {}
+    ents = {x["id"]: x for x in res["entities"]}
+    depth = {x["id"]: x.get("depth", 0) for x in res["entities"]}
+    by: dict[str, list] = {}
+    for r in res.get("relations") or []:
+        by.setdefault(r["from_entity"], []).append(("out", r, r["to_entity"]))
+        if r["to_entity"] != r["from_entity"]:
+            by.setdefault(r["to_entity"], []).append(("in", r, r["from_entity"]))
+    root = ents.get(res["root"]) or {"id": res["root"]}
+    t = Tree(node_label(root, info), guide_style=RAMP[2])
+    placed = {res["root"]}
+
+    def grow(tree: Tree, eid: str):
+        groups: dict = {}
+        for d, r, other in by.get(eid, []):
+            if depth.get(other, 0) != depth.get(eid, 0) + 1 or other in placed and other != eid:
+                continue
+            groups.setdefault((d, r["type"]), []).append((other, r))
+        for (d, typ), items in sorted(groups.items(), key=lambda kv: (kv[0][0] != "out", kv[0][1])):
+            g = tree.add(Text.assemble(("→ " if d == "out" else "← ", ACCENT), (typ, f"bold {RAMP[2]}"), (f"  {len(items)}", DIM)))
+            for other, r in sorted(items, key=lambda x: (ents.get(x[0], {}).get("kind") or "", ents.get(x[0], {}).get("name") or "")):
+                if other in placed:
+                    continue
+                placed.add(other)
+                lab = node_label(ents.get(other) or {"id": other}, info)
+                when = " to ".join(v for v in (r.get("valid_from"), r.get("valid_to")) if v)
+                if when:
+                    lab.append(f"  {when}", style=DIM)
+                grow(g.add(lab), other)
+
+    grow(t, res["root"])
+    n = len(res["entities"]) - 1
+    return Group(t, Text(f"{n} thing{'s' * (n != 1)} within {max(depth.values(), default=0)} hop"
+                         f"{'s' * (max(depth.values(), default=0) != 1)}, {len(res.get('relations') or [])} relations.", style=DIM))
+
+
+def _rel_arrow(frm: list, name: str, to: list, info=None) -> Text:
+    out = Text()
+    out.append(", ".join(frm) if frm else "any", style=INK if frm else DIM)
+    out.append(f" ─{name}→ ", style=ACCENT)
+    out.append(", ".join(to) if to else "any", style=INK if to else DIM)
+    return out
+
+
+def ontology_view(doc: dict, report: dict | None = None, ns: str = "") -> Group:
+    """`lattice ontology show`: the ontology drawn as panels, with what the data uses next to each part"""
+    rep = report or {}
+    kinds, rels, idents = doc.get("kinds") or {}, doc.get("relations") or {}, doc.get("identifiers") or {}
+    info = {k: v or {} for k, v in kinds.items()}
+    head = Text.assemble((doc.get("label") or ns or "Ontology", f"bold {INK}"), (f"  {ns}" if ns and doc.get("label") else "", ACCENT),
+                         ("   strict" if doc.get("strict") else "   not strict: undeclared kinds, types and schemes are accepted",
+                          GOOD if doc.get("strict") else DIM))
+    parts: list = [head]
+    if doc.get("description"):
+        parts.append(Text(doc["description"], style=DIM))
+    used_k = rep.get("kinds") or {}
+    t = _table("kind", "label", "entities", "description", title="Kinds")
+    for k in list(kinds) + [k for k in used_k if k not in kinds]:
+        v = kinds.get(k) or {}
+        n = (used_k.get(k) or {}).get("entities", 0)
+        ok = k in kinds or not k
+        name = swatch(k, info) + Text(k or "(no kind)", style=INK if k in kinds else DIM if not k else BAD)
+        t.add_row(name, v.get("label") or "", Text(str(n), style="" if n else DIM),
+                  Text(v.get("description") or ("records that don't say what they are" if not k else "" if ok else "not declared"),
+                       style=DIM if ok else BAD))
+    parts += [Text(""), t]
+    used_r = rep.get("relations") or {}
+    t = _table("relation", "connects", "relations", "notes", title="Relations")
+    hier = {r for h in (doc.get("hierarchies") or {}).values() for r in ((h or {}).get("relations") or [(h or {}).get("relation")]) if r}
+    for r in list(rels) + [r for r in used_r if r not in rels]:
+        v = rels.get(r) or {}
+        n = (used_r.get(r) or {}).get("relations", 0)
+        notes = [x for x, on in (("dated", v.get("dated")), ("hierarchy", v.get("hierarchy") or r in hier)) if on]
+        if r not in rels:
+            notes = ["not declared"]
+        t.add_row(Text(r, style=f"bold {ACCENT}" if r in rels else BAD), _rel_arrow(v.get("from") or [], r, v.get("to") or []),
+                  Text(str(n), style="" if n else DIM), Text(", ".join(notes), style=BAD if r not in rels else DIM))
+    parts += [Text(""), t]
+    used_i = rep.get("identifiers") or {}
+    t = _table("identifier", "match", "normalize", "rules", "records", title="Identifiers")
+    for s in list(idents) + [s for s in used_i if s not in idents]:
+        v = idents.get(s) or {}
+        rules = [x for x, on in (("unique", v.get("unique")), ("across kinds", v.get("across_kinds")),
+                                 (f"≥ {v.get('threshold')}", v.get("threshold"))) if on]
+        norm = ", ".join(n if isinstance(n, str) else f"{n[0]!r}→{n[1]!r}" for n in v.get("normalize") or [])
+        mode = v.get("match", "exact") if s in idents else "exact"
+        t.add_row(Text(s, style=f"bold {INK}" if s in idents else BAD),
+                  Text(mode, style={"exact": GOOD, "suggest": WARN, "similar": WARN, "lookup": DIM}.get(mode, "")),
+                  Text(norm, style=DIM), ", ".join(rules) if s in idents else Text("not declared", style=BAD),
+                  str((used_i.get(s) or {}).get("records", 0)))
+    parts += [Text(""), t]
+    hs = doc.get("hierarchies") or {}
+    if hs or any((v or {}).get("hierarchy") for v in rels.values()):
+        t = _table("hierarchy", "relations", "rules", title="Hierarchies")
+        for name, h in hs.items():
+            h = h or {}
+            types = h.get("relations") or [h.get("relation")]
+            rules = [] if h.get("single_parent", True) is False else ["one parent each"]
+            if h.get("max_depth"):
+                rules.append(f"at most {h['max_depth']} deep")
+            for k, r in (h.get("kinds") or {}).items():
+                r = r or {}
+                rules.append(f"{k} {'needs a parent' if r.get('required') else 'goes'}"
+                             + (f" under {', '.join(r['parents'])}" if r.get("parents") else ""))
+            t.add_row(Text(name, style=f"bold {INK}"), Text(", ".join(x for x in types if x) + (" (down)" if h.get("direction") == "down" else ""),
+                                                            style=ACCENT), "; ".join(rules))
+        for r, v in rels.items():
+            if (v or {}).get("hierarchy") and r not in hs:
+                t.add_row(Text(r, style=f"bold {INK}"), Text(r, style=ACCENT), "one parent each")
+        parts += [Text(""), t]
+    fields, prio = doc.get("fields") or {}, doc.get("source_priority") or []
+    if fields or prio:
+        t = _table("field", "which source wins", title="Survivorship")
+        if prio:
+            t.add_row(Text("(every field)", style=DIM), " › ".join(prio))
+        for f, v in fields.items():
+            v = v or {}
+            t.add_row(f, (" › ".join(v["priority"]) if v.get("priority") else Text("as above", style=DIM))
+                      + ("" if v.get("conflicts") is not False else "   (differences aren't conflicts)"))
+        parts += [Text(""), t]
+    srcs = doc.get("sources") or {}
+    if srcs:
+        t = _table("source", "rules", title="Sources")
+        for name, v in srcs.items():
+            v = v or {}
+            rules = (["identity only: links records, gives no values"] if v.get("identity_only") else []) + \
+                [f"maps {f} ({len(m)} values)" for f, m in (v.get("values") or {}).items()]
+            t.add_row(Text(name, style=f"bold {ACCENT}"), "; ".join(rules))
+        parts += [Text(""), t]
+    sc = doc.get("scoring") or {}
+    if sc:
+        parts += [Text(""), Text.assemble(("Scoring  ", f"bold {INK}"), (sc.get("model", "rules"), ACCENT),
+                                          (f"   suggest above {sc.get('suggest_above', 0.05)}", DIM),
+                                          (f"   join automatically at {sc['auto_join']}" if sc.get("auto_join") else "", WARN))]
+    return Group(*parts)
+
+
+def schema_tree(doc: dict, report: dict | None = None, ns: str = "") -> Group:
+    """`lattice ontology graph`: how kinds connect, as trees. Each hierarchy's kinds top down, then each kind with
+    the relations leaving it and the kinds they reach, with counts from the data. Use the ontology doesn't allow is
+    marked in red."""
+    from .ontology import Ontology
+    o = Ontology(doc)
+    rep = report or {}
+    info = {k: v for k, v in o.kinds.items()}
+    links = rep.get("links") or []
+    counts = {k: (v or {}).get("entities", 0) for k, v in (rep.get("kinds") or {}).items()}
+
+    def kind_text(k: str, n: int | None = None) -> Text:
+        out = swatch(k, info) + Text(k or "(no kind)", style=f"bold {INK}" if k in o.kinds or not o.kinds else BAD)
+        if n is None:
+            n = counts.get(k)
+        if n:
+            out.append(f"  {n}", style=DIM)
+        return out
+
+    parts: list = [Text.assemble(("Schema", f"bold {INK}"), (f"  {ns}" if ns else "", ACCENT))]
+    # hierarchies: kinds under the kinds they may sit under (the rules, then what the data does)
+    for name, h in o.hierarchies.items():
+        under: dict[str, set] = {}
+        for k, r in h["kinds"].items():
+            for p in r["parents"]:
+                under.setdefault(p, set()).add(k)
+        for c in links:
+            if c["type"] in h["relations"]:
+                child, parent = (c["from_kind"], c["to_kind"]) if h["direction"] == "up" else (c["to_kind"], c["from_kind"])
+                under.setdefault(parent, set()).add(child)
+        if not under:
+            continue
+        kids = {k for v in under.values() for k in v}
+        tops = sorted(k for k in under if k not in kids) or sorted(under)[:1]
+        t = Tree(Text.assemble(("Hierarchy ", DIM), (h["label"], f"bold {INK}"), (f"  {' · '.join(h['relations'])}", ACCENT)),
+                 guide_style=RAMP[2])
+
+        def down(node, k, path):
+            for c in sorted(under.get(k, ())):
+                rule = h["kinds"].get(c) or {}
+                bad = rule.get("parents") and k not in rule["parents"]
+                lab = kind_text(c)
+                if rule.get("required"):
+                    lab.append("  needs a parent", style=DIM)
+                if bad:
+                    lab.append(f"  not allowed under {k}", style=BAD)
+                if c in path:
+                    node.add(lab + Text("  ↻ (nests in itself)", style=DIM))
+                    continue
+                down(node.add(lab), c, path | {c})
+        for top in tops:
+            down(t.add(kind_text(top)), top, {top})
+        parts += [Text(""), t]
+    # every kind: what leaves it, and what arrives
+    out_by: dict[str, list] = {}
+    in_by: dict[str, list] = {}
+    for c in links:
+        out_by.setdefault(c["from_kind"], []).append(c)
+        in_by.setdefault(c["to_kind"], []).append(c)
+    declared = {k: (v.get("from") or [], v.get("to") or []) for k, v in o.relations.items()}
+    t = Tree(Text("Kinds and how they connect", style=f"bold {INK}"), guide_style=RAMP[2])
+    every = list(o.kinds) + sorted({k for k in list(out_by) + list(in_by) if k not in o.kinds})
+    for k in every:
+        node = t.add(kind_text(k))
+        seen_types = set()
+        for c in sorted(out_by.get(k, []), key=lambda c: (c["type"], c["to_kind"])):
+            seen_types.add(c["type"])
+            ok = o.allows(c["type"], c["from_kind"], c["to_kind"]) and (c["type"] in o.relations or not o.strict)
+            lab = Text.assemble((f"─{c['type']}→ ", ACCENT if ok else BAD), kind_text(c["to_kind"], 0), (f"  {c['relations']}", DIM))
+            if not ok:
+                lab.append("  the ontology doesn't allow this", style=BAD)
+            node.add(lab)
+        for r, (frm, to) in declared.items():         # declared, not used yet
+            if r not in seen_types and k in frm:
+                node.add(Text.assemble((f"─{r}→ ", DIM), (", ".join(to) or "any", DIM), ("  none yet", DIM)))
+        ins = sorted(in_by.get(k, []), key=lambda c: (c["type"], c["from_kind"]))
+        if ins:
+            node.add(Text.assemble(("← ", DIM), *[x for i, c in enumerate(ins) for x in
+                                                  (((", ", DIM),) if i else ()) + ((f"{c['from_kind'] or '(no kind)'} {c['type']}", DIM),)]))
+    parts += [Text(""), t]
+    return Group(*parts)
+
+
+def hierarchies_view(hs: list[dict]) -> Group:
+    if not hs:
+        return Group(Text("No hierarchies. Declare one in the ontology (hierarchies:, or hierarchy: true on a relation type) "
+                          "to check its rules and browse it with `lattice tree`.", style=DIM))
+    t = _table("hierarchy", "relations", "things", "tops", "depth", "problems", title="Hierarchies")
+    for h in hs:
+        probs = Text(str(h["problems"]), style=BAD if h["problems"] else GOOD)
+        if h["by_rule"]:
+            probs.append("  " + ", ".join(f"{n} {RULE_WORDS.get(r, r)}" for r, n in h["by_rule"].items()), style=DIM)
+        t.add_row(Text(h["name"], style=f"bold {INK}"), Text(", ".join(h["relations"]), style=ACCENT), str(h["nodes"]),
+                  str(h["roots"]), str(h["depth"]), probs)
+    return Group(t, Text("`lattice hierarchies NAME` lists one's problems; `lattice tree` browses it.", style=DIM))
+
+
+RULE_WORDS = {"parents": "with two parents", "parent_kind": "under the wrong kind", "orphan": "with no parent",
+              "cycle": "in a cycle", "depth": "too deep"}
+
+
+def hierarchy_check_view(c: dict) -> Group:
+    s = c["stats"]
+    head = Text.assemble((c.get("label") or c["hierarchy"], f"bold {INK}"),
+                         (f"   {s['nodes']} things, {s['roots']} at the top, {s['depth']} levels deep", DIM))
+    if not c["total"]:
+        return Group(head, Text("Every rule holds.", style=GOOD))
+    t = _table("problem", "thing", "kind", "detail")
+    for p in c["problems"]:
+        t.add_row(Text(RULE_WORDS.get(p["rule"], p["rule"]), style=WARN), Text.assemble((p.get("name") or "", INK), "\n", (p["entity"], ACCENT)),
+                  Text(p.get("kind") or "", style=DIM), p.get("detail") or "")
+    more = c["total"] - len(c["problems"])
+    return Group(head, t, Text((f"… {more} more. " if more else "") + "Fix them in the source that sent the relation; "
+                               "the next sync clears them.", style=DIM))
+
+
+BAND_STYLE = {"high": GOOD, "medium": WARN, "low": BAD}
+
+
+def facet_line(name: str, counts: dict, chosen=None, width: int = 6) -> Text:
+    out = Text(f"{name:<11}", style=DIM)
+    for i, (k, n) in enumerate(list(counts.items())[:width]):
+        if i:
+            out.append("  ·  ", style=DIM)
+        style = BAND_STYLE.get(k, INK) if name == "band" else INK
+        out.append(str(k) if k != "" else "(no kind)", style=f"bold {style}" + (" underline" if chosen == k else ""))
+        out.append(f" {n}", style=DIM)
+    if len(counts) > width:
+        out.append(f"  ·  {len(counts) - width} more", style=DIM)
+    return out
+
+
+def queue_view(q: dict, filters: dict | None = None) -> Group:
+    """`lattice queue`: the open suggestions as a work list, with how the queue splits"""
+    filters = {k: v for k, v in (filters or {}).items() if v not in (None, "", False)}
+    head = Text.assemble(("Review queue", f"bold {INK}"), (f"   {q['open']} open", ACCENT))
+    if filters:
+        head.append("   " + " ".join(f"{k}={v}" for k, v in filters.items()), style=DIM)
+        head.append(f"   {q['total']} match", style=INK)
+    head.append(f"   by {q.get('sort', 'score')}", style=DIM)
+    parts: list = [head]
+    if not q["open"]:
+        return Group(head, Text("Nothing waiting: every suggestion is settled.", style=DIM))
+    f = q.get("facets") or {}
+    parts += [facet_line(d, f.get(d) or {}, filters.get(d)) for d in ("band", "kind", "identifier", "source") if f.get(d)]
+    items = q.get("items") or []
+    if items:
+        t = _table("#", "score", "one side", "the other", "evidence", "open")
+        start = q.get("offset", 0)
+        for i, s in enumerate(items, start + 1):
+            ev = "; ".join(f"{r['identifier']} " + ("equal" if r.get("match") == "same" else f"{round((r.get('ratio') or 0) * 100)}% alike")
+                           for r in s.get("reasons") or [])
+            side = (lambda p: Text.assemble((s.get(f"{p}_name") or s[p], INK), "\n", (s.get(f"{p}_kind") or "—", DIM),
+                                            ("  " + s[p], DIM)))
+            t.add_row(Text(str(i), style=DIM), Text(f"{s['score']:.2f}", style=f"bold {BAND_STYLE.get(s.get('band'), INK)}"),
+                      side("a"), side("b"), Text(ev, style=DIM), Text(_ago(s.get("since")) if s.get("since") else "", style=DIM))
+        parts += [Text(""), t]
+        shown = f"{start + 1}–{start + len(items)} of {q['total']}"
+        parts.append(Text(f"{shown}. Work them with `lattice review` (same filters), or `lattice tui`.", style=DIM))
+    else:
+        parts.append(Text("No open suggestion matches.", style=DIM))
+    return Group(*parts)
+
+
+def queue_change_line(c: dict) -> Text:
+    out = Text()
+    when = time.strftime("%H:%M", time.localtime(float(c["at"]))) if c.get("at") else ""
+    out.append(f"{c['seq']:>5}  {when:<6} ", style=DIM)
+    out.append(f"{c['change']:<6}", style=GOOD if c["change"] == "open" else ACCENT)
+    out.append(f" {c.get('score') or 0:.2f}", style=BAND_STYLE.get(c.get("band") or "", DIM))
+    out.append(f"  {_fit(c.get('a_name') or c['a'], 24)} ", style=INK)
+    out.append("~ ", style=DIM)
+    out.append(f"{_fit(c.get('b_name') or c['b'], 24)}", style=INK)
+    if c.get("kind"):
+        out.append(f"  {c['kind']}", style=DIM)
+    if c["change"] == "close":
+        out.append(f"  {c.get('reason', '').replace('_', ' ')}", style=INK)
+        cause = cause_text(c.get("cause"))
+        if cause:
+            out.append(f" ← {cause}", style=DIM)
+    return out

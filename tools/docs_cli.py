@@ -42,13 +42,21 @@ WIDTH = 104
 import harness
 
 # What each guide looks at closely: one thing that several sources describe, and one outside reference.
+# Each also has a place in its hierarchy to show (path: a thing to find the place of, tree: where to start the tree
+# and how deep), a slice of the review queue (queue: the filters) and, optionally, the keys that walk the tree in
+# `lattice tui` (tui_tree).
 FOCUS = {
-    "homelab": {"thing": "lake/octopi", "find": "octopi", "external": None},
+    "homelab": {"thing": "lake/octopi", "find": "octopi", "external": None,
+                "path": "lake/sensor.living_room_lamp_power", "tree": ("lake/floor/main", 2), "queue": None,
+                "tui_tree": ["2", "down", "down", "right", "down", "right", "down", "right", "down", "right", "down"]},
     "fuzer": {"thing": "tag/OSB20P2001A", "find": "20-P-2001A", "external": "pi_series",
-              "accept": [["--source", "ner", "--kind", "tag"]]},
+              "accept": [["--source", "ner", "--kind", "tag"]],
+              "path": "tag/OSB20PT2001B", "tree": ("sys/OSB20", 2), "queue": ["--kind", "equipment", "--sort", "impact"]},
     "customers": {"thing": "person/kofinovak", "find": "Kofi Novak", "external": None,
-                  "accept": [["--kind", "organization"], ["--source", "marketing", "--kind", "person"]]},
+                  "accept": [["--kind", "organization"], ["--source", "marketing", "--kind", "person"]],
+                  "path": "org/lucernehealth-uk", "tree": (None, 2), "queue": ["--kind", "person", "--band", "medium"]},
 }
+TUI_SIZE = (120, 34)
 
 
 # ---------------------------------------------------------------------------------------------- the server
@@ -96,6 +104,32 @@ def save_svg(name: str, shown: str, ansi: str) -> None:
     svg = con.export_svg(title=shown.strip().splitlines()[0][:60], theme=theme)
     (OUT / f"{name}.svg").write_text(svg)
     print(f"   {name}")
+
+
+def save_tui(name: str, lt, keys: list[str]) -> None:
+    """the full-screen UI after some keys, saved by Textual as an SVG terminal"""
+    import asyncio
+
+    from lattice.tui import LatticeTUI
+
+    async def go():
+        app = LatticeTUI(lt, by="reviewer")
+        async with app.run_test(size=TUI_SIZE) as pilot:
+            async def settle():
+                for _ in range(100):
+                    await pilot.pause(0.05)
+                    if not any(w.is_running for w in app.workers):
+                        return
+            await settle()
+            for k in keys:
+                await pilot.press(k)
+                await settle()
+            await pilot.pause(0.3)
+            svg = app.export_screenshot(title=f"lattice tui  ·  {lt.ns}")
+        OUT.mkdir(parents=True, exist_ok=True)
+        (OUT / f"{name}.svg").write_text(svg)
+        print(f"   {name}")
+    asyncio.run(go())
 
 
 class Guide:
@@ -218,8 +252,12 @@ class Guide:
         self.sync(first, step="first-sync", dry="first-dry")
         self.shot("report", ["ontology", "check"])
         self.shot("issues", ["issues"])
+        if uc.ontology.get("hierarchies"):
+            self.shot("hierarchies", ["hierarchies"])
         Path("ontology.yaml").write_text(yaml.safe_dump(uc.ontology, sort_keys=False))
         self.shot("live", ["ontology", "apply", "ontology.yaml"])
+        self.shot("ontology", ["ontology", "show"])
+        self.shot("schema", ["ontology", "graph"])
         known = [{"a": self.ref_of(d["a"][1:].split("#")[0], d["a"].partition("#")[2] or None),
                   "b": self.ref_of(d["b"][1:].split("#")[0], d["b"].partition("#")[2] or None),
                   "same": d["same"], "why": d.get("why", "")} for d in sc.get("known_decisions") or []]
@@ -242,17 +280,24 @@ class Guide:
         ref = self.ref_of(self.focus["thing"])
         self.shot("find", ["find", self.focus["find"]])
         self.shot("show", ["show", ref])
-        self.shot("neighbors", ["neighbors", ref], keep=30)
+        self.shot("neighbors", ["neighbors", ref], keep=34)
+        self.shot("path", ["path", self.ref_of(self.focus["path"])])
+        top, depth = self.focus["tree"]
+        self.shot("tree", ["tree", *([self.ref_of(top)] if top else []), "--depth", str(depth), "--limit", "6"], keep=40)
         self.shot("status", ["status"])
 
         # 3. review: the clear matches by rule, the rest by hand, wrong joins, refusals, curation
+        self._queue_seq = max([c["seq"] for c in self.lt.queue_changes(limit=10 ** 4)], default=0)
         for i, rule in enumerate(self.focus.get("accept") or []):
             if i == 0:
                 self.shot("accept-dry", ["accept", *rule, "--dry-run"], keep=40)
                 self.shot("accept", ["accept", *rule], keep=40)
             else:
                 self.cli(["accept", *rule])
-        self.shot("suggestions", ["suggestions", "--limit", "8"])
+        self.shot("queue", ["queue", "--limit", "6"])
+        if self.focus["queue"]:
+            self.shot("queue-slice", ["queue", *self.focus["queue"], "--limit", "6"])
+        save_tui(f"{self.name}-tui", self.lt, [])
         answer, restore = self.reviewer()
         try:
             self.shot("review", ["review", "--limit", "3"], answer=answer)
@@ -298,6 +343,9 @@ class Guide:
         if self.focus["external"]:
             ext = uc.external[self.focus["external"]][0]
             self.shot("lookup", ["show", ext["ref"]])
+        self.shot("queue-changes", ["queue", "--changes", "--since", str(self._queue_seq)], keep=14)
+        save_tui(f"{self.name}-tui-tree", self.lt,
+                 self.focus.get("tui_tree", ["2", "right", "down", "down", "right", "down"]))
         self.shot("show-final", ["show", ref])
         self.shot("history", ["events", "--entity", ref])
         self.shot("final", ["status"])

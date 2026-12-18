@@ -107,8 +107,11 @@ Either end is a **reference**:
 | `<source>:<key>` | A record, so the relation lands wherever that record resolves. |
 | `<scheme>=<value>` | The one entity with that identifier (normalized as the ontology says). |
 
-Relations are kept as written and mapped to entities when read, so they follow every merge and split. An end that
-names no entity (or more than one) is listed as an issue. `valid_from` and `valid_to` make a relation dated; `?at=`
+Relations are kept as written. Each end is also stored as the entity it resolves to, refreshed on every resolve and
+indexed, so they follow every merge and split and an entity's relations are one indexed read, even on a million
+records. An end that names no entity (or more than one) is listed as an issue. When some relation types form a
+tree (a part in a system, a subsidiary under its parent), the ontology can declare it a
+[hierarchy](ontology.md#hierarchies) with rules, and `tree` and `path` walk it. `valid_from` and `valid_to` make a relation dated; `?at=`
 on a read keeps only those valid then. A relation's identity is its source and `key` (default: type, from and to),
 and a batch with `replace: true` is that source's full set, as for records.
 
@@ -117,7 +120,10 @@ and a batch with `replace: true` is that source's full set, as for records.
 Pairs that may be one thing are **suggestions**: they share a value of a `suggest` scheme, or have values of a
 `similar` scheme within its threshold. Each has a score: by rules, or, with
 [probabilistic scoring](ontology.md#scoring), a match probability that weighs all the evidence between the two.
-Pairs decided different, and pairs a `unique` scheme keeps apart, aren't suggested. People answer them in the UI; a client with its own scorer (Fuzer's, say) can post decisions directly:
+Pairs decided different, and pairs a `unique` scheme keeps apart, aren't suggested. The open ones form the
+[review queue](../workflows/review.md#the-review-queue), filtered and sorted by kind, source and confidence, with a
+change feed of pairs opening and closing. People answer them in the UI or the terminal; a client with its own scorer
+(Fuzer's, say) can post decisions directly:
 
 ```json
 {"a": "jde:880211", "b": "maximo:OSB/20/P-1001A", "same": true, "by": "fuzer", "why": "score 0.93"}

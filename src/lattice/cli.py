@@ -197,8 +197,19 @@ def cmd_ontology(a) -> int:
     if a.action == "show":
         if a.json:
             _dump(lt.ontology())
-        else:
+        elif a.yaml:
             print(lt.ontology_yaml(), end="")
+        else:
+            from .console import ontology_view
+            con.print(ontology_view(lt.ontology(), lt.ontology_report(), lt.ns))
+        return 0
+    if a.action == "graph":
+        rep = lt.ontology_report()
+        if a.json:
+            _dump({"ontology": rep["ontology"], "links": rep.get("links"), "kinds": rep.get("kinds")})
+        else:
+            from .console import schema_tree
+            con.print(schema_tree(rep["ontology"], rep, lt.ns))
         return 0
     if a.action == "apply":
         doc = _load_yaml(a.file)
@@ -333,13 +344,97 @@ def cmd_show(a) -> int:
 
 def cmd_neighbors(a) -> int:
     lt = _client(a)
-    res = lt.neighbors(_entity_id(lt, a.ref), depth=a.depth, type=a.type, direction=a.direction)
+    res = lt.neighbors(_entity_id(lt, a.ref), depth=a.depth, type=a.type, direction=a.direction, at=a.at)
     if a.json:
         _dump(res)
         return 0
     from .console import neighbors_view
     _console().print(neighbors_view(res))
     return 0
+
+
+def cmd_tree(a) -> int:
+    lt = _client(a)
+    ref = _entity_id(lt, a.ref) if a.ref else None
+    res = lt.tree(ref, hierarchy=a.hierarchy, type=a.type, depth=a.depth, limit=a.limit, at=a.at)
+    if a.json:
+        _dump(res)
+        return 0
+    from .console import tree_view
+    _console().print(tree_view(res))
+    return 0
+
+
+def cmd_path(a) -> int:
+    lt = _client(a)
+    res = lt.path(_entity_id(lt, a.ref), hierarchy=a.hierarchy, type=a.type, at=a.at)
+    if a.json:
+        _dump(res)
+        return 0
+    from .console import path_view
+    _console().print(path_view(res))
+    return 0
+
+
+def cmd_hierarchies(a) -> int:
+    lt = _client(a)
+    if a.name:
+        c = lt.hierarchy_check(a.name, limit=a.limit)
+        if a.json:
+            _dump(c)
+        else:
+            from .console import hierarchy_check_view
+            _console().print(hierarchy_check_view(c))
+        return 1 if c["total"] else 0
+    hs = lt.hierarchies()
+    if a.json:
+        _dump(hs)
+    else:
+        from .console import hierarchies_view
+        _console().print(hierarchies_view(hs))
+    return 1 if any(h["problems"] for h in hs) else 0
+
+
+def _queue_filters(a) -> dict:
+    return {"kind": a.kind, "source": a.source, "identifier": a.identifier, "match": a.match, "band": a.band,
+            "min_score": a.min_score or None, "max_score": a.max_score}
+
+
+def cmd_queue(a) -> int:
+    lt = _client(a)
+    if a.changes:
+        from .console import queue_change_line
+        con, since = _console(), a.since
+        while True:
+            cs = lt.queue_changes(since=since, limit=500)
+            for c in cs:
+                if a.json:
+                    print(json.dumps(c, default=str), flush=True)
+                else:
+                    con.print(queue_change_line(c), no_wrap=True, overflow="ellipsis")
+                since = c["seq"]
+            if not a.follow:
+                if not cs and not a.json:
+                    con.print(f"[dim]No queue changes after {a.since}.[/]")
+                return 0
+            if len(cs) < 500:
+                time.sleep(a.interval)
+    q = lt.queue(**_queue_filters(a), sort=a.sort, limit=a.limit, offset=a.offset)
+    if a.json:
+        _dump(q)
+        return 0
+    from .console import queue_view
+    q["offset"] = a.offset
+    _console().print(queue_view(q, {**_queue_filters(a)}))
+    return 0
+
+
+def cmd_tui(a) -> int:
+    try:
+        from .tui import run
+    except ImportError as e:  # textual isn't installed
+        raise Fail(f"the terminal UI needs Textual: pip install 'lattice[tui]' ({e})")
+    return run(_client(a), a)
 
 
 def cmd_suggestions(a) -> int:
@@ -398,7 +493,7 @@ def cmd_scoring(a) -> int:
 
 
 def cmd_issues(a) -> int:
-    issues = _client(a).issues()
+    issues = _client(a).issues(types=[t for v in a.type or [] for t in v.split(",") if t] or None)
     if a.json:
         _dump(issues)
         return 0
@@ -685,10 +780,10 @@ def review_pairs(lt, a) -> int:
     stack: list = []                     # this review's decisions, for [u]ndo
     done = {"same": 0, "different": 0, "skip": 0}
     by = _who(a)
+    sort = "uncertain" if a.uncertain else a.sort        # --uncertain: the hard cases first, nearest an even chance
     while True:
-        sugs = [s for s in lt.suggestions(limit=1000) if _pair(s["a"], s["b"]) not in skipped and s["score"] >= a.min_score]
-        if a.uncertain:                  # the hard cases first: the pairs nearest an even chance
-            sugs.sort(key=lambda s: abs(s["score"] - 0.5))
+        sugs = [s for s in lt.queue(**_queue_filters(a), sort=sort, limit=len(skipped) + 200)["items"]
+                if _pair(s["a"], s["b"]) not in skipped]
         if not sugs or (a.limit and sum(done.values()) >= a.limit):
             last = _last_chance(lt, con, stack)
             if last:
@@ -697,7 +792,8 @@ def review_pairs(lt, a) -> int:
             break
         s = sugs[0]
         ea, eb = lt.entity(s["a"]), lt.entity(s["b"])
-        con.print(pair_view(s, ea, eb, f"{sum(done.values()) + 1} of {sum(done.values()) + len(sugs)}"))
+        left = lt.queue(**_queue_filters(a), limit=0)["total"] - len(skipped)
+        con.print(pair_view(s, ea, eb, f"{sum(done.values()) + 1} of {sum(done.values()) + left}"))
         while True:
             ans = _ask("[s]ame thing  [d]ifferent  s[k]ip  [u]ndo  [q]uit > ").strip().lower()[:1]
             if ans in ("s", "d", "k", "q"):
@@ -730,7 +826,7 @@ def review_pairs(lt, a) -> int:
             con.print(f"[dim]Decision {res['id']}:[/] kept apart")
         stack.append(entry)
         done[entry["act"]] += 1
-    left = len(lt.suggestions(limit=10 ** 4))
+    left = lt.queue(limit=0)["open"]
     con.print(f"\n{done['same']} joined, {done['different']} kept apart, {done['skip']} skipped. "
               + (f"{left} suggestion{'s' * (left != 1)} left." if left else "No suggestions left."))
     return 0
@@ -1026,7 +1122,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = add("ontology", "show, check or apply a namespace's ontology")
     osub = p.add_subparsers(dest="action", metavar="<action>", required=True)
-    o = osub.add_parser("show", help="print the ontology as YAML", parents=[conn, out], formatter_class=fmt)
+    o = osub.add_parser("show", help="the ontology, drawn: kinds, relations, identifiers, hierarchies and rules, with what the data uses",
+                        parents=[conn, out], formatter_class=fmt)
+    o.add_argument("--yaml", action="store_true", help="print the YAML document instead")
+    o = osub.add_parser("graph", help="the schema as trees: each hierarchy's kinds, and how every kind connects, with counts",
+                        parents=[conn, out], formatter_class=fmt)
     o = osub.add_parser("check", parents=[conn, out], formatter_class=fmt,
                         help="try an ontology file on a copy of the namespace and report, without changing anything; "
                              "with no file, report on the current one. Exits 1 when it finds problems")
@@ -1084,7 +1184,67 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--depth", type=int, default=1)
     p.add_argument("--type", help="only this relation type")
     p.add_argument("--direction", choices=["both", "out", "in"], default="both")
+    p.add_argument("--at", metavar="DATE", help="only relations valid then (ISO date)")
     p.set_defaults(fn=cmd_neighbors)
+
+    def hier_args(p):
+        p.add_argument("-H", "--hierarchy", metavar="NAME", help="which hierarchy (default: the only one the ontology declares)")
+        p.add_argument("--type", metavar="TYPE", help="or any relation types, child to parent, comma-separated (part_of)")
+        p.add_argument("--at", metavar="DATE", help="the tree as it was then (ISO date; default now)")
+
+    p = add("tree", "what sits under a thing in a hierarchy, as a tree", (conn, out),
+            description="What sits under a thing in a hierarchy, as a tree: children sorted by kind and name, the rest "
+                        "counted (\"… 22 more tags\"). With no ref, from the top of the hierarchy.")
+    p.add_argument("ref", nargs="?", help="an entity id, source:key, or scheme=value (default: the hierarchy's tops)")
+    hier_args(p)
+    p.add_argument("--depth", type=int, default=2, help="levels down (default 2)")
+    p.add_argument("--limit", type=int, default=25, help="children shown under each thing (default 25)")
+    p.set_defaults(fn=cmd_tree)
+
+    p = add("path", "where a thing sits: its parents up to the top of a hierarchy", (conn, out))
+    p.add_argument("ref", help="an entity id, source:key, or scheme=value")
+    hier_args(p)
+    p.set_defaults(fn=cmd_path)
+
+    p = add("hierarchies", "each hierarchy's size and broken rules; with a name, its problems. Exits 1 when a rule is broken",
+            (conn, out))
+    p.add_argument("name", nargs="?", help="one hierarchy, to list its problems")
+    p.add_argument("--limit", type=int, default=100, help="with a name, problems listed (default 100)")
+    p.set_defaults(fn=cmd_hierarchies)
+
+    def queue_args(p, score=True):
+        g = p.add_argument_group("queue filters")
+        g.add_argument("--kind", help="only pairs of this kind (a side with no kind, such as a mention, counts)")
+        g.add_argument("--source", help="only pairs with a record from this source on either side")
+        g.add_argument("--identifier", metavar="SCHEME", help="only pairs suggested by this identifier")
+        g.add_argument("--match", choices=["same", "similar"], help="only pairs whose evidence is an equal value, or a close one")
+        g.add_argument("--band", choices=["high", "medium", "low"], help="only this confidence band (high ≥ 0.9, medium ≥ 0.7)")
+        if score:
+            g.add_argument("--min-score", type=float, default=0.0, help="only pairs scoring at least this")
+        g.add_argument("--max-score", type=float, help="only pairs scoring at most this")
+        g.add_argument("--sort", choices=["score", "uncertain", "impact", "oldest"], default="score",
+                       help="score: surest first (default); uncertain: nearest an even chance; impact: most records and "
+                            "relations at stake; oldest: longest open")
+
+    p = add("queue", "the review queue: open suggestions, filtered and in priority order, with how it splits", (conn, out),
+            description="The review queue: open suggestions, filtered and in priority order, a page at a time, with "
+                        "counts by confidence band, kind, identifier and source. --changes lists pairs as they open and "
+                        "close, for a work system to follow (who works the queue, and by when, is its business).")
+    queue_args(p)
+    p.add_argument("--limit", type=int, default=20)
+    p.add_argument("--offset", type=int, default=0)
+    p.add_argument("--changes", action="store_true", help="pairs that opened or closed, oldest first, instead of the queue")
+    p.add_argument("--since", type=int, default=0, help="with --changes: only after this sequence number")
+    p.add_argument("-f", "--follow", action="store_true", help="with --changes: keep printing them as they happen")
+    p.add_argument("--interval", type=float, default=5.0, help="with --follow, seconds between checks")
+    p.set_defaults(fn=cmd_queue)
+
+    p = add("tui", "the full-screen terminal UI: browse the ontology, trees and neighbors, and clear the review queue",
+            (conn,), description="A full-screen, keyboard-driven terminal UI: the review queue with single-key "
+                                 "answers (s same, d different, k skip, u undo), the hierarchy tree, an entity's "
+                                 "neighbors and the ontology. Press ? inside for every key.")
+    p.add_argument("--by", help="who is deciding (default: your user name)")
+    p.set_defaults(fn=cmd_tui, json=False)
 
     p = add("review", "settle suggested matches one at a time: same thing, different, or skip", (conn,),
             description="Settle suggested matches one at a time: same thing, different, skip, or undo the last answer. "
@@ -1092,8 +1252,7 @@ def build_parser() -> argparse.ArgumentParser:
                         "don't belong.")
     p.add_argument("--joins", action="store_true", help="review joined entities whose sources disagree, instead of suggestions")
     p.add_argument("--all", action="store_true", help="with --joins, every entity of more than one record, not just those with conflicts")
-    p.add_argument("--kind", help="with --joins, only this kind")
-    p.add_argument("--source", help="with --joins, only entities with a record from this source")
+    queue_args(p, score=False)
     p.add_argument("--no-pick", dest="pick", action="store_false",
                    help="after a join, don't ask which value wins where the two sides disagree")
     p.add_argument("--uncertain", action="store_true",
@@ -1182,7 +1341,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     add("scoring", "the probabilistic model's weights: what each identifier's agreement is worth", (conn, out)).set_defaults(fn=cmd_scoring)
 
-    add("issues", "refused joins and relations that point at nothing", (conn, out)).set_defaults(fn=cmd_issues)
+    p = add("issues", "refused joins, relations that point at nothing, and broken hierarchy rules", (conn, out))
+    p.add_argument("--type", action="append", metavar="TYPE", help="only refused, dangling or hierarchy (repeatable, or comma-separated)")
+    p.set_defaults(fn=cmd_issues)
 
     p = add("events", "the history: new, merged, split and retired ids", (conn, out))
     p.add_argument("--since", type=int, default=0, help="only events after this sequence number")

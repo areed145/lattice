@@ -65,6 +65,20 @@ away), and a person known to billing, the CRM and the help desk joined on their 
 None: no two records share one identifier and disagree on another. That doesn't make every join right. A CRM
 account that has only a website joins whatever else has that website, and step 3 catches the ones that are wrong.
 
+### Read the hierarchy
+
+The ontology declares one hierarchy, `corporate`: a company's parent is the company it's a `subsidiary_of`, and a
+company has at most one.
+
+```bash
+lattice hierarchies
+```
+
+![lattice hierarchies](../assets/cli/customers-hierarchies.svg)
+
+Twelve companies in six families, one level deep, no problems. A company the data provider put under two parents
+would show here and in `lattice issues`.
+
 ### Go live
 
 ```bash
@@ -73,6 +87,13 @@ lattice ontology apply ontology.yaml
 ```
 
 ![Strict on](../assets/cli/customers-live.svg)
+
+`lattice ontology show` draws what's now in force, with what the data uses next to each part, and
+`lattice ontology graph` draws the schema: every kind with the relations leaving it.
+
+![lattice ontology show](../assets/cli/customers-ontology.svg)
+
+![lattice ontology graph](../assets/cli/customers-schema.svg)
 
 87 suggestions are waiting already: people and companies that only a name connects.
 
@@ -128,6 +149,27 @@ lattice neighbors crm:CON-10052
 
 ![lattice neighbors](../assets/cli/customers-neighbors.svg)
 
+`neighbors` draws a tree: each relation type and direction, then the things at the end of it.
+
+### Corporate families
+
+`lattice path` gives a company's place in its family, from the ultimate parent down. Billing's account for the UK
+arm of Lucerne Health:
+
+```bash
+lattice path billing:CUST-C200073
+```
+
+![lattice path](../assets/cli/customers-path.svg)
+
+`lattice tree` with no thing starts from the tops: the six parents, each with its UK subsidiary.
+
+```bash
+lattice tree --depth 2 --limit 6
+```
+
+![lattice tree](../assets/cli/customers-tree.svg)
+
 ### Status
 
 ![lattice status](../assets/cli/customers-status.svg)
@@ -161,13 +203,31 @@ lattice accept --source marketing --kind person
 That joins 14 more. A rule for every person with the same name would be wrong: there are two John Smiths. Check
 each rule's dry run against what you know before running it.
 
-### The suggestions
+### The review queue
 
 ```bash
-lattice suggestions --limit 8
+lattice queue --limit 6
 ```
 
-![lattice suggestions](../assets/cli/customers-suggestions.svg)
+![lattice queue](../assets/cli/customers-queue.svg)
+
+The queue is every open suggestion, surest first, with how it splits: by confidence band, by kind, by the identifier
+that suggested it and by source. All 47 rest on a name. Filter it to work one slice at a time, such as the people
+whose names are only alike:
+
+```bash
+lattice queue --kind person --band medium --limit 6
+```
+
+![lattice queue, a slice](../assets/cli/customers-queue-slice.svg)
+
+Hana and Ana Kowalski, Sara and Tara Trujillo: one letter apart, and most likely different people. `lattice review`
+takes the same filters, and `--sort uncertain` puts the pairs nearest an even chance first.
+
+!!! note "Who works the queue is not Lattice's business"
+    The queue says which identity questions are open, how sure Lattice is, and what each is about. Assigning them to
+    people, due dates and reminders belong to a work system that reads `GET /review` or follows
+    `GET /review/changes` (see [below](#follow-the-queue-from-a-work-system)).
 
 ### Answer the rest
 
@@ -185,6 +245,31 @@ picker shows each source's name; Enter keeps the one the ontology's priorities c
 !!! tip "About 45 answers"
     The two rules settled 41 pairs, which leaves about 45 answers, down from 85. `--limit 25` works in sittings,
     and `[q]uit` keeps every answer so far. The screenshot stops after three.
+
+Or work it full-screen. `lattice tui` opens the queue with both sides of the selected pair below it: `s` joins
+them, `d` keeps them apart, `k` skips, `u` undoes, `/` filters (`kind=person band=medium`) and `o` changes the
+order. `?` lists every key.
+
+```bash
+lattice tui
+```
+
+![lattice tui](../assets/cli/customers-tui.svg)
+
+### Follow the queue from a work system
+
+Every pair that opens or closes in the queue is a change with a sequence number, and a close says why: `joined`,
+`kept_apart`, `changed` (one side merged into something else) or `no_longer_suggested`, with the decision or sync
+that caused it. The accept rules above closed these:
+
+```bash
+lattice queue --changes --since 89
+```
+
+![lattice queue --changes](../assets/cli/customers-queue-changes.svg)
+
+A work system that turns review into tasks follows these changes, `--follow` from the command line or
+`GET /review/changes?since=` over the API, and closes its own tasks to match.
 
 ### Check the joins
 
@@ -253,6 +338,10 @@ Kofi Novak's history: three ids minted as the records arrived, then two decision
 
 512 entities for 512 real people, companies and accounts. The erased consumer's records left with the sources
 that held them, and her entity was retired with an event, so every system that kept her id can follow.
+
+In `lattice tui`, `2` opens the corporate families, with the selected company and its place on the right:
+
+![lattice tui, the tree](../assets/cli/customers-tui-tree.svg)
 
 ## Next
 

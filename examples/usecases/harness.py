@@ -408,6 +408,14 @@ class Run:
             rels = lt.relations(entity=a, type=c["type"], at=c.get("at"))["relations"]
             hit = any(r["from_entity"] == a and r["to_entity"] == b for r in rels)
             return None if hit == c.get("exists", True) else f"{'no' if hit is False else 'a'} {c['type']} relation"
+        if "place" in c:
+            # where a thing sits in a hierarchy: its one path, from the top down
+            got = lt.path(self._one(c["place"]), hierarchy=c.get("hierarchy"))["paths"]
+            want = [self._one(r) for r in c["is"]]
+            if len(got) != 1:
+                return f"{len(got)} paths"
+            ids = [n["id"] for n in got[0]]
+            return None if ids == want else f"path {[n['name'] for n in got[0]]}"
         if "path" in c:
             # follow relation types out from one thing: [part_of, part_of] -> the thing two hops up
             here = self._one(c["path"])

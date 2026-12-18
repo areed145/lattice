@@ -22,7 +22,7 @@ from starlette.staticfiles import StaticFiles
 
 from . import __version__, config, formats
 from .console import print_banner
-from .store import Invalid, NotFound, Store
+from .store import QUEUE_MAX, Invalid, NotFound, Store
 
 log = logging.getLogger("lattice")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -101,7 +101,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         known(ns)
         return {"name": ns, "ontology": S.ontology(ns).doc, "sources": S.sources(ns),
                 "entities": S.entities(ns, limit=0)["total"], "records": S.records(ns, limit=0)["total"],
-                "relations": S.relations(ns, limit=0)["total"], "suggestions": len(S.suggestions(ns, limit=10 ** 6)),
+                "relations": S.relations(ns, limit=0)["total"], "suggestions": S.queue(ns, limit=0)["open"],
                 "issues": len(S.issues(ns))}
 
     async def ontology(request, ns):
@@ -188,7 +188,30 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     async def neighbors(request, ns):
         p = request.query_params
         return S.neighbors(known(ns), request.path_params["id"], depth=_int(request, "depth", 1, 1, 6), rtype=p.get("type"),
-                           direction=p.get("direction", "both"))
+                           direction=p.get("direction", "both"), at=p.get("at"))
+
+    # ------------------------------------------------------------------ hierarchies
+    async def hierarchies(request, ns):
+        return {"hierarchies": S.hierarchies(known(ns))}
+
+    async def hierarchy_check(request, ns):
+        return S.hierarchy_check(known(ns), request.path_params["name"], limit=_int(request, "limit", 500, hi=2000))
+
+    def _hier(request):
+        p = request.query_params
+        name = request.path_params.get("name") or p.get("hierarchy")
+        return {"hierarchy": None if name in (None, "", "-") else name, "types": p.get("type"), "at": p.get("at")}
+
+    async def tree(request, ns):
+        p = request.query_params
+        return S.tree(known(ns), request.path_params.get("id") or p.get("root"), depth=_int(request, "depth", 2, 0, 12),
+                      limit=_int(request, "limit", 25, 1, 1000), **_hier(request))
+
+    async def path(request, ns):
+        ref = request.path_params.get("id") or request.query_params.get("ref")
+        if not ref:
+            raise Invalid("ref: the thing to find the place of")
+        return S.path(known(ns), ref, **_hier(request))
 
     # ------------------------------------------------------------------ relations and graph
     async def relations(request, ns):
@@ -214,6 +237,22 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     async def suggestions(request, ns):
         return {"suggestions": S.suggestions(known(ns), limit=_int(request, "limit", 100, hi=10000))}
 
+    async def queue(request, ns):
+        p = request.query_params
+
+        def num(k):
+            try:
+                return float(p[k]) if p.get(k) not in (None, "") else None
+            except ValueError:
+                raise Invalid(f"{k}: a number")
+        return S.queue(known(ns), kind=p.get("kind"), source=p.get("source"), identifier=p.get("identifier"),
+                       match=p.get("match"), band=p.get("band"), min_score=num("min_score"), max_score=num("max_score"),
+                       sort=p.get("sort", "score"), limit=_int(request, "limit", 50, hi=QUEUE_MAX), offset=_int(request, "offset", 0))
+
+    async def queue_changes(request, ns):
+        return {"changes": S.queue_changes(known(ns), since=_int(request, "since", 0, hi=10 ** 12),
+                                           limit=_int(request, "limit", 500, hi=10000))}
+
     async def scoring(request, ns):
         return S.scoring_model(known(ns))
 
@@ -231,7 +270,8 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return S.undecide(known(ns), int(request.path_params["id"]))
 
     async def issues(request, ns):
-        return {"issues": S.issues(known(ns), decided=_flag(request, "decided", False))}
+        types = [t for v in request.query_params.getlist("type") for t in v.split(",") if t] or None
+        return {"issues": S.issues(known(ns), decided=_flag(request, "decided", False), types=types)}
 
     async def events(request, ns):
         p = request.query_params
@@ -302,6 +342,14 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         Route(N + "/entities/{id}", h(entity)),
         Route(N + "/entities/{id}/overrides", h(overrides), methods=["PUT", "PATCH"]),
         Route(N + "/entities/{id}/neighbors", h(neighbors)),
+        Route(N + "/entities/{id}/tree", h(tree)),
+        Route(N + "/entities/{id}/path", h(path)),
+        Route(N + "/hierarchies", h(hierarchies)),
+        Route(N + "/hierarchies/{name}/check", h(hierarchy_check)),
+        Route(N + "/hierarchies/{name}/tree", h(tree)),
+        Route(N + "/hierarchies/{name}/path", h(path)),
+        Route(N + "/review", h(queue)),
+        Route(N + "/review/changes", h(queue_changes)),
         Route(N + "/relations", h(relations), methods=["GET", "POST"]),
         Route(N + "/relations/{id:int}", h(relation), methods=["DELETE"]),
         Route(N + "/graph", h(graph)),

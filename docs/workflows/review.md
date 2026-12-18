@@ -26,8 +26,8 @@ Every decision is listed under the suggestions, newest first, with **Undo**.
 
 !!! tip "Review from a terminal"
     `lattice review` shows the same pairs one at a time, side by side, and takes `s`, `d`, `k` (skip), `u` (undo)
-    or `q`. After a join, it asks which value wins where the two sides disagree.
-    See [Command line](../getting-started/cli.md#review-matches).
+    or `q`. After a join, it asks which value wins where the two sides disagree. `lattice tui` does the same
+    full-screen, with the whole queue above the pair. See [Command line](../getting-started/cli.md#review-matches).
 
 ### Review at scale
 
@@ -49,6 +49,47 @@ those by rule and keep people for the real choices:
     list of them as `{decisions: [...]}` with one resolve at the end), and leave only the close calls for people.
     The `by` field shows later who or what decided.
 
+## The review queue
+
+The open suggestions are a queue: each pair has a score, a confidence band (high at 0.9 and over, medium at 0.7,
+low below), a kind, the identifier that suggested it, the sources on each side and when it opened. Lattice keeps it
+current as syncs and decisions land, so it can be read a slice at a time:
+
+```bash
+lattice queue --kind person --band medium
+lattice queue --source ner --sort impact
+```
+
+`GET /review` takes the same filters (`kind`, `source`, `identifier`, `match`, `band`, `min_score`, `max_score`) and
+a `sort`, and pages with `limit` and `offset`. With the page it returns how the whole queue splits by band, kind,
+identifier and source, each count taken with the other filters applied, so a screen can show "high 40 · medium 7"
+next to its filter.
+
+| Sort | First |
+|---|---|
+| `score` | the surest pairs, to clear quickly |
+| `uncertain` | the pairs nearest an even chance, where a person matters most |
+| `impact` | the pairs with the most records and relations at stake |
+| `oldest` | the pairs open longest |
+
+### Follow the queue from a work system
+
+Who answers which pair, by when, and who gets reminded are not identity questions, so Lattice leaves them to the
+system that runs the work (a ticket queue, a task app, a team's own tool). That system follows the queue's changes:
+each pair that opens or closes is one change, with a sequence number, and a close says why.
+
+| Close | Why |
+|---|---|
+| `joined` | Someone decided they're the same thing. |
+| `kept_apart` | Someone decided they're different. |
+| `changed` | One side merged into something else, so the pair is now another pair. |
+| `no_longer_suggested` | A sync changed the records and the evidence is gone. |
+
+Each change also names its cause: the decision with its `by`, or the sync. Read them with
+`GET /review/changes?since=N` (or `lattice queue --changes --since N -f`), keep the last sequence number, and open
+or close tasks to match. Because a close says who decided, a task answered in the Lattice page or the terminal
+closes in the work system too.
+
 ## Issues
 
 ![The Issues tab: a refused join and a relation end that names no entity](../assets/screens/issues-light.png#only-light)
@@ -58,6 +99,7 @@ those by rule and keep people for the real choices:
 |---|---|---|
 | **Not joined** | Two records share an `exact` identifier, but a `unique` one disagrees (two serial numbers). | Usually the data is wrong in one source: fix it there, and the next sync clears the issue. If they really are different things (a subsidiary using its parent's website), decide **Different**: the issue is settled, and the shared identifier may not be as strong as the ontology says. |
 | **Relation end not found** | A relation points at a record or identifier no entity has, or that more than one has. | Often a timing gap (the other source hasn't synced yet) and it clears itself. If it doesn't, the reference is wrong in the source that wrote the relation. |
+| **Hierarchy** | A thing breaks one of a [hierarchy](../how-it-works/ontology.md#hierarchies)'s rules: two parents where one is allowed, a parent of a kind that can't hold it, no parent where one is required, a cycle, or too many levels. | Usually one source's relation is wrong (a tag hung on the wrong pump): fix it there. If the rule is wrong, change the ontology. |
 
 !!! note "Fix at the source"
     Lattice keeps records as their sources send them. A correction made in the source system survives every sync,
@@ -92,7 +134,7 @@ records you mark, and `lattice split <entity> <source:key>` splits one. See
 [Command line](../getting-started/cli.md#wrong-joins).
 
 !!! note "Review checklist"
-    - Suggestions: answer them, or teach a scorer to.
+    - Suggestions: answer them a slice of the queue at a time, or teach a scorer to.
     - Issues: fix in the source where you can.
     - Conflicts: set a field priority before reaching for an override.
     - Repeated wrong joins: weaken the identifier in the ontology.

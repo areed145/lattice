@@ -35,6 +35,9 @@ checks:
   - path: "@lake/sensor.living_room_lamp_power"
     via: [part_of, located_in, part_of, part_of]
     reaches: "@lake/site"
+  - place: "@lake/sensor.living_room_lamp_power"   # the same walk, as the location hierarchy has it
+    hierarchy: location
+    is: ["@lake/site", "@lake/floor/main", "@lake/area/living_room", "@lake/living_room_lamp", "@lake/sensor.living_room_lamp_power"]
   - path: "@lake/lattice"
     via: [runs_on]
     reaches: "serial=J301XK7Q"
