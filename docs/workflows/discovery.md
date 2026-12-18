@@ -5,6 +5,9 @@ sends each source's full set of records. Lattice works out what changed, joins w
 it can't for [review](review.md). New things get new ids, things that vanish from every source are retired, and
 everything that moved is in the history.
 
+!!! example "Step by step"
+    See discovery from the command line in each [user guide](../guides/index.md): [homelab](../guides/homelab.md#2-discover), [asset register](../guides/fuzer.md#2-discover) and [Customer 360](../guides/customers.md#2-discover).
+
 ```mermaid
 sequenceDiagram
   participant S as Source systems

@@ -13,5 +13,5 @@ ids and events. Lattice stays domain-free; meaning lives in each namespace's ont
 ## Conventions
 
 - American English in code, docs and UI text.
-- Docs are MkDocs Material (`mkdocs build --strict` must pass). Screenshots come from `tools/docs_screens.py`.
+- Docs are MkDocs Material (`mkdocs build --strict` must pass). Screenshots come from `tools/docs_screens.py` (UI) and `tools/docs_cli.py` (the user guides' terminal captures).
 - Tests: `pytest -q`.
