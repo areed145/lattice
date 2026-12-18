@@ -46,7 +46,8 @@ docker run -d --name lattice -p 8095:8095 \
 
 `GET /api/ns/<ns>/export` returns everything in a namespace that matters: the ontology, records, relations,
 decisions, overrides and the crosswalk from records to entity ids. `POST /api/ns/<ns>/import` loads it into an empty
-namespace with the same ids. Copying `lattice.db` while the service is stopped works too.
+namespace with the same ids. An import is all or nothing: if any part of it fails, the namespace is left empty and
+the import can be retried. Copying `lattice.db` while the service is stopped works too.
 
 ## Upgrading
 

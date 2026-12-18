@@ -160,8 +160,10 @@ Running real-shaped data found four gaps, now fixed:
 
 ## Limits seen
 
-- Each decision resolves the namespace again: about 0.1 s at 1,100 records, so the 92 answers in the customer review
-  take about 15 s one by one. `POST /decisions` with a list (and `lattice accept`) records them all and resolves once.
+- Each decision used to resolve the whole namespace again: about 0.1 s at 1,100 records, so the 92 answers in the
+  customer review took about 15 s one by one. A decision now resolves only the two entities it names and what's
+  joined to them, a few milliseconds. `POST /decisions` with a list (and `lattice accept`) still records them all
+  and resolves once.
 - Suggestions are computed 200 at a time; a big first review works through them in rounds.
 - Field priority applies to every kind alike. The customer register wants the CRM's name for people and the data
   provider's for companies, and uses `legal_name` as a separate field to get it.

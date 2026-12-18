@@ -77,7 +77,7 @@ synced. A source that hasn't synced for a day is marked **stale**, the sign of a
 | `sync DIR` | Sends a folder of sources' full sets (one file per source), then resolves once. `--dry-run` shows what would change first. |
 | `push records SOURCE FILE` | Sends records from JSON, JSON Lines, YAML or CSV. |
 | `push relations SOURCE FILE` | The same, for relations. |
-| `resolve` | Resolves the namespace again (after `push --no-resolve`). |
+| `resolve` | Resolves the whole namespace again (after `push --no-resolve`). |
 | `ontology check [FILE]` | Tries an ontology file on a copy of the namespace and reports. With no file, reports on the current one. Exits `1` on a problem. |
 | `ontology apply FILE` | Sets the ontology, and resolves the namespace again. |
 | `ontology show` | Prints the ontology in force as YAML (`--json` for JSON), to edit and check in. The console's Ontology tab draws it. |

@@ -58,12 +58,23 @@ CREATE TABLE IF NOT EXISTS queue (ns TEXT, a TEXT, b TEXT, score REAL, kind TEXT
 CREATE TABLE IF NOT EXISTS queue_change (seq INTEGER PRIMARY KEY AUTOINCREMENT, ns TEXT, at REAL, change TEXT, a TEXT,
   b TEXT, score REAL, detail TEXT);
 CREATE INDEX IF NOT EXISTS queue_change_ns ON queue_change (ns, seq);
+CREATE TABLE IF NOT EXISTS record_ident (ns TEXT, source TEXT, key TEXT, scheme TEXT, value TEXT);
+CREATE INDEX IF NOT EXISTS record_ident_value ON record_ident (ns, scheme, value);
+CREATE INDEX IF NOT EXISTS record_ident_record ON record_ident (ns, source, key);
+CREATE INDEX IF NOT EXISTS queue_b ON queue (ns, b);
+CREATE TABLE IF NOT EXISTS pending (ns TEXT, what TEXT, value TEXT);
+CREATE INDEX IF NOT EXISTS pending_ns ON pending (ns);
 """
 # made after the migration below, which adds the columns they index to an older database
 INDEXES = """
 CREATE INDEX IF NOT EXISTS relation_from ON relation (ns, from_entity, type);
 CREATE INDEX IF NOT EXISTS relation_to ON relation (ns, to_entity, type);
 CREATE INDEX IF NOT EXISTS entity_kind ON entity (ns, kind);
+CREATE INDEX IF NOT EXISTS entity_merged ON entity (ns, merged_into);
+CREATE INDEX IF NOT EXISTS relation_a ON relation (ns, a);
+CREATE INDEX IF NOT EXISTS relation_b ON relation (ns, b);
+CREATE INDEX IF NOT EXISTS relation_akey ON relation (ns, a_key);
+CREATE INDEX IF NOT EXISTS relation_bkey ON relation (ns, b_key);
 """
 
 
@@ -135,36 +146,59 @@ class Store:
     def __init__(self, path: str):
         if path != ":memory:":
             os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        self.db_path = path
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
+        had_pending = bool(self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pending'").fetchall())
         self.db.executescript(SCHEMA)
+        if not had_pending:                       # from before writes were noted: resolve each namespace whole, once
+            self.db.execute("INSERT INTO pending (ns, what, value) SELECT name, 'whole', '' FROM namespace")
         cols = {r["name"] for r in self.q("PRAGMA table_info(relation)")}
         added = "from_entity" not in cols
         if added:                                 # a database from before relation ends were stored
             self.db.execute("ALTER TABLE relation ADD COLUMN from_entity TEXT")
             self.db.execute("ALTER TABLE relation ADD COLUMN to_entity TEXT")
+        keyed = "a_key" not in cols
+        if keyed:                                 # from before identifier ends were kept normalized
+            self.db.execute("ALTER TABLE relation ADD COLUMN a_key TEXT")
+            self.db.execute("ALTER TABLE relation ADD COLUMN b_key TEXT")
         self.db.executescript(INDEXES)
         self.lock = threading.RLock()
+        self._tx_depth = 0                        # how many Tx are open on this thread (see _tx)
         self._onto: dict[str, Ontology] = {}
         self._suggest: dict[str, list] = {}
         self._refs: dict[str, dict] = {}          # ns -> {ref: [entity ids]}, until the next write that moves things
-        self._idents: dict[str, dict] = {}        # ns -> {(scheme, normalized value): {entity ids}}
-        self._gone: dict[str, dict] = {}          # ns -> {entity id: [refs of its records deleted since the last resolve]}
         self._hier: dict[str, dict] = {}          # ns -> {hierarchy: its check}, until relations or entities change
         self._model: dict[str, dict] = {}         # the fitted probabilistic model, per namespace
         self._queue: dict[str, list] = {}         # ns -> the open suggestions with both sides described, until the next resolve
-        if added:
-            for r in self.q("SELECT name FROM namespace"):
-                self.relink(r["name"])
+        self._similar: dict[str, dict] = {}       # ns -> {scheme: SimilarIndex}, built when a scoped resolve needs one
+        self._live: dict[str, int] = {}           # ns -> how many live entities, kept up by scoped resolves
+        self.always_full = False                  # resolve every namespace whole every time (tests compare the two)
+        for r in self.q("SELECT name FROM namespace"):
+            ns = r["name"]
+            if self.q("SELECT 1 FROM record WHERE ns=? LIMIT 1", ns) and not self.q("SELECT 1 FROM record_ident WHERE ns=? LIMIT 1", ns):
+                self._reindex(ns)                 # a database from before the identifier table
+            if added or keyed:
+                self.relink(ns)
 
     def _changed(self, ns: str) -> None:
         """forget what was worked out from the records: they, the ontology or the crosswalk changed"""
         self._refs.pop(ns, None)
-        self._idents.pop(ns, None)
         self._hier.pop(ns, None)
 
     # ------------------------------------------------------------------ helpers
+    def ping(self) -> None:
+        """check the database answers, on a connection of its own, so a health check never waits for (or steps
+        into) a write in progress"""
+        if self.db_path == ":memory:":
+            return
+        db = sqlite3.connect(self.db_path, timeout=5)
+        try:
+            db.execute("SELECT 1").fetchall()
+        finally:
+            db.close()
+
     def q(self, sql, *args):
         return self.db.execute(sql, args).fetchall()
 
@@ -172,13 +206,18 @@ class Store:
         store = self
 
         class Tx:
+            """one transaction; a Tx opened inside another joins it, so the outer one commits or rolls back all"""
             def __enter__(self):
                 store.lock.acquire()
-                store.db.execute("BEGIN IMMEDIATE")
+                store._tx_depth += 1
+                if store._tx_depth == 1:
+                    store.db.execute("BEGIN IMMEDIATE")
 
             def __exit__(self, et, ev, tb):
                 try:
-                    store.db.execute("ROLLBACK" if et else "COMMIT")
+                    store._tx_depth -= 1
+                    if store._tx_depth == 0:
+                        store.db.execute("ROLLBACK" if et else "COMMIT")
                 finally:
                     store.lock.release()
         return Tx()
@@ -214,6 +253,9 @@ class Store:
             self.ensure_ns(ns)
             self.db.execute("UPDATE namespace SET ontology=? WHERE name=?", (_j(doc or {}), ns))
             self._onto[ns] = o
+            self._reindex(ns)
+            self._note(ns, [("whole", "")])         # new rules can move anything: the next resolve is whole
+            self.relink(ns)
             self._changed(ns)
             if resolve:
                 self.resolve(ns, cause={"what": "ontology"})
@@ -303,12 +345,14 @@ class Store:
         with self._tx():
             self.ensure_ns(ns)
             added = updated = unchanged = removed = 0
+            touched, carried_ents = set(), set()
             for src, key, kind, name, ids, attrs, obs, prev in rows:
                 old = self.q("SELECT kind, name, identifiers, attributes, observed_at FROM record WHERE ns=? AND source=? AND key=?", ns, src, key)
                 vals = (kind, name, _j(ids), _j(attrs), obs or _now_iso())
                 if old and (old[0]["kind"], old[0]["name"], old[0]["identifiers"], old[0]["attributes"]) == vals[:4]:
                     unchanged += 1
                     continue
+                touched.add(f"{src}:{key}")
                 if old:
                     updated += 1
                     self.db.execute("UPDATE record SET kind=?, name=?, identifiers=?, attributes=?, observed_at=?, updated=? WHERE ns=? AND source=? AND key=?",
@@ -321,19 +365,29 @@ class Store:
                         o = self.q("SELECT entity FROM record WHERE ns=? AND source=? AND key=?", ns, src, p)
                         if o:
                             carried = o[0]["entity"]
+                            carried_ents.add(carried)
+                            touched.add(f"{src}:{p}")
                             self.db.execute("DELETE FROM record WHERE ns=? AND source=? AND key=?", (ns, src, p))
                     self.db.execute("INSERT INTO record (ns, source, key, kind, name, identifiers, attributes, observed_at, updated, entity) VALUES (?,?,?,?,?,?,?,?,?,?)",
                                     (ns, src, key, *vals, now, carried))
+                    # a key used again names this record now, not the one it was renamed to
+                    self.db.execute("DELETE FROM record_alias WHERE ns=? AND source=? AND old_key=?", (ns, src, key))
                 for p in prev:
                     if p != key:
                         self.db.execute("INSERT OR REPLACE INTO record_alias (ns, source, old_key, key) VALUES (?,?,?,?)", (ns, src, p, key))
+                        # decisions are kept on record refs: move them to the new key, or a rename would undo them
+                        for col in ("a", "b"):
+                            self.db.execute(f"UPDATE decision SET {col}=? WHERE ns=? AND {col}=?", (f"{src}:{key}", ns, f"{src}:{p}"))
             if replace:
                 keep = {k for s, k, *_ in rows}
                 for r in self.q("SELECT key, entity FROM record WHERE ns=? AND source=?", ns, source):
                     if r["key"] not in keep:
                         self.db.execute("DELETE FROM record WHERE ns=? AND source=? AND key=?", (ns, source, r["key"]))
-                        self._gone.setdefault(ns, {}).setdefault(r["entity"], []).append(f"{source}:{r['key']}")
+                        self._note(ns, [("gone", _j([r["entity"], f"{source}:{r['key']}"]))])
+                        touched.add(f"{source}:{r['key']}")
                         removed += 1
+            if touched:
+                self._touch(ns, refs=touched, ents=carried_ents, keys=self._reindex_refs(ns, touched))
         out = {"added": added, "updated": updated, "unchanged": unchanged, "removed": removed}
         self._synced(ns, sorted({r[0] for r in rows} | ({source} if source else set())), "records", out, now)
         if added or updated or removed:
@@ -353,9 +407,10 @@ class Store:
             old = self.q("SELECT entity FROM record WHERE ns=? AND source=? AND key=?", ns, source, key)
             n = self.db.execute("DELETE FROM record WHERE ns=? AND source=? AND key=?", (ns, source, key)).rowcount
             if old:
-                self._gone.setdefault(ns, {}).setdefault(old[0]["entity"], []).append(f"{source}:{key}")
+                self._note(ns, [("gone", _j([old[0]["entity"], f"{source}:{key}"]))])
             if not n:
                 raise NotFound(f"no record {source}:{key}")
+            self._touch(ns, refs=[f"{source}:{key}"], keys=self._reindex_refs(ns, [f"{source}:{key}"]))
             self._changed(ns)
             return {"removed": n, **({"resolve": self.resolve(ns, cause={"what": "delete", "record": f"{source}:{key}"})} if resolve else {})}
 
@@ -446,7 +501,14 @@ class Store:
             self._parse_records(ns, b.get("records") or [], b["source"], True)
             self._parse_relations(ns, b.get("relations") or [], b["source"])
         out = {"sources": {}}
-        with self.lock:
+        try:
+            return self._sync(ns, batches, out)
+        except Exception:
+            self._forget(ns)
+            raise
+
+    def _sync(self, ns: str, batches: list, out: dict) -> dict:
+        with self._tx():                                   # every source or none
             for b in batches:
                 one = {}
                 if "records" in b:
@@ -547,15 +609,6 @@ class Store:
             cache[ref] = self._lookup(ns, ref)
         return list(cache[ref])
 
-    def _identifier_index(self, ns: str) -> dict:
-        if ns not in self._idents:
-            onto, idx = self.ontology(ns), {}
-            for r in self.q("SELECT entity, identifiers FROM record WHERE ns=? AND entity IS NOT NULL", ns):
-                for s, x in json.loads(r["identifiers"]):
-                    idx.setdefault((s, onto.normalize(s, x)), set()).add(r["entity"])
-            self._idents[ns] = idx
-        return self._idents[ns]
-
     def _lookup(self, ns: str, ref: str) -> list[str]:
         if ENTITY_ID.match(ref):
             e = self.follow(ns, ref)
@@ -568,7 +621,7 @@ class Store:
         m = IDENT_REF.match(ref)
         if m:
             s = m.group(1)
-            return sorted(self._identifier_index(ns).get((s, self.ontology(ns).normalize(s, m.group(2))), ()))
+            return self._ident_entities(ns, s, self.ontology(ns).normalize(s, m.group(2)))
         raise Invalid(f"reference {ref!r}: an entity id, 'source:key' or 'scheme=value'")
 
     def resolve_one(self, ns: str, ref) -> str | None:
@@ -592,6 +645,378 @@ class Store:
             raise NotFound(f"{ref} has no records")
         return f"{r[0]['source']}:{r[0]['key']}"
 
+    # ------------------------------------------------------------------ the identifier table and what changed
+    def _ident_rows(self, ns: str, onto: Ontology, source: str, key: str, identifiers) -> list[tuple]:
+        ids = json.loads(identifiers) if isinstance(identifiers, str) else identifiers
+        out = set()
+        for sch, v in ids:
+            nv = onto.normalize(sch, v)
+            if nv != "":
+                out.add((ns, source, key, sch, nv))
+        return sorted(out)
+
+    def _reindex(self, ns: str) -> None:
+        """rebuild the identifier table for a namespace (its ontology's normalizers changed, or it's new)"""
+        onto = self.ontology(ns)
+        self.db.execute("DELETE FROM record_ident WHERE ns=?", (ns,))
+        rows = []
+        for r in self.q("SELECT source, key, identifiers FROM record WHERE ns=?", ns):
+            rows += self._ident_rows(ns, onto, r["source"], r["key"], r["identifiers"])
+        self.db.executemany("INSERT INTO record_ident (ns, source, key, scheme, value) VALUES (?,?,?,?,?)", rows)
+        self._similar.pop(ns, None)
+
+    def _reindex_refs(self, ns: str, refs) -> set:
+        """bring the identifier table up to date for these records (written, changed or deleted) -> the (scheme,
+        value) keys they had before or have now"""
+        onto, keys, rows = self.ontology(ns), set(), []
+        for ref in refs:
+            src, key = ref.split(":", 1)
+            for r in self.q("SELECT scheme, value FROM record_ident WHERE ns=? AND source=? AND key=?", ns, src, key):
+                keys.add((r["scheme"], r["value"]))
+            self.db.execute("DELETE FROM record_ident WHERE ns=? AND source=? AND key=?", (ns, src, key))
+            cur = self.q("SELECT identifiers FROM record WHERE ns=? AND source=? AND key=?", ns, src, key)
+            if cur:
+                rows += self._ident_rows(ns, onto, src, key, cur[0]["identifiers"])
+        self.db.executemany("INSERT INTO record_ident (ns, source, key, scheme, value) VALUES (?,?,?,?,?)", rows)
+        keys |= {(r[3], r[4]) for r in rows}
+        return keys
+
+    def _touch(self, ns: str, refs=(), ents=(), keys=()) -> None:
+        """note what a write changed, for the next resolve to start from"""
+        self._note(ns, [("ref", r) for r in refs] + [("ent", e) for e in ents if e] + [("key", _j(list(k))) for k in keys])
+
+    def _note(self, ns: str, rows: list) -> None:
+        """keep notes for the next resolve in the database, with the write, so a restart loses none"""
+        if rows:
+            self.db.executemany("INSERT INTO pending (ns, what, value) VALUES (?,?,?)", [(ns, w, v) for w, v in rows])
+
+    def _pending(self, ns: str) -> tuple[dict | None, dict]:
+        """take the notes the writes since the last resolve left -> ({refs, ents, keys}, or None when the next
+        resolve must be whole; {entity id: refs of its records deleted since})"""
+        dirty: dict | None = {"refs": set(), "ents": set(), "keys": set()}
+        gone: dict[str, list] = {}
+        for r in self.q("SELECT what, value FROM pending WHERE ns=?", ns):
+            if r["what"] == "whole":
+                dirty = None
+            elif dirty is not None and r["what"] == "ref":
+                dirty["refs"].add(r["value"])
+            elif dirty is not None and r["what"] == "ent":
+                dirty["ents"].add(r["value"])
+            elif dirty is not None and r["what"] == "key":
+                dirty["keys"].add(tuple(json.loads(r["value"])))
+            if r["what"] == "gone":
+                eid, ref = json.loads(r["value"])
+                if eid:
+                    gone.setdefault(eid, []).append(ref)
+        self.db.execute("DELETE FROM pending WHERE ns=?", (ns,))
+        return dirty, gone
+
+    def _ident_entities(self, ns: str, scheme: str, value: str) -> list[str]:
+        """the entities with a record that has this identifier (value already normalized)"""
+        return [r["entity"] for r in self.q(
+            "SELECT DISTINCT r.entity FROM record_ident i JOIN record r ON r.ns=i.ns AND r.source=i.source AND r.key=i.key "
+            "WHERE i.ns=? AND i.scheme=? AND i.value=? AND r.entity IS NOT NULL ORDER BY r.entity", ns, scheme, value)]
+
+    def _in(self, sql: str, ns: str, items, size: int = 400) -> list:
+        """run sql (with one "{}" for a list of ?) over items in chunks -> every row"""
+        items, out = list(items), []
+        for i in range(0, len(items), size):
+            chunk = items[i:i + size]
+            out += self.q(sql.format(",".join("?" * len(chunk))), ns, *chunk)
+        return out
+
+    def _records_at(self, ns: str, refs) -> list:
+        """the record rows for these refs (those that exist)"""
+        out = []
+        by_src: dict[str, list] = {}
+        for ref in refs:
+            src, key = ref.split(":", 1)
+            by_src.setdefault(src, []).append(key)
+        for src, keys in by_src.items():
+            for i in range(0, len(keys), 400):
+                chunk = keys[i:i + 400]
+                out += self.q(f"SELECT rowid, * FROM record WHERE ns=? AND source=? AND key IN ({','.join('?' * len(chunk))})",
+                              ns, src, *chunk)
+        return out
+
+    def _scope(self, ns: str, dirty: dict, gone_ents: dict, decisions) -> tuple[set, set]:
+        """Every record a resolve must look at, given what changed -> (record refs, entity ids they had or that the
+        writes named). A record is in scope when it changed, or shares an exact identifier with one in scope, or
+        belonged to an entity in scope, or a "same" decision ties it to one in scope. Nothing outside can join, split
+        or change: every join is through an exact identifier or a "same" decision, and an id only moves between
+        clusters that held its records."""
+        onto = self.ontology(ns)
+        exact_cache: dict[str, bool] = {}
+
+        def is_exact(sch):
+            if sch not in exact_cache:
+                exact_cache[sch] = onto.scheme(sch)["match"] == "exact"
+            return exact_cache[sch]
+        same: dict[str, set] = {}
+        for a, b, ok in decisions:
+            if ok:
+                same.setdefault(a, set()).add(b)
+                same.setdefault(b, set()).add(a)
+        refs, ents, keys = set(), set(), set()
+        todo_refs = set(dirty["refs"])
+        todo_ents = set(dirty["ents"]) | set(gone_ents)
+        todo_keys = {k for k in dirty["keys"] if is_exact(k[0])}
+        while todo_refs or todo_ents or todo_keys:
+            new_refs = set()
+            for sch, v in todo_keys - keys:
+                new_refs |= {f"{r['source']}:{r['key']}" for r in
+                             self.q("SELECT source, key FROM record_ident WHERE ns=? AND scheme=? AND value=?", ns, sch, v)}
+            keys |= todo_keys
+            fresh = todo_ents - ents
+            ents |= fresh
+            new_refs |= {f"{r['source']}:{r['key']}" for r in self._in("SELECT source, key FROM record WHERE ns=? AND entity IN ({})", ns, fresh)}
+            new_refs |= todo_refs
+            new_refs -= refs
+            todo_refs, todo_ents, todo_keys = set(), set(), set()
+            if not new_refs:
+                break
+            rows = self._records_at(ns, new_refs)
+            refs |= new_refs
+            for r in rows:
+                if r["entity"]:
+                    todo_ents.add(r["entity"])
+            for ref in new_refs:
+                todo_refs |= same.get(ref, set()) - refs
+                src, key = ref.split(":", 1)
+                for k in self.q("SELECT scheme, value FROM record_ident WHERE ns=? AND source=? AND key=?", ns, src, key):
+                    if is_exact(k["scheme"]):
+                        todo_keys.add((k["scheme"], k["value"]))
+            todo_keys -= keys
+            todo_ents -= ents
+        return refs, ents
+
+    def _history_for(self, ns: str, ids: set) -> dict:
+        """{id: merged_into} for these ids, the ids they were merged into, and the ids merged into any of them"""
+        hist: dict = {}
+        todo = set(ids)
+        while todo:
+            rows = self._in("SELECT id, merged_into FROM entity WHERE ns=? AND id IN ({})", ns, todo - set(hist))
+            todo = set()
+            for r in rows:
+                hist[r["id"]] = r["merged_into"]
+                if r["merged_into"] and r["merged_into"] not in hist:
+                    todo.add(r["merged_into"])
+        todo = set(hist)
+        while todo:
+            rows = self._in("SELECT id, merged_into FROM entity WHERE ns=? AND merged_into IN ({})", ns, todo)
+            todo = {r["id"] for r in rows if r["id"] not in hist}
+            for r in rows:
+                hist[r["id"]] = r["merged_into"]
+        return hist
+
+    def _mint(self, ns: str):
+        def mint():
+            while True:
+                eid = engine.new_id()
+                if not self.q("SELECT 1 FROM entity WHERE ns=? AND id=?", ns, eid):
+                    return eid
+        return mint
+
+    def _resolve_scope(self, ns: str, dirty: dict, gone_ents: dict, decisions, cause, now: float) -> tuple[dict, int, dict]:
+        """resolve only what the writes since the last resolve could have moved -> (the engine's result, entities
+        changed, how much was looked at)"""
+        onto = self.ontology(ns)
+        refs, ents = self._scope(ns, dirty, gone_ents, decisions)
+        rows = self._records_at(ns, refs)
+        recs = [Record(source=r["source"], key=r["key"], kind=r["kind"] or "", name=r["name"] or "",
+                       identifiers=[tuple(x) for x in json.loads(r["identifiers"])], attributes=json.loads(r["attributes"]),
+                       observed_at=r["observed_at"] or "", seq=r["rowid"]) for r in rows]
+        previous = {f"{r['source']}:{r['key']}": r["entity"] for r in rows if r["entity"]}
+        history = self._history_for(ns, set(previous.values()) | ents)
+        live_ids = [i for i, into in history.items() if into is None and i in (set(previous.values()) | ents)]
+        live_ids = [r["id"] for r in self._in("SELECT id FROM entity WHERE ns=? AND retired=0 AND merged_into IS NULL AND id IN ({})", ns, live_ids)]
+        overrides: dict = {}
+        for r in self._in("SELECT entity, field, value FROM override WHERE ns=? AND entity IN ({})", ns, history):
+            overrides.setdefault(r["entity"], {})[r["field"]] = json.loads(r["value"])
+        res = engine.resolve(recs, onto, decisions, previous, history, overrides, mint=self._mint(ns), live_ids=live_ids)
+        prev_live = set(live_ids)
+        changed = self._apply(ns, previous, res, gone_ents, cause, now)
+        touched_ids = prev_live | set(res["entities"]) | {ev["id"] for ev in res["events"]}
+        keys = set(dirty["keys"])
+        for r in recs:
+            for sch, v in r.identifiers:
+                nv = onto.normalize(sch, v)
+                if nv != "":
+                    keys.add((sch, nv))
+        self._relink_scope(ns, refs, touched_ids, keys)
+        for i in range(0, len(sorted(refs)), 200):
+            chunk = sorted(refs)[i:i + 200]
+            marks = ",".join("?" * len(chunk))
+            self.db.execute(f"DELETE FROM issue WHERE ns=? AND (json_extract(detail, '$.a') IN ({marks}) OR json_extract(detail, '$.b') IN ({marks}))",
+                            (ns, *chunk, *chunk))
+        for i in res["issues"]:
+            self.db.execute("INSERT INTO issue (ns, detail) VALUES (?,?)", (ns, _j(i)))
+        self._suggest_scope(ns, res, recs, touched_ids, keys, decisions, cause, now)
+        return res, changed, {"records": len(refs), "entities": len(res["entities"]),
+                              "live_change": len(res["entities"]) - len(prev_live)}
+
+    @staticmethod
+    def _ref_key(onto: Ontology, ref: str) -> str | None:
+        """an identifier reference's normalized form ("serial=SN40123"), or None for an entity id or a record"""
+        if ENTITY_ID.match(ref) or RECORD_REF.match(ref):
+            return None
+        m = IDENT_REF.match(ref)
+        return f"{m.group(1)}={onto.normalize(m.group(1), m.group(2))}" if m else None
+
+    def _relink_scope(self, ns: str, refs: set, ids: set, keys: set) -> int:
+        """map again the ends of the relations a scoped resolve could have moved: those whose ends were or are one
+        of these entities, name one of these records (or an old key of one), or name one of these identifiers"""
+        aliases = set()
+        for ref in refs:
+            src, key = ref.split(":", 1)
+            aliases |= {f"{src}:{r['old_key']}" for r in self.q("SELECT old_key FROM record_alias WHERE ns=? AND source=? AND key=?", ns, src, key)}
+        names = refs | aliases
+        idents = {f"{s}={v}" for s, v in keys}
+        found: dict[int, object] = {}
+        for sql, items in (("SELECT * FROM relation WHERE ns=? AND from_entity IN ({})", ids),
+                           ("SELECT * FROM relation WHERE ns=? AND to_entity IN ({})", ids),
+                           ("SELECT * FROM relation WHERE ns=? AND a IN ({})", names),
+                           ("SELECT * FROM relation WHERE ns=? AND b IN ({})", names),
+                           ("SELECT * FROM relation WHERE ns=? AND a_key IN ({})", idents),
+                           ("SELECT * FROM relation WHERE ns=? AND b_key IN ({})", idents)):
+            for r in self._in(sql, ns, items):
+                found[r["id"]] = r
+        if not found:
+            return 0
+        self._refs.pop(ns, None)
+        moved = []
+        for r in found.values():
+            fa, fb = self._end(ns, r["a"]), self._end(ns, r["b"])
+            if (fa, fb) != (r["from_entity"], r["to_entity"]):
+                moved.append((fa, fb, r["id"]))
+        if moved:
+            self.db.executemany("UPDATE relation SET from_entity=?, to_entity=? WHERE id=?", moved)
+            self._hier.pop(ns, None)
+        return len(moved)
+
+    def _end(self, ns: str, ref: str) -> str | None:
+        """one relation end -> the live entity it names now, or None"""
+        try:
+            hits = self._lookup(ns, ref)
+        except Invalid:
+            return None
+        return hits[0] if len(hits) == 1 else None
+
+    def _similar_index(self, ns: str, scheme: str, th: float) -> engine.SimilarIndex:
+        idx = self._similar.setdefault(ns, {}).get(scheme)
+        if idx is None or idx.th != th:
+            idx = engine.SimilarIndex((r["value"] for r in self.q("SELECT DISTINCT value FROM record_ident WHERE ns=? AND scheme=?", ns, scheme)), th)
+            self._similar[ns][scheme] = idx
+        return idx
+
+    def _suggest_scope(self, ns: str, res: dict, recs: list, touched: set, keys: set, decisions, cause, now: float) -> None:
+        """Bring the open suggestions up to date after a scoped resolve. A pair can only have changed if one side is
+        an entity the resolve touched (its records, kind or unique values moved), so pairs between two other
+        entities are kept, and every pair with a touched entity is worked out again, with the same rules as
+        engine.suggestions: a shared suggest or similar value, or close similar values."""
+        onto = self.ontology(ns)
+        blocking = {s for s in onto.doc.get("identifiers") or {} if onto.scheme(s)["match"] in ("suggest", "similar")}
+        unique = {s for s in onto.doc.get("identifiers") or {} if onto.scheme(s).get("unique")}
+        for sch, v in keys:                               # keep the similar indexes in step with the values
+            if onto.scheme(sch)["match"] == "similar" and ns in self._similar and sch in self._similar[ns]:
+                idx = self._similar[ns][sch]
+                if self.q("SELECT 1 FROM record_ident WHERE ns=? AND scheme=? AND value=? LIMIT 1", ns, sch, v):
+                    idx.add(v)
+                else:
+                    idx.remove(v)
+        ents = res["entities"]
+        info: dict[str, dict] = {e: {"kind": x["kind"], "name": x["name"]} for e, x in ents.items()}
+        uniq: dict[str, dict] = {}
+        for r in recs:
+            e = res["crosswalk"].get(r.ref)
+            for sch, v in r.identifiers:
+                if sch in unique:
+                    uniq.setdefault(e, {}).setdefault(sch, set()).add(onto.normalize(sch, v))
+
+        def about(e):
+            if e not in info:
+                row = self.q("SELECT kind, name FROM entity WHERE ns=? AND id=?", ns, e)
+                info[e] = {"kind": row[0]["kind"] if row else "", "name": row[0]["name"] if row else ""}
+                u: dict = {}
+                if unique:
+                    for x in self.q("SELECT i.scheme, i.value FROM record_ident i JOIN record r ON r.ns=i.ns AND "
+                                    "r.source=i.source AND r.key=i.key WHERE i.ns=? AND r.entity=?", ns, e):
+                        if x["scheme"] in unique:
+                            u.setdefault(x["scheme"], set()).add(x["value"])
+                uniq[e] = u
+            return info[e]
+
+        entity_of: dict[str, str | None] = dict(res["crosswalk"])
+
+        def ent(ref):
+            if ref not in entity_of:
+                hits = self._lookup(ns, ref) if RECORD_REF.match(ref) else []
+                entity_of[ref] = hits[0] if hits else None
+            return entity_of[ref]
+        apart = set()
+        for a, b, same in decisions:
+            if not same and (a in res["crosswalk"] or b in res["crosswalk"]):
+                apart.add(frozenset((ent(a), ent(b))))
+
+        def ok(a, b, sch):
+            if a == b or frozenset((a, b)) in apart:
+                return False
+            ka, kb = about(a)["kind"], about(b)["kind"]
+            if not (onto.scheme(sch).get("across_kinds") or engine.kinds_agree(ka, kb)):
+                return False
+            ua, ub = uniq.get(a, {}), uniq.get(b, {})
+            return not any(s in ub and not v & ub[s] for s, v in ua.items())
+
+        found: dict[frozenset, dict] = {}
+        seen = set()
+
+        def add(a, b, score, reason, why):
+            k = frozenset((a, b))
+            if (k, why) in seen:
+                return
+            seen.add((k, why))
+            x = found.setdefault(k, {"a": min(a, b), "b": max(a, b), "score": 0.0, "reasons": []})
+            x["score"] = max(x["score"], score)
+            x["reasons"].append(reason)
+
+        holders: dict = {}
+
+        def held(sch, v):
+            if (sch, v) not in holders:
+                holders[(sch, v)] = self._ident_entities(ns, sch, v)
+            return holders[(sch, v)]
+        for r in sorted(recs, key=lambda r: r.seq):
+            e = res["crosswalk"].get(r.ref)
+            if e is None:
+                continue
+            for sch, v in r.identifiers:
+                if sch not in blocking:
+                    continue
+                nv = onto.normalize(sch, v)
+                if not nv:
+                    continue
+                for p in held(sch, nv):
+                    if ok(e, p, sch):
+                        add(e, p, 0.9, {"identifier": sch, "value": nv, "match": "same"}, (sch, nv))
+                if onto.scheme(sch)["match"] == "similar":
+                    th = float(onto.scheme(sch).get("threshold") or 0.88)
+                    for y, ratio in self._similar_index(ns, sch, th).close_to(nv):
+                        x1, y1 = min(nv, y), max(nv, y)
+                        for p in held(sch, y):
+                            if ok(e, p, sch):
+                                add(e, p, round(0.6 + 0.3 * ratio, 3), {"identifier": sch, "value": [x1, y1], "match": "similar",
+                                                                       "ratio": round(ratio, 3)}, (sch, x1, y1))
+        new = sorted(found.values(), key=lambda s: (-s["score"], s["a"], s["b"]))
+        current = self._suggest.get(ns)
+        if current is None:
+            current = [{k: v for k, v in json.loads(r["detail"]).items() if k not in ("a_name", "b_name")}
+                       for r in self.q("SELECT detail FROM queue WHERE ns=?", ns)]
+        kept = [x for x in current if x["a"] not in touched and x["b"] not in touched]
+        self._suggest[ns] = sorted(kept + new, key=lambda s: (-s["score"], s["a"], s["b"]))[:QUEUE_MAX]
+        for x in new:
+            about(x["a"]), about(x["b"])
+        self._sync_queue(ns, new, info, entity_of, decisions, cause, now, scope=touched)
+
     # ------------------------------------------------------------------ resolution
     def _load_records(self, ns) -> list[Record]:
         return [Record(source=r["source"], key=r["key"], kind=r["kind"] or "", name=r["name"] or "",
@@ -599,67 +1024,82 @@ class Store:
                        observed_at=r["observed_at"] or "", seq=r["rowid"])
                 for r in self.q("SELECT rowid, * FROM record WHERE ns=?", ns)]
 
-    def _decisions(self, ns):
-        return [(r["a"], r["b"], bool(r["same"])) for r in self.q("SELECT a, b, same FROM decision WHERE ns=? ORDER BY id", ns)]
+    def _decision_refs(self, ns: str, *refs) -> list[str]:
+        """record refs as a decision holds them -> the refs they name now (following renamed keys)"""
+        out = []
+        for ref in refs:
+            src, key = ref.split(":", 1)
+            out.append(f"{src}:{self._canon_key(ns, src, key)}")
+        return out
 
-    def resolve(self, ns: str, _depth: int = 0, cause: dict | None = None) -> dict:
+    def _decisions(self, ns):
+        """[(ref, ref, same)], with refs to a renamed key followed to the current one (decisions recorded before
+        renames moved them)"""
+        aliases = {f"{r['source']}:{r['old_key']}": f"{r['source']}:{r['key']}"
+                   for r in self.q("SELECT source, old_key, key FROM record_alias WHERE ns=?", ns)}
+
+        def current(ref):
+            seen = set()
+            while ref in aliases and ref not in seen:
+                seen.add(ref)
+                ref = aliases[ref]
+            return ref
+        return [(current(r["a"]), current(r["b"]), bool(r["same"]))
+                for r in self.q("SELECT a, b, same FROM decision WHERE ns=? ORDER BY id", ns)]
+
+    def resolve(self, ns: str, _depth: int = 0, cause: dict | None = None, full: bool = False) -> dict:
         """re-resolve a namespace: -> counts and the id events it caused. cause says what led to it (a sync of one
-        source, a decision): it's kept with each event."""
+        source, a decision): it's kept with each event.
+
+        A resolve looks only at what the writes since the last one could have moved (see :meth:`_scope`): the
+        records they touched and everything joined to those, through a shared exact identifier, an entity they
+        belonged to or a "same" decision. Everything else can't have moved, so it isn't read. The whole namespace
+        is resolved again with full=True, after the ontology changes, and with probabilistic scoring, whose model
+        is fitted on every pair. What the writes touched is noted in the pending table with each write, so a restart
+        loses none of it."""
         with self._tx():
             self.ensure_ns(ns)
-            recs = self._load_records(ns)
-            previous = {f"{r['source']}:{r['key']}": r["entity"] for r in self.q("SELECT source, key, entity FROM record WHERE ns=? AND entity IS NOT NULL", ns)}
-            history = {r["id"]: r["merged_into"] for r in self.q("SELECT id, merged_into FROM entity WHERE ns=?", ns)}
-            overrides = {}
-            for r in self.q("SELECT entity, field, value FROM override WHERE ns=?", ns):
-                overrides.setdefault(r["entity"], {})[r["field"]] = json.loads(r["value"])
-            decisions = self._decisions(ns)
-            live_ids = [r["id"] for r in self.q("SELECT id FROM entity WHERE ns=? AND merged_into IS NULL AND retired=0", ns)]
-            res = engine.resolve(recs, self.ontology(ns), decisions, previous, history, overrides, live_ids=live_ids)
+            dirty, gone_ents = self._pending(ns)
+            onto = self.ontology(ns)
             now = time.time()
-            for ref, eid in res["crosswalk"].items():
-                if previous.get(ref) != eid:
-                    src, key = ref.split(":", 1)
-                    self.db.execute("UPDATE record SET entity=? WHERE ns=? AND source=? AND key=?", (eid, ns, src, key))
-            existing = {r["id"]: r for r in self.q("SELECT * FROM entity WHERE ns=?", ns)}
-            changed = 0
-            for eid, e in res["entities"].items():
-                vals = (e["kind"], e["name"], _j(e["attributes"]), _j(e["conflicts"]), _j(e["sources"]), len(e["members"]))
-                old = existing.get(eid)
-                if old is None:
-                    self.db.execute("INSERT INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, merged_into, retired, created, updated) "
-                                    "VALUES (?,?,?,?,?,?,?,?,NULL,0,?,?)", (ns, eid, *vals, now, now))
-                    changed += 1
-                elif (old["kind"], old["name"], old["attributes"], old["conflicts"], old["sources"], old["members"]) != vals or old["merged_into"] or old["retired"]:
-                    self.db.execute("UPDATE entity SET kind=?, name=?, attributes=?, conflicts=?, sources=?, members=?, merged_into=NULL, retired=0, updated=? WHERE ns=? AND id=?",
-                                    (*vals, now, ns, eid))
-                    changed += 1
-            gone_refs: dict[str, list] = {k: list(v) for k, v in self._gone.pop(ns, {}).items()}
-            for ref, eid in previous.items():
-                if ref not in res["crosswalk"]:
-                    gone_refs.setdefault(eid, []).append(ref)
-            for ev in res["events"]:
-                self._describe(ev, res, existing, gone_refs, cause)
-                if ev["type"] == "merge":
-                    self.db.execute("UPDATE entity SET merged_into=?, updated=? WHERE ns=? AND id=?", (ev["into"], now, ns, ev["id"]))
-                elif ev["type"] == "retire":
-                    self.db.execute("UPDATE entity SET retired=1, members=0, updated=? WHERE ns=? AND id=?", (now, ns, ev["id"]))
-                self.db.execute("INSERT INTO event (ns, at, type, id, detail) VALUES (?,?,?,?,?)",
-                                (ns, now, ev["type"], ev["id"], _j({k: v for k, v in ev.items() if k not in ("type", "id")})))
-            self.relink(ns, res["crosswalk"], recs)
-            self.db.execute("DELETE FROM issue WHERE ns=?", (ns,))
-            for i in res["issues"]:
-                self.db.execute("INSERT INTO issue (ns, detail) VALUES (?,?)", (ns, _j(i)))
+            decisions = self._decisions(ns)
+            if full or dirty is None or self.always_full or onto.scoring["model"] == "probabilistic":
+                recs = self._load_records(ns)
+                previous = {f"{r['source']}:{r['key']}": r["entity"]
+                            for r in self.q("SELECT source, key, entity FROM record WHERE ns=? AND entity IS NOT NULL", ns)}
+                history = {r["id"]: r["merged_into"] for r in self.q("SELECT id, merged_into FROM entity WHERE ns=?", ns)}
+                overrides = {}
+                for r in self.q("SELECT entity, field, value FROM override WHERE ns=?", ns):
+                    overrides.setdefault(r["entity"], {})[r["field"]] = json.loads(r["value"])
+                live_ids = [r["id"] for r in self.q("SELECT id FROM entity WHERE ns=? AND merged_into IS NULL AND retired=0", ns)]
+                res = engine.resolve(recs, onto, decisions, previous, history, overrides, live_ids=live_ids)
+                changed = self._apply(ns, previous, res, gone_ents, cause, now)
+                self.relink(ns, res["crosswalk"], recs)
+                self.db.execute("DELETE FROM issue WHERE ns=?", (ns,))
+                for i in res["issues"]:
+                    self.db.execute("INSERT INTO issue (ns, detail) VALUES (?,?)", (ns, _j(i)))
+                model: dict = {}
+                self._suggest[ns] = engine.suggestions(recs, res["crosswalk"], onto, decisions, res["entities"],
+                                                       limit=QUEUE_MAX, model_out=model)
+                self._model[ns] = model
+                self._similar.pop(ns, None)
+                self._sync_queue(ns, self._suggest[ns], res["entities"], res["crosswalk"], decisions, cause, now)
+                scope = None
+            else:
+                res, changed, scope = self._resolve_scope(ns, dirty, gone_ents, decisions, cause, now)
             self._changed(ns)
-            model: dict = {}
-            self._suggest[ns] = engine.suggestions(recs, res["crosswalk"], self.ontology(ns), decisions, res["entities"],
-                                                   limit=QUEUE_MAX, model_out=model)
-            self._model[ns] = model
-            self._sync_queue(ns, self._suggest[ns], res, decisions, cause, now)
         counts = {}
         for ev in res["events"]:
             counts[ev["type"]] = counts.get(ev["type"], 0) + 1
-        out = {"entities": len(res["entities"]), "changed": changed, "events": counts, "issues": len(res["issues"])}
+        if scope is None or ns not in self._live:
+            self._live[ns] = self.q("SELECT count(*) c FROM entity WHERE ns=? AND merged_into IS NULL AND retired=0", ns)[0]["c"]
+        else:
+            self._live[ns] += scope.pop("live_change")
+        out = {"entities": self._live[ns],
+               "changed": changed, "events": counts, "issues": len(res["issues"]) if scope is None else
+               self.q("SELECT count(*) c FROM issue WHERE ns=?", ns)[0]["c"]}
+        if scope is not None:
+            out["scope"] = scope
         joined = self._auto_join(ns, res) if _depth < 3 else 0
         if joined:
             again = self.resolve(ns, _depth + 1, cause={"what": "auto_join", "decisions": joined})
@@ -669,6 +1109,40 @@ class Store:
                 again["events"][k] = again["events"].get(k, 0) + n
             return again
         return out
+
+    def _apply(self, ns: str, previous: dict, res: dict, gone_ents: dict, cause: dict | None, now: float) -> int:
+        """write what the engine worked out: each record's entity, the entities' values, and the events. previous
+        is the crosswalk the engine started from (every record, or the ones in scope). -> how many entities changed"""
+        moved = [(eid, ns, *ref.split(":", 1)) for ref, eid in res["crosswalk"].items() if previous.get(ref) != eid]
+        if moved:
+            self.db.executemany("UPDATE record SET entity=? WHERE ns=? AND source=? AND key=?", moved)
+        ids = set(res["entities"]) | {ev["id"] for ev in res["events"]} | {ev["into"] for ev in res["events"] if ev.get("into")}
+        existing = {r["id"]: r for r in self._entity_rows(ns, sorted(ids))}
+        changed = 0
+        for eid, e in res["entities"].items():
+            vals = (e["kind"], e["name"], _j(e["attributes"]), _j(e["conflicts"]), _j(e["sources"]), len(e["members"]))
+            old = existing.get(eid)
+            if old is None:
+                self.db.execute("INSERT INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, merged_into, retired, created, updated) "
+                                "VALUES (?,?,?,?,?,?,?,?,NULL,0,?,?)", (ns, eid, *vals, now, now))
+                changed += 1
+            elif (old["kind"], old["name"], old["attributes"], old["conflicts"], old["sources"], old["members"]) != vals or old["merged_into"] or old["retired"]:
+                self.db.execute("UPDATE entity SET kind=?, name=?, attributes=?, conflicts=?, sources=?, members=?, merged_into=NULL, retired=0, updated=? WHERE ns=? AND id=?",
+                                (*vals, now, ns, eid))
+                changed += 1
+        gone_refs = {k: list(v) for k, v in gone_ents.items()}
+        for ref, eid in previous.items():
+            if ref not in res["crosswalk"]:
+                gone_refs.setdefault(eid, []).append(ref)
+        for ev in res["events"]:
+            self._describe(ev, res, existing, gone_refs, cause)
+            if ev["type"] == "merge":
+                self.db.execute("UPDATE entity SET merged_into=?, updated=? WHERE ns=? AND id=?", (ev["into"], now, ns, ev["id"]))
+            elif ev["type"] == "retire":
+                self.db.execute("UPDATE entity SET retired=1, members=0, updated=? WHERE ns=? AND id=?", (now, ns, ev["id"]))
+            self.db.execute("INSERT INTO event (ns, at, type, id, detail) VALUES (?,?,?,?,?)",
+                            (ns, now, ev["type"], ev["id"], _j({k: v for k, v in ev.items() if k not in ("type", "id")})))
+        return changed
 
     @staticmethod
     def _describe(ev: dict, res: dict, existing: dict, gone_refs: dict, cause: dict | None) -> None:
@@ -707,6 +1181,7 @@ class Store:
                     f"{e['identifier']} {e['level']} ({e['weight']:+.1f})" for e in sg.get("evidence", []))
                 self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
                                 (ns, first[sg["a"]], first[sg["b"]], 1, AUTO, why, time.time()))
+                self._touch(ns, refs=[first[sg["a"]], first[sg["b"]]])
                 n += 1
         return n
 
@@ -776,6 +1251,7 @@ class Store:
                 else:
                     self.db.execute("INSERT OR REPLACE INTO override (ns, entity, field, value, by, at) VALUES (?,?,?,?,?,?)",
                                     (ns, live, str(k), _j(v), by, time.time()))
+            self._touch(ns, ents=[live])
             if resolve:
                 self.resolve(ns, cause={"what": "override", "entity": live, "fields": sorted(fields), "by": by})
         return self.entity(ns, live)
@@ -789,6 +1265,7 @@ class Store:
             self.db.execute("DELETE FROM decision WHERE ns=? AND ((a=? AND b=?) OR (a=? AND b=?))", (ns, ra, rb, rb, ra))
             cur = self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
                                   (ns, ra, rb, int(bool(same)), by, why, time.time()))
+            self._touch(ns, refs=[ra, rb])
             out = {"id": cur.lastrowid, "a": ra, "b": rb, "same": bool(same)}
             if resolve:
                 out["resolve"] = self.resolve(ns, cause={"what": "decision", "decision": cur.lastrowid, "same": bool(same), "by": by})
@@ -833,6 +1310,7 @@ class Store:
             if not row:
                 raise NotFound(f"no decision {did}")
             self.db.execute("DELETE FROM decision WHERE ns=? AND id=?", (ns, did))
+            self._touch(ns, refs=[x for x in self._decision_refs(ns, row[0]["a"], row[0]["b"])])
             out = {"removed": 1}
             if row[0]["by"] == AUTO and row[0]["same"]:
                 cur = self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
@@ -883,14 +1361,21 @@ class Store:
         self._queue[ns] = out
         return out
 
-    def _sync_queue(self, ns: str, sugs: list, res: dict, decisions, cause: dict | None, now: float) -> None:
+    def _sync_queue(self, ns: str, sugs: list, ents: dict, crosswalk: dict, decisions, cause: dict | None, now: float,
+                    scope: set | None = None) -> None:
         """keep the queue table in step with the suggestions, and note each pair that opened or closed (and why)
-        in the change feed, for a work system that follows it"""
+        in the change feed, for a work system that follows it. ents: {id: {kind, name}} for each side. With scope,
+        only pairs with a side in it are compared (sugs then holds just those)."""
         self._queue.pop(ns, None)
-        old = {(r["a"], r["b"]): r for r in self.q("SELECT a, b, score, kind, since, detail FROM queue WHERE ns=?", ns)}
+        if scope is None:
+            rows = self.q("SELECT a, b, score, kind, since, detail FROM queue WHERE ns=?", ns)
+        else:
+            rows = {(r["a"], r["b"]): r for sql in ("SELECT a, b, score, kind, since, detail FROM queue WHERE ns=? AND a IN ({})",
+                                                    "SELECT a, b, score, kind, since, detail FROM queue WHERE ns=? AND b IN ({})")
+                    for r in self._in(sql, ns, scope)}.values()
+        old = {(r["a"], r["b"]): r for r in rows}
         new = {(x["a"], x["b"]): x for x in sugs}
-        ents = res["entities"]
-        apart = {frozenset((res["crosswalk"].get(a), res["crosswalk"].get(b))) for a, b, same in decisions if not same}
+        apart = {frozenset((crosswalk.get(a), crosswalk.get(b))) for a, b, same in decisions if not same}
         changes, closed, opened, kept = [], [], [], []
 
         def kind(x):
@@ -1122,9 +1607,14 @@ class Store:
         """Work out every relation's ends as live entity ids and store the ones that moved, so reads, neighbors and
         trees query them through an index instead of mapping each end on every read. Resolve calls it with what it
         already holds (the crosswalk and the records); with neither it reads them. -> how many relations changed."""
-        rows = self.q("SELECT id, a, b, from_entity, to_entity FROM relation WHERE ns=?", ns)
+        rows = self.q("SELECT id, a, b, from_entity, to_entity, a_key, b_key FROM relation WHERE ns=?", ns)
         if not rows:
             return 0
+        onto = self.ontology(ns)
+        rekeyed = [(ka, kb, r["id"]) for r in rows for ka, kb in [(self._ref_key(onto, r["a"]), self._ref_key(onto, r["b"]))]
+                   if (ka, kb) != (r["a_key"], r["b_key"])]
+        if rekeyed:
+            self.db.executemany("UPDATE relation SET a_key=?, b_key=? WHERE id=?", rekeyed)
         if crosswalk is None:
             crosswalk = {f"{r['source']}:{r['key']}": r["entity"]
                          for r in self.q("SELECT source, key, entity FROM record WHERE ns=? AND entity IS NOT NULL", ns)}
@@ -1196,11 +1686,12 @@ class Store:
                 return self.resolve_one(ns, ref)
             except Invalid:
                 return None
+        onto = self.ontology(ns)
         for i in range(0, len(ids), 500):
             chunk = ids[i:i + 500]
             rows = self.q(f"SELECT id, a, b FROM relation WHERE id IN ({','.join('?' * len(chunk))})", *chunk)
-            self.db.executemany("UPDATE relation SET from_entity=?, to_entity=? WHERE id=?",
-                                [(one(r["a"]), one(r["b"]), r["id"]) for r in rows])
+            self.db.executemany("UPDATE relation SET from_entity=?, to_entity=?, a_key=?, b_key=? WHERE id=?",
+                                [(one(r["a"]), one(r["b"]), self._ref_key(onto, r["a"]), self._ref_key(onto, r["b"]), r["id"]) for r in rows])
 
     # ------------------------------------------------------------------ relations
     REL_SELECT = ("SELECT r.*, ea.kind fk, ea.name fn, eb.kind tk, eb.name tn FROM relation r "
@@ -1599,26 +2090,45 @@ class Store:
                 "merged": {r["id"]: r["merged_into"] for r in self.q("SELECT id, merged_into FROM entity WHERE ns=? AND merged_into IS NOT NULL", ns)}}
 
     def import_(self, ns: str, doc: dict) -> dict:
-        """load an export into an empty namespace, keeping its entity ids"""
+        """load an export into an empty namespace, keeping its entity ids. All or nothing: if any part fails, the
+        namespace is left as it was."""
         if self.q("SELECT 1 FROM record WHERE ns=? LIMIT 1", ns):
             raise Invalid(f"namespace {ns} already has records: import into an empty one")
-        with self.lock:
-            self.set_ontology(ns, doc.get("ontology") or {}, resolve=False)
-            self.put_records(ns, doc.get("records") or [], resolve=False)
-            now = time.time()
-            for ref, eid in (doc.get("crosswalk") or {}).items():
-                src, key = ref.split(":", 1)
-                self.db.execute("UPDATE record SET entity=? WHERE ns=? AND source=? AND key=?", (eid, ns, src, key))
-                self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, created, updated) "
-                                "VALUES (?,?,?,?,?,?,?,?,?,?)", (ns, eid, "", "", "{}", "{}", "[]", 0, now, now))
-            for old, into in (doc.get("merged") or {}).items():
-                self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, merged_into, created, updated) "
-                                "VALUES (?,?,?,?,?,?,?,?,?,?,?)", (ns, old, "", "", "{}", "{}", "[]", 0, into, now, now))
-            for d in doc.get("decisions") or []:
-                self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
-                                (ns, d["a"], d["b"], int(bool(d["same"])), d.get("by") or "", d.get("why") or "", now))
-            for o in doc.get("overrides") or []:
-                self.db.execute("INSERT OR REPLACE INTO override (ns, entity, field, value, by, at) VALUES (?,?,?,?,?,?)",
-                                (ns, o["entity"], o["field"], _j(o["value"]), o.get("by") or "", now))
-            self.put_relations(ns, doc.get("relations") or [])
-            return self.resolve(ns, cause={"what": "import"})
+        try:
+            with self._tx():
+                return self._import(ns, doc)
+        except (KeyError, TypeError, AttributeError) as e:
+            self._forget(ns)
+            raise Invalid(f"not a Lattice export: {type(e).__name__} {e}")
+        except Exception:
+            self._forget(ns)
+            raise
+
+    def _forget(self, ns: str) -> None:
+        """drop everything held in memory for a namespace (after a rollback, it may describe writes that never were)"""
+        self._changed(ns)
+        for cache in (self._onto, self._suggest, self._model, self._queue, self._live, self._similar):
+            cache.pop(ns, None)
+
+    def _import(self, ns: str, doc: dict) -> dict:
+        if not isinstance(doc, dict):
+            raise Invalid("an import is a mapping: what lattice export writes")
+        self.set_ontology(ns, doc.get("ontology") or {}, resolve=False)
+        self.put_records(ns, doc.get("records") or [], resolve=False)
+        now = time.time()
+        for ref, eid in (doc.get("crosswalk") or {}).items():
+            src, key = ref.split(":", 1)
+            self.db.execute("UPDATE record SET entity=? WHERE ns=? AND source=? AND key=?", (eid, ns, src, key))
+            self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, created, updated) "
+                            "VALUES (?,?,?,?,?,?,?,?,?,?)", (ns, eid, "", "", "{}", "{}", "[]", 0, now, now))
+        for old, into in (doc.get("merged") or {}).items():
+            self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, merged_into, created, updated) "
+                            "VALUES (?,?,?,?,?,?,?,?,?,?,?)", (ns, old, "", "", "{}", "{}", "[]", 0, into, now, now))
+        for d in doc.get("decisions") or []:
+            self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
+                            (ns, d["a"], d["b"], int(bool(d["same"])), d.get("by") or "", d.get("why") or "", now))
+        for o in doc.get("overrides") or []:
+            self.db.execute("INSERT OR REPLACE INTO override (ns, entity, field, value, by, at) VALUES (?,?,?,?,?,?)",
+                            (ns, o["entity"], o["field"], _j(o["value"]), o.get("by") or "", now))
+        self.put_relations(ns, doc.get("relations") or [])
+        return self.resolve(ns, cause={"what": "import"})

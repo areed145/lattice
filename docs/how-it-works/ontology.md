@@ -93,7 +93,7 @@ use the relations of that day. See [The console](../getting-started/console.md#t
 | `normalize` | `[trim]` | Steps applied to a value before it's compared: `trim`, `lower`, `upper`, `alnum` (letters and digits only), `collapse` (runs of spaces to one), `digits`, or `[pattern, replacement]` (a regular expression). |
 | `unique` | `false` | A thing has one value: a match between two sides whose values don't overlap (two serial numbers) is refused and reported. A record that lists several values (a device with two network cards, both MACs) says they belong together, so either joins it. |
 | `across_kinds` | `false` | Match records of different kinds too. |
-| `threshold` | `0.88` | For `similar`: the lowest difflib ratio that counts as close. |
+| `threshold` | `0.88` | For `similar`: the lowest difflib ratio that counts as close. Every pair of values is considered, however many there are; filters that can't miss a close pair keep that fast. |
 
 A scheme nobody declared matches `exact`, trimmed. Declare a scheme as `suggest` or `lookup` when a shared value
 doesn't prove two records are one thing: a name, or an IP address that moves.

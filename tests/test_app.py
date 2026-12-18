@@ -171,3 +171,33 @@ def test_client_config_is_checked():
         config.parse({"auth": {"clients": {"a": {"namespaces": ["x"], "token_env": "LATTICE_TOKEN"}}}})
     cfg = config.parse({"auth": {"clients": {"home-lab": {"namespaces": ["homelab"]}}, "protect_reads": False}})
     assert cfg.clients[0].token_env == "LATTICE_HOME_LAB_TOKEN" and cfg.clients[0].access == "write" and not cfg.reads_protected
+
+
+def test_a_slow_store_call_does_not_stop_the_server(tmp_path):
+    """the store runs in a worker thread: while one request works, health checks and the page still answer"""
+    import asyncio
+    import time
+
+    import httpx
+    store = Store(str(tmp_path / "l.db"))
+    app = create_app(config.Config(data_dir=str(tmp_path)), store)
+    real = store.entities
+
+    def slow(*a, **kw):
+        time.sleep(1.0)
+        return real(*a, **kw)
+    store.entities = slow
+    store.ensure_ns("crm")
+
+    async def go():
+        done = {}
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+            async def call(name, url):
+                r = await c.get(url)
+                done[name] = (time.monotonic(), r.status_code)
+            await asyncio.gather(call("slow", "/api/ns/crm/entities"),
+                                 call("health", "/healthz"), call("page", "/"))
+        return done
+    done = asyncio.run(go())
+    assert done["health"][1] == done["page"][1] == done["slow"][1] == 200
+    assert done["health"][0] < done["slow"][0] and done["page"][0] < done["slow"][0]
