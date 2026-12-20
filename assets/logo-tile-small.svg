@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lattice favicon: a plotting board with a graph and two records ringed as one">
-  <defs><linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5064"/><stop offset="1" stop-color="#221d29"/></linearGradient></defs>
-  <rect width="64" height="64" rx="14" fill="url(#hull)"/>
-  <rect x="7" y="7" width="50" height="42" rx="2" fill="#120f1c" stroke="#b8bac2" stroke-width="2"/>
-  <path d="M7 11 H57 M7 45 H57" stroke="#a98bff" stroke-width="1.6" stroke-opacity=".45"/>
+  <rect width="64" height="64" rx="14" fill="#120f1c"/>
+  <rect x=".6" y=".6" width="62.8" height="62.8" rx="13.4" fill="none" stroke="#5a5064" stroke-width="1.2"/>
+  <path d="M4 11 H60 M4 45 H60" stroke="#a98bff" stroke-width="1.6" stroke-opacity=".45"/>
   <path d="M16 18 L32 26 M16 40 L32 26 M32 26 L48 36 M32 26 L40 16 M16 18 L16 40" stroke="#f4ecd0" stroke-width="3" stroke-linecap="round"/>
   <g fill="#120f1c" stroke="#f4ecd0" stroke-width="2.6"><circle cx="16" cy="18" r="4"/><circle cx="16" cy="40" r="4"/><circle cx="48" cy="36" r="4"/></g>
   <rect x="35" y="10" width="19" height="12" rx="6" fill="#120f1c" stroke="#ffcf3a" stroke-width="2.6"/>

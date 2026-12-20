@@ -1,8 +1,9 @@
-"""Build the Lattice logo files: an edge-lit plotting board in a worn plum field case.
+"""Build the Lattice logo files: an edge-lit plotting board that fills the whole tile.
 
 The mark belongs to the same family as Sigint's radar console and Relay's field switchboard: a 64px tile with
-rounded corners, worn paint (chips, grime, rust streaks), three corner screws and a jewel lamp in a chrome bezel
-at bottom right. Lattice's instrument is an operations-room plotting board: an etched grid on smoked acrylic lit
+rounded corners and a jewel lamp in a chrome bezel at bottom right. ``board()`` draws the board in a worn plum
+field case (chips, grime, rust streaks, three screws); the shipped mark, ``full_bleed()``, drops the case so the
+board runs edge to edge. Lattice's instrument is an operations-room plotting board: an etched grid on smoked acrylic lit
 from its edges (the lattice), a grease-pencil graph of entities and links, a violet lit hub, and two records
 ringed in yellow as one (matching and merging). The lamp is the brand violet.
 
@@ -12,6 +13,7 @@ Run from the repo root: ``python assets/src/make_logo.py`` writes every SVG; ``-
 from __future__ import annotations
 
 import os
+import re
 import pathlib
 import sys
 import tempfile
@@ -174,15 +176,42 @@ def board() -> str:
     return "\n".join(p)
 
 
+def full_bleed() -> str:
+    """The shipped mark: the plotting board fills the whole tile, with no painted case or screws; the lamp stays.
+
+    Built from ``board()``: the board's own frame, rivets and drop shadow come off, its clip opens up, and the
+    instrument is scaled about its center so the smoked acrylic runs edge to edge under the tile's rounded corners.
+    """
+    svg = board().replace(" in a worn field case", " edge to edge")
+    head, rest = svg.split("</defs>", 1)
+    head = head.replace('<clipPath id="board"><rect x="9.4" y="9.4" width="45.2" height="40.2" rx="1.4"/></clipPath>',
+                        '<clipPath id="board"><rect x="-20" y="-20" width="104" height="104"/></clipPath>')
+    inst = rest[rest.index("<!-- plotting board"):rest.index("<!-- lamp")]
+    lamp = rest[rest.index("<!-- lamp"):]
+    inst = re.sub(r'<rect [^>]*opacity="\.55" filter="url\(#blur\)"/>', "", inst, count=1)
+    inst = re.sub(r'<rect x="8\.6" y="8\.6" [^>]*stroke="url\(#frame\)" stroke-width="1\.8"/>', "", inst, count=1)
+    inst = re.sub(r'<g fill="url\(#nickel\)" stroke="#12161b" stroke-width="\.2">.*?</g>', "", inst, flags=re.S)
+    return head + f'''</defs>
+  <!-- full bleed: the plotting board is the whole tile -->
+  <rect width="64" height="64" rx="14" fill="url(#acrylic)"/>
+  <g clip-path="url(#tile)">
+    <g transform="translate(32 32) scale(1.34) translate(-32 -29.5)">
+  {inst}
+    </g>
+    <rect x="-1" y="-1" width="66" height="66" rx="15" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="3" filter="url(#blur)"/>
+  </g>
+  <rect x=".4" y=".4" width="63.2" height="63.2" rx="13.6" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".8"/>
+  {lamp}'''
+
+
 def favicon() -> str:
     """A plain redraw for 16-32px: no wear, thicker strokes, the same graph, ring and lamp."""
-    top, bot = CASE[:2]
+    top = CASE[0]
     edges = " ".join(f"M{p1[0]} {p1[1]} L{p2[0]} {p2[1]}" for p1, p2 in [((16, 18), (32, 26)), ((16, 40), (32, 26)), ((32, 26), (48, 36)), ((32, 26), (40, 16)), ((16, 18), (16, 40))])
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lattice favicon: a plotting board with a graph and two records ringed as one">
-  <defs><linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bot}"/></linearGradient></defs>
-  <rect width="64" height="64" rx="14" fill="url(#hull)"/>
-  <rect x="7" y="7" width="50" height="42" rx="2" fill="#120f1c" stroke="#b8bac2" stroke-width="2"/>
-  <path d="M7 11 H57 M7 45 H57" stroke="#a98bff" stroke-width="1.6" stroke-opacity=".45"/>
+  <rect width="64" height="64" rx="14" fill="#120f1c"/>
+  <rect x=".6" y=".6" width="62.8" height="62.8" rx="13.4" fill="none" stroke="{top}" stroke-width="1.2"/>
+  <path d="M4 11 H60 M4 45 H60" stroke="#a98bff" stroke-width="1.6" stroke-opacity=".45"/>
   <path d="{edges}" stroke="#f4ecd0" stroke-width="3" stroke-linecap="round"/>
   <g fill="#120f1c" stroke="#f4ecd0" stroke-width="2.6"><circle cx="16" cy="18" r="4"/><circle cx="16" cy="40" r="4"/><circle cx="48" cy="36" r="4"/></g>
   <rect x="35" y="10" width="19" height="12" rx="6" fill="#120f1c" stroke="#ffcf3a" stroke-width="2.6"/>
@@ -198,21 +227,21 @@ def lockup_html(fg: str) -> str:
     return (f"<html><head><style>@font-face{{font-family:'DM Sans';src:url('{font}');font-weight:100 1000}}"
             "html,body{margin:0;background:transparent}</style></head><body>"
             '<div id="l" style="display:inline-flex;align-items:center;gap:22px;padding:20px 24px">'
-            + board().replace('width="64" height="64"', 'width="96" height="96"')
+            + full_bleed().replace('width="64" height="64"', 'width="96" height="96"')
             + f"<span style=\"font:700 64px 'DM Sans';letter-spacing:-0.02em;color:{fg}\">lattice</span></div></body></html>")
 
 
 # The board is opaque and reads on light and dark alike, so every full-size file is the same drawing.
 SVGS = {
-    "assets/logo.svg": board,
-    "assets/logo-dark.svg": board,
-    "assets/logo-light.svg": board,
-    "assets/logo-tile.svg": board,
+    "assets/logo.svg": full_bleed,
+    "assets/logo-dark.svg": full_bleed,
+    "assets/logo-light.svg": full_bleed,
+    "assets/logo-tile.svg": full_bleed,
     "assets/logo-tile-small.svg": favicon,
-    "docs/assets/logo.svg": board,
-    "docs/assets/logo/mark-dark.svg": board,
-    "docs/assets/logo/mark-light.svg": board,
-    "src/lattice/static/logo.svg": board,
+    "docs/assets/logo.svg": full_bleed,
+    "docs/assets/logo/mark-dark.svg": full_bleed,
+    "docs/assets/logo/mark-light.svg": full_bleed,
+    "src/lattice/static/logo.svg": full_bleed,
     "src/lattice/static/favicon.svg": favicon,
 }
 # PNG path -> (source svg, size); lockups are rendered from HTML
