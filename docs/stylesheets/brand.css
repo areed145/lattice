@@ -1,10 +1,11 @@
-/* Lattice brand: the "Steel to violet" colorway of the gradient truss mark.
+/* Lattice brand: the plotting board mark (an edge-lit grid in a worn plum field case, a grease-pencil graph,
+   a violet hub and lamp), in the same skeuomorphic family as Sigint's radar scope and Relay's switchboard.
    Everything brand-specific lives here and in the logo files (docs/assets/logo.svg, favicon.png and
    logo/mark-*.svg), so a change of colorway is a change to those
    alone. The site chrome (surfaces, text, links, the cyan accent) follows the shared areed145 tokens in
    extra.css and does not change with the brand.
 
-   --lt-brand-1..3   the mark's gradient: brushed steel, blue, violet (light and dark variants)
+   --lt-brand-1..3   the wordmark's gradient: steel, blue, the lamp's violet (light and dark variants)
    --lt-glow         the faint glow behind the mark in dark mode, like Sigint's phosphor green
 */
 :root, [data-md-color-scheme="default"] {
