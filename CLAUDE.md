@@ -16,6 +16,10 @@ Lattice is one of the seven pieces of Ops OS: Lattice (identity), Relay (message
 (work), Helm (control), Seer (reasoning and lessons) and Conn (one screen). The pieces talk over HTTP, MCP and Relay,
 never by importing each other's code. Lattice ids are the only keys they share.
 
+The architecture, with the subjects each piece publishes and what is built or planned, is
+https://areed145.github.io/relay/ops-os/ (source: `docs/ops-os.md` in the relay repo).
+Keep it current when a link between pieces changes.
+
 Every other piece points at Lattice ids. Relay carries them in every envelope, Dispatch cases, Helm command targets
 and Seer lessons name the entities they are about, Sigint is to read its asset hierarchy from Lattice, and Conn shows
 them. Lattice reads none of the others. Its mint, merge, split and retirement events are served at `GET

@@ -51,6 +51,8 @@ question:
 The pieces talk over HTTP, MCP and Relay, never by importing each other's code. Lattice ids are the only keys they
 share.
 
+How they work together, with one alert followed end to end: [Ops OS architecture](https://areed145.github.io/relay/ops-os/).
+
 Every other piece points at Lattice ids. Relay carries them in every envelope, Dispatch cases, Helm command targets
 and Seer lessons name the entities they are about, Sigint is to read its asset hierarchy from Lattice, and Conn shows
 them. Lattice reads none of the others. Its mint, merge, split and retirement events are served at `GET
