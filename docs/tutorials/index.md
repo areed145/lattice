@@ -41,7 +41,7 @@ flowchart LR
     One entity, with both records, the name from `erp` and both attributes.
 
 4. Open `http://localhost:8095`. The **demo** namespace has one entity; its page shows both records. Or, in
-   another terminal, run `lattice` for the keyboard [console](console.md): `3` lists the entities.
+   another terminal, run `lattice` for the keyboard [console](../reference/console.md): `3` lists the entities.
 
 5. For a fuller picture, load the example `crm` and `plant` namespaces:
 
@@ -50,16 +50,16 @@ flowchart LR
     ```
 
 The namespace was made by the first write, with an empty ontology: every identifier scheme matches exactly. Write
-an [ontology](../how-it-works/ontology.md) to say otherwise.
+an [ontology](../explanation/ontology.md) to say otherwise.
 
 ## Next
 
 | Page | What's in it |
 |---|---|
-| [Install](install.md) | pip and systemd, Docker, upgrading, and a development setup |
-| [Configuration](configuration.md) | The config file and every key |
-| [The console](console.md) | `lattice` with no command: every tab and key |
-| [How it works](../how-it-works/index.md) | Records, resolution, stable ids, golden values, relations and review |
-| [The ontology](../how-it-works/ontology.md) | Kinds, relation types, identifier schemes and source priority |
-| [Writing a client](../clients/index.md) | How a connector feeds Lattice, with the clients that use it |
+| [Install](../how-to/install.md) | pip and systemd, Docker, upgrading, and a development setup |
+| [Configuration](../reference/configuration.md) | The config file and every key |
+| [The console](../reference/console.md) | `lattice` with no command: every tab and key |
+| [How it works](../explanation/index.md) | Records, resolution, stable ids, golden values, relations and review |
+| [The ontology](../explanation/ontology.md) | Kinds, relation types, identifier schemes and source priority |
+| [Writing a client](../how-to/clients/index.md) | How a connector feeds Lattice, with the clients that use it |
 | [HTTP API](../reference/api.md) | Every route, and the Python client |

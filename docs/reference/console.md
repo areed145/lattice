@@ -9,7 +9,7 @@ lattice                                  # on $LATTICE_URL, else http://localhos
 lattice -n plant --by alice              # one namespace, deciding as alice
 ```
 
-The console talks to Lattice over its [HTTP API](../reference/api.md), so it runs against your laptop or a server,
+The console talks to Lattice over its [HTTP API](api.md), so it runs against your laptop or a server,
 in any terminal and over SSH. Every call runs in the background, so the screen never waits on a resolve. It writes
 only what a person decides: decisions and undoing them, values set by hand, and records split off. Sources,
 ontologies and syncs come from the [scripting commands](cli.md#scripting-commands) or the API.
@@ -37,7 +37,7 @@ of a connector that stopped. The latest events follow.
 
 ## Queue
 
-The [review queue](../workflows/review.md#the-review-queue): every open suggestion, surest first, with how it
+The [review queue](../how-to/review.md#the-review-queue): every open suggestion, surest first, with how it
 splits by confidence band, kind and source. Below the list, the highlighted pair's two sides are side by side, with
 the identifiers that are the evidence in green and differing values in amber.
 
@@ -53,7 +53,7 @@ the identifiers that are the evidence in green and differing values in amber.
 | `o` | Change the order: `score` (surest first), `uncertain` (nearest an even chance), `impact` (most records and relations at stake) or `oldest`. |
 
 Each answer is a decision, stored with your name (`--by`) and the reason `lattice console`. With
-[probabilistic scoring](../how-it-works/ontology.md#scoring), each pair shows its match probability and the weight
+[probabilistic scoring](../explanation/ontology.md#scoring), each pair shows its match probability and the weight
 of each piece of evidence, and `o` to `uncertain` puts the hard cases first.
 
 When two things you join disagree on a value (a name, a manufacturer), the joined entity keeps the value the
@@ -97,7 +97,7 @@ the entity merges. Numbers, `true`/`false` and JSON lists are kept as such.
 
 ## Tree
 
-When the ontology declares a [hierarchy](../how-it-works/ontology.md#hierarchies), the Tree tab walks it from the
+When the ontology declares a [hierarchy](../explanation/ontology.md#hierarchies), the Tree tab walks it from the
 tops: `→` or `enter` opens a level, `←` closes it, and `h` switches hierarchy. On the right, the selected thing and
 its path from the top. A thing with two parents shows two paths. The tree reads stored, indexed relation ends, so it
 answers in milliseconds on a million records.
@@ -123,7 +123,7 @@ the things that break them.
 ![The console's Issues tab: a refused join and a relation end that names no entity](../assets/cli/console-issues.svg)
 
 Fix them in the source that sent them; the next sync clears them. See
-[Review](../workflows/review.md#issues).
+[Review](../how-to/review.md#issues).
 
 ## History
 

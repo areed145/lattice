@@ -1,7 +1,7 @@
 # Use cases
 
 Three use cases with example data, run through Lattice's onboarding, discovery and review workflows by one harness
-that knows no domain. The write-up, with results, is [docs/workflows/use-cases.md](../../docs/workflows/use-cases.md).
+that knows no domain. The write-up, with results, is [docs/project/use-cases.md](../../docs/project/use-cases.md).
 
 | Directory | Namespace | What it is |
 |---|---|---|

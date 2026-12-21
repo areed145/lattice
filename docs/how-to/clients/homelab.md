@@ -22,7 +22,7 @@ keeps running its own entity service until the connector is proven.
 The ontology lives with the connector in the homelab repository, not in Lattice. A working draft of it, and example
 data for both houses run through every workflow, is in
 [`examples/usecases/homelab/`](https://github.com/areed145/lattice/tree/HEAD/examples/usecases/homelab): see
-[Three use cases, tested](../workflows/use-cases.md#homelab).
+[Three use cases, tested](../../project/use-cases.md#homelab).
 
 ## Steps
 

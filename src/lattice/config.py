@@ -10,7 +10,7 @@ Lattice can serve several projects without one reaching another's data. Without 
 Nothing here is about any domain. Namespaces and their ontologies are created by clients over the API, or listed
 here with an ontology file kept in Git, which is applied at start-up.
 
-See docs/getting-started/configuration.md for every key.
+See docs/reference/configuration.md for every key.
 """
 from __future__ import annotations
 
