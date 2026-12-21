@@ -10,6 +10,20 @@ metrics, state, alerts, workflows and source connectors are not: they belong to 
 ids and events. Lattice stays domain-free; meaning lives in each namespace's ontology. See
 `docs/how-it-works/scope.md`.
 
+## Ops OS
+
+Lattice is one of the seven pieces of Ops OS: Lattice (identity), Relay (messages), Sigint (behavior), Dispatch
+(work), Helm (control), Seer (reasoning and lessons) and Conn (one screen). The pieces talk over HTTP, MCP and Relay,
+never by importing each other's code. Lattice ids are the only keys they share.
+
+Every other piece points at Lattice ids. Relay carries them in every envelope, Dispatch cases, Helm command targets
+and Seer lessons name the entities they are about, Sigint is to read its asset hierarchy from Lattice, and Conn shows
+them. Lattice reads none of the others. Its mint, merge, split and retirement events are served at `GET
+/api/ns/<ns>/events`; publishing them on Relay is planned, not built yet.
+
+Keep the "Part of Ops OS" section in `README.md` and `docs/index.md` the same in all seven repos, apart from which row
+is this one.
+
 ## Conventions
 
 - American English in code, docs and UI text.

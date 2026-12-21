@@ -1,5 +1,7 @@
 <div class="hero" markdown>
 
+<p class="hero-eyebrow"><a href="#ops-os">Part of Ops OS</a></p>
+
 ![Lattice logo](assets/logo/mark-dark.svg#only-dark){ .hero-logo }
 ![Lattice logo](assets/logo/mark-light.svg#only-light){ .hero-logo }
 
@@ -122,3 +124,26 @@ flowchart LR
     Lattice began as the entity service in [areed145/homelab](https://github.com/areed145/homelab), where it read
     one set of sources directly. Since 0.2 it knows no domain: what to read and what it means lives in each
     client's connector and ontology. See [Clients](clients/index.md).
+
+## Part of Ops OS { #ops-os }
+
+Lattice is one of the seven pieces of **Ops OS**, a small operating system of services where each piece owns one
+question:
+
+| Piece | Owns |
+|---|---|
+| **Lattice** (this one) | What things exist, which records are the same thing, and how they connect |
+| [Relay](https://areed145.github.io/relay/) | Getting a message from whoever said it to whoever cares, reliably |
+| [Sigint](https://areed145.github.io/sigint/) | What's normal, what changed, why, and what comes next |
+| [Dispatch](https://areed145.github.io/dispatch/) | Who does what about it, and by when |
+| [Helm](https://areed145.github.io/helm/) | Changing the world safely, with approvals, interlocks, limits and a record of every command |
+| [Seer](https://areed145.github.io/seer/) | Reasoning over the other pieces, and memory of lessons |
+| [Conn](https://areed145.github.io/conn/) | One screen over all of it |
+
+The pieces talk over HTTP, MCP and Relay, never by importing each other's code. Lattice ids are the only keys they
+share.
+
+Every other piece points at Lattice ids. Relay carries them in every envelope, Dispatch cases, Helm command targets
+and Seer lessons name the entities they are about, Sigint is to read its asset hierarchy from Lattice, and Conn shows
+them. Lattice reads none of the others. Its mint, merge, split and retirement events are served at `GET
+/api/ns/<ns>/events`; publishing them on Relay is planned, not built yet.
