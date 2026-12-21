@@ -131,7 +131,7 @@ Pairs that may be one thing are **suggestions**: they share a value of a `sugges
 `similar` scheme within its threshold. Each has a score: by rules, or, with
 [probabilistic scoring](ontology.md#scoring), a match probability that weighs all the evidence between the two.
 Pairs decided different, and pairs a `unique` scheme keeps apart, aren't suggested. The open ones form the
-[review queue](../workflows/review.md#the-review-queue), filtered and sorted by kind, source and confidence, with a
+[review queue](../how-to/review.md#the-review-queue), filtered and sorted by kind, source and confidence, with a
 change feed of pairs opening and closing. People answer them in the UI or the terminal; a client with its own scorer
 (Fuzer's, say) can post decisions directly:
 

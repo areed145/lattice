@@ -13,7 +13,7 @@ nothing changes nothing.
 | `manual` | A hand-kept YAML of the houses, the racks and the network gear |
 
 This is the smallest of the three guides, and the one to start with: every kind of question Lattice asks shows up
-once or twice. The [use case write-up](../workflows/use-cases.md#homelab) lists what each situation in the data is
+once or twice. The [use case write-up](../../project/use-cases.md#homelab) lists what each situation in the data is
 testing.
 
 ```bash
@@ -23,13 +23,13 @@ export LATTICE_NAMESPACE=homelab
 
 The commands below send data and check the ontology. Everything you read and answer by hand happens in the
 console: run `lattice` in a second terminal, and keep it open. Its tabs (`1` to `8`) are named as the guide goes;
-[The console](../getting-started/console.md) lists every key.
+[The console](../../reference/console.md) lists every key.
 
 ## 1. Onboard
 
 ### Apply the ontology, with strict off
 
-The [ontology](../how-it-works/ontology.md) says which kinds of thing exist, how they may relate and how each
+The [ontology](../../explanation/ontology.md) says which kinds of thing exist, how they may relate and how each
 identifier matches: a MAC or a Zigbee address proves two records are one thing, a name only suggests it, and an IP
 address only finds things. For the first sync, turn `strict` off so nothing is refused for being undeclared: you
 want to see what the sources really send.
@@ -39,7 +39,7 @@ sed -i 's/^strict: true/strict: false/' ontology.yaml
 lattice ontology apply ontology.yaml
 ```
 
-![lattice ontology apply](../assets/cli/homelab-apply.svg)
+![lattice ontology apply](../../assets/cli/homelab-apply.svg)
 
 ### Preview the first sync
 
@@ -50,7 +50,7 @@ sent before and doesn't send now is removed. `--dry-run` works out what the sync
 lattice sync data/01-first --dry-run
 ```
 
-![lattice sync --dry-run](../assets/cli/homelab-first-dry.svg)
+![lattice sync --dry-run](../../assets/cli/homelab-first-dry.svg)
 
 Every record and relation is new, 241 entities would be minted, and one join would be refused. The table lists the
 first changes with the records behind each; `--json` lists them all.
@@ -61,7 +61,7 @@ first changes with the records behind each; `--json` lists them all.
 lattice sync data/01-first
 ```
 
-![lattice sync](../assets/cli/homelab-first-sync.svg)
+![lattice sync](../../assets/cli/homelab-first-sync.svg)
 
 The sync puts every source first and then resolves once, so matching sees everything together. 320 records became
 241 entities. Most devices are known to two or three systems (Home Assistant, Zigbee2MQTT and
@@ -72,7 +72,7 @@ UniFi), and their MACs and Zigbee addresses joined them without help.
 `ontology check` with no file reports on the namespace as it is: how many entities of each kind, how many
 relations of each type, which identifiers the records carry, and whether each one is declared.
 
-![lattice ontology check](../assets/cli/homelab-report.svg)
+![lattice ontology check](../../assets/cli/homelab-report.svg)
 
 Everything says **yes**. A **not declared** row would be a kind, relation or identifier a source sends that the
 ontology doesn't know: add it to the ontology, or fix the connector, before you go on.
@@ -81,7 +81,7 @@ ontology doesn't know: add it to the ontology, or fix the connector, before you 
 
 In the console, `7` opens the Issues tab (`r` refreshes it, or wait for the next automatic refresh):
 
-![The console's Issues tab](../assets/cli/homelab-issues.svg)
+![The console's Issues tab](../../assets/cli/homelab-issues.svg)
 
 | Issue | What it means | What to do |
 |---|---|---|
@@ -111,12 +111,12 @@ sed -i 's/^strict: false/strict: true/' ontology.yaml
 lattice ontology apply ontology.yaml
 ```
 
-![Strict on](../assets/cli/homelab-live.svg)
+![Strict on](../../assets/cli/homelab-live.svg)
 
 `6` in the console draws what's now in force, with what the data uses next to each part. Scroll down for the
 schema: the location hierarchy from the top down, then every kind with the relations leaving it.
 
-![The console's Ontology tab](../assets/cli/homelab-ontology.svg)
+![The console's Ontology tab](../../assets/cli/homelab-ontology.svg)
 
 ## 2. Discover
 
@@ -128,7 +128,7 @@ A week later the sources send their full sets again. Preview it first:
 lattice sync data/02-next-week --dry-run
 ```
 
-![lattice sync --dry-run, a week later](../assets/cli/homelab-sync-dry.svg)
+![lattice sync --dry-run, a week later](../../assets/cli/homelab-sync-dry.svg)
 
 Each source's line counts what changed: `+` added, `~` updated, `-` removed, and how many records and relations
 are unchanged. The change table says which entities would retire and which would be minted, by name. The garage
@@ -146,7 +146,7 @@ Then send it. In real life this runs on a schedule.
 lattice sync data/02-next-week
 ```
 
-![lattice sync, a week later](../assets/cli/homelab-sync.svg)
+![lattice sync, a week later](../../assets/cli/homelab-sync.svg)
 
 ### What happened, as events
 
@@ -157,7 +157,7 @@ Every new id, join, split and retirement is an event. Downstream systems follow 
 lattice events --since 241 --limit 14
 ```
 
-![lattice events](../assets/cli/homelab-events.svg)
+![lattice events](../../assets/cli/homelab-events.svg)
 
 Each event names the entity and its kind, says what caused it (`← sync of 7 sources`) and lists the records it
 covers. A retired id keeps the name it had, so you can tell what left without looking it up. Run `lattice events`
@@ -171,7 +171,7 @@ UniFi sees two clients.
 
 In the console, `3` opens the Entities tab, and `/` searches it: type `octopi` and Enter.
 
-![The console's Entities tab, searched for octopi](../assets/cli/homelab-find.svg)
+![The console's Entities tab, searched for octopi](../../assets/cli/homelab-find.svg)
 
 One entity, three records. Home Assistant's record lists both MACs, so it proves the two UniFi clients are the same
 device. The **disagree on** column names the values the sources disagree on (here, how the name is written), and
@@ -180,7 +180,7 @@ the entity below lists each source's value next to the one that won.
 `g` goes to any thing by reference: an entity id, `source:key`, or `scheme=value` such as
 `mac=dc:a6:32:3a:f7:5a`. It opens the Neighbors tab, with the thing on the right.
 
-![The console's Neighbors tab](../assets/cli/homelab-neighbors.svg)
+![The console's Neighbors tab](../../assets/cli/homelab-neighbors.svg)
 
 Neighbors is a tree: each relation type and direction, then the things at the end of it. `→` opens the next hop.
 
@@ -189,16 +189,16 @@ Neighbors is a tree: each relation type and direction, then the things at the en
 Every thing shows its place in each hierarchy above its values, from the site down. The living room lamp's power
 sensor (`g`, then `ha_lake:6f6b026f85023331e39de70f1dab30f9`):
 
-![The console: the lamp's power sensor and where it sits](../assets/cli/homelab-path.svg)
+![The console: the lamp's power sensor and where it sits](../../assets/cli/homelab-path.svg)
 
 The Tree tab (`4`) goes the other way: the hierarchy from the tops, `→` opening a level at a time, with the
 selected thing and where it sits on the right.
 
-![The console's Tree tab](../assets/cli/homelab-tree.svg)
+![The console's Tree tab](../../assets/cli/homelab-tree.svg)
 
 ### Home
 
-![The console's Home tab](../assets/cli/homelab-home.svg)
+![The console's Home tab](../../assets/cli/homelab-home.svg)
 
 `1` is the namespace at a glance, with its sources: how many records and relations each holds, when it last
 synced, and what that sync changed. A source that hasn't synced in a day is marked stale, which is how you notice a
@@ -210,7 +210,7 @@ connector that stopped. Three suggestions and three issues wait for a person. Th
 
 A name only suggests a match, so pairs that share one wait for an answer in the review queue: `2` in the console.
 
-![The console's Queue tab](../assets/cli/homelab-queue.svg)
+![The console's Queue tab](../../assets/cli/homelab-queue.svg)
 
 The queue lists every open suggestion, surest first, with how it splits by confidence band, kind and source, and
 the highlighted pair's two sides below, with the evidence in green. `/` filters it (`kind=device band=high`) and `o`
@@ -221,7 +221,7 @@ changes the order when there are more than a few.
 `s` says the highlighted pair is the same thing, `d` that it's different, `k` skips it and `u` undoes your last
 answer. Each answer is a decision, stored with your user name (`--by` sets another), and survives every later sync.
 
-![The console's Queue tab after two answers](../assets/cli/homelab-review.svg)
+![The console's Queue tab after two answers](../../assets/cli/homelab-review.svg)
 
 The phone and the printer are the same things seen by Home Assistant and UniFi. The two "Kitchen Speaker"s are
 not: one is a Sonos, the other an Echo.
@@ -234,14 +234,14 @@ not Lattice's.
 lattice events --queue --since 5
 ```
 
-![lattice events --queue](../assets/cli/homelab-queue-changes.svg)
+![lattice events --queue](../../assets/cli/homelab-queue-changes.svg)
 
 ### Check the joins
 
 Exact identifiers join things without asking. On the Entities tab, `c` lists joined entities where the sources
 disagree, most conflicts first, each with its records numbered, so a wrong join stands out.
 
-![The console's Entities tab with c: joins whose sources disagree](../assets/cli/homelab-joins.svg)
+![The console's Entities tab with c: joins whose sources disagree](../../assets/cli/homelab-joins.svg)
 
 `hewie/pihole` holds a container that was cloned with its parent's MAC. `x`, then `3` and Enter, splits that record
 off: Lattice records a **different** decision, and the clone gets an id of its own. The access points and the
@@ -259,7 +259,7 @@ Some things no source says. `e` stores a value on the entity itself, over every 
 keeps it through every sync. `g` and `manual:lake/pve2` selects it; then `e` and
 `name="lake/pve2 (media)" role=media`:
 
-![The console: lake/pve2 with its values set by hand](../assets/cli/homelab-set.svg)
+![The console: lake/pve2 with its values set by hand](../../assets/cli/homelab-set.svg)
 
 `e` with `role=` gives the field back to the sources.
 
@@ -268,7 +268,7 @@ keeps it through every sync. `g` and `manual:lake/pve2` selects it; then `e` and
 `8` lists every decision, newest first, with who made it and why, and the events below. `z` takes the highlighted
 one back, after asking.
 
-![The console's History tab](../assets/cli/homelab-decisions.svg)
+![The console's History tab](../../assets/cli/homelab-decisions.svg)
 
 ## 4. Fix at the source, then re-sync
 
@@ -279,11 +279,11 @@ point gets adopted.
 lattice sync data/04-fixes
 ```
 
-![The fixes sync](../assets/cli/homelab-fixes.svg)
+![The fixes sync](../../assets/cli/homelab-fixes.svg)
 
 The serial fix updates one `manual` record, and the two server records merge.
 
-![The Issues tab after the fixes](../assets/cli/homelab-issues-after.svg)
+![The Issues tab after the fixes](../../assets/cli/homelab-issues-after.svg)
 
 The refused join and the unadopted access point are gone. One issue stays: the Zigbee device whose router left,
 which is right.
@@ -292,40 +292,40 @@ which is right.
 
 This is the test of a stable register. Send the last sync again:
 
-![The same sync again](../assets/cli/homelab-resync.svg)
+![The same sync again](../../assets/cli/homelab-resync.svg)
 
-![No events](../assets/cli/homelab-resync-events.svg)
+![No events](../../assets/cli/homelab-resync-events.svg)
 
 Every source says `no change`, so Lattice doesn't even resolve. No event was written and no question came back.
 Your decisions held.
 
 ### Where it ended
 
-![The OctoPi, after review](../assets/cli/homelab-show-final.svg)
+![The OctoPi, after review](../../assets/cli/homelab-show-final.svg)
 
 ```bash
 lattice events --entity ha_lake:cd678b447a320adc67d5cf47a05b0512
 ```
 
-![lattice events --entity](../assets/cli/homelab-history.svg)
+![lattice events --entity](../../assets/cli/homelab-history.svg)
 
 `--entity` takes any reference and lists that thing's history, including the ids that merged into it. The OctoPi
 was minted on the first sync and has been stable since.
 
-![The console's Home tab, at the end](../assets/cli/homelab-final.svg)
+![The console's Home tab, at the end](../../assets/cli/homelab-final.svg)
 
 253 entities for 253 real things, every relation linked, no suggestions, and one issue you can explain. `4` opens
 the location tree a level at a time, with the selected thing and where it sits on the right. The phone sits at the top: no source places it in a room, and the ontology doesn't require a device to have
 a parent.
 
-![The console's Tree tab](../assets/cli/homelab-tui-tree.svg)
+![The console's Tree tab](../../assets/cli/homelab-tui-tree.svg)
 
 From here,
-a scheduled connector keeps it current, and the [review](../workflows/review.md) loop runs when the Suggestions or
+a scheduled connector keeps it current, and the [review](../../how-to/review.md) loop runs when the Suggestions or
 Issues counts go up.
 
 ## Next
 
 - [Asset register guide](fuzer.md): the same loop at scale, with known decisions and outside references.
-- [The console](../getting-started/console.md): every tab and key.
-- [Command line](../getting-started/cli.md): every command and option.
+- [The console](../../reference/console.md): every tab and key.
+- [Command line](../../reference/cli.md): every command and option.

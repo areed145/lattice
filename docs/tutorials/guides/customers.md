@@ -23,7 +23,7 @@ export LATTICE_NAMESPACE=customers
 ```
 
 The commands below send data and check the ontology. Everything you read and answer by hand happens in the
-console: run `lattice` in a second terminal, and keep it open. [The console](../getting-started/console.md) lists
+console: run `lattice` in a second terminal, and keep it open. [The console](../../reference/console.md) lists
 every key.
 
 ## 1. Onboard
@@ -39,7 +39,7 @@ sed -i 's/^strict: true/strict: false/' ontology.yaml
 lattice ontology apply ontology.yaml
 ```
 
-![lattice ontology apply](../assets/cli/customers-apply.svg)
+![lattice ontology apply](../../assets/cli/customers-apply.svg)
 
 ### Preview and send the first sync
 
@@ -47,26 +47,26 @@ lattice ontology apply ontology.yaml
 lattice sync data/01-first --dry-run
 ```
 
-![lattice sync --dry-run](../assets/cli/customers-first-dry.svg)
+![lattice sync --dry-run](../../assets/cli/customers-first-dry.svg)
 
 ```bash
 lattice sync data/01-first
 ```
 
-![lattice sync](../assets/cli/customers-first-sync.svg)
+![lattice sync](../../assets/cli/customers-first-sync.svg)
 
 1,094 records became 573 entities. The CRM's duplicate accounts joined on their domain (`www.` is normalized
 away), and a person known to billing, the CRM and the help desk joined on their email.
 
 ### Read the ontology report
 
-![lattice ontology check](../assets/cli/customers-report.svg)
+![lattice ontology check](../../assets/cli/customers-report.svg)
 
 ### Read the issues
 
 `7` in the console opens the Issues tab:
 
-![The console's Issues tab](../assets/cli/customers-issues.svg)
+![The console's Issues tab](../../assets/cli/customers-issues.svg)
 
 None: no two records share one identifier and disagree on another. That doesn't make every join right. A CRM
 account that has only a website joins whatever else has that website, and step 3 catches the ones that are wrong.
@@ -84,12 +84,12 @@ sed -i 's/^strict: false/strict: true/' ontology.yaml
 lattice ontology apply ontology.yaml
 ```
 
-![Strict on](../assets/cli/customers-live.svg)
+![Strict on](../../assets/cli/customers-live.svg)
 
 `6` in the console draws what's now in force, with what the data uses next to each part; scroll down for the
 schema, every kind with the relations leaving it.
 
-![The console's Ontology tab](../assets/cli/customers-ontology.svg)
+![The console's Ontology tab](../../assets/cli/customers-ontology.svg)
 
 87 suggestions are waiting already: people and companies that only a name connects.
 
@@ -101,7 +101,7 @@ schema, every kind with the relations leaving it.
 lattice sync data/02-next-week --dry-run
 ```
 
-![lattice sync --dry-run, a week later](../assets/cli/customers-sync-dry.svg)
+![lattice sync --dry-run, a week later](../../assets/cli/customers-sync-dry.svg)
 
 The CRM updates one contact (`~1`): she changed her surname, and her email didn't change, so she stays one entity
 and nothing about her shows in the change table. Three subscribers, ten shoppers and two help desk users are new;
@@ -111,7 +111,7 @@ some join a person Lattice already knows by email, and ten are minted.
 lattice sync data/02-next-week
 ```
 
-![lattice sync, a week later](../assets/cli/customers-sync.svg)
+![lattice sync, a week later](../../assets/cli/customers-sync.svg)
 
 The events name each new person and the source that brought them:
 
@@ -119,7 +119,7 @@ The events name each new person and the source that brought them:
 lattice events --since 573 --limit 14
 ```
 
-![lattice events](../assets/cli/customers-events.svg)
+![lattice events](../../assets/cli/customers-events.svg)
 
 A month later, a contact changes jobs (the CRM closes her old contact and opens a new one at her new company), and
 a consumer asks to be forgotten: the shop and the newsletter remove her. That sync goes the same way
@@ -129,7 +129,7 @@ a consumer asks to be forgotten: the shop and the newsletter remove her. That sy
 
 In the console, `3` opens the Entities tab, and `/` searches it: `Kofi Novak` and Enter.
 
-![The console's Entities tab, searched for Kofi Novak](../assets/cli/customers-find.svg)
+![The console's Entities tab, searched for Kofi Novak](../../assets/cli/customers-find.svg)
 
 Kofi Novak is three entities: the old CRM contact at Northwind Holdings, the new one at Oakridge Analytics, and a
 shop account with a personal email. No identifier connects them; review will.
@@ -137,22 +137,22 @@ shop account with a personal email. No identifier connects them; review will.
 `g` and `crm:CON-10052` opens the old CRM contact on the Neighbors tab: each relation type and direction, then the
 things at the end of it, with the contact itself on the right.
 
-![The console's Neighbors tab](../assets/cli/customers-neighbors.svg)
+![The console's Neighbors tab](../../assets/cli/customers-neighbors.svg)
 
 ### Corporate families
 
 Every company shows its place in its family above its values, from the ultimate parent down. Billing's account for
 the UK arm of Lucerne Health (`g`, then `billing:CUST-C200073`):
 
-![The console: Lucerne Health UK and its family](../assets/cli/customers-path.svg)
+![The console: Lucerne Health UK and its family](../../assets/cli/customers-path.svg)
 
 The Tree tab (`4`) starts from the tops: the six parents, each with its UK subsidiary.
 
-![The console's Tree tab](../assets/cli/customers-tree.svg)
+![The console's Tree tab](../../assets/cli/customers-tree.svg)
 
 ### Home
 
-![The console's Home tab](../assets/cli/customers-home.svg)
+![The console's Home tab](../../assets/cli/customers-home.svg)
 
 The sources table on the Home tab (`1`) shows the month's last sync: the CRM opened the new contact and closed the old one (`+1 ~1`), and
 the shop and the newsletter each removed the erased consumer (`-1`). 89 suggestions wait.
@@ -170,7 +170,7 @@ lattice accept --kind organization --dry-run
 lattice accept --kind organization
 ```
 
-![lattice accept](../assets/cli/customers-accept.svg)
+![lattice accept](../../assets/cli/customers-accept.svg)
 
 27 companies joined. The 19 that fit the rule but have a rival (two CRM accounts both called `Alpine Logistics`, say)
 are left for review. A second rule joins newsletter subscribers to the person of the same name, when that's the
@@ -187,13 +187,13 @@ each rule's dry run against what you know before running it.
 
 `2` in the console:
 
-![The console's Queue tab](../assets/cli/customers-queue.svg)
+![The console's Queue tab](../../assets/cli/customers-queue.svg)
 
 The queue is every open suggestion, surest first, with how it splits: by confidence band, by kind and by source,
 and the highlighted pair's two sides below. All 47 rest on a name. Filter it to work one slice at a time, such as
 the people whose names are only alike: `/`, then `kind=person band=medium`.
 
-![The console's Queue tab, a slice](../assets/cli/customers-queue-slice.svg)
+![The console's Queue tab, a slice](../../assets/cli/customers-queue-slice.svg)
 
 Hana and Ana Kowalski, Sara and Tara Trujillo: one letter apart, and most likely different people. `sort=uncertain`
 in the filter (or `o`) puts the pairs nearest an even chance first.
@@ -208,7 +208,7 @@ in the filter (or `o`) puts the pairs nearest an even chance first.
 `s` says the highlighted pair is the same thing, `d` that it's different, `k` skips it and `u` undoes your last
 answer.
 
-![The console's Queue tab after two answers](../assets/cli/customers-review.svg)
+![The console's Queue tab after two answers](../../assets/cli/customers-review.svg)
 
 Look past the name to what else each side holds: a phone, a city, a company. A newsletter subscriber with a
 personal address may well be the CRM contact of the same name; two John Smiths at different companies are not one
@@ -229,7 +229,7 @@ that caused it. The accept rules above closed these:
 lattice events --queue --since 89
 ```
 
-![lattice events --queue](../assets/cli/customers-queue-changes.svg)
+![lattice events --queue](../../assets/cli/customers-queue-changes.svg)
 
 A work system that turns review into tasks follows these changes, `--follow` from the command line or
 `GET /review/changes?since=` over the API, and closes its own tasks to match.
@@ -239,21 +239,21 @@ A work system that turns review into tasks follows these changes, `--follow` fro
 Joins on an exact identifier can still be wrong when a source reuses one. On the Entities tab, `c` puts the joined
 entities with the most disagreement first, each with its records numbered:
 
-![The console's Entities tab with c](../assets/cli/customers-joins.svg)
+![The console's Entities tab with c](../../assets/cli/customers-joins.svg)
 
 Each UK subsidiary was entered in the CRM with its parent's website, so the domain joined it to the parent. `x`,
 then `3` and Enter, splits the UK record off, and the data provider's `subsidiary_of` relation links it to its
 parent instead. Further down the list, two people who share billing's `ap@` mailbox are split the same way. The
 History tab (`8`) lists every decision, and `z` takes one back:
 
-![The console's History tab](../assets/cli/customers-decisions.svg)
+![The console's History tab](../../assets/cli/customers-decisions.svg)
 
 ### Curate
 
 Tier and account manager are decisions the business makes, not facts any source holds: `g` and
 `billing:CUST-C900002`, then `e` and `tier=strategic account_manager=jlee`.
 
-![The console: the account with its values set by hand](../assets/cli/customers-set.svg)
+![The console: the account with its values set by hand](../../assets/cli/customers-set.svg)
 
 ## 4. Fix at the source, then re-sync
 
@@ -264,21 +264,21 @@ without proving two people are one.
 lattice sync data/04-fixes
 ```
 
-![The fixes sync](../assets/cli/customers-fixes.svg)
+![The fixes sync](../../assets/cli/customers-fixes.svg)
 
 Billing's two records change, and no id moves: the decisions made in review already split those people.
 
-![The Issues tab after the fixes](../assets/cli/customers-issues-after.svg)
+![The Issues tab after the fixes](../../assets/cli/customers-issues-after.svg)
 
 The same sync again changes nothing:
 
-![The same sync again](../assets/cli/customers-resync.svg)
+![The same sync again](../../assets/cli/customers-resync.svg)
 
-![No events](../assets/cli/customers-resync-events.svg)
+![No events](../../assets/cli/customers-resync-events.svg)
 
 ### Where it ended
 
-![Kofi Novak, after review](../assets/cli/customers-show-final.svg)
+![Kofi Novak, after review](../../assets/cli/customers-show-final.svg)
 
 Kofi Novak is one person: both CRM contacts and the shop account. `works_at` is dated, so Northwind Holdings is
 right until October and Oakridge Analytics after it. The former ids still resolve to this entity, so an order or a
@@ -289,20 +289,20 @@ and the new job.
 lattice events --entity crm:CON-10052
 ```
 
-![lattice events --entity](../assets/cli/customers-history.svg)
+![lattice events --entity](../../assets/cli/customers-history.svg)
 
 Kofi Novak's history: three ids minted as the records arrived, then two decisions in review that merged them.
 
-![The console's Home tab, at the end](../assets/cli/customers-final.svg)
+![The console's Home tab, at the end](../../assets/cli/customers-final.svg)
 
 512 entities for 512 real people, companies and accounts. The erased consumer's records left with the sources
 that held them, and her entity was retired with an event, so every system that kept her id can follow.
 
 `4` opens the corporate families, with the selected company and its place on the right:
 
-![The console's Tree tab](../assets/cli/customers-tui-tree.svg)
+![The console's Tree tab](../../assets/cli/customers-tui-tree.svg)
 
 ## Next
 
-- [Review](../workflows/review.md): the same decisions from the web UI.
-- [Three use cases, tested](../workflows/use-cases.md): what each situation in the data is testing, and the scores.
+- [Review](../../how-to/review.md): the same decisions from the web UI.
+- [Three use cases, tested](../../project/use-cases.md): what each situation in the data is testing, and the scores.

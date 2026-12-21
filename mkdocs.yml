@@ -64,42 +64,71 @@ markdown_extensions:
           class: diagram
           format: !!python/name:pymdownx.superfences.fence_code_format
 
+plugins:
+  - search
+  - redirects:
+      redirect_maps:
+        getting-started/index.md: tutorials/index.md
+        guides/index.md: tutorials/guides/index.md
+        guides/homelab.md: tutorials/guides/homelab.md
+        guides/fuzer.md: tutorials/guides/fuzer.md
+        guides/customers.md: tutorials/guides/customers.md
+        getting-started/install.md: how-to/install.md
+        getting-started/configuration.md: reference/configuration.md
+        getting-started/console.md: reference/console.md
+        getting-started/cli.md: reference/cli.md
+        workflows/onboarding.md: how-to/onboard-a-source.md
+        workflows/discovery.md: how-to/automated-discovery.md
+        workflows/review.md: how-to/review.md
+        workflows/index.md: explanation/workflows.md
+        workflows/use-cases.md: project/use-cases.md
+        clients/index.md: how-to/clients/index.md
+        clients/homelab.md: how-to/clients/homelab.md
+        clients/fuzer.md: how-to/clients/fuzer.md
+        operations/index.md: how-to/operate.md
+        screens/index.md: reference/screens.md
+        how-it-works/index.md: explanation/index.md
+        how-it-works/scope.md: explanation/scope.md
+        how-it-works/ontology.md: explanation/ontology.md
+
 nav:
   - Home: index.md
-  - Getting started:
-      - getting-started/index.md
-      - Install: getting-started/install.md
-      - Configuration: getting-started/configuration.md
-      - The console: getting-started/console.md
-  - Concepts:
-      - how-it-works/index.md
-      - Principle and scope: how-it-works/scope.md
-      - The ontology: how-it-works/ontology.md
-      - The three workflows: workflows/index.md
-  - Guides:
-      - guides/index.md
-      - Use cases:
-          - Homelab: guides/homelab.md
-          - Asset register: guides/fuzer.md
-          - Customer 360: guides/customers.md
-      - Workflows:
-          - Onboard a source: workflows/onboarding.md
-          - Automated discovery: workflows/discovery.md
-          - Review: workflows/review.md
-      - The page: screens/index.md
+  - Tutorials:
+      - tutorials/index.md
+      - User guides:
+          - tutorials/guides/index.md
+          - Homelab: tutorials/guides/homelab.md
+          - Asset register: tutorials/guides/fuzer.md
+          - Customer 360: tutorials/guides/customers.md
+  - How-to guides:
+      - how-to/index.md
+      - Onboard a source: how-to/onboard-a-source.md
+      - Automated discovery: how-to/automated-discovery.md
+      - Review: how-to/review.md
       - Clients:
-          - Writing a client: clients/index.md
-          - Homelab: clients/homelab.md
-          - Fuzer: clients/fuzer.md
+          - Write a client: how-to/clients/index.md
+          - Homelab: how-to/clients/homelab.md
+          - Fuzer: how-to/clients/fuzer.md
+      - Install: how-to/install.md
+      - Operate Lattice: how-to/operate.md
   - Reference:
       - reference/index.md
-      - "Command line: the console or headless": getting-started/cli.md
+      - Configuration: reference/configuration.md
+      - "Command line: the console or headless": reference/cli.md
+      - The console: reference/console.md
+      - The page: reference/screens.md
       - HTTP API: reference/api.md
-  - Operations:
-      - operations/index.md
+  - Explanation:
+      - explanation/index.md
+      - Principle and scope: explanation/scope.md
+      - The ontology: explanation/ontology.md
+      - The three workflows: explanation/workflows.md
   - Project:
       - project/index.md
-      - Three use cases, tested: workflows/use-cases.md
+      - Plan: project/plan.md
+      - Roadmap: project/roadmap.md
+      - Gaps: project/gaps.md
+      - Three use cases, tested: project/use-cases.md
 
 validation:
   anchors: warn

@@ -1,12 +1,12 @@
 # Automated discovery
 
-Once a source is [onboarded](onboarding.md), discovery runs without anyone watching. On a schedule, the connector
+Once a source is [onboarded](onboard-a-source.md), discovery runs without anyone watching. On a schedule, the connector
 sends each source's full set of records. Lattice works out what changed, joins what it can prove, and raises what
 it can't for [review](review.md). New things get new ids, things that vanish from every source are retired, and
 everything that moved is in the history.
 
 !!! example "Step by step"
-    See discovery from the command line in each [user guide](../guides/index.md): [homelab](../guides/homelab.md#2-discover), [asset register](../guides/fuzer.md#2-discover) and [Customer 360](../guides/customers.md#2-discover).
+    See discovery from the command line in each [user guide](../tutorials/guides/index.md): [homelab](../tutorials/guides/homelab.md#2-discover), [asset register](../tutorials/guides/fuzer.md#2-discover) and [Customer 360](../tutorials/guides/customers.md#2-discover).
 
 ```mermaid
 sequenceDiagram

@@ -16,7 +16,7 @@
 **Lattice owns identity and relationships:** what things exist, which records are the same thing, and how they
 connect. **It owns nothing about what those things do over time.**
 
-[The guiding principle and what's in scope](how-it-works/scope.md)
+[The guiding principle and what's in scope](explanation/scope.md)
 
 </div>
 
@@ -39,7 +39,7 @@ location is: each namespace's **ontology** says which identifiers match, which k
     Records that share an identifier the ontology marks `exact` are one entity, when their kinds agree. A
     `unique` identifier (a serial number) refuses a merge that would give one entity two values.
 
-    [How it works](how-it-works/index.md#resolution)
+    [How it works](explanation/index.md#resolution)
 
 -   :material-identifier: **Keeps ids stable**
 
@@ -48,7 +48,7 @@ location is: each namespace's **ontology** says which identifiers match, which k
     Each entity keeps the id most of its records already had. A merged id points at the winner, ids are never
     reused, and every mint, merge, split and retirement is in the history.
 
-    [Stable ids](how-it-works/index.md#stable-ids)
+    [Stable ids](explanation/index.md#stable-ids)
 
 -   :material-graph-outline: **Hosts relations**
 
@@ -57,7 +57,7 @@ location is: each namespace's **ontology** says which identifiers match, which k
     Typed, optionally dated relations between records, entities or identifiers. They follow merges, so a link
     written against one source's record still lands on the resolved entity.
 
-    [Relations](how-it-works/index.md#relations)
+    [Relations](explanation/index.md#relations)
 
 -   :material-scale-balance: **Picks golden values**
 
@@ -66,7 +66,7 @@ location is: each namespace's **ontology** says which identifiers match, which k
     Each attribute comes from the source the ontology ranks first, else the newest record. Values set on the
     entity win, and every disagreement between sources is listed.
 
-    [Golden values](how-it-works/index.md#golden-values)
+    [Golden values](explanation/index.md#golden-values)
 
 -   :material-lightbulb-on-outline: **Suggests**
 
@@ -75,7 +75,7 @@ location is: each namespace's **ontology** says which identifiers match, which k
     Identifiers marked `suggest` or `similar` raise pairs for a person (or a client's own scorer) to decide.
     "Same" and "different" decisions are kept on the records and survive every rebuild.
 
-    [Review](how-it-works/index.md#suggestions-and-decisions)
+    [Review](explanation/index.md#suggestions-and-decisions)
 
 -   :material-folder-multiple-outline: **Serves many clients**
 
@@ -84,7 +84,7 @@ location is: each namespace's **ontology** says which identifiers match, which k
     Each client gets its own namespace with its own ontology: a customer base and an asset register sit side by
     side and never mix.
 
-    [Clients](clients/index.md)
+    [Clients](how-to/clients/index.md)
 
 </div>
 
@@ -94,7 +94,7 @@ location is: each namespace's **ontology** says which identifiers match, which k
 ![The Entities tab: a searchable table of entities with their kind, sources, record count and id](assets/screens/entities-dark.png#only-dark)
 
 One page, with a tab for each job: entities, the graph, suggestions, issues and the ontology. See
-[The page](screens/index.md).
+[The page](reference/screens.md).
 
 ## Records in, one graph out
 
@@ -123,7 +123,7 @@ flowchart LR
 !!! note "Where it came from"
     Lattice began as the entity service in [areed145/homelab](https://github.com/areed145/homelab), where it read
     one set of sources directly. Since 0.2 it knows no domain: what to read and what it means lives in each
-    client's connector and ontology. See [Clients](clients/index.md).
+    client's connector and ontology. See [Clients](how-to/clients/index.md).
 
 ## Part of Ops OS { #ops-os }
 

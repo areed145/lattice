@@ -1,7 +1,7 @@
 # Three use cases, tested
 
 Lattice is meant to do one job in any domain. To check that, three use cases with rich example data go through the
-same three workflows, [onboarding](onboarding.md), [discovery](discovery.md) and [review](review.md), in one Lattice
+same three workflows, [onboarding](../how-to/onboard-a-source.md), [discovery](../how-to/automated-discovery.md) and [review](../how-to/review.md), in one Lattice
 instance, with the same harness and nothing domain-specific in it:
 
 | Use case | Namespace | Sources | Records | Things | What it exercises |
@@ -12,7 +12,7 @@ instance, with the same harness and nothing domain-specific in it:
 
 All three pass: after review, every record is in the right entity, every relation links the right things, and every
 reference held by an outside system names the right thing. The run uses one Lattice the way the homelab will: an
-admin token and one [client token per project](../getting-started/configuration.md#one-lattice-several-projects).
+admin token and one [client token per project](../reference/configuration.md#one-lattice-several-projects).
 Nothing leaks between the namespaces (entity ids, records, references), and each project's token is refused on the
 others'.
 
@@ -21,7 +21,7 @@ others'.
     outside: work orders, time series, orders, tickets and log text live in their own systems, which keep a
     reference that Lattice resolves. The examples are built that way, and the run checks those references too.
 
-To run one yourself, step by step with the command line, follow its [user guide](../guides/index.md).
+To run one yourself, step by step with the command line, follow its [user guide](../tutorials/guides/index.md).
 
 ## How a run works
 
@@ -74,7 +74,7 @@ The "different" count for Fuzer moves by a few between runs: entity ids are rand
 the pairs in changes, and one answer can settle another pair. It was about 85 before the plant ontology made
 `tag_key` unique, which tells Lattice that two tags with different keys are never one tag.
 
-The harness answers every pair one at a time. The [user guides](../guides/index.md) accept the clear matches by
+The harness answers every pair one at a time. The [user guides](../tutorials/guides/index.md) accept the clear matches by
 rule first (`lattice accept`), which leaves 25 answers for Fuzer instead of about 60 and about 45 for Customer 360
 instead of 92.
 

@@ -5,7 +5,7 @@ mean: which kinds of thing exist, how they relate, which identifiers match, and 
 is optional; an empty ontology is valid.
 
 `PUT /api/ns/<ns>/ontology` sets it (JSON, or YAML with `Content-Type: application/yaml`), and so does an
-`ontology_file` in the [config](../getting-started/configuration.md). The Ontology tab shows it next to what the
+`ontology_file` in the [config](../reference/configuration.md). The Ontology tab shows it next to what the
 namespace actually uses. Two complete examples are in the repository:
 [`examples/crm/ontology.yaml`](https://github.com/areed145/lattice/blob/HEAD/examples/crm/ontology.yaml) (people,
 organizations and accounts) and
@@ -82,7 +82,7 @@ problems.
 
 The tree follows entities, not records: a relation's ends are stored as the entities they resolve to, and indexed,
 so the tree and path routes answer in milliseconds on a million records, and follow every merge and split. With `at`, they
-use the relations of that day. See [The console](../getting-started/console.md#tree) and
+use the relations of that day. See [The console](../reference/console.md#tree) and
 [HTTP API](../reference/api.md#hierarchies).
 
 ## Identifiers

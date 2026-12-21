@@ -1,6 +1,6 @@
 # Screens
 
-Lattice has one page, served at `/`, with a tab for each job. The page and the [HTTP API](../reference/api.md)
+Lattice has one page, served at `/`, with a tab for each job. The page and the [HTTP API](api.md)
 show the same data: anything you can do in the page, a client can do through the API.
 
 The screenshots use a small, made-up asset register. It has four sources, each knowing part of the picture: an ERP,
@@ -9,13 +9,13 @@ a maintenance system (`cmms`), an inventory scanner and purchasing. They're rege
 
 | Tab | What it's for | Used in |
 |---|---|---|
-| [Entities](#entities) | Find an entity and see every source's records behind it | [Discovery](../workflows/discovery.md) |
-| [Entity page](#entity-page) | One entity: golden values, conflicts, relations, records; rename or split | [Review](../workflows/review.md) |
+| [Entities](#entities) | Find an entity and see every source's records behind it | [Discovery](../how-to/automated-discovery.md) |
+| [Entity page](#entity-page) | One entity: golden values, conflicts, relations, records; rename or split | [Review](../how-to/review.md) |
 | [Graph](#graph) | The whole namespace as a network | |
-| [Suggestions](#suggestions) | Pairs that may be one thing, for a "same" or "different" | [Review](../workflows/review.md) |
-| [Issues](#issues) | Joins Lattice refused, and relations that point at nothing | [Review](../workflows/review.md) |
-| [Ontology](#ontology) | What the namespace declares next to what its sources actually send | [Onboarding](../workflows/onboarding.md) |
-| [History](#history) | Every new, merged, split and retired id | [Discovery](../workflows/discovery.md) |
+| [Suggestions](#suggestions) | Pairs that may be one thing, for a "same" or "different" | [Review](../how-to/review.md) |
+| [Issues](#issues) | Joins Lattice refused, and relations that point at nothing | [Review](../how-to/review.md) |
+| [Ontology](#ontology) | What the namespace declares next to what its sources actually send | [Onboarding](../how-to/onboard-a-source.md) |
+| [History](#history) | Every new, merged, split and retired id | [Discovery](../how-to/automated-discovery.md) |
 
 The header carries the namespace picker. The pills under the title count entities, records, relations, records per
 source and open issues, so a source that stopped syncing shows up at a glance.
@@ -81,7 +81,7 @@ After a decision, the pair leaves the list and the decision is listed below it, 
 ![The Ontology tab: kinds, relation types and identifier schemes, with counts and whether each is declared](../assets/screens/ontology-light.png#only-light)
 ![The Ontology tab: kinds, relation types and identifier schemes, with counts and whether each is declared](../assets/screens/ontology-dark.png#only-dark)
 
-The namespace's [ontology](../how-it-works/ontology.md) next to what its sources actually send. Anything in use
+The namespace's [ontology](../explanation/ontology.md) next to what its sources actually send. Anything in use
 but not declared is marked **not declared**, which is the first thing to check when you onboard a source.
 
 ## History
@@ -101,5 +101,5 @@ python tools/docs_screens.py
 
 The script starts a throwaway Lattice on a free port, loads the asset register, answers one suggestion, runs a second
 inventory scan, and captures each screen in light and dark. It also writes the
-[command-line banner](../getting-started/cli.md). Run it after any change to the page, and commit the images with
+[command-line banner](cli.md). Run it after any change to the page, and commit the images with
 the change.
