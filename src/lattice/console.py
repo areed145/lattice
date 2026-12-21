@@ -2,8 +2,9 @@
 and the scripting commands print.
 
 Built on `rich <https://github.com/Textualize/rich>`_ and `pyfiglet <https://github.com/pwaller/pyfiglet>`_.
-Colors follow the logo's Steel to violet ramp: the figlet title steps down it one line at a time, beside a
-truss L drawn in box characters with its corner node in the strongest color.
+The banner is the logo's plotting board: chalk nodes joined by grease-pencil lines on a violet grid, a violet hub,
+a yellow link pill and a violet lamp, beside the LATTICE lettering in the wordmark's steel to violet gradient.
+Brand colors appear only there. Everything else, here and in the console, uses the shared areed145 dark tokens.
 
 rich drops color when stdout is not a terminal or ``NO_COLOR`` is set, and :func:`print_banner` prints nothing
 at all off a terminal, so container logs stay clean.
@@ -23,39 +24,55 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-# The same ramp as assets/src/make_logo.py: brushed steel, through cornflower blue, to violet.
-RAMP = ["#dbe4ee", "#b4c3d3", "#8aa6c4", "#5b8fe0", "#4f74f0", "#6d5ff0", "#9b7bf7"]
-INK = "#e5e7eb"
-DIM = "#6b7280"
+# ---------------------------------------------------------------------------------------------- colors
 
-# The logo's truss L: chords, rungs and a zigzag brace, with the corner node (◉) as the hub.
-TRUSS = [
-    "●───●",
-    "│ ╲ │",
-    "●───●",
-    "│ ╱ │",
-    "●───●───●───●",
-    "│ ╲ │ ╱ │ ╲ │",
-    "◉───●───●───●",
+# The shared areed145 dark tokens: every surface, line, text, accent and status color on screen.
+CANVAS, PANEL, LINE = "#111217", "#181b1f", "#2c2f35"
+INK, DIM = "#f3f1ee", "#9fa1ab"                   # text and muted text
+ACCENT, ACCENT_SOFT = "#36e8ff", "#163237"        # the one accent, and the cursor row behind it
+GOOD, WARN, BAD = "#4ade80", "#fbbf24", "#f87171"
+# The shared chart order, for data colored by category (a kind with no color of its own in the ontology).
+CHART = ["#36e8ff", "#f17aa6", "#4fc28e", "#fb923c", "#b392f0", "#fbbf24"]
+
+# Brand colors: the banner only. The wordmark's gradient (docs/stylesheets/brand.css) and the logo's own colors.
+TITLE_RAMP = ["#dbe4ee", "#b4c3d3", "#8aa6c4", "#5b8fe0", "#6d5ff0", "#9b7bf7"]
+MARK_COLORS = {
+    "g": "#4a3d78",                               # the board's violet grid
+    "c": "#f4ecd0",                               # chalk: nodes and the lines between them
+    "h": "bold #9b7bf7",                          # the violet hub
+    "y": "bold #ffcf3a",                          # the yellow link pill: two records ringed as one
+    "l": "bold #a98bff",                          # the violet lamp
+}
+
+# ---------------------------------------------------------------------------------------------- the banner
+
+# The logo's plotting board, seven lines tall. Each character of MARK takes the color its letter in PAINT names.
+MARK = [
+    "─┼───┼───┼───┼───┼─",
+    " │ ○⣀│   │  (○━○)│ ",
+    " │ ⢸⠈⠑⠦⣄ │ ⡠⠊│   │ ",
+    " │ ⢸ │  ⢙●⠮⠤⠤⠤⠤○ │ ",
+    " │ ⢸ ⢀⡤⠖⠉│   ⡠⠊  │ ",
+    " │ ○⠾⠥⠤⠤⠤⠤⠤○⠊│   ● ",
+    "─┼───┼───┼───┼───┼─",
+]
+PAINT = [
+    "ggggggggggggggggggg",
+    " g ccg   g  yyyyyg ",
+    " g ccccc g ccg   g ",
+    " g c g  chcccccc g ",
+    " g c ccccg   cc  g ",
+    " g ccccccccccg   l ",
+    "ggggggggggggggggggg",
 ]
 
 
-def _ramp_at(i: int, j: int) -> str:
-    """The ramp color for row i, column j of the truss: steel at the top left, violet at the bottom right."""
-    width, height = max(map(len, TRUSS)), len(TRUSS)
-    t = 0.5 * i / (height - 1) + 0.5 * j / (width - 1)
-    return RAMP[round(t * (len(RAMP) - 1))]
-
-
-def truss() -> Text:
+def mark() -> Text:
     out = Text()
-    for i, line in enumerate(TRUSS):
-        for j, ch in enumerate(line):
-            if ch == "◉":
-                out.append(ch, style=f"bold {RAMP[-1]}")
-            else:
-                out.append(ch, style=("bold " if ch == "●" else "") + _ramp_at(i, j))
-        if i < len(TRUSS) - 1:
+    for i, (line, paint) in enumerate(zip(MARK, PAINT)):
+        for ch, key in zip(line, paint):
+            out.append(ch, style=MARK_COLORS.get(key, ""))
+        if i < len(MARK) - 1:
             out.append("\n")
     return out
 
@@ -74,20 +91,20 @@ def title() -> Text:
     lines = _title_lines()
     out = Text()
     for i, line in enumerate(lines):
-        out.append(line, style=f"bold {RAMP[min(i + 1, len(RAMP) - 1)]}")
+        out.append(line, style=f"bold {TITLE_RAMP[min(i, len(TITLE_RAMP) - 1)]}")
         if i < len(lines) - 1:
             out.append("\n")
     return out
 
 
 def banner(subtitle: bool = True) -> Group:
-    """The title block: truss L, LATTICE lettering and a one-line description."""
+    """The title block: the plotting board, LATTICE lettering and a one-line description."""
     from . import __version__
 
     head = Table.grid(padding=(0, 3))
     head.add_column(vertical="middle")
     head.add_column(vertical="middle")
-    head.add_row(truss(), title())
+    head.add_row(mark(), title())
     parts: list = [Padding(head, (1, 0, 0, 1))]
     if subtitle:
         sub = Text.assemble(("  ", ""), ("Entity resolution and relationships", f"bold {INK}"),
@@ -107,9 +124,6 @@ def print_banner(console: Console | None = None) -> None:
 
 # ---------------------------------------------------------------------------------------------- views
 
-ACCENT = RAMP[4]
-GOOD, WARN, BAD = "#4ade80", "#f5b642", "#f87171"
-
 
 # columns that may wrap; every other column keeps to one line
 WRAP = {"name", "sources", "detail", "evidence", "why", "a", "b", "identifiers", "label", "with", "records", "rules",
@@ -117,7 +131,7 @@ WRAP = {"name", "sources", "detail", "evidence", "why", "a", "b", "identifiers",
 
 
 def _table(*cols: str, title: str | None = None) -> Table:
-    t = Table(box=box.SIMPLE_HEAD, header_style=f"bold {RAMP[2]}", title=title, title_justify="left",
+    t = Table(box=box.SIMPLE_HEAD, header_style=f"bold {INK}", title=title, title_justify="left",
               title_style=f"bold {INK}", pad_edge=False)
     for c in cols:
         if c in WRAP:
@@ -304,7 +318,7 @@ def suggestions_table(sugs: list[dict], footer: bool = True) -> Group:
 
 def accept_table(sugs: list[dict]) -> Table:
     """pairs a rule would join, one line each"""
-    t = Table(box=box.SIMPLE_HEAD, header_style=f"bold {RAMP[2]}", pad_edge=False)
+    t = Table(box=box.SIMPLE_HEAD, header_style=f"bold {INK}", pad_edge=False)
     t.add_column("score", no_wrap=True, min_width=5)
     for c in ("one side", "kind", "the other", "kind "):
         t.add_column(c, no_wrap=True, overflow="ellipsis", max_width=10 if c.startswith("kind") else 28)
@@ -351,7 +365,7 @@ def pair_view(s: dict, a: dict, b: dict, pos: str = "") -> Panel:
         ev.append_text(Text.assemble(("Weights   ", DIM), weights_text(s)))
     label = f"match probability {s['score']:.0%}" if s.get("model") == "probabilistic" else f"score {s['score']:.2f}"
     title = Text.assemble(("Same thing? ", f"bold {INK}"), (label, ACCENT), (f"   {pos}" if pos else "", DIM))
-    return Panel(Group(t, ev), title=title, title_align="left", border_style=RAMP[3], padding=(0, 1))
+    return Panel(Group(t, ev), title=title, title_align="left", border_style=LINE, padding=(0, 1))
 
 
 def decisions_table(ds: list[dict]) -> Group:
@@ -544,7 +558,7 @@ def join_view(e: dict, pos: str = "") -> Panel:
     note = Text("Sources disagree on " + ", ".join(conflicts) + "." if conflicts else "The sources agree on every value.", style=DIM)
     title = Text.assemble(("Right join? ", f"bold {INK}"), (e.get("name") or e["id"], INK), ("  ", ""), (e["id"], ACCENT),
                           (f"  {e.get('kind') or ''}", DIM), (f"   {pos}" if pos else "", DIM))
-    return Panel(Group(t, note), title=title, title_align="left", border_style=RAMP[3], padding=(0, 1))
+    return Panel(Group(t, note), title=title, title_align="left", border_style=LINE, padding=(0, 1))
 
 
 def scoring_view(m: dict, ns: str) -> Group:
@@ -570,7 +584,7 @@ def scoring_view(m: dict, ns: str) -> Group:
 
 from rich.tree import Tree  # noqa: E402
 
-KIND_FALLBACK = [RAMP[3], RAMP[5], "#3fb6a8", "#e0a03a", "#d0605e", "#c27ba0", RAMP[2], "#8e7cc3"]
+KIND_FALLBACK = CHART
 
 
 def kind_color(kind: str, info: dict | None = None) -> str:
@@ -639,7 +653,7 @@ def tree_view(res: dict) -> Group:
 
     parts: list = [head]
     for r in res["roots"]:
-        t = Tree(node_label(r, info), guide_style=RAMP[2])
+        t = Tree(node_label(r, info), guide_style=DIM)
         for c in r.get("children") or []:
             add(t, c)
         if r.get("children") and r.get("more"):
@@ -695,7 +709,7 @@ def neighbors_view(res: dict) -> Group:
         if r["to_entity"] != r["from_entity"]:
             by.setdefault(r["to_entity"], []).append(("in", r, r["from_entity"]))
     root = ents.get(res["root"]) or {"id": res["root"]}
-    t = Tree(node_label(root, info), guide_style=RAMP[2])
+    t = Tree(node_label(root, info), guide_style=DIM)
     placed = {res["root"]}
 
     def grow(tree: Tree, eid: str):
@@ -705,7 +719,7 @@ def neighbors_view(res: dict) -> Group:
                 continue
             groups.setdefault((d, r["type"]), []).append((other, r))
         for (d, typ), items in sorted(groups.items(), key=lambda kv: (kv[0][0] != "out", kv[0][1])):
-            g = tree.add(Text.assemble(("→ " if d == "out" else "← ", ACCENT), (typ, f"bold {RAMP[2]}"), (f"  {len(items)}", DIM)))
+            g = tree.add(Text.assemble(("→ " if d == "out" else "← ", ACCENT), (typ, f"bold {INK}"), (f"  {len(items)}", DIM)))
             for other, r in sorted(items, key=lambda x: (ents.get(x[0], {}).get("kind") or "", ents.get(x[0], {}).get("name") or "")):
                 if other in placed:
                     continue
@@ -858,7 +872,7 @@ def schema_tree(doc: dict, report: dict | None = None, ns: str = "") -> Group:
         kids = {k for v in under.values() for k in v}
         tops = sorted(k for k in under if k not in kids) or sorted(under)[:1]
         t = Tree(Text.assemble(("Hierarchy ", DIM), (h["label"], f"bold {INK}"), (f"  {' · '.join(h['relations'])}", ACCENT)),
-                 guide_style=RAMP[2])
+                 guide_style=DIM)
 
         def down(node, k, path):
             for c in sorted(under.get(k, ())):
@@ -883,7 +897,7 @@ def schema_tree(doc: dict, report: dict | None = None, ns: str = "") -> Group:
         out_by.setdefault(c["from_kind"], []).append(c)
         in_by.setdefault(c["to_kind"], []).append(c)
     declared = {k: (v.get("from") or [], v.get("to") or []) for k, v in o.relations.items()}
-    t = Tree(Text("Kinds and how they connect", style=f"bold {INK}"), guide_style=RAMP[2])
+    t = Tree(Text("Kinds and how they connect", style=f"bold {INK}"), guide_style=DIM)
     every = list(o.kinds) + sorted({k for k in list(out_by) + list(in_by) if k not in o.kinds})
     for k in every:
         node = t.add(kind_text(k))

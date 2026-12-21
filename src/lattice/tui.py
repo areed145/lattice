@@ -49,11 +49,18 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
+from textual.theme import Theme
 from textual.widgets import DataTable, Footer, Header, Input, Static, TabbedContent, TabPane, Tree
 
 from . import console as C
+from .console import ACCENT, ACCENT_SOFT, CANVAS, LINE, PANEL
 
-BG, PANEL, BORDER, ACCENT = "#181b1f", "#111217", "#2c3036", C.RAMP[4]
+# The shared areed145 dark tokens as a Textual theme, so Textual's own parts (the footer's keys, the tab underline,
+# inputs and scrollbars) match the rest of the screen.
+THEME = Theme(name="areed145-dark", dark=True, primary=ACCENT, secondary=ACCENT, accent=ACCENT, foreground=C.INK,
+              background=CANVAS, surface=PANEL, panel=PANEL, success=C.GOOD, warning=C.WARN, error=C.BAD,
+              variables={"block-cursor-background": ACCENT_SOFT, "block-cursor-foreground": C.INK,
+                         "footer-key-foreground": ACCENT, "border": LINE, "border-blurred": LINE})
 SORTS = ["score", "uncertain", "impact", "oldest"]
 FILTER_KEYS = {"kind": "kind", "source": "source", "identifier": "identifier", "id": "identifier", "band": "band",
                "match": "match", "min": "min_score", "max": "max_score", "sort": "sort"}
@@ -227,7 +234,7 @@ class Ask(ModalScreen[str]):
     """one line of input: enter answers, esc cancels (None)"""
     BINDINGS = [Binding("escape", "dismiss(None)", "cancel")]
     DEFAULT_CSS = f"""
-    Ask {{ align: center middle; background: {BG} 60%; }}
+    Ask {{ align: center middle; background: {CANVAS} 60%; }}
     Ask > Vertical {{ width: 86; height: auto; padding: 1 2; background: {PANEL}; border: round {ACCENT}; }}
     Ask Static {{ margin-bottom: 1; }}
     """
@@ -248,7 +255,7 @@ class Ask(ModalScreen[str]):
 
 class HelpScreen(ModalScreen):
     DEFAULT_CSS = f"""
-    HelpScreen {{ align: center middle; background: {BG} 60%; }}
+    HelpScreen {{ align: center middle; background: {CANVAS} 60%; }}
     HelpScreen > VerticalScroll {{ width: 74; height: auto; max-height: 90%; padding: 1 3; background: {PANEL};
                                    border: round {ACCENT}; }}
     """
@@ -265,7 +272,7 @@ class HelpScreen(ModalScreen):
 class ConfirmScreen(ModalScreen[bool]):
     """A yes/no question: ``y`` answers yes, any other key no."""
     DEFAULT_CSS = f"""
-    ConfirmScreen {{ align: center middle; background: {BG} 60%; }}
+    ConfirmScreen {{ align: center middle; background: {CANVAS} 60%; }}
     ConfirmScreen > Static {{ width: 70; padding: 1 3; background: {PANEL}; border: round {C.BAD}; }}
     """
 
@@ -284,8 +291,8 @@ class ConfirmScreen(ModalScreen[bool]):
 class SplashScreen(ModalScreen):
     """The ``lattice`` banner at launch; any key or ``seconds`` later it goes."""
     DEFAULT_CSS = f"""
-    SplashScreen {{ align: center middle; background: {BG}; }}
-    SplashScreen > Static {{ width: auto; height: auto; padding: 1 4; background: {BG}; }}
+    SplashScreen {{ align: center middle; background: {CANVAS}; }}
+    SplashScreen > Static {{ width: auto; height: auto; padding: 1 4; background: {CANVAS}; }}
     """
 
     def __init__(self, seconds: float = 2.0):
@@ -361,22 +368,22 @@ class HierTree(OpenTree):
 class LatticeTUI(App):
     TITLE = "lattice"
     CSS = f"""
-    Screen {{ background: {BG}; }}
+    Screen {{ background: {CANVAS}; }}
     Header {{ background: {PANEL}; color: {ACCENT}; }}
     Footer {{ background: {PANEL}; }}
     TabbedContent {{ height: 1fr; }}
     Tabs {{ background: {PANEL}; }}
     TabPane {{ padding: 0; }}
-    DataTable {{ height: auto; max-height: 45%; background: {BG}; border: round {BORDER}; }}
+    DataTable {{ height: auto; max-height: 45%; background: {CANVAS}; border: round {LINE}; }}
     DataTable:focus {{ border: round {ACCENT}; }}
     DataTable > .datatable--header {{ background: {PANEL}; color: {C.INK}; text-style: bold; }}
-    DataTable > .datatable--cursor {{ background: #23284a; }}
-    Tree {{ background: {BG}; border: round {BORDER}; }}
+    DataTable > .datatable--cursor {{ background: {ACCENT_SOFT}; }}
+    Tree {{ background: {CANVAS}; border: round {LINE}; }}
     Tree:focus {{ border: round {ACCENT}; }}
     .head {{ height: auto; padding: 0 1; }}
-    .detail {{ height: 1fr; border: round {BORDER}; background: {BG}; padding: 0 1; }}
+    .detail {{ height: 1fr; border: round {LINE}; background: {CANVAS}; padding: 0 1; }}
     .detail:focus-within {{ border: round {ACCENT}; }}
-    .page {{ height: 1fr; border: round {BORDER}; padding: 0 1; }}
+    .page {{ height: 1fr; border: round {LINE}; padding: 0 1; }}
     .page:focus {{ border: round {ACCENT}; }}
     #htree, #nbrs {{ width: 45%; }}
     #status {{ height: 1; padding: 0 1; background: {PANEL}; color: {C.DIM}; }}
@@ -405,6 +412,8 @@ class LatticeTUI(App):
     def __init__(self, lt, by: str = "", refresh: float = 30.0, splash: bool = True,
                  namespaces: list[str] | None = None):
         super().__init__()
+        self.register_theme(THEME)
+        self.theme = THEME.name
         self.lt = lt
         self.by = by or _user()
         self.every, self.splash = refresh, splash
@@ -1020,7 +1029,7 @@ class LatticeTUI(App):
             elif r["to_entity"] == eid and r["from_entity"] not in skip:
                 groups.setdefault(("in", r["type"]), []).append((r["from_entity"], r))
         for (d, typ), items in sorted(groups.items(), key=lambda kv: (kv[0][0] != "out", kv[0][1])):
-            g = node.add(Text.assemble(("→ " if d == "out" else "← ", ACCENT), (typ, f"bold {C.RAMP[2]}"), (f"  {len(items)}", C.DIM)),
+            g = node.add(Text.assemble(("→ " if d == "out" else "← ", ACCENT), (typ, f"bold {C.INK}"), (f"  {len(items)}", C.DIM)),
                          expand=len(groups) <= 6)
             for other, r in sorted(items, key=lambda x: ((ents.get(x[0]) or {}).get("kind") or "", (ents.get(x[0]) or {}).get("name") or "")):
                 lab = C.node_label(ents.get(other) or {"id": other}, info, show_id=False)
