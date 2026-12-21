@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 import yaml
 
 DEFAULT_PATH = "/etc/lattice/config.yaml"
-KEYS = {"data_dir", "host", "port", "auth", "ui", "namespaces"}
+KEYS = {"data_dir", "host", "port", "auth", "ui", "namespaces", "relay"}
 
 
 @dataclass
@@ -79,6 +79,7 @@ class Config:
     clients: list = field(default_factory=list)   # [Client]
     ui: UI = field(default_factory=UI)
     namespaces: dict = field(default_factory=dict)  # {name: {ontology_file}}
+    relay: dict = field(default_factory=dict)       # {url, token_env, namespaces, every}: publish events on Relay
 
     @property
     def token(self) -> str:
@@ -177,6 +178,11 @@ def parse(d: dict) -> Config:
             continue
         envs.add(env)
         clients.append(Client(name=str(name), token_env=env, namespaces=nss_, access=access))
+    relay = d.get("relay") or {}
+    if not isinstance(relay, dict) or set(relay) - {"url", "token_env", "namespaces", "every", "batch"} \
+            or (relay and not relay.get("url")):
+        errs.append("relay: {url, token_env, namespaces, every}")
+        relay = {}
     if errs:
         raise ValueError("; ".join(errs))
     return Config(data_dir=d.get("data_dir") or _env("LATTICE_DATA_DIR", "/var/lib/lattice"),
@@ -185,7 +191,7 @@ def parse(d: dict) -> Config:
                   protect_reads=None if auth.get("protect_reads") is None else bool(auth["protect_reads"]), clients=clients,
                   ui=UI(title=ui.get("title") or "Lattice", nav=nav, default_namespace=ui.get("default_namespace") or "",
                         entity_links=links),
-                  namespaces=nss)
+                  namespaces=nss, relay=relay)
 
 
 def load(path: str | None = None) -> Config:

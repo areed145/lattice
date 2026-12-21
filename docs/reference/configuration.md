@@ -37,6 +37,10 @@ ui:
 | `auth.clients.<name>.access` | `write` | `write` (records, relations, decisions, overrides, the ontology) or `read`. |
 | `auth.protect_reads` | `true` with clients, else `false` | `true`: reads need a token with read access to the namespace too. |
 | `namespaces.<name>.ontology_file` | none | A YAML ontology kept in Git, applied to that namespace at start-up when it differs from the live one. |
+| `relay.url` | none | A Relay node's HTTP API. When set, Lattice publishes its events on Relay; see [Events on Relay](#events-on-relay). |
+| `relay.token_env` | `RELAY_TOKEN` | The environment variable holding Relay's token. |
+| `relay.namespaces` | every namespace | The namespaces whose events are published. |
+| `relay.every` | `2` | Seconds between passes. |
 | `ui.title` | `Lattice` | The page's name. |
 | `ui.nav` | none | `[{label, url}]`: pills in the header for the places around Lattice. |
 | `ui.default_namespace` | the first | The namespace the page opens on. |
@@ -71,3 +75,30 @@ In the page, **Use a token** in the header keeps a token in that browser; **Forg
 
 When the file doesn't exist, Lattice reads `LATTICE_DATA_DIR`, `PORT` and `LATTICE_TOKEN` from the environment and
 uses the defaults for the rest.
+
+## Events on Relay
+
+In Ops OS, the other pieces keep their Lattice ids current by following Lattice's events on Relay. With `relay.url`
+set, `lattice serve` sends each namespace's events through that Relay node's HTTP API, in order:
+
+| Lattice | Kind on Relay | `entities` |
+|---|---|---|
+| mint | `lattice.entity.minted` | the new id |
+| merge | `lattice.entity.merged` | the id merged away, then the one kept |
+| split | `lattice.entity.split` | the id split, then the new ids |
+| retire | `lattice.entity.retired` | the retired id |
+| a review pair opens | `lattice.review.added` | both sides |
+| a review pair closes | `lattice.review.closed` | both sides, with why |
+
+The event and review tables are the outbox: an event is written in the same transaction as the change, and the
+publisher remembers the last one sent per namespace (`relay_cursor`), so nothing is lost while Relay is down.
+Delivery is at least once; each message carries its `namespace` and `seq`, so a consumer can drop a repeat. The
+subject's site is the Relay node's (`lattice.lake.entity.merged`); the namespace is in the payload. The kinds'
+schemas are in `kinds/lattice.yaml`; register them with `relay kinds --load kinds --push http://relay:8096`.
+
+```yaml
+relay:
+  url: http://relay:8096
+  token_env: RELAY_TOKEN
+  namespaces: [home]
+```

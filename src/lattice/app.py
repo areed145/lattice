@@ -389,7 +389,19 @@ def main(config_path: str | None = None, host: str | None = None, port: int | No
              "" if cfg.auth_on else f" (no ${cfg.token_env}: writes are open to anyone who can reach the port)")
     for c in cfg.clients:
         log.info("client %s: %s on %s%s", c.name, c.access, ", ".join(c.namespaces), "" if c.token else f" (no ${c.token_env} yet)")
-    uvicorn.run(create_app(cfg), host=cfg.host, port=cfg.port, log_level="warning")
+    app = create_app(cfg)
+    publisher = None
+    if cfg.relay.get("url"):                      # Lattice's events on Relay (Ops OS): see lattice.publish
+        from .publish import Publisher, RelayConfig
+
+        publisher = Publisher(app.state.store, RelayConfig(**cfg.relay))
+        publisher.start()
+        log.info("publishing events to relay at %s", cfg.relay["url"])
+    try:
+        uvicorn.run(app, host=cfg.host, port=cfg.port, log_level="warning")
+    finally:
+        if publisher:
+            publisher.stop()
 
 
 if __name__ == "__main__":

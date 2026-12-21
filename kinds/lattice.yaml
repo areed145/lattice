@@ -1,0 +1,28 @@
+# Lattice's events on Relay: lattice.<site>.entity.* and lattice.<site>.review.*. Lattice owns these kinds; register
+# them with Relay at deploy time: relay kinds --load kinds --push http://relay:8096
+# The namespace is in the payload; seq is the event's number in that namespace, for consumers that drop repeats.
+kinds:
+  - kind: lattice.entity.minted
+    description: A new entity was minted
+    versions:
+      1: &entity {type: object, required: [namespace, seq, type, id], properties: {namespace: {type: string}, seq: {type: integer}, type: {enum: [mint, merge, split, retire]}, id: {type: string}, kind: {type: [string, "null"]}, name: {type: [string, "null"]}, cause: {type: [object, "null"]}}}
+  - kind: lattice.entity.merged
+    description: Two entities turned out to be one; entities lists the id merged away, then the one kept
+    versions:
+      1: *entity
+  - kind: lattice.entity.split
+    description: An entity turned out to be several; entities lists the id split, then the new ids
+    versions:
+      1: *entity
+  - kind: lattice.entity.retired
+    description: An entity lost its last record
+    versions:
+      1: *entity
+  - kind: lattice.review.added
+    description: A pair of entities waits for a person to say whether they are the same
+    versions:
+      1: &review {type: object, required: [namespace, seq, change, a, b], properties: {namespace: {type: string}, seq: {type: integer}, change: {enum: [open, close]}, a: {type: string}, b: {type: string}, key: {type: string}, score: {type: [number, "null"]}, kind: {type: string}, reason: {type: string}}}
+  - kind: lattice.review.closed
+    description: A review pair closed (joined, kept_apart, changed or no_longer_suggested)
+    versions:
+      1: *review
