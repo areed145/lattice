@@ -16,7 +16,7 @@ dependencies = [
   "rich>=13.7",
   "pyfiglet>=1.0",
   "rich-argparse>=1.4",
-  "textual>=0.80",
+  "textual>=0.86",
 ]
 
 [project.optional-dependencies]

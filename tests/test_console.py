@@ -1,5 +1,8 @@
-"""The startup banner: renders in the logo's ramp, and stays quiet off a terminal."""
+"""The startup banner and the console's colors: the plotting board in the logo's colors, everything else in the
+shared areed145 dark tokens, and quiet off a terminal."""
 import io
+import re
+from pathlib import Path
 
 from rich.console import Console
 
@@ -12,19 +15,47 @@ def _render() -> str:
     return buf.getvalue()
 
 
-def test_banner_has_the_lettering_truss_and_version():
+def _sgr(hex_color: str) -> str:
+    r, g, b = (int(hex_color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    return f"38;2;{r};{g};{b}"
+
+
+def test_banner_has_the_lettering_board_and_version():
     from lattice import __version__
 
     out = _render()
-    assert "██" in out and "◉" in out and f"v{__version__}" in out
+    assert "██" in out and "●" in out and "○" in out and "━" in out and f"v{__version__}" in out
 
 
-def test_banner_uses_the_ramp_and_violet_hub():
+def test_the_board_is_seven_lines_with_a_color_for_every_character():
+    assert len(console.MARK) == len(console.PAINT) == 7
+    for line, paint in zip(console.MARK, console.PAINT):
+        assert len(line) == len(paint)
+        for ch, key in zip(line, paint):
+            assert (ch == " ") == (key == " ")
+            assert key == " " or key in console.MARK_COLORS
+
+
+def test_banner_draws_the_logo_colors():
     out = _render()
-    r, g, b = (int(console.RAMP[-1][i:i + 2], 16) for i in (1, 3, 5))
-    assert f"38;2;{r};{g};{b}" in out
+    for key in ("g", "c", "h", "y", "l"):
+        assert _sgr(console.MARK_COLORS[key].split()[-1]) in out
 
 
 def test_banner_is_silent_off_a_terminal(capsys):
     console.print_banner()
     assert capsys.readouterr().out == ""
+
+
+def test_chrome_uses_the_shared_dark_tokens():
+    assert (console.CANVAS, console.PANEL, console.LINE) == ("#111217", "#181b1f", "#2c2f35")
+    assert (console.INK, console.DIM) == ("#f3f1ee", "#9fa1ab")
+    assert (console.ACCENT, console.ACCENT_SOFT) == ("#36e8ff", "#163237")
+    assert (console.GOOD, console.WARN, console.BAD) == ("#4ade80", "#fbbf24", "#f87171")
+
+
+def test_colors_are_named_once():
+    """Every hex color on screen comes from console.py's tokens, so a new look is a change in one place."""
+    src = Path(console.__file__).parent
+    for name in ("tui.py", "cli.py"):
+        assert not re.findall(r"#[0-9a-fA-F]{6}\b", (src / name).read_text()), name

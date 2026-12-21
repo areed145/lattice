@@ -214,10 +214,12 @@ def _problems(rep: dict, strict: bool = False) -> list[str]:
 
 
 def _print_problems(con, problems: list[str]) -> None:
+    from .console import BAD
+
     if problems:
-        con.print(f"\n[bold #f87171]{len(problems)} problem{'s' * (len(problems) != 1)}[/]")
+        con.print(f"\n[bold {BAD}]{len(problems)} problem{'s' * (len(problems) != 1)}[/]")
         for p in problems:
-            con.print(f"  [#f87171]•[/] {p}")
+            con.print(f"  [{BAD}]•[/] {p}")
 
 
 def check_ontology(lt, doc: dict) -> dict:
@@ -554,10 +556,12 @@ def cmd_decisions_import(a) -> int:
     if a.json:
         _dump({"decided": made, "failed": failed})
     else:
+        from .console import BAD
+
         con = _console()
         con.print(f"{made} decision{'s' * (made != 1)} recorded" + (f", {len(failed)} failed:" if failed else "."))
         for f in failed:
-            con.print(f"  [#f87171]row {f['row']}[/] {f['a']} / {f['b']}: {f['error']}")
+            con.print(f"  [{BAD}]row {f['row']}[/] {f['a']} / {f['b']}: {f['error']}")
     return 1 if failed else 0
 
 
@@ -569,11 +573,11 @@ def _formatter():
         from rich_argparse import RichHelpFormatter
     except ImportError:  # pragma: no cover
         return argparse.HelpFormatter
-    from .console import DIM, RAMP
+    from .console import ACCENT, DIM, INK
     RichHelpFormatter.styles.update({
-        "argparse.args": RAMP[3], "argparse.groups": f"bold {RAMP[1]}", "argparse.metavar": RAMP[5],
-        "argparse.prog": f"bold {RAMP[4]}", "argparse.help": "default", "argparse.text": "default",
-        "argparse.syntax": f"bold {RAMP[6]}", "argparse.default": f"italic {DIM}",
+        "argparse.args": ACCENT, "argparse.groups": f"bold {INK}", "argparse.metavar": ACCENT,
+        "argparse.prog": f"bold {ACCENT}", "argparse.help": "default", "argparse.text": "default",
+        "argparse.syntax": f"bold {ACCENT}", "argparse.default": f"italic {DIM}",
     })
     RichHelpFormatter.group_name_formatter = str.title
     return RichHelpFormatter
@@ -781,7 +785,9 @@ def cmd_console(a) -> int:
 
 def _err(msg: str) -> None:
     from rich.console import Console
-    Console(stderr=True, highlight=False, soft_wrap=True).print(f"[bold #f87171]error:[/] {msg}")
+
+    from .console import BAD
+    Console(stderr=True, highlight=False, soft_wrap=True).print(f"[bold {BAD}]error:[/] {msg}")
 
 
 if __name__ == "__main__":  # pragma: no cover
