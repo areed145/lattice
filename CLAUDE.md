@@ -25,6 +25,11 @@ releases) is https://areed145.github.io/relay/conventions/ (source: `docs/conven
 it in new code, fix a gap when you touch it, and change the page before changing a convention. Relay's
 `tools/check_conventions.py` reports what each repo is missing.
 
+Every domain word, with the piece that owns it, its class or schema name, its subjects and the words not to use, is
+in the glossary at https://areed145.github.io/relay/ops-os/glossary/ (source: `docs/ops-os/glossary.md` in the
+relay repo). Name classes, fields, subjects and screens from it, and add a row in the same pull request when you need
+a new word.
+
 Every other piece points at Lattice ids. Relay carries them in every envelope, Dispatch cases, Helm command targets
 and Seer lessons name the entities they are about, Sigint is to read its asset hierarchy from Lattice, and Conn shows
 them. Lattice reads none of the others. Its mint, merge, split and retirement events are served at `GET
