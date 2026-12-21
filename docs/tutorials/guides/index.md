@@ -1,9 +1,9 @@
 # User guides
 
 Three step-by-step guides, one per use case. Each one takes a namespace from nothing to a clean, settled register
-with the `lattice` command line and its [console](../getting-started/console.md), through the same three workflows:
-[onboarding](../workflows/onboarding.md), [automated discovery](../workflows/discovery.md) and
-[review](../workflows/review.md). Every screenshot is a real run of the command above it, or of the console after
+with the `lattice` command line and its [console](../../reference/console.md), through the same three workflows:
+[onboarding](../../how-to/onboard-a-source.md), [automated discovery](../../how-to/automated-discovery.md) and
+[review](../../how-to/review.md). Every screenshot is a real run of the command above it, or of the console after
 the keys the guide names, on the example data in
 [`examples/usecases/`](https://github.com/areed145/lattice/tree/HEAD/examples/usecases).
 
@@ -85,17 +85,17 @@ source, named for the source (`unifi.json`), and each file is that source's full
 `lattice sync <folder>` sends every file in the folder as one sync: each source's records and relations replace
 what it sent before, and matching runs once at the end. `--dry-run` shows what would change first. A source can
 also be a CSV or JSON Lines file of records, with its relations in `<source>.relations.csv`; see
-[the command line](../getting-started/cli.md#sync-a-folder-of-sources). A real connector sends the same thing to
-`POST /api/ns/{ns}/sync` on the [HTTP API](../reference/api.md) instead.
+[the command line](../../reference/cli.md#sync-a-folder-of-sources). A real connector sends the same thing to
+`POST /api/ns/{ns}/sync` on the [HTTP API](../../reference/api.md) instead.
 
 !!! note "What the guides leave out on purpose"
     Lattice holds what exists, which records are one thing, and how things connect. Readings, work orders, invoices
     and tickets stay in their own systems, which keep a reference that Lattice resolves. See
-    [Principle and scope](../how-it-works/scope.md).
+    [Principle and scope](../../explanation/scope.md).
 
 ## Regenerating the screenshots
 
 `python tools/docs_cli.py` follows all three guides against a throwaway Lattice, saves each step's output to
 `docs/assets/cli/`, and then runs the use case harness's checks on the result. The interactive review is answered
-from each use case's `truth.json`, the way the [harness](../workflows/use-cases.md) answers it. Entity ids are
+from each use case's `truth.json`, the way the [harness](../../project/use-cases.md) answers it. Entity ids are
 random, so they differ from run to run, and so does the order of pairs with equal scores.

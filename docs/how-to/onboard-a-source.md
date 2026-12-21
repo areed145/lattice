@@ -5,7 +5,7 @@ namespace that already has some. The goal is a first sync where every exact join
 is a suggestion rather than a wrong merge.
 
 !!! example "Step by step"
-    Each [user guide](../guides/index.md) starts with onboarding from the command line: [homelab](../guides/homelab.md#1-onboard), [asset register](../guides/fuzer.md#1-onboard) and [Customer 360](../guides/customers.md#1-onboard).
+    Each [user guide](../tutorials/guides/index.md) starts with onboarding from the command line: [homelab](../tutorials/guides/homelab.md#1-onboard), [asset register](../tutorials/guides/fuzer.md#1-onboard) and [Customer 360](../tutorials/guides/customers.md#1-onboard).
 
 ```mermaid
 flowchart LR
@@ -34,8 +34,8 @@ For each source, decide three things before writing any code.
 
 ## 2. Write the ontology
 
-Turn that table into the namespace's [ontology](../how-it-works/ontology.md). Keep it in the client's repository,
-then `PUT` it at start-up or list it as an `ontology_file` in Lattice's [config](../getting-started/configuration.md).
+Turn that table into the namespace's [ontology](../explanation/ontology.md). Keep it in the client's repository,
+then `PUT` it at start-up or list it as an `ontology_file` in Lattice's [config](../reference/configuration.md).
 
 ```yaml
 label: Assets
@@ -76,7 +76,7 @@ lt.resolve()                                        # once, after the last sourc
 
 `resolve=False` on each batch and one `resolve()` at the end keeps a big first load fast.
 
-If the sources are exports (CSV, JSON or JSON Lines), the [command line](../getting-started/cli.md) does the same
+If the sources are exports (CSV, JSON or JSON Lines), the [command line](../reference/cli.md) does the same
 without code:
 
 ```bash
@@ -110,7 +110,7 @@ again until they're right. Setting an ontology resolves the namespace again at o
 without resending records.
 
 `lattice ontology check ontology.yaml` tries a changed ontology on a copy of the data and reports the same counts,
-without changing the namespace. The [console](../getting-started/console.md) (`lattice` with no command) shows the
+without changing the namespace. The [console](../reference/console.md) (`lattice` with no command) shows the
 same queue, issues and entities in a terminal.
 
 !!! warning "Don't start with exact names"
@@ -136,7 +136,7 @@ Decisions are stored against records, so they hold through every later sync.
 ## 6. Go live
 
 Point the connector at the real Lattice, with a token, and run the first sync. Then put it on a schedule: that's
-[automated discovery](discovery.md).
+[automated discovery](automated-discovery.md).
 
 !!! note "Onboarding checklist"
     - Every source has a stable key, and `previous_keys` where keys change.

@@ -8,7 +8,7 @@ directory. It needs Python 3.11 or newer, and nothing else to run.
 Set `LATTICE_TOKEN` (or the variable `auth.token_env` names) and every write needs
 `Authorization: Bearer <token>`; with `auth.protect_reads: true`, reads do too. When one Lattice serves several
 projects, give each its own token scoped to its namespaces (`auth.clients`, see
-[Configuration](configuration.md#one-lattice-several-projects)). Without any token, anyone who can reach the port can
+[Configuration](../reference/configuration.md#one-lattice-several-projects)). Without any token, anyone who can reach the port can
 write. Either way, a write's body must be JSON or YAML, so a form on another site can't post to it. Run
 it on a private network, a tailnet, or behind an access proxy.
 
@@ -54,14 +54,14 @@ the import can be retried. Copying `lattice.db` while the service is stopped wor
 Install the new version into the same venv and restart the service. The database carries over.
 
 !!! warning "A bare `lattice` is now the console"
-    `lattice` with no command used to run the service. It now opens the keyboard [console](console.md), so a unit
+    `lattice` with no command used to run the service. It now opens the keyboard [console](../reference/console.md), so a unit
     file, container or script that starts the service must run `lattice serve`. The unit in `deploy/` and the
     Docker image already do. The one-shot review and browsing commands (`status`, `find`, `show`, `review`,
-    `tui` and the rest) are tabs and keys in the console now; see [Command line](cli.md).
+    `tui` and the rest) are tabs and keys in the console now; see [Command line](../reference/cli.md).
 
 !!! warning "From 0.1"
     0.1 read its sources itself and kept a `model.yaml`. 0.2 reads nothing: clients push. Its data doesn't carry
-    over; a client's connector rebuilds it with its first sync. See [Clients](../clients/index.md).
+    over; a client's connector rebuilds it with its first sync. See [Clients](clients/index.md).
 
 ## Development
 

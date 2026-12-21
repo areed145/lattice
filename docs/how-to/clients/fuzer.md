@@ -22,7 +22,7 @@ The starting ontology is
 [`examples/plant/ontology.yaml`](https://github.com/areed145/lattice/blob/HEAD/examples/plant/ontology.yaml). A fuller
 one, with an example register from seven sources run through every workflow, is in
 [`examples/usecases/fuzer/`](https://github.com/areed145/lattice/tree/HEAD/examples/usecases/fuzer): see
-[Three use cases, tested](../workflows/use-cases.md#fuzer).
+[Three use cases, tested](../../project/use-cases.md#fuzer).
 
 ## What stays in Fuzer
 

@@ -5,12 +5,12 @@ There are two ways to run Lattice, and the `lattice` command starts either:
 | You want | Run | What you get |
 |---|---|---|
 | To work with it by hand | `lattice` | The [keyboard console](console.md): see what's in it, clear the review queue, search and correct entities, browse hierarchies and neighbors, read the ontology, issues and history |
-| To leave it running | `lattice serve` | Headless: the [HTTP API](../reference/api.md) and the [page](../screens/index.md) |
+| To leave it running | `lattice serve` | Headless: the [HTTP API](api.md) and the [page](screens.md) |
 | To script a step | `lattice sync`, `push`, `ontology check`, ... | The few steps a pipeline or a cron job runs without a person |
 
 Everything that used to be a one-shot command for a person (`status`, `find`, `show`, `tree`, `queue`, `review`,
 `same`, `different`, `split`, `set`, `issues`, `decisions` and the rest) is a tab or a key in the console. Anything
-else a program needs is in the [HTTP API](../reference/api.md) or the Python client, `lattice.client.Lattice`.
+else a program needs is in the [HTTP API](api.md) or the Python client, `lattice.client.Lattice`.
 
 ![lattice --help](../assets/cli/help.svg)
 
@@ -238,4 +238,4 @@ decision and who made it, an override, or the ontology.
 ![lattice events: new and retired ids with their kind, name and records, each caused by a sync](../assets/cli/homelab-events.svg)
 
 `events --queue` lists review pairs as they opened and closed instead, each close with its reason. That's how a
-work system follows the queue; see [Review](../workflows/review.md#follow-the-queue-from-a-work-system).
+work system follows the queue; see [Review](../how-to/review.md#follow-the-queue-from-a-work-system).

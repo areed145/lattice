@@ -8,7 +8,7 @@ Run from the repository root:
     python tools/docs_cli.py fuzer           # just one
 
 For each use case in examples/usecases it starts a throwaway Lattice, then follows the guide in
-docs/guides/<use case>.md step by step: onboarding (trial ontology, a dry run and the first sync, report, issues,
+docs/tutorials/guides/<use case>.md step by step: onboarding (trial ontology, a dry run and the first sync, report, issues,
 known decisions), discovery (the next syncs, events, the console's Entities, Neighbors, Tree and Home tabs), review
 (accept by rule, the console's queue, joins and history) and the fixes and re-sync. A command step runs the
 command's own code, in this process; a console step drives the console with keys through Textual's test pilot. Each

@@ -4,7 +4,7 @@ Review is where a person settles what discovery couldn't. It comes down to three
 the API: suggestions, issues and conflicts. Every answer is stored so it holds through every later sync.
 
 !!! example "Step by step"
-    Each [user guide](../guides/index.md) reviews in the [console](../getting-started/console.md): [homelab](../guides/homelab.md#3-review), [asset register](../guides/fuzer.md#3-review) and [Customer 360](../guides/customers.md#3-review).
+    Each [user guide](../tutorials/guides/index.md) reviews in the [console](../reference/console.md): [homelab](../tutorials/guides/homelab.md#3-review), [asset register](../tutorials/guides/fuzer.md#3-review) and [Customer 360](../tutorials/guides/customers.md#3-review).
 
 ## Suggestions
 
@@ -27,7 +27,7 @@ Every decision is listed under the suggestions, newest first, with **Undo**.
 !!! tip "Review from a terminal"
     The console (`lattice` with no command) has the same queue on its Queue tab, with the highlighted pair's two
     sides below the list: `s` same, `d` different, `k` skip, `u` undo, `/` filter and `o` order. See
-    [The console](../getting-started/console.md#queue).
+    [The console](../reference/console.md#queue).
 
 ### Review at scale
 
@@ -39,10 +39,10 @@ those by rule and keep people for the real choices:
    guide this alone cut the "different" answers from 82 to 16.
 2. **Map each source's words.** `sources.<source>.values` reads `OPERATING` as `active`, so a join isn't listed
    as a disagreement over spelling. `identity_only` keeps mentions' fields out of the golden record, and
-   `fields.<field>.conflicts: false` mutes a field expected to differ. See [Sources](../how-it-works/ontology.md#sources).
+   `fields.<field>.conflicts: false` mutes a field expected to differ. See [Sources](../explanation/ontology.md#sources).
 3. **Accept the clear matches by rule.** `lattice accept --source ner --kind tag` joins each mention to the one tag
    it matches, and leaves a mention with two equally good tags for a person. `--dry-run` lists them first.
-   See [Command line](../getting-started/cli.md#many-answers-by-rule).
+   See [Command line](../reference/cli.md#many-answers-by-rule).
 
 !!! tip "Let a scorer answer the easy ones"
     A client with its own matching logic can post decisions directly (`POST /decisions` with `by` and `why`, or a
@@ -95,7 +95,7 @@ closes in the work system too.
 |---|---|---|
 | **Not joined** | Two records share an `exact` identifier, but a `unique` one disagrees (two serial numbers). | Usually the data is wrong in one source: fix it there, and the next sync clears the issue. If they really are different things (a subsidiary using its parent's website), decide **Different**: the issue is settled, and the shared identifier may not be as strong as the ontology says. |
 | **Relation end not found** | A relation points at a record or identifier no entity has, or that more than one has. | Often a timing gap (the other source hasn't synced yet) and it clears itself. If it doesn't, the reference is wrong in the source that wrote the relation. |
-| **Hierarchy** | A thing breaks one of a [hierarchy](../how-it-works/ontology.md#hierarchies)'s rules: two parents where one is allowed, a parent of a kind that can't hold it, no parent where one is required, a cycle, or too many levels. | Usually one source's relation is wrong (a tag hung on the wrong pump): fix it there. If the rule is wrong, change the ontology. |
+| **Hierarchy** | A thing breaks one of a [hierarchy](../explanation/ontology.md#hierarchies)'s rules: two parents where one is allowed, a parent of a kind that can't hold it, no parent where one is required, a cycle, or too many levels. | Usually one source's relation is wrong (a tag hung on the wrong pump): fix it there. If the rule is wrong, change the ontology. |
 
 !!! note "Fix at the source"
     Lattice keeps records as their sources send them. A correction made in the source system survives every sync,
@@ -126,7 +126,7 @@ larger side keeps the id. If the same kind of wrong join keeps happening, the id
 `suggest`, not `exact`.
 
 In the console, `c` on the Entities tab lists every joined entity whose sources disagree, most disagreements first,
-with its records numbered, and `x` splits one off. See [The console](../getting-started/console.md#entities).
+with its records numbered, and `x` splits one off. See [The console](../reference/console.md#entities).
 
 !!! note "Review checklist"
     - Suggestions: answer them a slice of the queue at a time, or teach a scorer to.

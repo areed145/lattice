@@ -31,7 +31,7 @@ Connectors are not part of Lattice: they live with the project that needs them.
 
 Everything built into Lattice respects that boundary. Readings, metrics, state, alerts and workflows belong to the
 systems around it, which use Lattice's ids and events. See
-[Principle and scope](docs/how-it-works/scope.md) for what's in and what's out.
+[Principle and scope](docs/explanation/scope.md) for what's in and what's out.
 
 ## Part of Ops OS
 
@@ -79,16 +79,15 @@ curl 'localhost:8095/api/ns/demo/lookup?ref=serial=SN40123'
 [`examples/usecases/`](examples/usecases/) holds three use cases with rich example data: the homelab (two houses),
 Fuzer's asset register (matching, NER mentions and linking, the physical graph, maintenance) and a customer
 register. `python examples/usecases/harness.py -v` runs all three through onboarding, discovery and review in one
-Lattice and scores each step against the truth. See [the write-up](docs/workflows/use-cases.md).
+Lattice and scores each step against the truth. See [the write-up](docs/project/use-cases.md).
 
 ## Docs
 
-- [Overview](docs/index.md)
-- [Getting started](docs/getting-started/index.md) · [Install](docs/getting-started/install.md) · [Configuration](docs/getting-started/configuration.md) · [The console](docs/getting-started/console.md) · [Command line](docs/getting-started/cli.md)
-- [How it works](docs/how-it-works/index.md) · [The ontology](docs/how-it-works/ontology.md)
-- [Three use cases, tested](docs/workflows/use-cases.md)
-- [Writing a client](docs/clients/index.md) · [Homelab](docs/clients/homelab.md) · [Fuzer](docs/clients/fuzer.md)
-- [HTTP API and Python client](docs/reference/api.md)
+- **Tutorials:** [Getting started](docs/tutorials/index.md) · [User guides](docs/tutorials/guides/index.md): [Homelab](docs/tutorials/guides/homelab.md), [Asset register](docs/tutorials/guides/fuzer.md), [Customer 360](docs/tutorials/guides/customers.md)
+- **How-to guides:** [Onboard a source](docs/how-to/onboard-a-source.md) · [Automated discovery](docs/how-to/automated-discovery.md) · [Review](docs/how-to/review.md) · [Write a client](docs/how-to/clients/index.md) · [Install](docs/how-to/install.md) · [Operate Lattice](docs/how-to/operate.md)
+- **Reference:** [Configuration](docs/reference/configuration.md) · [Command line](docs/reference/cli.md) · [The console](docs/reference/console.md) · [Screens](docs/reference/screens.md) · [HTTP API and Python client](docs/reference/api.md)
+- **Explanation:** [How it works](docs/explanation/index.md) · [Principle and scope](docs/explanation/scope.md) · [The ontology](docs/explanation/ontology.md) · [The three workflows](docs/explanation/workflows.md)
+- **Project:** [Plan](docs/project/plan.md) · [Roadmap](docs/project/roadmap.md) · [Gaps](docs/project/gaps.md) · [Three use cases, tested](docs/project/use-cases.md)
 
 The styled site is at [areed145.github.io/lattice](https://areed145.github.io/lattice/). Run `mkdocs serve` to preview it locally.
 

@@ -42,7 +42,7 @@ and `{"scheme": ..., "value": ...}` work too.
 | `POST /api/ns/<ns>/resolve` | `{cause}` (optional) | Resolves the whole namespace again: `{entities, changed, events, issues}`. The cause is kept with the events. Writes resolve only what they could move, and their `resolve` result says how much in `scope: {records, entities}`. |
 
 A record is `{source, key, kind, name, identifiers, attributes, observed_at, previous_keys}`; see
-[records](../how-it-works/index.md#records). With `replace: true`, the batch is the source's full set.
+[records](../explanation/index.md#records). With `replace: true`, the batch is the source's full set.
 
 ## Entities and lookups
 
@@ -57,7 +57,7 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 
 ## Hierarchies
 
-A hierarchy is declared in the [ontology](../how-it-works/ontology.md#hierarchies). Each route takes `?at=<ISO date>`
+A hierarchy is declared in the [ontology](../explanation/ontology.md#hierarchies). Each route takes `?at=<ISO date>`
 for the tree as it was then. Where a hierarchy is named, `-` means the only one the ontology declares; `?type=part_of`
 walks any relation types instead (child to parent, comma-separated).
 
@@ -83,8 +83,8 @@ walks any relation types instead (child to parent, comma-separated).
 | Method and path | Body | Returns |
 |---|---|---|
 | `GET /api/ns/<ns>/suggestions` | | `{suggestions: [{a, b, score, reasons, a_name, b_name, ...}]}`. |
-| `GET /api/ns/<ns>/review` | | The [review queue](../workflows/review.md#the-review-queue): `{total, open, sort, facets, items}`. Filters `?kind=`, `?source=`, `?identifier=`, `?match=same|similar`, `?band=high|medium|low`, `?min_score=`, `?max_score=`; `?sort=score|uncertain|impact|oldest`; `?limit=`, `?offset=`. Each item adds to a suggestion each side's `kind`, `sources` and `records`, the `degree` (records and relations at stake), its `band` and `since` (when it opened). `facets` counts the queue by `band`, `kind`, `identifier` and `source`, each with the other filters applied. |
-| `GET /api/ns/<ns>/review/changes?since=<seq>` | | `{changes: [{seq, at, change, a, b, key, score, a_name, b_name, kind, band}]}`, oldest first: `change` is `open` or `close`, and a close has a `reason` (`joined`, `kept_apart`, `changed`, `no_longer_suggested`) and its `cause`. For a [work system to follow](../workflows/review.md#follow-the-queue-from-a-work-system). `?limit=`. |
+| `GET /api/ns/<ns>/review` | | The [review queue](../how-to/review.md#the-review-queue): `{total, open, sort, facets, items}`. Filters `?kind=`, `?source=`, `?identifier=`, `?match=same|similar`, `?band=high|medium|low`, `?min_score=`, `?max_score=`; `?sort=score|uncertain|impact|oldest`; `?limit=`, `?offset=`. Each item adds to a suggestion each side's `kind`, `sources` and `records`, the `degree` (records and relations at stake), its `band` and `since` (when it opened). `facets` counts the queue by `band`, `kind`, `identifier` and `source`, each with the other filters applied. |
+| `GET /api/ns/<ns>/review/changes?since=<seq>` | | `{changes: [{seq, at, change, a, b, key, score, a_name, b_name, kind, band}]}`, oldest first: `change` is `open` or `close`, and a close has a `reason` (`joined`, `kept_apart`, `changed`, `no_longer_suggested`) and its `cause`. For a [work system to follow](../how-to/review.md#follow-the-queue-from-a-work-system). `?limit=`. |
 | `GET /api/ns/<ns>/scoring` | | With probabilistic scoring, the fitted prior and each identifier's weights. |
 | `POST /api/ns/<ns>/decisions` | `{a, b, same, by, why}` | Records a decision and resolves again. With `same: true`, `entity` is the result. |
 | `POST /api/ns/<ns>/decisions` | `{decisions: [{a, b, same, by, why}], by, why}` | Several decisions, then one resolve: `{ids, resolve}`. If one is wrong, none is recorded. |
@@ -93,7 +93,7 @@ walks any relation types instead (child to parent, comma-separated).
 | `GET /api/ns/<ns>/issues` | | Refused joins (with the reason), relation ends that name no entity and broken hierarchy rules. `?type=refused,dangling,hierarchy` keeps some. |
 | `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. Each has the entity's `kind` and `name`, the `records` behind it (up to five, with `record_count`), and its `cause`: a sync, a source's records, a decision, an override, the ontology. `?type=merge,split` keeps those types; `?entity=<ref>` only one entity's history (a former id or a record works too). |
 | `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk. |
-| `GET /api/ns/<ns>/export?format=<f>` | | The namespace in another tool's format: `crosswalk.csv`, `entities.csv`, `entities.jsonl`, `relations.csv`, `graphml` or `neo4j` (a zip). See [Export and import](../getting-started/cli.md#export-and-import). |
+| `GET /api/ns/<ns>/export?format=<f>` | | The namespace in another tool's format: `crosswalk.csv`, `entities.csv`, `entities.jsonl`, `relations.csv`, `graphml` or `neo4j` (a zip). See [Export and import](cli.md#export-and-import). |
 | `POST /api/ns/<ns>/import` | an export | Loads it into an empty namespace, keeping the entity ids. All or nothing: a failed import leaves the namespace empty. |
 
 ## The Python client
@@ -116,7 +116,7 @@ It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_
 `hierarchy_check`, `tree`, `path`, `suggestions`, `queue`, `queue_changes`, `decisions`,
 `scoring`, `issues`, `events` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
 `delete_relation`, `sync`, `resolve`, `decide`, `decide_many`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The
-[command line](../getting-started/cli.md) is built on it.
+[command line](cli.md) is built on it.
 
 An error from Lattice raises `LatticeError`, with `.status`.
 
