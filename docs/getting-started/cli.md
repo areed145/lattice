@@ -57,7 +57,7 @@ systemd unit run it.
 Options win over the config file, and the config file wins over the environment. In a terminal, the service opens
 with a banner, then logs one line saying where it listens and where its data is:
 
-![The lattice banner: a truss L in box characters beside LATTICE in figlet letters, shading from steel to violet](../assets/cli/banner.svg)
+![The Lattice banner: a truss L in box characters beside LATTICE in figlet letters, shading from steel to violet](../assets/cli/banner.svg)
 
 !!! note "Logs stay clean"
     The banner is printed only when standard output is a terminal, so systemd, Docker and other log collectors get
