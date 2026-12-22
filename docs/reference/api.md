@@ -64,7 +64,8 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 
 A hierarchy is declared in the [ontology](../explanation/ontology.md#hierarchies). Each route takes `?at=<ISO date>`
 for the tree as it was then. Where a hierarchy is named, `-` means the only one the ontology declares; `?type=part_of`
-walks any relation types instead (child to parent, comma-separated).
+walks any relation types instead (child to parent, comma-separated). A thing is listed and counted once under each
+parent, however many sources put it there; `GET /api/ns/<ns>/relations` has each source's own.
 
 | Method and path | Returns |
 |---|---|
