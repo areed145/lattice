@@ -53,6 +53,7 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 | `GET /api/ns/<ns>/entities` | `{total, entities: [{id, kind, name, attributes, sources, records, conflicts}]}`. `?kind=`, `?q=` (names, keys, identifiers, attributes), `?source=`, `?limit=` (100), `?offset=`. |
 | `GET /api/ns/<ns>/entities/<id>` | One entity with `members` (its records), `conflicts` (each source's value), `overrides`, `former_ids`, and its `relations`. A merged id returns the winner with `requested`. |
 | `PUT /api/ns/<ns>/entities/<id>/overrides` `{fields: {field: value}, by}` | Sets values on the entity that win over every source; `null` removes one. Returns the entity. |
+| `GET /api/ns/<ns>/entities/<id>/impact` | What a failure of the entity would reach, along the relations the ontology marks with [`impact`](../explanation/ontology.md#impact): `{root, direction, relation_types, entities, truncated}`, nearest first, each entity with its `depth` and the relation type it was reached `via`. `?direction=downstream` (the default) or `upstream` (whose failure would reach it), `?depth=` (1 to 12, default 6), `?at=<ISO date>`. |
 | `GET /api/ns/<ns>/entities/<id>/neighbors` | `{root, entities, relations, kind_info}` within `?depth=` (1 to 6) hops, `?type=`, `?direction=in|out|both`, `?at=<ISO date>`. |
 
 ## Hierarchies
@@ -112,7 +113,7 @@ lt.decide("crm:0031x", "billing:C-2207", same=True, by="review")
 ```
 
 It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_report`, `sources`, `records`,
-`record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `relations`, `graph`, `hierarchies`,
+`record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `impact`, `relations`, `graph`, `hierarchies`,
 `hierarchy_check`, `tree`, `path`, `suggestions`, `queue`, `queue_changes`, `decisions`,
 `scoring`, `issues`, `events` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
 `delete_relation`, `sync`, `resolve`, `decide`, `decide_many`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The

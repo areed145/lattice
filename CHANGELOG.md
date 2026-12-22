@@ -11,6 +11,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `impact` on ontology relations: `upstream` when the thing a relation points at can bring this one down (`powered_by`),
+  `downstream` when it is the one brought down (`flows_to`). `GET /api/ns/<ns>/entities/<id>/impact` (and
+  `Lattice.impact` in the Python client) walks those relations either way, so Sigint can tell a knock-on alarm from its cause and Dispatch
+  can say what a case affects (areed145/relay#98).
 - The shared developer kit's work tracking: bug and gap issue forms, a pull request template that links its issue, a Triage workflow that keeps the `needs triage` label honest, a Drills workflow that runs the five drills in `relay/drill/` against each change, and a shorter "Working here" section in `CLAUDE.md`.
 - Events on Relay: with `relay.url` set, `lattice serve` publishes mints, merges, splits and retirements as
   `lattice.<site>.entity.*` and review pairs as `lattice.<site>.review.added` and `.closed`, in order, from the event

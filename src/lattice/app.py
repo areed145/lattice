@@ -199,6 +199,11 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         return S.neighbors(known(ns), request.path_params["id"], depth=_int(request, "depth", 1, 1, 6), rtype=p.get("type"),
                            direction=p.get("direction", "both"), at=p.get("at"))
 
+    def impact(request, ns):
+        p = request.query_params
+        return S.impact(known(ns), request.path_params["id"], direction=p.get("direction", "downstream"),
+                        depth=_int(request, "depth", 6, 1, 12), at=p.get("at"))
+
     # ------------------------------------------------------------------ hierarchies
     def hierarchies(request, ns):
         return {"hierarchies": S.hierarchies(known(ns))}
@@ -351,6 +356,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         Route(N + "/entities/{id}", h(entity)),
         Route(N + "/entities/{id}/overrides", h(overrides), methods=["PUT", "PATCH"]),
         Route(N + "/entities/{id}/neighbors", h(neighbors)),
+        Route(N + "/entities/{id}/impact", h(impact)),
         Route(N + "/entities/{id}/tree", h(tree)),
         Route(N + "/entities/{id}/path", h(path)),
         Route(N + "/hierarchies", h(hierarchies)),

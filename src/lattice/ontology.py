@@ -9,6 +9,7 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
       person: {label: Person, description: ..., color: "#5b8fe0"}
     relations:                          # how entities connect
       works_at: {label: Works at, from: [person], to: [organization], dated: true}
+      powered_by: {label: Powered by, impact: upstream}   # a failure of what it points at reaches this one
     identifiers:                        # how records name the thing they describe
       serial: {match: exact, normalize: [trim, upper], unique: true}
       name:   {match: suggest, normalize: [lower, alnum]}
@@ -48,6 +49,11 @@ says ``across_kinds: true``. Kinds are compared across each whole entity, so a r
 kinds; such a join is refused and listed as an issue. A ``unique`` scheme can't hold two different values in one entity: a match that would
 put two serial numbers in one entity is refused and listed as an issue.
 
+A relation type can say which way a failure travels along it: ``impact: upstream`` when the thing it points at (the
+``to`` end) is upstream (a freezer powered_by a panel), ``impact: downstream`` when it is downstream (a well flows_to a
+separator). Without ``impact`` a relation carries none. Lattice only serves the walk (``/entities/<id>/impact``); what
+a client makes of it (a knock-on alarm, a case's impact) is the client's.
+
 A relation type can also say ``hierarchy: true``: a tree of that one type, named after it, with no rules but no
 cycles and one parent each. A hierarchy's rules are checked, not enforced: what breaks one (two parents, a missing
 or wrong parent, a cycle, too deep) is listed as an issue for the source that sent it to fix.
@@ -63,6 +69,7 @@ KEYS = {"strict", "kinds", "relations", "identifiers", "fields", "source_priorit
         "sources", "hierarchies"}
 HIERARCHY_KEYS = {"label", "description", "relations", "relation", "direction", "single_parent", "max_depth", "kinds"}
 HIERARCHY_KIND_KEYS = {"parents", "required"}
+IMPACTS = ("upstream", "downstream")
 SOURCE_KEYS = {"identity_only", "values"}
 SCORING_MODELS = ("rules", "probabilistic")
 DEFAULT_SCORING = {"model": "rules", "suggest_above": 0.05, "auto_join": None}
@@ -94,6 +101,8 @@ def validate(o) -> list[str]:
         for end in ("from", "to"):
             if spec.get(end) is not None and not isinstance(spec[end], list):
                 errs.append(f"relations.{name}.{end}: a list of kinds")
+        if spec.get("impact") is not None and spec["impact"] not in IMPACTS:
+            errs.append(f"relations.{name}.impact: upstream or downstream (which side the thing it points at is on)")
     for name, spec in sections["identifiers"].items():
         spec = spec if isinstance(spec, dict) else {}
         if spec.get("match", "exact") not in MATCH_MODES:
@@ -239,6 +248,10 @@ class Ontology:
             return next(iter(self.hierarchies.items()))
         raise KeyError("which hierarchy? " + (f"There are: {', '.join(self.hierarchies)}" if self.hierarchies else
                                                "The ontology declares none: add hierarchies (or name a relation type)"))
+
+    def impact_types(self) -> dict[str, str]:
+        """the relation types a failure travels along, and which side the thing each points at is on"""
+        return {k: v["impact"] for k, v in self.relations.items() if v.get("impact")}
 
     def scheme(self, name: str) -> dict:
         return self.identifiers.get(name) or DEFAULT_SCHEME
