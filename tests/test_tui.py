@@ -288,3 +288,27 @@ def test_a_key_goes_to_another_piece(loaded, monkeypatch, linked):
             assert app.query_one("#tabs").active == "queue"
 
     asyncio.run(run())
+
+
+def test_a_link_two_sources_give_is_drawn_once(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    lt.put_ontology({"kinds": {"site": {}, "area": {}}, "relations": {"part_of": {}}, "identifiers": {"name": {"unique": True}},
+                     "hierarchies": {"places": {"relations": ["part_of"]}}})
+    for src in ("ha", "service"):
+        lt.put_records(src, [{"key": k, "kind": k, "name": n, "identifiers": {"name": n}} for k, n in (("site", "Lake"), ("area", "Garage"))])
+        lt.put_relations(src, [{"type": "part_of", "from": f"{src}:area", "to": f"{src}:site"}])
+
+    async def go():
+        app = console(lt, tab="tree")
+        async with app.run_test(size=(140, 40)) as pilot:
+            await settle(app, pilot)
+            lake = app.query_one("#htree").root.children[0]
+            assert str(lake.label).endswith("1")
+            lake.expand()
+            await settle(app, pilot)
+            assert ["Garage" in str(n.label) for n in lake.children] == [True]
+            app.load_neighbors(lake.data["id"])
+            await settle(app, pilot)
+            (group,) = app.query_one("#nbrs").root.children[0].children
+            assert str(group.label) == "← part_of  1" and len(group.children) == 1
+    asyncio.run(go())

@@ -1104,12 +1104,12 @@ class LatticeTUI(Switching):
                 groups.setdefault(("out", r["type"]), []).append((r["to_entity"], r))
             elif r["to_entity"] == eid and r["from_entity"] not in skip:
                 groups.setdefault(("in", r["type"]), []).append((r["from_entity"], r))
-        for (d, typ), items in sorted(groups.items(), key=lambda kv: (kv[0][0] != "out", kv[0][1])):
+        for (d, typ), rels in sorted(groups.items(), key=lambda kv: (kv[0][0] != "out", kv[0][1])):
+            items = C.by_thing(rels)
             g = node.add(Text.assemble(("→ " if d == "out" else "← ", ACCENT), (typ, f"bold {C.INK}"), (f"  {len(items)}", C.DIM)),
                          expand=len(groups) <= 6)
-            for other, r in sorted(items, key=lambda x: ((ents.get(x[0]) or {}).get("kind") or "", (ents.get(x[0]) or {}).get("name") or "")):
+            for other, when in sorted(items, key=lambda x: ((ents.get(x[0]) or {}).get("kind") or "", (ents.get(x[0]) or {}).get("name") or "")):
                 lab = C.node_label(ents.get(other) or {"id": other}, info, show_id=False)
-                when = " to ".join(v for v in (r.get("valid_from"), r.get("valid_to")) if v)
                 if when:
                     lab.append(f"  {when}", style=C.DIM)
                 g.add(lab, data={"id": other, "loaded": False, "from": eid})

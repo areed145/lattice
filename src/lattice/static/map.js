@@ -57,7 +57,8 @@ function drawMap(host, opts) {
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; cv.className = "map";
   host.replaceChildren(cv);
   const cx = cv.getContext("2d");
-  let things = opts.nodes, edges = opts.edges;
+  // one line for each link, however many sources say it
+  let things = opts.nodes, edges = [...new Map(opts.edges.map((e) => [`${e.s}|${e.t}|${e.type}`, e])).values()];
   if (!opts.focus) mapPositions(opts.ns || "");
   if (opts.focus) {
     const near = new Set([opts.focus]);

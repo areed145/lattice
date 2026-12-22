@@ -287,12 +287,14 @@ def entity_view(e: dict) -> Group:
     rels = e.get("relations") or []
     if rels:
         dated = any(x.get("valid_from") or x.get("valid_to") for x in rels)
-        r = _table("id", "relation", "with", *(("valid",) if dated else ()), title=f"Relations ({e.get('relations_total', len(rels))})")
+        sourced = len({x.get("source") for x in rels}) > 1        # why the same relation can be there twice
+        r = _table("id", "relation", "with", *(("source",) if sourced else ()), *(("valid",) if dated else ()), title=f"Relations ({e.get('relations_total', len(rels))})")
         for x in rels:
             out = x.get("from_entity") == e["id"]
             other = (x.get("to_name") or x.get("to_entity") or x.get("to")) if out else (x.get("from_name") or x.get("from_entity") or x.get("from"))
             when = " to ".join(v for v in (x.get("valid_from"), x.get("valid_to")) if v)
-            r.add_row(str(x["id"]), ("→ " if out else "← ") + x["type"], other or "", *((when,) if dated else ()))
+            r.add_row(str(x["id"]), ("→ " if out else "← ") + x["type"], other or "",
+                      *((x.get("source") or "",) if sourced else ()), *((when,) if dated else ()))
         parts += [r]
     if e.get("former_ids"):
         parts.append(Text("Former ids: " + ", ".join(e["former_ids"]), style=DIM))
@@ -716,6 +718,18 @@ def path_view(res: dict) -> Group:
     return Group(*parts)
 
 
+def by_thing(items: list[tuple[str, dict]]) -> list[tuple[str, str]]:
+    """(thing, relation) pairs of one type and direction -> each thing once, with every period its relations give, or
+    none when one of them has no dates (always). Two sources that say the same are two relations but one line in a view."""
+    out: dict[str, list[str]] = {}
+    for other, r in items:
+        when = " to ".join(v for v in (r.get("valid_from"), r.get("valid_to")) if v)
+        periods = out.setdefault(other, [])
+        if when not in periods:
+            periods.append(when)
+    return [(other, "" if "" in periods else ", ".join(periods)) for other, periods in out.items()]
+
+
 def neighbors_view(res: dict) -> Group:
     """the things around one, as a tree: grouped by relation and direction, then the next hop under each"""
     info = res.get("kind_info") or {}
@@ -736,14 +750,14 @@ def neighbors_view(res: dict) -> Group:
             if depth.get(other, 0) != depth.get(eid, 0) + 1 or other in placed and other != eid:
                 continue
             groups.setdefault((d, r["type"]), []).append((other, r))
-        for (d, typ), items in sorted(groups.items(), key=lambda kv: (kv[0][0] != "out", kv[0][1])):
+        for (d, typ), rels in sorted(groups.items(), key=lambda kv: (kv[0][0] != "out", kv[0][1])):
+            items = by_thing(rels)
             g = tree.add(Text.assemble(("→ " if d == "out" else "← ", ACCENT), (typ, f"bold {INK}"), (f"  {len(items)}", DIM)))
-            for other, r in sorted(items, key=lambda x: (ents.get(x[0], {}).get("kind") or "", ents.get(x[0], {}).get("name") or "")):
+            for other, when in sorted(items, key=lambda x: (ents.get(x[0], {}).get("kind") or "", ents.get(x[0], {}).get("name") or "")):
                 if other in placed:
                     continue
                 placed.add(other)
                 lab = node_label(ents.get(other) or {"id": other}, info)
-                when = " to ".join(v for v in (r.get("valid_from"), r.get("valid_to")) if v)
                 if when:
                     lab.append(f"  {when}", style=DIM)
                 grow(g.add(lab), other)

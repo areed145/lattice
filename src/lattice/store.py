@@ -1853,8 +1853,9 @@ class Store:
         return ("from_entity", "to_entity") if spec["direction"] == "up" else ("to_entity", "from_entity")
 
     def _edges(self, ns: str, spec: dict, side: str, ids: list[str], at: str | None, per: int | None = None) -> list:
-        """hierarchy relations whose `side` end is one of ids (both ends mapped, no loops), with the other end's
-        entity; per: at most this many for each id, ordered by kind and name"""
+        """the links of a hierarchy whose `side` end is one of ids (both ends mapped, no loops), with the other end's
+        entity; per: at most this many for each id, ordered by kind and name. Two things are linked once, however many
+        sources say so, by the relation stored first"""
         child, parent = self._sides(spec)
         other = parent if side == child else child
         out = []
@@ -1864,9 +1865,11 @@ class Store:
                      f"r.{other} IS NOT NULL", "r.from_entity != r.to_entity"]
             args: list = [ns, *chunk, *spec["relations"]]
             self._at(at or _now_iso(), where, args)
-            sql = (f"SELECT r.id rid, r.type, r.{side} here, e.id, e.kind, e.name, e.members, e.sources, "
-                   f"ROW_NUMBER() OVER (PARTITION BY r.{side} ORDER BY e.kind, e.name COLLATE NOCASE, e.id) n "
-                   f"FROM relation r JOIN entity e ON e.ns=r.ns AND e.id=r.{other} WHERE {' AND '.join(where)}")
+            # the + keeps SQLite on the index of the ids asked for, not one that gives the grouping its order
+            sql = (f"SELECT r.type, l.here, e.id, e.kind, e.name, e.members, e.sources, "
+                   f"ROW_NUMBER() OVER (PARTITION BY l.here ORDER BY e.kind, e.name COLLATE NOCASE, e.id) n "
+                   f"FROM (SELECT min(r.id) rid, r.{side} here, r.{other} there FROM relation r WHERE {' AND '.join(where)} GROUP BY r.{side}, +r.{other}) l "
+                   f"JOIN relation r ON r.id=l.rid JOIN entity e ON e.ns=r.ns AND e.id=l.there")
             if per:
                 sql = f"SELECT * FROM ({sql}) WHERE n <= {int(per)}"
             out += self.q(sql + " ORDER BY here, n", *args)
@@ -1882,7 +1885,7 @@ class Store:
                      "r.from_entity != r.to_entity"]
             args: list = [ns, *chunk, *spec["relations"]]
             self._at(at or _now_iso(), where, args)
-            for r in self.q(f"SELECT r.{parent} p, coalesce(e.kind, '') k, count(*) c FROM relation r JOIN entity e ON e.ns=r.ns "
+            for r in self.q(f"SELECT r.{parent} p, coalesce(e.kind, '') k, count(DISTINCT r.{child}) c FROM relation r JOIN entity e ON e.ns=r.ns "
                             f"AND e.id=r.{child} WHERE {' AND '.join(where)} GROUP BY 1, 2", *args):
                 out.setdefault(r["p"], {})[r["k"]] = r["c"]
         return out
@@ -2095,7 +2098,7 @@ class Store:
                     break
                 add("depth", n, depth=d, detail=f"{d} levels below the top; at most {md}")
         roots = sum(1 for n in nodes if n not in ups)
-        stats = {"nodes": len(nodes), "edges": len(rows), "roots": roots, "depth": max(depth.values(), default=0)}
+        stats = {"nodes": len(nodes), "edges": len({(r["c"], r["p"]) for r in rows}), "roots": roots, "depth": max(depth.values(), default=0)}
         order = {"cycle": 0, "parents": 1, "parent_kind": 2, "orphan": 3, "depth": 4}
         probs.sort(key=lambda p: (order.get(p["rule"], 9), p.get("kind") or "", p.get("name") or ""))
         cache[name] = {"hierarchy": name, "label": spec["label"], "stats": stats, "total": sum(by.values()),

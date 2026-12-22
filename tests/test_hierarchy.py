@@ -1,4 +1,5 @@
 """Hierarchies, the indexed relation ends they walk, and the review queue."""
+import io
 import json
 
 import pytest
@@ -245,3 +246,84 @@ def test_hierarchy_views_and_console(run):
             assert "Osprey" in str(tree.root.children[0].label)
             assert "with no parent" in app.query_one("#issues-panel").plain
     asyncio.run(go())
+
+
+def two_sources(s: Store) -> Store:
+    """the plant, with a second source that names some of the same things and puts them in the same places"""
+    plant(s)
+    s.put_records("p", [{"key": k, "kind": kind, "name": k, "identifiers": {"tag_key": k}}
+                        for k, kind in (("F", "facility"), ("S1", "system"), ("P0", "tag"), ("PT0", "tag"))], source="maximo")
+    s.put_relations("p", [{"type": "part_of", "from": f"maximo:{a}", "to": f"maximo:{b}"}
+                          for a, b in (("S1", "F"), ("P0", "S1"), ("PT0", "P0"))], source="maximo")
+    return s
+
+
+def test_two_sources_that_agree_are_one_link(store):
+    two_sources(store)
+    (root,) = store.tree("p", depth=3)["roots"]
+    assert sorted(c["name"] for c in root["children"]) == ["Gas", "Oil export"]
+    assert root["children_total"] == 2 and root["kinds"] == {"system": 2} and root["more"] == 0
+    oil = next(c for c in root["children"] if c["name"] == "Oil export")
+    assert [c["name"] for c in oil["children"]] == ["Pump 0", "Pump 1", "Pump 2", "Pump 3"] and oil["children_total"] == 4
+    assert not any(c.get("seen") for c in root["children"] + oil["children"])
+    few = store.tree("p", "sap:S1", depth=1, limit=2)["roots"][0]      # the limit counts things, not relations
+    assert [c["name"] for c in few["children"]] == ["Pump 0", "Pump 1"] and few["more"] == 2
+    p = store.path("p", "sap:PT0")
+    assert [[n["name"] for n in x] for x in p["paths"]] == [["Osprey", "Oil export", "Pump 0", "Pump 0 pressure"]]
+    assert store.hierarchy_check("p", "physical")["stats"]["edges"] == 8
+    assert store.relations("p", entity=eid(store, "sap:PT0"))["total"] == 2      # each source's own is still there
+
+
+def test_two_different_parents_still_show_under_both(store):
+    two_sources(store)
+    store.put_relations("p", [{"type": "part_of", "from": "maximo:P0", "to": "sap:S2"}], source="maximo")
+    (root,) = store.tree("p", depth=2)["roots"]
+    under = {c["name"]: [k["name"] for k in c["children"]] for c in root["children"]}
+    assert "Pump 0" in under["Gas"] and under["Oil export"].count("Pump 0") == 1
+    assert len(store.path("p", "sap:PT0")["paths"]) == 2
+    assert store.hierarchy_check("p", "physical")["by_rule"] == {"parents": 1}
+
+
+def test_a_second_parent_is_found_above_links_said_twice(store):
+    """copies of one path used to fill the 20 that path returns"""
+    store.set_ontology("p", {**PLANT, "hierarchies": {"physical": {"relations": ["part_of"]}}})
+    recs = [{"key": f"T{i}", "kind": "tag", "name": f"T{i}", "identifiers": {"tag_key": f"T{i}"}} for i in range(8)]
+    for src in ("sap", "maximo"):
+        store.put_records("p", recs, source=src)
+        store.put_relations("p", [{"type": "part_of", "from": f"{src}:T{i}", "to": f"{src}:T{i + 1}"} for i in range(6)], source=src)
+    store.put_relations("p", [{"type": "part_of", "from": "sap:T0", "to": "sap:T7"}], source="sap")
+    assert sorted(p[0]["name"] for p in store.path("p", "sap:T0")["paths"]) == ["T6", "T7"]
+
+
+def test_neighbors_view_draws_a_link_once(store):
+    from rich.console import Console
+
+    from lattice import console as C
+
+    two_sources(store)
+
+    def show(view):
+        c = Console(width=120, file=io.StringIO())
+        c.print(view)
+        return c.file.getvalue()
+
+    out = show(C.neighbors_view(store.neighbors("p", eid(store, "sap:S1"))))
+    assert "→ part_of  1" in out and "← part_of  4" in out
+    seen = show(C.entity_view(store.entity("p", eid(store, "sap:PT0"))))
+    assert "source" in seen and "maximo" in seen.split("Relations (2)")[1]
+    r = [("a", {}), ("b", {"valid_from": "2020"}), ("a", {"valid_from": "2021", "valid_to": "2022"}), ("b", {"valid_from": "2020"})]
+    assert C.by_thing(r) == [("a", ""), ("b", "2020")]      # a says it with no dates: always
+
+
+def test_a_lookup_seeks_the_things_it_was_asked_for(store):
+    """grouping the links once made SQLite walk every relation in the namespace for each step of a path"""
+    two_sources(store)
+    _, spec = store._hier_spec("p")
+    ran, q = [], store.q
+    store.q = lambda sql, *a: ran.append((sql, a)) or q(sql, *a)
+    for side in ("from_entity", "to_entity"):
+        ran.clear()
+        store._edges("p", spec, side, [eid(store, "sap:S1")], None)
+        sql, args = next(x for x in ran if "ROW_NUMBER" in x[0])
+        plan = [r["detail"] for r in q("EXPLAIN QUERY PLAN " + sql, *args)]
+        assert any(f"ns=? AND {side}=?" in d for d in plan), plan
