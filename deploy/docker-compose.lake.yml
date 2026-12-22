@@ -1,0 +1,24 @@
+# Lattice on the lake NUC, on the Relay hub's Docker network: Relay finds it at http://lattice:8095 and puts Lattice ids
+# on Home Assistant's messages, and Lattice publishes its events at http://relay:8096.
+# Start the Relay hub first (areed145/relay, deploy/docker-compose.hub.yml), which makes the network.
+#   cp lake.env.example lake.env   # fill in the tokens
+#   docker compose -f docker-compose.lake.yml --env-file lake.env up -d
+# Then load the house: see docs/how-to/home-deployment.md in the relay repo.
+name: lattice
+services:
+  lattice:
+    build: ..
+    command: ["lattice", "serve"]
+    env_file: lake.env
+    ports: ["8095:8095"]
+    volumes:
+      - ./lattice.lake.yaml:/etc/lattice/config.yaml:ro
+      - lattice-data:/var/lib/lattice
+    networks: [relay]
+    restart: unless-stopped
+networks:
+  relay:
+    name: ${RELAY_NETWORK:-deploy_default}   # what Compose calls the hub's network when it runs from relay/deploy
+    external: true
+volumes:
+  lattice-data:
