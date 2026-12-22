@@ -269,3 +269,22 @@ def test_the_place_is_kept_when_the_width_changes(loaded):
             await settle(app, pilot)
             assert app._current() == before and len(app.query_one("#qtable").columns) == 7
     asyncio.run(go())
+
+
+@pytest.mark.parametrize("linked", [True, False])
+def test_a_key_goes_to_another_piece(loaded, monkeypatch, linked):
+    monkeypatch.setenv("OPS_OS_LINKS", "conn=:8110,lattice=:8095" if linked else "")
+    opened = []
+    monkeypatch.setattr(LatticeTUI, "open_url", lambda self, url, new_tab=True: opened.append(url))
+
+    async def run():
+        app = console(client.Lattice("http://testserver", "crm"))
+        async with app.run_test(size=(48, 34)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("0", "1")
+            await pilot.pause()
+            assert opened == (["http://testserver:8110"] if linked else [])
+            await pilot.press("2")          # the console's own keys work again
+            assert app.query_one("#tabs").active == "queue"
+
+    asyncio.run(run())

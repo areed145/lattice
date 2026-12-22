@@ -11,6 +11,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `0` in the terminal console goes to another piece's, in the same browser tab, once `OPS_OS_LINKS` says where the pieces are
+  (areed145/relay#193, #57). A phone's key bar has a button for it.
 - The console in the browser: `lattice serve` serves it at `/` with textual-serve, on a computer or a phone, and the page moves to `/web`. `console.on`, `console.sign_in` (`LATTICE_CONSOLE_SIGN_IN`) and `console.limit` set how; the lake asks for no sign-in. `lattice --tab NAME` opens on a tab, and the console fits 48 columns (#54).
 - `deploy/docker-compose.lake.yml`: Lattice at the lake house, on the Relay hub's Docker network, so Relay can put
   Lattice ids on its messages and Lattice's events go out on Relay (#52).

@@ -45,7 +45,7 @@ from rich.console import Console, Group
 from rich.text import Text
 from textual import on, work
 from textual.worker import get_current_worker
-from textual.app import App, ComposeResult
+from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
@@ -54,6 +54,7 @@ from textual.widgets import DataTable, Footer, Header, Input, Static, TabbedCont
 
 from . import console as C
 from .console import ACCENT, ACCENT_SOFT, CANVAS, LINE, PANEL
+from .switcher import Switching
 
 # The shared areed145 dark tokens as a Textual theme, so Textual's own parts (the footer's keys, the tab underline,
 # inputs and scrollbars) match the rest of the screen.
@@ -78,6 +79,7 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b]n[/]            the neighbors of the selected thing
   [b]N[/]            the next namespace
   [b]r[/]            refresh now
+  [b]0[/]            go to another piece of Ops OS, when it is set up
 
   [b {ACCENT}]Queue[/]
   [b]s[/] same thing   [b]d[/] different   [b]k[/] skip   [b]u[/] undo
@@ -383,7 +385,7 @@ class HierTree(OpenTree):
 
 # ---------------------------------------------------------------------------------------------- the console
 
-class LatticeTUI(App):
+class LatticeTUI(Switching):
     TITLE = "lattice"
     CSS = f"""
     Screen {{ background: {CANVAS}; }}
@@ -438,6 +440,7 @@ class LatticeTUI(App):
         self.register_theme(THEME)
         self.theme = THEME.name
         self.lt = lt
+        self.switch_base = getattr(lt, "url", None) or self.switch_base
         self.by = by or _user()
         self.every, self.splash = refresh, splash
         self.namespaces = list(namespaces or ([lt.ns] if lt.ns and lt.ns != "-" else []))
@@ -564,7 +567,7 @@ class LatticeTUI(App):
     def check_action(self, action: str, parameters: tuple) -> bool | None:
         if len(self.screen_stack) > 1 and action != "quit":
             return False  # the main screen's keys sleep while a dialog is open
-        return True
+        return super().check_action(action, parameters)
 
     def action_tab(self, name: str) -> None:
         self.query_one("#tabs", TabbedContent).active = name
