@@ -36,7 +36,7 @@ source_priority: [sap, maximo, jde]
 | `label`, `description` | text | What the page calls the namespace. |
 | `strict` | bool | `true`: a record with an undeclared kind or identifier scheme, or a relation of an undeclared type, is refused. Default `false`: anything is accepted, and the undeclared are listed. |
 | `kinds` | `{kind: {label, description, color}}` | What entities can be. The color is used on the graph. |
-| `relations` | `{type: {label, description, from, to, dated, hierarchy}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. `hierarchy: true` makes the type a tree of its own; see [Hierarchies](#hierarchies). |
+| `relations` | `{type: {label, description, from, to, dated, hierarchy, impact}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. `hierarchy: true` makes the type a tree of its own; see [Hierarchies](#hierarchies). `impact: upstream` or `downstream` says which way a failure travels; see [Impact](#impact). |
 | `hierarchies` | `{name: {...}}` | Relation types that form trees, and the rules each tree keeps. See [Hierarchies](#hierarchies). |
 | `identifiers` | `{scheme: {...}}` | How records name what they describe. See below. |
 | `fields` | `{field: {priority: [sources], conflicts: false}}` | Which source wins for one attribute (and for `name` and `kind`). `conflicts: false`: sources may differ on this field without it being listed as a conflict. |
@@ -84,6 +84,26 @@ The tree follows entities, not records: a relation's ends are stored as the enti
 so the tree and path routes answer in milliseconds on a million records, and follow every merge and split. With `at`, they
 use the relations of that day. See [The console](../reference/console.md#tree) and
 [HTTP API](../reference/api.md#hierarchies).
+
+## Impact
+
+Some relations carry trouble: when a panel loses power, so does the freezer on it. `impact` says which way, by which
+side the thing the relation points at (its `to` end) is on:
+
+```yaml
+relations:
+  powered_by: {label: Powered by, impact: upstream}     # a freezer powered_by a panel: the panel is upstream
+  flows_to:   {label: Flows to, impact: downstream}     # a well flows_to a separator: the separator is downstream
+  located_in: {label: Located in}                       # no impact: a room doesn't break what is in it
+```
+
+`GET .../entities/<id>/impact` then walks those relations, whatever mix of types and directions they are: downstream
+for what a failure would reach, upstream for whose failure would reach here. Only relations valid now count, or those
+of a day with `at`.
+
+Lattice says what is connected and which way, and stops there. Whether something has failed, and what to do about it,
+belongs to the clients: Sigint uses the walk to mark an alarm as the consequence of one upstream, and Dispatch to say
+what a case affects.
 
 ## Identifiers
 

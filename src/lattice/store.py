@@ -1779,6 +1779,42 @@ class Store:
         return {"root": start, "entities": nodes, "relations": [e for e in edges.values() if e["from_entity"] in seen and e["to_entity"] in seen],
                 "kind_info": self._kind_info(ns)}
 
+    def impact(self, ns: str, eid: str, direction="downstream", depth=6, limit=500, at=None) -> dict:
+        """what a failure here would reach (downstream), or whose failure would reach here (upstream): the entities
+        along the relations the ontology marks with impact, nearest first, without the entity itself. Only relations
+        valid now, or at a time."""
+        if direction not in ("upstream", "downstream"):
+            raise Invalid("direction is upstream or downstream")
+        start = self.follow(ns, eid)
+        if not start:
+            raise NotFound(f"no entity {eid}")
+        types = self.ontology(ns).impact_types()
+        # going the way a relation points is an "out" step, going against it an "in" step
+        steps = [(way, [t for t, side in types.items() if (side == direction) == (way == "out")]) for way in ("out", "in")]
+        seen: dict[str, tuple[int, str | None]] = {start: (0, None)}
+        frontier, truncated = [start], False
+        for d in range(1, max(1, int(depth)) + 1):
+            nxt: list[str] = []
+            for way, rtypes in steps:
+                if not rtypes:
+                    continue
+                for r in self._touching(ns, frontier, way, rtypes, at or _now_iso()):
+                    there = r["to_entity"] if way == "out" else r["from_entity"]
+                    if there in seen:
+                        continue
+                    if len(seen) > limit:
+                        truncated = True
+                        break
+                    seen[there] = (d, r["type"])
+                    nxt.append(there)
+            frontier = nxt
+            if not frontier or truncated:
+                break
+        rows = [{**self._entity_row(r), "depth": seen[r["id"]][0], "via": seen[r["id"]][1]}
+                for r in self._entity_rows(ns, [i for i in seen if i != start])]
+        return {"root": start, "direction": direction, "relation_types": types, "truncated": truncated,
+                "entities": sorted(rows, key=lambda e: (e["depth"], e["name"] or "", e["id"]))}
+
     def _entity_rows(self, ns: str, ids: list[str]) -> list:
         out = []
         for i in range(0, len(ids), 500):

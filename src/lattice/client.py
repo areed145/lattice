@@ -131,6 +131,11 @@ class Lattice:
         params = {"depth": depth, "direction": direction, **({"type": type} if type else {}), **({"at": at} if at else {})}
         return self._call("GET", f"/entities/{entity}/neighbors", params=params)
 
+    def impact(self, entity: str, direction: str = "downstream", depth: int = 6, at: str | None = None):
+        """what a failure of the entity would reach (downstream), or whose failure would reach it (upstream)"""
+        params = {"direction": direction, "depth": depth, **({"at": at} if at else {})}
+        return self._call("GET", f"/entities/{entity}/impact", params=params)
+
     # hierarchies
     def hierarchies(self):
         """each hierarchy the ontology declares, with its size and how many problems it has"""
