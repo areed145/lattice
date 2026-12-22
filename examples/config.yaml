@@ -17,6 +17,9 @@ namespaces:                          # optional: ontologies kept in Git, applied
   crm: {ontology_file: /etc/lattice/crm.yaml}
   # plant: {ontology_file: /etc/lattice/plant.yaml}
 
+console:                             # the console in the browser, at /
+  sign_in: true                      # ask for the admin token first (the default)
+
 ui:
   title: Lattice
   default_namespace: crm

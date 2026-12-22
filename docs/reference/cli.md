@@ -29,10 +29,12 @@ lattice --by alice --refresh 10 --no-splash
 | `-n`, `--namespace NAME` | `LATTICE_NAMESPACE` | Which namespace to open (default: the first; `N` switches) |
 | `--by NAME` | | Who is deciding, stored on every decision (default: your user name) |
 | `--refresh 30` | | Seconds between automatic refreshes of Home, Issues and History (`0` for never) |
+| `--tab NAME` | | Open on this tab: `home`, `queue`, `entities`, `tree`, `neighbors`, `ontology`, `issues` or `history` |
 | `--no-splash` | | Skip the banner at launch |
 
 It's built on [Textual](https://textual.textualize.io), runs in any terminal and over SSH, and talks to Lattice
-over its HTTP API, so it works the same against your laptop or a server. [The console](console.md) page walks
+over its HTTP API, so it works the same against your laptop or a server. `lattice serve` also serves it [in the
+browser](console.md#in-the-browser), at `/`. [The console](console.md) page walks
 through every tab and key.
 
 ![The console: home](../assets/cli/console-home.svg)

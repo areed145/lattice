@@ -6,7 +6,14 @@ import pytest
 pytest.importorskip("textual")
 
 from lattice import client  # noqa: E402
-from lattice.tui import LatticeTUI, parse_filter, parse_search, parse_values  # noqa: E402
+from lattice.tui import (  # noqa: E402
+    FOCUS,
+    TABS,
+    LatticeTUI,
+    parse_filter,
+    parse_search,
+    parse_values,
+)
 
 
 def test_parse_filter():
@@ -188,4 +195,77 @@ def test_issues_and_namespaces(loaded):
             await settle(app, pilot)
             assert lt.ns == "other" and [e["name"] for e in app.ents] == ["Only one"]
             assert "No issues" in text(app, "#issues-panel")
+    asyncio.run(go())
+
+
+@pytest.mark.parametrize("width", [48, 140])
+def test_every_tab_fits_a_phone_and_a_desk(loaded, width):
+    """no main list or page is wider than the screen, and each tab opens"""
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = console(lt, tab="queue")
+        async with app.run_test(size=(width, 34)) as pilot:
+            await settle(app, pilot)
+            assert app.query_one("#tabs").active == "queue" and app.focused.id == "qtable"
+            for i, tab in enumerate(TABS, 1):
+                await pilot.press(str(i))
+                await settle(app, pilot)
+                assert app.query_one("#tabs").active == tab
+                w = app.query_one(FOCUS[tab])
+                assert w.region.width <= width and w.max_scroll_x == 0, tab
+            home = text(app, "#home-panel")
+            assert "3 entities" in home if width == 48 else "namespace entities records" in home
+            assert app.query_one("#ents").row_count == 3
+            await pilot.resize_terminal(188 - width, 34)            # turned, or the window dragged: the other layout
+            await settle(app, pilot)
+            assert len(app.query_one("#ents").columns) == (6 if width == 48 else 3)
+            assert app.query_one("#ents").row_count == 3
+    asyncio.run(go())
+
+
+def test_brackets_in_the_data_are_only_text(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    lt.decide("crm:P-1", "crm:C-1", same=False, by="[/x] [b", why="[/y]")
+    lt.put_ontology({"kinds": {"thing": {"label": "[/t] thing"}}, "relations": {"in": {"from": ["thing"], "to": ["thing"]}},
+                     "hierarchies": {"places": {"label": "[/h] places", "relations": ["in"]}}})
+    lt.put_records("crm", [{"key": "B-1", "kind": "thing", "name": "[/y] pump [garage]"}])
+
+    async def go():
+        app = console(lt, tab="history")
+        app.search = {"kind": "thing"}
+        async with app.run_test(size=(140, 40)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("z")
+            await pilot.pause()
+            assert "[/x] [b" in str(app.screen.query_one("Static").render())
+            await pilot.press("n")
+            await settle(app, pilot)
+            for key, view, want in (("3", "#entview", "[/y] pump [garage]"), ("6", "#onto", "[/t] thing")):
+                await pilot.press(key)
+                await settle(app, pilot)
+                assert want in text(app, view), view
+            assert str(app.query_one("#htree").root.label) == "[/h] places"
+    asyncio.run(go())
+
+
+def test_the_place_is_kept_when_the_width_changes(loaded):
+    """the lists change columns under the reader, not the row they act on"""
+    loaded("ontology", "apply", loaded.tmp / "ontology.yaml", "-n", "other")
+    lt = client.Lattice("http://testserver", "other")
+    lt.put_ontology({"identifiers": {"n": {"match": "suggest"}}})
+    lt.put_records("a", [{"key": f"k{i}", "kind": "x", "name": f"thing {i}", "identifiers": {"n": f"same {i}"}} for i in range(5)])
+    lt.put_records("b", [{"key": f"k{i}", "kind": "x", "name": f"thing {i}", "identifiers": {"n": f"same {i}"}} for i in range(5)])
+
+    async def go():
+        app = console(lt, tab="queue")
+        async with app.run_test(size=(48, 34)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("down", "down", "down")
+            before = app._current()
+            assert before[0] == 3 and before[1]
+            await pilot.resize_terminal(120, 34)
+            assert app._current() == before
+            await settle(app, pilot)
+            assert app._current() == before and len(app.query_one("#qtable").columns) == 7
     asyncio.run(go())

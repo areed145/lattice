@@ -2,6 +2,9 @@
 # loader in the relay repo (drill/freezer/ha_registry.py), which reads Home Assistant's registries.
 auth:
   token_env: LATTICE_TOKEN
+console:                     # http://<nuc>:8095/. No sign-in on the house's own network: LATTICE_CONSOLE_SIGN_IN in
+  sign_in: false             # lake.env turns it on. The API still asks for the token.
+  limit: 5
 ui:
   title: Lattice
   default_namespace: home

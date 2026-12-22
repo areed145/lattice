@@ -21,7 +21,7 @@ def make(tmp_path, monkeypatch):
 
 def test_page_health_and_root(make):
     c = make()
-    r = c.get("/")
+    r = c.get("/web")
     assert r.status_code == 200 and "<title>Lattice</title>" in r.text and "/static/app.js?v=" in r.text
     assert c.get("/healthz").text == "ok" and c.get("/static/logo.svg").status_code == 200
     assert c.get("/api/").json()["namespaces"] == []
@@ -196,8 +196,43 @@ def test_a_slow_store_call_does_not_stop_the_server(tmp_path):
                 r = await c.get(url)
                 done[name] = (time.monotonic(), r.status_code)
             await asyncio.gather(call("slow", "/api/ns/crm/entities"),
-                                 call("health", "/healthz"), call("page", "/"))
+                                 call("health", "/healthz"), call("page", "/web"))
         return done
     done = asyncio.run(go())
     assert done["health"][1] == done["page"][1] == done["slow"][1] == 200
     assert done["health"][0] < done["slow"][0] and done["page"][0] < done["slow"][0]
+
+
+def test_the_root_is_the_console_and_asks_for_the_token(make):
+    c = make(token="s3cret")
+    page = c.get("/").text
+    assert "terminal/static/js/textual.js" in page and "{{" not in page
+    assert c.get("/terminal/static/js/textual.js").status_code == 200
+    assert c.get("/terminal/session").status_code == 401
+    assert c.post("/terminal/session", json={"token": "wrong"}).status_code == 401
+    assert c.post("/terminal/session", json={"token": "s3cret"}).status_code == 200
+    assert c.get("/terminal/session").status_code == 200
+    assert c.post("/api/ns/crm/decisions", json={}).status_code == 401      # the cookie opens the console, not the API
+
+
+def test_the_console_can_be_open_or_off(make):
+    c = make(token="s3cret", console=config.Console(sign_in=False))
+    assert c.get("/terminal/session").status_code == 200
+    assert c.post("/api/ns/crm/decisions", json={}).status_code == 401
+    c = make(console=config.Console(on=False))
+    r = c.get("/")
+    assert r.url.path == "/web" and "<title>Lattice</title>" in r.text and c.get("/terminal/session").status_code == 404
+
+
+def test_console_settings(monkeypatch):
+    con = config.parse({"console": {"on": False, "limit": 3}}).console
+    assert (con.on, con.sign_in, con.limit) == (False, True, 3)
+    for bad in ({"limit": 0}, {"limit": "3"}, {"sign_in": "no"}, {"colour": 1}, [], "on"):
+        with pytest.raises(ValueError, match="console"):
+            config.parse({"console": bad})
+    monkeypatch.setenv("LATTICE_CONSOLE_SIGN_IN", "false")
+    assert config.parse({"console": {"sign_in": True}}).console.sign_in is False
+    assert config.from_env().console.sign_in is False
+    monkeypatch.setenv("LATTICE_CONSOLE_SIGN_IN", "nope")
+    with pytest.raises(ValueError, match="LATTICE_CONSOLE_SIGN_IN"):
+        config.from_env()

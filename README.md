@@ -64,8 +64,8 @@ them. Lattice reads none of the others. Its mint, merge, split and retirement ev
 pip install "git+https://github.com/areed145/lattice"
 LATTICE_DATA_DIR=./data lattice serve &
 python examples/demo.py http://localhost:8095      # a crm and a plant namespace
-# open http://localhost:8095
-lattice -n crm                                     # the console: settle suggested matches, browse, correct
+# open http://localhost:8095 for the console, or /web for the page
+lattice -n crm                                     # the console in a terminal: settle suggested matches, browse, correct
 ```
 
 ```bash

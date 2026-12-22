@@ -165,7 +165,7 @@ def shoot(browser, url: str, name: str, hash_: str, full: bool = False) -> None:
         ctx = browser.new_context(viewport={"width": 1280, "height": 760}, color_scheme=scheme, device_scale_factor=2)
         ctx.add_init_script(f"localStorage.setItem('lattice-ns', '{NS}')")
         page = ctx.new_page()
-        page.goto(f"{url}/#{hash_}")
+        page.goto(f"{url}/web#{hash_}")
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(1500 if hash_ == "graph" else 600)
         page.screenshot(path=str(SHOTS / f"{name}-{scheme}.png"), full_page=full)

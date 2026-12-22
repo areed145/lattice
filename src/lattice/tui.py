@@ -39,7 +39,7 @@ import getpass
 import io
 import json
 import shlex
-from typing import Any
+from typing import Any, ClassVar
 
 from rich.console import Console, Group
 from rich.text import Text
@@ -106,6 +106,16 @@ HELP = f"""[b {ACCENT}]Keys[/]
 [dim]press any key[/]"""
 
 
+NARROW = 70                     # columns: a phone's screen has about 48
+
+# the tables' columns, and the ones a phone's width shows, in order: the detail below has the rest
+COLUMNS = {
+    "qtable": (("#", "score", "one side", "kind", "the other", "kind ", "evidence"), ("score", "one side", "the other")),
+    "ents": (("id", "kind", "name", "sources", "records", "disagree on"), ("name", "kind", "records")),
+    "decs": (("id", "decision", "a", "b", "by", "why", "when"), ("id", "decision", "a", "b")),
+}
+
+
 def bg(**kw):
     """@work(thread=True) that also notes the namespace the worker started in, for LatticeTUI.post"""
     def wrap(fn):
@@ -120,7 +130,8 @@ def bg(**kw):
 def paint(renderable: Any, width: int) -> Text:
     """Render a Rich renderable into styled Text that any Textual widget can show, at a given width."""
     buf = io.StringIO()
-    con = Console(file=buf, width=max(40, width), force_terminal=True, color_system="truecolor", highlight=False)
+    con = Console(file=buf, width=max(40, width), force_terminal=True, color_system="truecolor", highlight=False,
+                  markup=False)              # brackets in the data are only text
     con.print(renderable)
     return Text.from_ansi(buf.getvalue().rstrip("\n"))
 
@@ -235,7 +246,7 @@ class Ask(ModalScreen[str]):
     BINDINGS = [Binding("escape", "dismiss(None)", "cancel")]
     DEFAULT_CSS = f"""
     Ask {{ align: center middle; background: {CANVAS} 60%; }}
-    Ask > Vertical {{ width: 86; height: auto; padding: 1 2; background: {PANEL}; border: round {ACCENT}; }}
+    Ask > Vertical {{ width: 86; max-width: 96%; height: auto; padding: 1 2; background: {PANEL}; border: round {ACCENT}; }}
     Ask Static {{ margin-bottom: 1; }}
     """
 
@@ -245,7 +256,7 @@ class Ask(ModalScreen[str]):
 
     def compose(self) -> ComposeResult:
         with Vertical():
-            yield Static(self.prompt)
+            yield Static(self.prompt, markup=False)
             yield Input(value=self.value, placeholder=self.placeholder, id="ask")
 
     @on(Input.Submitted)
@@ -256,7 +267,7 @@ class Ask(ModalScreen[str]):
 class HelpScreen(ModalScreen):
     DEFAULT_CSS = f"""
     HelpScreen {{ align: center middle; background: {CANVAS} 60%; }}
-    HelpScreen > VerticalScroll {{ width: 74; height: auto; max-height: 90%; padding: 1 3; background: {PANEL};
+    HelpScreen > VerticalScroll {{ width: 74; max-width: 96%; height: auto; max-height: 90%; padding: 1 3; background: {PANEL};
                                    border: round {ACCENT}; }}
     """
 
@@ -268,12 +279,15 @@ class HelpScreen(ModalScreen):
             event.stop()
             self.dismiss()
 
+    def on_click(self) -> None:
+        self.dismiss()
+
 
 class ConfirmScreen(ModalScreen[bool]):
     """A yes/no question: ``y`` answers yes, any other key no."""
     DEFAULT_CSS = f"""
     ConfirmScreen {{ align: center middle; background: {CANVAS} 60%; }}
-    ConfirmScreen > Static {{ width: 70; padding: 1 3; background: {PANEL}; border: round {C.BAD}; }}
+    ConfirmScreen > Static {{ width: 70; max-width: 96%; padding: 1 3; background: {PANEL}; border: round {C.BAD}; }}
     """
 
     def __init__(self, question: str):
@@ -281,7 +295,7 @@ class ConfirmScreen(ModalScreen[bool]):
         self.question = question
 
     def compose(self) -> ComposeResult:
-        yield Static(self.question + "\n\n[dim]y yes, any other key no[/]")
+        yield Static(Text.assemble(self.question, "\n\n", ("y yes, any other key no", "dim")))
 
     def on_key(self, event) -> None:
         event.stop()
@@ -300,7 +314,8 @@ class SplashScreen(ModalScreen):
         self.seconds = seconds
 
     def compose(self) -> ComposeResult:
-        yield Static(paint(C.banner(), 100))
+        width = self.app.size.width
+        yield Static(paint(C.banner(width=width), min(100, width - 8)))
 
     def on_mount(self) -> None:
         self.set_timer(self.seconds, self._close)
@@ -311,6 +326,9 @@ class SplashScreen(ModalScreen):
 
     def on_key(self, event) -> None:
         event.stop()
+        self._close()
+
+    def on_click(self) -> None:
         self._close()
 
 
@@ -386,8 +404,11 @@ class LatticeTUI(App):
     .page {{ height: 1fr; border: round {LINE}; padding: 0 1; }}
     .page:focus {{ border: round {ACCENT}; }}
     #htree, #nbrs {{ width: 45%; }}
+    .-narrow TabPane > Horizontal {{ layout: vertical; }}
+    .-narrow #htree, .-narrow #nbrs {{ width: 100%; height: 45%; }}
     #status {{ height: 1; padding: 0 1; background: {PANEL}; color: {C.DIM}; }}
     """
+    HORIZONTAL_BREAKPOINTS: ClassVar = [(0, "-narrow"), (NARROW, "-wide")]
     BINDINGS = [
         Binding("q", "quit", "quit"),
         Binding("question_mark", "help", "keys"),
@@ -410,8 +431,10 @@ class LatticeTUI(App):
     ]
 
     def __init__(self, lt, by: str = "", refresh: float = 30.0, splash: bool = True,
-                 namespaces: list[str] | None = None):
+                 namespaces: list[str] | None = None, tab: str = "home"):
         super().__init__()
+        self.first_tab = tab
+        self.narrow: bool | None = None           # what the tables' columns were last laid out for
         self.register_theme(THEME)
         self.theme = THEME.name
         self.lt = lt
@@ -435,7 +458,7 @@ class LatticeTUI(App):
     # ------------------------------------------------------------------ layout
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
-        with TabbedContent(initial="home", id="tabs"):
+        with TabbedContent(initial=self.first_tab, id="tabs"):
             with TabPane("1 Home", id="home"):
                 with VerticalScroll(id="home-scroll", classes="page"):
                     yield Panel(id="home-panel")
@@ -476,18 +499,51 @@ class LatticeTUI(App):
         yield Footer()
 
     def on_mount(self) -> None:
-        self.sub_title = f"{self.lt.ns}  ·  {self.lt.url}"
-        self.query_one("#qtable", DataTable).add_columns("#", "score", "one side", "kind", "the other", "kind ", "evidence")
-        self.query_one("#ents", DataTable).add_columns("id", "kind", "name", "sources", "records", "disagree on")
-        self.query_one("#decs", DataTable).add_columns("id", "decision", "a", "b", "by", "why", "when")
+        self.sub_title = self.where
+        self._lay_out(self.size.width)
         self.query_one("#htree", Tree).show_root = False
         self.query_one("#nbrs", Tree).show_root = False
         self.action_refresh()
         if self.every:
             self.set_interval(self.every, self._auto_refresh)
-        self.query_one("#home-scroll").focus()
+        self.query_one(FOCUS[self.first_tab]).focus()
         if self.splash:
-            self.push_screen(SplashScreen())
+            self.push_screen(SplashScreen(), self._splash_gone)
+
+    def _splash_gone(self, _: Any) -> None:
+        self.call_after_refresh(self.refresh_bindings)          # check_action put the footer's keys to sleep
+
+    @property
+    def where(self) -> str:
+        """the namespace, and the address, which a browser already shows"""
+        return self.lt.ns if self.is_web else f"{self.lt.ns}  ·  {self.lt.url}"
+
+    def on_resize(self, event) -> None:
+        self._lay_out(event.size.width)
+
+    def _lay_out(self, width: int) -> None:
+        """the tables' columns for this width, and their rows again when that changed them"""
+        narrow = width < NARROW
+        if narrow == self.narrow:
+            return
+        first, self.narrow = self.narrow is None, narrow
+        main = self.screen_stack[0]
+        fill = {"qtable": self._queue_rows, "ents": self._entity_rows, "decs": self._decision_rows}
+        for name, (wide, few) in COLUMNS.items():
+            t = main.query_one(f"#{name}", DataTable)
+            row = t.cursor_row
+            t.clear(columns=True)
+            t.add_columns(*(few if narrow else wide))
+            if not first:                         # the rows it already has, on the same one: nothing moves under the reader
+                fill[name]()
+                t.move_cursor(row=row)
+
+    def _row(self, table: str, cells: list, key: str) -> None:
+        """add a row given every column's cell, keeping the columns this width shows"""
+        wide, few = COLUMNS[table]
+        if self.narrow:
+            cells = [cells[wide.index(c)] for c in few]
+        self.screen_stack[0].query_one(f"#{table}", DataTable).add_row(*cells, key=key)
 
     def post(self, fn, *args) -> None:
         """From a worker: run fn(*args) on the screen, unless the namespace changed (or the worker was replaced)
@@ -525,6 +581,8 @@ class LatticeTUI(App):
     def _tab_activated(self, ev: TabbedContent.TabActivated) -> None:
         pane = ev.pane.id if ev.pane is not None else None
         target = FOCUS.get(pane)
+        if self.is_web and pane:
+            self.open_url(f"#{pane}", new_tab=False)       # the page puts it in its address (static/terminal.html)
         if target and not (self.focused and ev.pane in self.focused.ancestors):
             self.query_one(target).focus()
 
@@ -542,11 +600,15 @@ class LatticeTUI(App):
     def _auto_refresh(self) -> None:
         if len(self.screen_stack) == 1:
             self.load_home()
+            if self.lt.ns == "-":
+                return
             self.load_issues()
             self.load_history()
 
     def action_refresh(self) -> None:
         self.load_home()
+        if self.lt.ns == "-":                     # no namespace yet: Home says how to make one
+            return
         self.load_queue()
         self.load_entities()
         self.load_hierarchies()
@@ -562,7 +624,7 @@ class LatticeTUI(App):
             return
         i = self.namespaces.index(self.lt.ns) if self.lt.ns in self.namespaces else -1
         self.lt.ns = self.namespaces[(i + 1) % len(self.namespaces)]
-        self.sub_title = f"{self.lt.ns}  ·  {self.lt.url}"
+        self.sub_title = self.where
         self.filters, self.search, self.skipped, self.undo_stack = {}, {}, set(), []
         self.selected = self.focus_id = None
         self.query_one("#nbrs", Tree).clear()
@@ -588,9 +650,9 @@ class LatticeTUI(App):
         mine = [i for i in infos if i["name"] == self.lt.ns]
 
         def view(w):
-            parts = [C.banner(), C.status_view(self.lt.url, svc, infos)]
+            parts = [C.banner(width=w), C.status_view(self.lt.url, svc, infos, narrow=w < NARROW)]
             if len(infos) > 1 and mine and mine[0].get("sources"):
-                parts += [Text(""), C.sources_table(mine[0], 24.0)]
+                parts += [Text(""), C.sources_table(mine[0], 24.0, narrow=w < NARROW)]
             if evs:
                 parts += [Text(""), Text("Latest events", style=f"bold {C.INK}")]
                 parts += [C.event_line(ev) for ev in evs]
@@ -634,13 +696,7 @@ class LatticeTUI(App):
         self.query_one("#qhead", Static).update(Group(*head))
         t = self.query_one("#qtable", DataTable)
         t.clear()
-        for i, s in enumerate(self.items, 1):
-            ev = "; ".join(f"{r['identifier']} " + ("equal" if r.get("match") == "same" else f"{round((r.get('ratio') or 0) * 100)}%")
-                           for r in s.get("reasons") or [])
-            t.add_row(Text(str(i), style=C.DIM), Text(f"{s['score']:.2f}", style=f"bold {C.BAND_STYLE.get(s['band'], C.INK)}"),
-                      Text(C._fit(s.get("a_name") or s["a"], 30), style=C.INK), Text(s.get("a_kind") or "—", style=C.DIM),
-                      Text(C._fit(s.get("b_name") or s["b"], 30), style=C.INK), Text(s.get("b_kind") or "—", style=C.DIM),
-                      Text(C._fit(ev, 40), style=C.DIM), key=s["key"])
+        self._queue_rows()
         if not self.items:
             self.query_one("#pairview", Panel).show(Text("Nothing waiting here. " + (
                 "Clear the filter with / and an empty line." if self.filters else "Every suggestion is settled."), style=C.DIM))
@@ -648,6 +704,17 @@ class LatticeTUI(App):
         row = min(keep or 0, len(self.items) - 1)
         t.move_cursor(row=row)
         self.show_pair(self.items[row])
+
+    def _queue_rows(self) -> None:
+        for i, s in enumerate(self.items, 1):
+            ev = "; ".join(f"{r['identifier']} " + ("equal" if r.get("match") == "same" else f"{round((r.get('ratio') or 0) * 100)}%")
+                           for r in s.get("reasons") or [])
+            fit = 16 if self.narrow else 30
+            self._row("qtable", [
+                Text(str(i), style=C.DIM), Text(f"{s['score']:.2f}", style=f"bold {C.BAND_STYLE.get(s['band'], C.INK)}"),
+                Text(C._fit(s.get("a_name") or s["a"], fit), style=C.INK), Text(s.get("a_kind") or "—", style=C.DIM),
+                Text(C._fit(s.get("b_name") or s["b"], fit), style=C.INK), Text(s.get("b_kind") or "—", style=C.DIM),
+                Text(C._fit(ev, 40), style=C.DIM)], key=s["key"])
 
     @on(DataTable.RowHighlighted, "#qtable")
     def _highlight(self, ev: DataTable.RowHighlighted) -> None:
@@ -767,16 +834,21 @@ class LatticeTUI(App):
             ("   / search  c " + ("all entities" if self.conflicts_only else "only disagreements"), C.DIM)))
         t = self.query_one("#ents", DataTable)
         t.clear()
-        for e in self.ents:
-            t.add_row(Text(e["id"], style=ACCENT), Text(e.get("kind") or "—", style=C.DIM), Text(C._fit(e.get("name") or "", 36), style=C.INK),
-                      Text(C._fit(", ".join(e.get("sources") or []), 30), style=C.DIM), str(e.get("records", "")),
-                      Text(C._fit(", ".join(e.get("conflicts") or []), 30), style=C.WARN), key=e["id"])
+        self._entity_rows()
         if not self.ents:
             self.query_one("#entview", Panel).show(Text("Nothing matches. / and an empty line clears the search.", style=C.DIM))
             return
         ids = [e["id"] for e in self.ents]
         t.move_cursor(row=ids.index(keep) if keep in ids else 0)
         self.show_entity(self.ents[t.cursor_row]["id"], "#entview")
+
+    def _entity_rows(self) -> None:
+        for e in self.ents:
+            self._row("ents", [
+                Text(e["id"], style=ACCENT), Text(e.get("kind") or "—", style=C.DIM),
+                Text(C._fit(e.get("name") or e["id"], 24 if self.narrow else 36), style=C.INK),
+                Text(C._fit(", ".join(e.get("sources") or []), 30), style=C.DIM), str(e.get("records", "")),
+                Text(C._fit(", ".join(e.get("conflicts") or []), 30), style=C.WARN)], key=e["id"])
 
     @on(DataTable.RowHighlighted, "#ents")
     def _ent_highlight(self, ev: DataTable.RowHighlighted) -> None:
@@ -903,7 +975,7 @@ class LatticeTUI(App):
                            "type) to browse it here.", style=C.DIM))
             return
         h = next(x for x in self.hiers if x["name"] == self.hier)
-        tree.root.set_label(h["label"])
+        tree.root.set_label(Text(h["label"]))
         side.show(Group(C.hierarchies_view(self.hiers), Text(""), Text("h for the next hierarchy; → opens a level.", style=C.DIM)))
         self.fill(tree.root, None)
 
@@ -969,7 +1041,8 @@ class LatticeTUI(App):
                 parts.append(Text.assemble((f"{label}  ", C.DIM), C.breadcrumb(x, p.get("kind_info"))))
         if parts:
             parts.append(Text(""))
-        parts.append(C.join_view(e) if where == "#entview" and len(e.get("members") or []) > 1 else Text(""))
+        if where == "#entview" and len(e.get("members") or []) > 1 and not self.narrow:
+            parts.append(C.join_view(e))      # side by side; the view below says the same in less width
         parts.append(C.entity_view(e))
         self.post(self.query_one(where, Panel).show, Group(*parts))
 
@@ -1108,10 +1181,7 @@ class LatticeTUI(App):
         keep = t.cursor_row
         self.decs = ds
         t.clear()
-        for d in ds:
-            t.add_row(Text(str(d["id"]), style=C.DIM), Text("same" if d["same"] else "different", style=C.GOOD if d["same"] else C.BAD),
-                      Text(C._fit(d["a"], 34), style=C.INK), Text(C._fit(d["b"], 34), style=C.INK), d.get("by") or "",
-                      Text(C._fit(d.get("why") or "", 30), style=C.DIM), Text(C._when(d.get("at")), style=C.DIM), key=str(d["id"]))
+        self._decision_rows()
         if ds:
             t.move_cursor(row=min(keep, len(ds) - 1))
         parts: list = [Text.assemble(("Decisions", f"bold {C.INK}"), (f"   {len(ds)}", ACCENT),
@@ -1121,6 +1191,14 @@ class LatticeTUI(App):
         parts += [Text(""), Text.assemble(("Latest events", f"bold {C.INK}"), ("   newest last; `lattice events -f` follows them", C.DIM))]
         parts += [C.event_line(ev) for ev in evs] or [Text("No events yet.", style=C.DIM)]
         self.query_one("#events-panel", Panel).show(Group(*parts))
+
+    def _decision_rows(self) -> None:
+        for d in self.decs:
+            fit = 14 if self.narrow else 34
+            self._row("decs", [
+                Text(str(d["id"]), style=C.DIM), Text("same" if d["same"] else "different", style=C.GOOD if d["same"] else C.BAD),
+                Text(C._fit(d["a"], fit), style=C.INK), Text(C._fit(d["b"], fit), style=C.INK), Text(d.get("by") or ""),
+                Text(C._fit(d.get("why") or "", 30), style=C.DIM), Text(C._when(d.get("at")), style=C.DIM)], key=str(d["id"]))
 
     def action_undecide(self) -> None:
         t = self.query_one("#decs", DataTable)
@@ -1156,6 +1234,8 @@ def _user() -> str:
         return "console"
 
 
-def run_tui(lt, by: str = "", refresh: float = 30.0, splash: bool = True, namespaces: list[str] | None = None) -> int:
-    LatticeTUI(lt, by=by, refresh=refresh, splash=splash, namespaces=namespaces).run()
-    return 0
+def run_tui(lt, by: str = "", refresh: float = 30.0, splash: bool = True, namespaces: list[str] | None = None,
+            tab: str = "home") -> int:
+    app = LatticeTUI(lt, by=by, refresh=refresh, splash=splash, namespaces=namespaces, tab=tab)
+    app.run()
+    return app.return_code or 0                 # 1 when it fell over

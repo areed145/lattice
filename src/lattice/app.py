@@ -9,6 +9,7 @@ import html
 import json
 import logging
 import os
+import sys
 
 import uvicorn
 import yaml
@@ -17,7 +18,12 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse, PlainTextResponse, Response
+from starlette.responses import (
+    JSONResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    Response,
+)
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
@@ -53,6 +59,20 @@ def _body(request) -> dict:
     except (ValueError, yaml.YAMLError) as e:
         raise Invalid(f"the body isn't valid {'YAML' if 'yaml' in ctype else 'JSON'}: {e}")
     return doc if doc is not None else {}
+
+
+def _serve_console(app: Starlette, cfg: config.Config) -> bool:
+    """Serve the terminal console at /, reading this service over its own API. False when it is off."""
+    if not cfg.console.on:
+        return False
+    from .terminal import mount
+    from .tui import FOCUS
+    host = {"0.0.0.0": "127.0.0.1", "::": "::1"}.get(cfg.host, cfg.host)
+    url = f"http://{f'[{host}]' if ':' in host else host}:{cfg.port}"
+    mount(app, piece="lattice", command=[sys.executable, "-m", "lattice", "--url", url, "--by", "console"],
+          env={"LATTICE_TOKEN": cfg.token} if cfg.token else {}, token=cfg.token or None, sign_in=cfg.console.sign_in,
+          tabs=list(FOCUS), limit=cfg.console.limit)
+    return True
 
 
 def create_app(cfg: config.Config | None = None, store: Store | None = None) -> Starlette:
@@ -341,7 +361,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     N = "/api/ns/{ns}"
     h = handler
     routes = [
-        Route("/", index), Route("/healthz", healthz),
+        Route("/web", index), Route("/healthz", healthz),
         Route("/api/", h(api_root)), Route("/api", h(api_root)),
         Route(N, h(namespace), methods=["GET", "PUT"]),
         Route(N + "/ontology", h(ontology), methods=["GET", "PUT"]),
@@ -380,6 +400,8 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     ]
     app = Starlette(routes=routes, middleware=[Middleware(Guard)])
     app.state.store, app.state.config = S, cfg
+    if not _serve_console(app, cfg):
+        app.router.routes.append(Route("/", lambda request: RedirectResponse("web")))
     return app
 
 

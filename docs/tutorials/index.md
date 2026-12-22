@@ -40,8 +40,9 @@ flowchart LR
 
     One entity, with both records, the name from `erp` and both attributes.
 
-4. Open `http://localhost:8095`. The **demo** namespace has one entity; its page shows both records. Or, in
-   another terminal, run `lattice` for the keyboard [console](../reference/console.md): `3` lists the entities.
+4. Open `http://localhost:8095/web`. The **demo** namespace has one entity; its page shows both records. Or, in
+   another terminal, run `lattice` for the keyboard [console](../reference/console.md), which `http://localhost:8095`
+   also opens: `3` lists the entities.
 
 5. For a fuller picture, load the example `crm` and `plant` namespaces:
 

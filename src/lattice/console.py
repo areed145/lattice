@@ -77,18 +77,18 @@ def mark() -> Text:
     return out
 
 
-def _title_lines() -> list[str]:
+def _title_lines(width: int = 100) -> list[str]:
     try:
         import pyfiglet
 
-        art = pyfiglet.figlet_format("LATTICE", font="ansi_shadow", width=200)
+        art = pyfiglet.figlet_format("LATTICE", font="ansi_shadow" if width >= 64 else "calvin_s", width=200)
     except Exception:  # pyfiglet missing or font not found: plain fallback
         return ["L A T T I C E"]
     return [ln.rstrip() for ln in art.splitlines() if ln.strip()]
 
 
-def title() -> Text:
-    lines = _title_lines()
+def title(width: int = 100) -> Text:
+    lines = _title_lines(width)
     out = Text()
     for i, line in enumerate(lines):
         out.append(line, style=f"bold {TITLE_RAMP[min(i, len(TITLE_RAMP) - 1)]}")
@@ -97,15 +97,19 @@ def title() -> Text:
     return out
 
 
-def banner(subtitle: bool = True) -> Group:
-    """The title block: the plotting board, LATTICE lettering and a one-line description."""
+def banner(subtitle: bool = True, width: int = 100) -> Group:
+    """The title block: the plotting board, LATTICE lettering beside it (or below it, where both don't fit) and a
+    one-line description."""
     from . import __version__
 
-    head = Table.grid(padding=(0, 3))
-    head.add_column(vertical="middle")
-    head.add_column(vertical="middle")
-    head.add_row(mark(), title())
-    parts: list = [Padding(head, (1, 0, 0, 1))]
+    if width < 90:
+        parts: list = [Padding(Group(mark(), Text(""), title(width)), (1, 0, 0, 1))]
+    else:
+        head = Table.grid(padding=(0, 3))
+        head.add_column(vertical="middle")
+        head.add_column(vertical="middle")
+        head.add_row(mark(), title())
+        parts = [Padding(head, (1, 0, 0, 1))]
     if subtitle:
         sub = Text.assemble(("  ", ""), ("Entity resolution and relationships", f"bold {INK}"),
                             (f"  ·  v{__version__}", DIM), "\n  ",
@@ -175,30 +179,44 @@ def _change_counts(c: dict) -> str:
     return moved or "no change"
 
 
-def sources_table(i: dict, stale_hours: float | None = None, now: float | None = None) -> Table:
-    """one namespace's sources: what each holds, when it last synced and what that sync changed"""
-    t = _table("source", "records", "relations", "last sync", "records changed", "relations changed",
-               title=f"Sources in {i['name']}")
+def sources_table(i: dict, stale_hours: float | None = None, now: float | None = None, narrow: bool = False) -> Table:
+    """one namespace's sources: what each holds, when it last synced and what that sync changed (not on a phone)"""
+    cols = ("source", "last sync") if narrow else (
+        "source", "records", "relations", "last sync", "records changed", "relations changed")
+    t = _table(*cols, title=f"Sources in {i['name']}")
     now = now or time.time()
     for s in i.get("sources", []):
         old = stale_hours is not None and (not s.get("last_sync") or now - s["last_sync"] > stale_hours * 3600)
         lc = s.get("last_counts") or {}
-        t.add_row(Text(s["source"], style=f"bold {ACCENT}"), str(s.get("records", 0)), str(s.get("relations", 0)),
-                  Text(_ago(s.get("last_sync"), now) + ("  stale" if old else ""), style=WARN if old else ""),
+        name = Text(s["source"], style=f"bold {ACCENT}")
+        synced = Text(_ago(s.get("last_sync"), now) + ("  stale" if old else ""), style=WARN if old else "")
+        if narrow:
+            t.add_row(name, synced)
+            continue
+        t.add_row(name, str(s.get("records", 0)), str(s.get("relations", 0)), synced,
                   _change_counts(lc.get("records") or {}), _change_counts(lc.get("relations") or {}))
     return t
 
 
-def status_view(url: str, svc: dict, infos: list[dict], missing: str | None = None, stale_hours: float | None = None) -> Group:
+def status_view(url: str, svc: dict, infos: list[dict], missing: str | None = None, stale_hours: float | None = None,
+                narrow: bool = False) -> Group:
     auth = svc.get("config", {}).get("auth")
     head = Text.assemble(("Lattice ", f"bold {INK}"), (f"v{svc.get('version', '?')}", DIM), ("  at  ", DIM), (url, ACCENT),
                          ("   writes ", DIM), ("need a token" if auth else "open to anyone", GOOD if auth else WARN))
-    parts = [head]
+    parts: list = [head]
     if missing:
         parts += [Text(""), Text(f"No namespace {missing} yet: `lattice ontology apply` or a first sync creates it.", style=WARN)]
     if not infos:
         if not missing:
             parts.append(Text("No namespaces yet: apply an ontology or sync a source to create one.", style=DIM))
+        return Group(*parts)
+    if narrow:                                    # a phone: each namespace on lines of its own
+        for i in infos:
+            parts += [Text(""), Text(i["name"], style=f"bold {ACCENT}"),
+                      Text(f"{i['entities']:,} entities · {i['records']:,} records · {i['relations']:,} relations"),
+                      Text.assemble(_count(i["suggestions"], True), " suggestions · ", _count(i["issues"], True), " issues")]
+        if len(infos) == 1 and infos[0].get("sources"):
+            parts += [Text(""), sources_table(infos[0], stale_hours, narrow=True)]
         return Group(*parts)
     t = _table("namespace", "entities", "records", "relations", "sources", "suggestions", "issues")
     for i in infos:

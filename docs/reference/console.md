@@ -14,6 +14,28 @@ in any terminal and over SSH. Every call runs in the background, so the screen n
 only what a person decides: decisions and undoing them, values set by hand, and records split off. Sources,
 ontologies and syncs come from the [scripting commands](cli.md#scripting-commands) or the API.
 
+## In the browser
+
+`lattice serve` serves this same console at `/`, on its own port, so `http://<host>:8095` opens it on a computer or a
+phone with nothing to install. [The page](screens.md) is at `/web`.
+
+- **Signing in.** With an admin token set, a browser is asked for it once and remembers it for 30 days, in a cookie
+  that opens the console and nothing else. The console then reads and writes with the admin token. With
+  `console.sign_in: false` it opens without asking, and anyone who can reach the port can decide there.
+- **A link to a tab** is the address with its name, such as `http://<host>:8095/#queue`.
+- **On a phone,** tap a tab, a row or a key, swipe to scroll, and use the row of keys below the screen. The lists show
+  fewer columns; the rest is in the detail below them.
+- **Who decided** is recorded as `console`, since every browser signs in with the same token. Run `lattice --by alice`
+  in a terminal to put a name on a decision.
+- With only client tokens and no admin token, the console has no token, so it sees and changes only what anyone may.
+
+Each open page is one process on the server, at most `console.limit` of them. The settings are in
+[Configuration](configuration.md#keys).
+
+![The console's Queue tab in a phone's browser](../assets/screens/console-phone.png){ width="320" }
+
+## Keys
+
 | Key | Anywhere |
 |---|---|
 | `1` to `8` | Home, Queue, Entities, Tree, Neighbors, Ontology, Issues, History |

@@ -14,7 +14,7 @@ Lattice runs under systemd from a virtualenv, or in Docker. Both are in [Install
   read-only and the data directory on a volume.
 
 It listens on port 8095 unless `port` or `$PORT` says otherwise. Keep it on a private network, a tailnet or behind
-an access proxy: the page and the API share the one port.
+an access proxy: the console, the page and the API share the one port.
 
 ## Tokens and access
 

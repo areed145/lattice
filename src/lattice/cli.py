@@ -618,6 +618,8 @@ def build_parser() -> argparse.ArgumentParser:
     con.add_argument("--by", help="who is deciding, on every decision the console records (default: your user name)")
     con.add_argument("--refresh", type=float, default=30.0, metavar="SECONDS",
                      help="seconds between automatic refreshes, 0 for never (default 30)")
+    con.add_argument("--tab", metavar="NAME", default="home",
+                     help="open on this tab: home, queue, entities, tree, neighbors, ontology, issues or history")
     con.add_argument("--no-splash", action="store_true", help="skip the banner at launch")
 
     sub = ap.add_subparsers(dest="cmd", metavar="<command>", title="headless and scripting")
@@ -771,16 +773,20 @@ def main(argv: list[str] | None = None) -> int:
 def cmd_console(a) -> int:
     """the keyboard console, on a running Lattice"""
     try:
-        from .tui import run_tui
+        from .tui import FOCUS, run_tui
     except ImportError as e:  # textual isn't installed
         raise Fail(f"the console needs Textual: pip install textual ({e}). To run headless instead: lattice serve")
+    if a.tab not in FOCUS:
+        raise Fail(f"no tab {a.tab} (there are: {', '.join(FOCUS)})")
     lt = _client(a, need_ns=False)
-    names = [n["name"] for n in lt.service()["namespaces"]]
+    service = lt.service()
+    names = [n["name"] for n in service["namespaces"]]
     if not lt.ns or lt.ns == "-":
-        lt.ns = names[0] if names else "-"
+        first = service["config"]["default_namespace"]
+        lt.ns = first if first in names else names[0] if names else "-"
     elif lt.ns not in names:
         raise Fail(f"no namespace {lt.ns}" + (f" (there are: {', '.join(names)})" if names else " (there are none yet)"))
-    return run_tui(lt, by=a.by or _who(a), refresh=a.refresh, splash=not a.no_splash, namespaces=names)
+    return run_tui(lt, by=a.by or _who(a), refresh=a.refresh, splash=not a.no_splash, namespaces=names, tab=a.tab)
 
 
 def _err(msg: str) -> None:

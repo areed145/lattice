@@ -71,7 +71,7 @@ function parseHash() {
 
 function places() {
   const nav = $("places");
-  nav.replaceChildren(h("a", { href: "/", class: "on", "aria-current": "page" }, st.cfg.title || "Lattice"),
+  nav.replaceChildren(h("a", { href: "/web", class: "on", "aria-current": "page" }, st.cfg.title || "Lattice"),
     ...(st.cfg.nav || []).map((n) => h("a", { href: n.url }, n.label)));
   const who = $("who");
   if (!st.cfg.auth) { who.hidden = true; return; }

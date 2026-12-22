@@ -156,10 +156,13 @@ def test_a_bare_lattice_opens_the_console(loaded, monkeypatch):
         return 0
     monkeypatch.setattr(lattice.tui, "run_tui", fake)
     assert loaded("--by", "me", "--refresh", "0", "--no-splash")[0] == 0
-    assert seen == {"ns": "crm", "by": "me", "refresh": 0.0, "splash": False, "namespaces": ["crm"]}
+    assert seen == {"ns": "crm", "by": "me", "refresh": 0.0, "splash": False, "namespaces": ["crm"], "tab": "home"}
     loaded("ontology", "apply", loaded.tmp / "ontology.yaml", "-n", "other")
     assert loaded()[0] == 0 and seen["ns"] == "crm" and seen["namespaces"] == ["crm", "other"]   # the first; N switches
     assert loaded("-n", "other")[0] == 0 and seen["ns"] == "other"
+    assert loaded("--tab", "queue")[0] == 0 and seen["tab"] == "queue"
+    code, _, err = loaded("--tab", "nope")
+    assert code == 2 and "no tab nope" in err
     code, _, err = loaded("-n", "nope")
     assert code == 2 and "no namespace nope" in err
 
