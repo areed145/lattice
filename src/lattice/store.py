@@ -1865,9 +1865,10 @@ class Store:
                      f"r.{other} IS NOT NULL", "r.from_entity != r.to_entity"]
             args: list = [ns, *chunk, *spec["relations"]]
             self._at(at or _now_iso(), where, args)
+            # the + keeps SQLite on the index of the ids asked for, not one that gives the grouping its order
             sql = (f"SELECT r.type, l.here, e.id, e.kind, e.name, e.members, e.sources, "
                    f"ROW_NUMBER() OVER (PARTITION BY l.here ORDER BY e.kind, e.name COLLATE NOCASE, e.id) n "
-                   f"FROM (SELECT min(r.id) rid, r.{side} here, r.{other} there FROM relation r WHERE {' AND '.join(where)} GROUP BY 2, 3) l "
+                   f"FROM (SELECT min(r.id) rid, r.{side} here, r.{other} there FROM relation r WHERE {' AND '.join(where)} GROUP BY r.{side}, +r.{other}) l "
                    f"JOIN relation r ON r.id=l.rid JOIN entity e ON e.ns=r.ns AND e.id=l.there")
             if per:
                 sql = f"SELECT * FROM ({sql}) WHERE n <= {int(per)}"

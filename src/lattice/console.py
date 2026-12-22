@@ -719,15 +719,15 @@ def path_view(res: dict) -> Group:
 
 
 def by_thing(items: list[tuple[str, dict]]) -> list[tuple[str, str]]:
-    """(thing, relation) pairs of one type and direction -> each thing once, with every period its relations give.
-    Two sources that say the same are two relations but one line in a view."""
+    """(thing, relation) pairs of one type and direction -> each thing once, with every period its relations give, or
+    none when one of them has no dates (always). Two sources that say the same are two relations but one line in a view."""
     out: dict[str, list[str]] = {}
     for other, r in items:
         when = " to ".join(v for v in (r.get("valid_from"), r.get("valid_to")) if v)
         periods = out.setdefault(other, [])
-        if when and when not in periods:
+        if when not in periods:
             periods.append(when)
-    return [(other, ", ".join(periods)) for other, periods in out.items()]
+    return [(other, "" if "" in periods else ", ".join(periods)) for other, periods in out.items()]
 
 
 def neighbors_view(res: dict) -> Group:

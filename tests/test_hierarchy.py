@@ -312,4 +312,18 @@ def test_neighbors_view_draws_a_link_once(store):
     seen = show(C.entity_view(store.entity("p", eid(store, "sap:PT0"))))
     assert "source" in seen and "maximo" in seen.split("Relations (2)")[1]
     r = [("a", {}), ("b", {"valid_from": "2020"}), ("a", {"valid_from": "2021", "valid_to": "2022"}), ("b", {"valid_from": "2020"})]
-    assert C.by_thing(r) == [("a", "2021 to 2022"), ("b", "2020")]
+    assert C.by_thing(r) == [("a", ""), ("b", "2020")]      # a says it with no dates: always
+
+
+def test_a_lookup_seeks_the_things_it_was_asked_for(store):
+    """grouping the links once made SQLite walk every relation in the namespace for each step of a path"""
+    two_sources(store)
+    _, spec = store._hier_spec("p")
+    ran, q = [], store.q
+    store.q = lambda sql, *a: ran.append((sql, a)) or q(sql, *a)
+    for side in ("from_entity", "to_entity"):
+        ran.clear()
+        store._edges("p", spec, side, [eid(store, "sap:S1")], None)
+        sql, args = next(x for x in ran if "ROW_NUMBER" in x[0])
+        plan = [r["detail"] for r in q("EXPLAIN QUERY PLAN " + sql, *args)]
+        assert any(f"ns=? AND {side}=?" in d for d in plan), plan
