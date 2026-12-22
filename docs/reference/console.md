@@ -46,6 +46,7 @@ Each open page is one process on the server, at most `console.limit` of them. Th
 | `n` | The selected thing's neighbors |
 | `N` | The next namespace |
 | `r` | Refresh now (Home, Issues and History also refresh every `--refresh` seconds) |
+| `0` | Go to another piece of Ops OS, once `OPS_OS_LINKS` [says where they are](https://areed145.github.io/relay/reference/console/#going-to-another-piece) |
 | `?` / `q` | Every key / quit |
 
 ## Home

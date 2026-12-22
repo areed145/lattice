@@ -76,6 +76,9 @@ In the page, **Use a token** in the header keeps a token in that browser; **Forg
 
 ## Without a config file
 
+`OPS_OS_LINKS` in the environment says where a person opens each piece of Ops OS, such as `conn=:8110,relay=:8096`, for the
+console's [`0` key](https://areed145.github.io/relay/reference/console/#going-to-another-piece). Give every piece the same value.
+
 When the file doesn't exist, Lattice reads `LATTICE_DATA_DIR`, `PORT` and `LATTICE_TOKEN` from the environment and
 uses the defaults for the rest.
 
