@@ -29,7 +29,7 @@ sudo cp deploy/lattice.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now lattice
 ```
 
-Open `http://<host>:8095`.
+Open `http://<host>:8095` for [the console](../reference/console.md#in-the-browser), or `/web` for the page.
 
 ## With Docker
 
@@ -55,7 +55,8 @@ docker compose -f docker-compose.lake.yml --env-file lake.env up -d
 ```
 
 The network is `deploy_default` unless `RELAY_NETWORK` in `lake.env` names another. Settings are in
-`deploy/lattice.lake.yaml`. Then load the house and switch Relay's lookup on, as in Relay's
+`deploy/lattice.lake.yaml`. The console there opens without a token, since the house's network is private; set
+`LATTICE_CONSOLE_SIGN_IN=true` in `lake.env` to ask for it. Then load the house and switch Relay's lookup on, as in Relay's
 [home deployment](https://areed145.github.io/relay/how-to/home-deployment/) page.
 
 ## Backups

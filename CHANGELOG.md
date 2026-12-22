@@ -11,6 +11,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The console in the browser: `lattice serve` serves it at `/` with textual-serve, on a computer or a phone, and the page moves to `/web`. `console.on`, `console.sign_in` (`LATTICE_CONSOLE_SIGN_IN`) and `console.limit` set how; the lake asks for no sign-in. `lattice --tab NAME` opens on a tab, and the console fits 48 columns (#54).
 - `deploy/docker-compose.lake.yml`: Lattice at the lake house, on the Relay hub's Docker network, so Relay can put
   Lattice ids on its messages and Lattice's events go out on Relay (#52).
 - `impact` on ontology relations: `upstream` when the thing a relation points at can bring this one down (`powered_by`),

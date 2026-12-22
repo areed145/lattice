@@ -41,6 +41,9 @@ ui:
 | `relay.token_env` | `RELAY_TOKEN` | The environment variable holding Relay's token. |
 | `relay.namespaces` | every namespace | The namespaces whose events are published. |
 | `relay.every` | `2` | Seconds between passes. |
+| `console.on` | `true` | Serve [the console in the browser](console.md#in-the-browser) at `/`. `false`: `/` goes to the page. |
+| `console.sign_in` | `true` | Ask a browser for the admin token before the console opens, when there is one. `false`: anyone who can reach the port can read and decide in the console, while the API still asks for the token. `$LATTICE_CONSOLE_SIGN_IN` (`true` or `false`) wins over it. |
+| `console.limit` | `8` | How many can be open at once. Each is a process of about 80 MB. |
 | `ui.title` | `Lattice` | The page's name. |
 | `ui.nav` | none | `[{label, url}]`: pills in the header for the places around Lattice. |
 | `ui.default_namespace` | the first | The namespace the page opens on. |

@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 import yaml
 
 DEFAULT_PATH = "/etc/lattice/config.yaml"
-KEYS = {"data_dir", "host", "port", "auth", "ui", "namespaces", "relay"}
+KEYS = {"data_dir", "host", "port", "auth", "ui", "namespaces", "relay", "console"}
 
 
 @dataclass
@@ -31,6 +31,14 @@ class UI:
     nav: list = field(default_factory=list)       # [{label, url}] pills in the header
     default_namespace: str = ""                   # the namespace the page opens on ("" -> the first)
     entity_links: dict = field(default_factory=dict)   # {namespace: {label, url}}: "{id}", "{name}", "{kind}" filled in
+
+
+@dataclass
+class Console:
+    """how the terminal console is served in the browser, at /"""
+    on: bool = True             # off: / is the web page
+    sign_in: bool = True        # ask a browser for the admin token first, when there is one
+    limit: int = 8              # how many can be open at once: each is a process of its own
 
 
 ACCESS = ("read", "write")
@@ -80,6 +88,7 @@ class Config:
     ui: UI = field(default_factory=UI)
     namespaces: dict = field(default_factory=dict)  # {name: {ontology_file}}
     relay: dict = field(default_factory=dict)       # {url, token_env, namespaces, every}: publish events on Relay
+    console: Console = field(default_factory=Console)
 
     @property
     def token(self) -> str:
@@ -128,8 +137,30 @@ def _env(name, default=""):
     return os.environ.get(name, default)
 
 
+def _console(d, errs: list) -> Console:
+    """the console section, with $LATTICE_CONSOLE_SIGN_IN over its sign_in"""
+    want = "console: {on: true or false, sign_in: true or false, limit: 1 or more}"
+    d = {} if d is None else d
+    if not isinstance(d, dict) or set(d) - {"on", "sign_in", "limit"} \
+            or not all(isinstance(d.get(k, True), bool) for k in ("on", "sign_in")) \
+            or type(d.get("limit", 1)) is not int or d.get("limit", 1) < 1:
+        errs.append(want)
+        d = {}
+    con = Console(**d)
+    env = _env("LATTICE_CONSOLE_SIGN_IN").strip().lower()
+    if env in ("true", "false"):
+        con.sign_in = env == "true"
+    elif env:
+        errs.append("$LATTICE_CONSOLE_SIGN_IN: true or false")
+    return con
+
+
 def from_env() -> Config:
-    return Config(data_dir=_env("LATTICE_DATA_DIR", "/var/lib/lattice"), port=int(_env("PORT", "8095")))
+    errs: list = []
+    con = _console(None, errs)
+    if errs:
+        raise ValueError("; ".join(errs))
+    return Config(data_dir=_env("LATTICE_DATA_DIR", "/var/lib/lattice"), port=int(_env("PORT", "8095")), console=con)
 
 
 def parse(d: dict) -> Config:
@@ -183,6 +214,7 @@ def parse(d: dict) -> Config:
             or (relay and not relay.get("url")):
         errs.append("relay: {url, token_env, namespaces, every}")
         relay = {}
+    con = _console(d.get("console"), errs)
     if errs:
         raise ValueError("; ".join(errs))
     return Config(data_dir=d.get("data_dir") or _env("LATTICE_DATA_DIR", "/var/lib/lattice"),
@@ -191,7 +223,7 @@ def parse(d: dict) -> Config:
                   protect_reads=None if auth.get("protect_reads") is None else bool(auth["protect_reads"]), clients=clients,
                   ui=UI(title=ui.get("title") or "Lattice", nav=nav, default_namespace=ui.get("default_namespace") or "",
                         entity_links=links),
-                  namespaces=nss, relay=relay)
+                  namespaces=nss, relay=relay, console=con)
 
 
 def load(path: str | None = None) -> Config:

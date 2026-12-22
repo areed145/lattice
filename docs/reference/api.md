@@ -15,7 +15,11 @@ and `{"scheme": ..., "value": ...}` work too.
 
 | Method and path | Returns |
 |---|---|
-| `GET /` | The UI. |
+| `GET /` | [The console](console.md#in-the-browser), in the browser. With `console.on: false`, it redirects to `/web`. |
+| `GET /web` | [The page](screens.md). |
+| `GET /terminal/session` | Whether this browser may open the console: 200 or 401. |
+| `POST /terminal/session` | Signs a browser in to the console with `{"token": ...}`, the admin token, and sets a cookie that opens only the console. |
+| `WS /terminal/ws` | The console's screen, for the page at `/`. |
 | `GET /healthz` | `ok`. |
 | `GET /api/` | `{name, version, config, namespaces: [{name, label, description, entities}], you}`: only the namespaces the caller can read, and `you` (the token's client name, or `admin`) when tokens are on. |
 

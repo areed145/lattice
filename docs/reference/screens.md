@@ -1,6 +1,6 @@
 # Screens
 
-Lattice has one page, served at `/`, with a tab for each job. The page and the [HTTP API](api.md)
+Lattice's page, served at `/web`, has a tab for each job. ([The console](console.md) is what `/` opens.) The page and the [HTTP API](api.md)
 show the same data: anything you can do in the page, a client can do through the API.
 
 The screenshots use a small, made-up asset register. It has four sources, each knowing part of the picture: an ERP,
