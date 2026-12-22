@@ -77,3 +77,20 @@ def test_relay_config_is_checked():
     assert config.parse({"relay": {"url": "http://relay:8096", "namespaces": ["home"]}}).relay["url"] == "http://relay:8096"
     with pytest.raises(ValueError, match="relay"):
         config.parse({"relay": {"nope": 1}})
+
+
+def test_the_lake_deployment_publishes_to_the_hub_on_its_network():
+    from pathlib import Path
+
+    import yaml
+
+    from lattice import config
+
+    deploy = Path(__file__).parent.parent / "deploy"
+    cfg = config.load(str(deploy / "lattice.lake.yaml"))
+    assert cfg.relay == {"url": "http://relay:8096", "token_env": "RELAY_TOKEN", "namespaces": ["home"]}
+    compose = yaml.safe_load((deploy / "docker-compose.lake.yml").read_text())
+    assert compose["networks"]["relay"]["external"] is True      # the hub's network, where Relay looks for "lattice"
+    assert compose["services"]["lattice"]["networks"] == ["relay"]
+    env = (deploy / "lake.env.example").read_text()
+    assert f"{cfg.token_env}=" in env and "RELAY_TOKEN=" in env

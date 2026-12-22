@@ -42,6 +42,22 @@ docker run -d --name lattice -p 8095:8095 \
   lattice
 ```
 
+## Beside a Relay hub
+
+`deploy/docker-compose.lake.yml` runs Lattice on the Relay hub's Docker network, as at the lake house. Relay then finds
+it at `http://lattice:8095` and puts Lattice ids on its messages, and Lattice publishes its events at
+`http://relay:8096`. Start the hub first, because it makes the network.
+
+```bash
+cd deploy
+cp lake.env.example lake.env        # LATTICE_TOKEN, and the hub's RELAY_TOKEN
+docker compose -f docker-compose.lake.yml --env-file lake.env up -d
+```
+
+The network is `deploy_default` unless `RELAY_NETWORK` in `lake.env` names another. Settings are in
+`deploy/lattice.lake.yaml`. Then load the house and switch Relay's lookup on, as in Relay's
+[home deployment](https://areed145.github.io/relay/how-to/home-deployment/) page.
+
 ## Backups
 
 `GET /api/ns/<ns>/export` returns everything in a namespace that matters: the ontology, records, relations,

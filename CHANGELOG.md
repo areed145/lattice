@@ -11,6 +11,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `deploy/docker-compose.lake.yml`: Lattice at the lake house, on the Relay hub's Docker network, so Relay can put
+  Lattice ids on its messages and Lattice's events go out on Relay (#52).
 - `impact` on ontology relations: `upstream` when the thing a relation points at can bring this one down (`powered_by`),
   `downstream` when it is the one brought down (`flows_to`). `GET /api/ns/<ns>/entities/<id>/impact` (and
   `Lattice.impact` in the Python client) walks those relations either way, so Sigint can tell a knock-on alarm from its cause and Dispatch

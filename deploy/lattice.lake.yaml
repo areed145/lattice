@@ -1,0 +1,11 @@
+# Lattice on the lake NUC: one namespace, `home`, holding both houses. Its ontology and its records come from the
+# loader in the relay repo (drill/freezer/ha_registry.py), which reads Home Assistant's registries.
+auth:
+  token_env: LATTICE_TOKEN
+ui:
+  title: Lattice
+  default_namespace: home
+relay:                       # mints, merges, splits and retirements go out as lattice.lake.entity.*
+  url: http://relay:8096
+  token_env: RELAY_TOKEN
+  namespaces: [home]

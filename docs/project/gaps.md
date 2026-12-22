@@ -5,8 +5,6 @@ What Lattice doesn't cover yet, and the questions still open. Gaps that span pie
 
 ## Not covered yet
 
-- **Not on Relay.** Lattice's events are served at `GET /api/ns/<ns>/events`, but nothing publishes them, so the
-  other pieces can't hear a merge ([relay#9](https://github.com/areed145/relay/issues/9)).
 - **No MCP server.** Agents can't look entities up while they reason
   ([relay#26](https://github.com/areed145/relay/issues/26)).
 - **Scale.** Resolve still re-clusters more than changed, fuzzy matching is capped at 3,000 values per block, and
