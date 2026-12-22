@@ -130,7 +130,8 @@ def bg(**kw):
 def paint(renderable: Any, width: int) -> Text:
     """Render a Rich renderable into styled Text that any Textual widget can show, at a given width."""
     buf = io.StringIO()
-    con = Console(file=buf, width=max(40, width), force_terminal=True, color_system="truecolor", highlight=False)
+    con = Console(file=buf, width=max(40, width), force_terminal=True, color_system="truecolor", highlight=False,
+                  markup=False)              # brackets in the data are only text
     con.print(renderable)
     return Text.from_ansi(buf.getvalue().rstrip("\n"))
 
@@ -527,19 +528,22 @@ class LatticeTUI(App):
             return
         first, self.narrow = self.narrow is None, narrow
         main = self.screen_stack[0]
+        fill = {"qtable": self._queue_rows, "ents": self._entity_rows, "decs": self._decision_rows}
         for name, (wide, few) in COLUMNS.items():
             t = main.query_one(f"#{name}", DataTable)
+            row = t.cursor_row
             t.clear(columns=True)
             t.add_columns(*(few if narrow else wide))
-        if not first:
-            self.action_refresh()
+            if not first:                         # the rows it already has, on the same one: nothing moves under the reader
+                fill[name]()
+                t.move_cursor(row=row)
 
     def _row(self, table: str, cells: list, key: str) -> None:
         """add a row given every column's cell, keeping the columns this width shows"""
         wide, few = COLUMNS[table]
         if self.narrow:
             cells = [cells[wide.index(c)] for c in few]
-        self.query_one(f"#{table}", DataTable).add_row(*cells, key=key)
+        self.screen_stack[0].query_one(f"#{table}", DataTable).add_row(*cells, key=key)
 
     def post(self, fn, *args) -> None:
         """From a worker: run fn(*args) on the screen, unless the namespace changed (or the worker was replaced)
@@ -596,11 +600,15 @@ class LatticeTUI(App):
     def _auto_refresh(self) -> None:
         if len(self.screen_stack) == 1:
             self.load_home()
+            if self.lt.ns == "-":
+                return
             self.load_issues()
             self.load_history()
 
     def action_refresh(self) -> None:
         self.load_home()
+        if self.lt.ns == "-":                     # no namespace yet: Home says how to make one
+            return
         self.load_queue()
         self.load_entities()
         self.load_hierarchies()
@@ -688,6 +696,16 @@ class LatticeTUI(App):
         self.query_one("#qhead", Static).update(Group(*head))
         t = self.query_one("#qtable", DataTable)
         t.clear()
+        self._queue_rows()
+        if not self.items:
+            self.query_one("#pairview", Panel).show(Text("Nothing waiting here. " + (
+                "Clear the filter with / and an empty line." if self.filters else "Every suggestion is settled."), style=C.DIM))
+            return
+        row = min(keep or 0, len(self.items) - 1)
+        t.move_cursor(row=row)
+        self.show_pair(self.items[row])
+
+    def _queue_rows(self) -> None:
         for i, s in enumerate(self.items, 1):
             ev = "; ".join(f"{r['identifier']} " + ("equal" if r.get("match") == "same" else f"{round((r.get('ratio') or 0) * 100)}%")
                            for r in s.get("reasons") or [])
@@ -697,13 +715,6 @@ class LatticeTUI(App):
                 Text(C._fit(s.get("a_name") or s["a"], fit), style=C.INK), Text(s.get("a_kind") or "—", style=C.DIM),
                 Text(C._fit(s.get("b_name") or s["b"], fit), style=C.INK), Text(s.get("b_kind") or "—", style=C.DIM),
                 Text(C._fit(ev, 40), style=C.DIM)], key=s["key"])
-        if not self.items:
-            self.query_one("#pairview", Panel).show(Text("Nothing waiting here. " + (
-                "Clear the filter with / and an empty line." if self.filters else "Every suggestion is settled."), style=C.DIM))
-            return
-        row = min(keep or 0, len(self.items) - 1)
-        t.move_cursor(row=row)
-        self.show_pair(self.items[row])
 
     @on(DataTable.RowHighlighted, "#qtable")
     def _highlight(self, ev: DataTable.RowHighlighted) -> None:
@@ -823,18 +834,21 @@ class LatticeTUI(App):
             ("   / search  c " + ("all entities" if self.conflicts_only else "only disagreements"), C.DIM)))
         t = self.query_one("#ents", DataTable)
         t.clear()
-        for e in self.ents:
-            self._row("ents", [
-                Text(e["id"], style=ACCENT), Text(e.get("kind") or "—", style=C.DIM),
-                Text(C._fit(e.get("name") or e["id"], 24 if self.narrow else 36), style=C.INK),
-                Text(C._fit(", ".join(e.get("sources") or []), 30), style=C.DIM), str(e.get("records", "")),
-                Text(C._fit(", ".join(e.get("conflicts") or []), 30), style=C.WARN)], key=e["id"])
+        self._entity_rows()
         if not self.ents:
             self.query_one("#entview", Panel).show(Text("Nothing matches. / and an empty line clears the search.", style=C.DIM))
             return
         ids = [e["id"] for e in self.ents]
         t.move_cursor(row=ids.index(keep) if keep in ids else 0)
         self.show_entity(self.ents[t.cursor_row]["id"], "#entview")
+
+    def _entity_rows(self) -> None:
+        for e in self.ents:
+            self._row("ents", [
+                Text(e["id"], style=ACCENT), Text(e.get("kind") or "—", style=C.DIM),
+                Text(C._fit(e.get("name") or e["id"], 24 if self.narrow else 36), style=C.INK),
+                Text(C._fit(", ".join(e.get("sources") or []), 30), style=C.DIM), str(e.get("records", "")),
+                Text(C._fit(", ".join(e.get("conflicts") or []), 30), style=C.WARN)], key=e["id"])
 
     @on(DataTable.RowHighlighted, "#ents")
     def _ent_highlight(self, ev: DataTable.RowHighlighted) -> None:
@@ -961,7 +975,7 @@ class LatticeTUI(App):
                            "type) to browse it here.", style=C.DIM))
             return
         h = next(x for x in self.hiers if x["name"] == self.hier)
-        tree.root.set_label(h["label"])
+        tree.root.set_label(Text(h["label"]))
         side.show(Group(C.hierarchies_view(self.hiers), Text(""), Text("h for the next hierarchy; → opens a level.", style=C.DIM)))
         self.fill(tree.root, None)
 
@@ -1167,12 +1181,7 @@ class LatticeTUI(App):
         keep = t.cursor_row
         self.decs = ds
         t.clear()
-        for d in ds:
-            fit = 14 if self.narrow else 34
-            self._row("decs", [
-                Text(str(d["id"]), style=C.DIM), Text("same" if d["same"] else "different", style=C.GOOD if d["same"] else C.BAD),
-                Text(C._fit(d["a"], fit), style=C.INK), Text(C._fit(d["b"], fit), style=C.INK), Text(d.get("by") or ""),
-                Text(C._fit(d.get("why") or "", 30), style=C.DIM), Text(C._when(d.get("at")), style=C.DIM)], key=str(d["id"]))
+        self._decision_rows()
         if ds:
             t.move_cursor(row=min(keep, len(ds) - 1))
         parts: list = [Text.assemble(("Decisions", f"bold {C.INK}"), (f"   {len(ds)}", ACCENT),
@@ -1182,6 +1191,14 @@ class LatticeTUI(App):
         parts += [Text(""), Text.assemble(("Latest events", f"bold {C.INK}"), ("   newest last; `lattice events -f` follows them", C.DIM))]
         parts += [C.event_line(ev) for ev in evs] or [Text("No events yet.", style=C.DIM)]
         self.query_one("#events-panel", Panel).show(Group(*parts))
+
+    def _decision_rows(self) -> None:
+        for d in self.decs:
+            fit = 14 if self.narrow else 34
+            self._row("decs", [
+                Text(str(d["id"]), style=C.DIM), Text("same" if d["same"] else "different", style=C.GOOD if d["same"] else C.BAD),
+                Text(C._fit(d["a"], fit), style=C.INK), Text(C._fit(d["b"], fit), style=C.INK), Text(d.get("by") or ""),
+                Text(C._fit(d.get("why") or "", 30), style=C.DIM), Text(C._when(d.get("at")), style=C.DIM)], key=str(d["id"]))
 
     def action_undecide(self) -> None:
         t = self.query_one("#decs", DataTable)
