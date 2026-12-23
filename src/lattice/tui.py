@@ -763,6 +763,19 @@ class LatticeTUI(Switching):
         """what the open tab's keys go to"""
         return self.main_of(self.query_one("#tabs", TabbedContent).active)
 
+    def _highlighted(self, target: str | None) -> str | None:
+        """the thing picked on a tab: what n, e and x act on once it opens"""
+        if target in ("#map", "#around"):
+            return self.query_one(target, DrawingView).chosen
+        if target in ("#htree", "#nbrs"):
+            node = self.query_one(target, Tree).cursor_node
+            return ((node.data or {}) if node else {}).get("id")
+        if target == "#ents":
+            i = self.query_one("#ents", DataTable).cursor_row
+            return self.ents[i]["id"] if 0 <= i < len(self.ents) else None
+        pair = self._current()[1] if target == "#qtable" else None
+        return pair["a"] if pair else None
+
     def _listed(self, eid: str) -> None:
         """a list highlighted a thing: n, e and x act on it, unless a drawing is open and the list only filled behind it"""
         if self.shown() not in ("#map", "#around"):
@@ -781,8 +794,9 @@ class LatticeTUI(Switching):
         target = self.main_of(pane) if pane in FOCUS else None
         if self.is_web and pane:
             self.open_url(f"#{pane}", new_tab=False)       # the page puts it in its address (static/terminal.html)
-        if target in ("#map", "#around"):         # its own pick again: what n, e and x act on
-            self.selected = self.query_one(target, DrawingView).chosen or self.selected
+        if target in ("#map", "#around"):         # it may have been hidden while the window changed size
+            self.query_one(target, DrawingView).draw()
+        self.selected = self._highlighted(target) or self.selected
         if target and not (self.focused and ev.pane in self.focused.ancestors):
             self.query_one(target).focus()
 
@@ -816,7 +830,7 @@ class LatticeTUI(Switching):
         self.load_issues()
         self.load_history()
         if self.focus_id:
-            self.load_neighbors(self.focus_id)
+            self.load_neighbors(self.focus_id, again=True)
 
     def action_next_namespace(self) -> None:
         if len(self.namespaces) < 2:
@@ -833,6 +847,7 @@ class LatticeTUI(Switching):
         self.query_one("#nbrs", Tree).clear()
         self.set_drawn(False)
         self.query_one(AroundView).show(None)
+        self._around_words()
         self._nbrs_hint()
         self.say(f"namespace {self.lt.ns}")
         self.action_refresh()
@@ -1396,7 +1411,8 @@ class LatticeTUI(Switching):
         self.call_from_thread(self.action_tab, "neighbors")
 
     @bg(exclusive=True, group="nbrs")
-    def load_neighbors(self, eid: str) -> None:
+    def load_neighbors(self, eid: str, again: bool = False) -> None:
+        """show a thing and its neighbors; ``again`` is a refresh, which keeps what is picked on the drawing"""
         try:
             res = self.lt.neighbors(eid, depth=1)
         except Exception as e:
@@ -1404,7 +1420,7 @@ class LatticeTUI(Switching):
             return
         self.focus_id = res["root"]
         self.post(self._nbrs_root, res)
-        self.post(self._show_around, res)
+        self.post(self._show_around, res, again)
         self.show_entity(res["root"], "#nbrside")
 
     def action_around(self) -> None:
@@ -1414,10 +1430,8 @@ class LatticeTUI(Switching):
             return
         self.set_drawn(not self.drawn)
         if self.drawn:
-            self.selected = self.query_one(AroundView).chosen or self.selected
-        else:                                     # the list's own again: what n, e and x act on
-            node = self.query_one("#nbrs", Tree).cursor_node
-            self.selected = ((node.data or {}) if node else {}).get("id") or self.selected
+            self.query_one(AroundView).draw()
+        self.selected = self._highlighted(self.main_of("neighbors")) or self.selected
 
     def set_drawn(self, on: bool) -> None:
         """show the drawing or the list, and keep the focus when it was on the other"""
@@ -1428,11 +1442,11 @@ class LatticeTUI(Switching):
         if had:
             self.query_one(self.main_of("neighbors")).focus()
 
-    def _show_around(self, res: dict) -> None:
+    def _show_around(self, res: dict, again: bool = False) -> None:
         a = self.query_one(AroundView)
-        keep = a.chosen if a.res and a.res["root"] == res["root"] and a.chosen in {e["id"] for e in res["entities"]} else None
+        keep = a.chosen if again and a.res and a.res["root"] == res["root"] else None
         a.show(res)
-        if keep and keep != a.chosen:             # a refresh: the same one stays picked
+        if keep and a.drawing and a.drawing.spot(keep):       # still drawn: it can be gone, or among "… N more" now
             a.chosen = keep
             a.draw()
         if self.shown() == "#around":

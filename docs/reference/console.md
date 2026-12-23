@@ -96,7 +96,7 @@ its records and its relations, and where it sits in each hierarchy.
 | `/` | Search: words in the name, `kind=equipment`, `source=erp`. |
 | `c` | Only joins whose sources disagree, most disagreements first (and back). |
 
-These act on the selected thing: the highlighted entity here, or whatever the Tree, Neighbors or `g` last showed.
+These act on the selected thing: the one highlighted on the open tab, or the one `g` last showed.
 
 | Key | Does |
 |---|---|
@@ -153,7 +153,7 @@ Until a thing is picked, the tab says how to pick one.
 
 `v` draws it: the thing in the middle, what points at it on the left and what it points at on the right, each line
 named after its relation. The arrow keys or a click pick one of them, `enter` goes on to it, and `v` goes back to the
-list. Below 70 columns, as on a phone, it is an indented list.
+list. Below 70 columns, as on a phone, it is an indented list. A link from a thing to itself is only in the list.
 
 ![The console's Neighbors tab drawn: a server with its guests on the left, and its switch and house on the right](../assets/cli/homelab-tui-around.svg)
 

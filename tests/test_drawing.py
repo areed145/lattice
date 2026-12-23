@@ -353,3 +353,60 @@ def test_a_thing_on_both_sides_does_not_trap_the_keys(lt):
             seen.append(a.chosen)
         assert {lt.lookup(f"net:{x}") for x in "abmz"} == set(seen)
     drive(lt, (48, 40), go)
+
+
+def test_asking_for_a_thing_again_picks_it(lt):
+    ids = {n: lt.lookup(f"net:{n}") for n in ("host", "nas", "switch")}
+
+    async def go(app, pilot, press):
+        a = app.query_one(AroundView)
+        app.load_neighbors(ids["host"])
+        await press("5", "v", "right", "right")
+        assert a.chosen == app.selected != ids["host"]
+        app.selected = ids["host"]                                  # as g and n do
+        await press("n")
+        assert a.chosen == app.selected == ids["host"]
+    drive(lt, (140, 40), go)
+
+
+def test_each_tab_acts_on_what_it_highlights(lt):
+    async def go(app, pilot, press):
+        await press("v", "right")
+        m, here = app.query_one(MapView), app.selected
+        assert m.chosen == here
+        await press("3", "down", "down", "down")
+        ent = app.ents[app.query_one("#ents").cursor_row]["id"]
+        assert app.selected == ent != here
+        await press("4")
+        assert app.selected == here
+        await press("3")
+        assert app.selected == ent
+    drive(lt, (140, 40), go)
+
+
+def test_a_pick_that_is_no_longer_drawn_goes_back_to_the_middle(lt):
+    hub = chain(client.Lattice("http://testserver", "hub"), [(f"d{i:02}", "hub") for i in range(20)])
+
+    async def go(app, pilot, press):
+        a = app.query_one(AroundView)
+        app.load_neighbors(hub.lookup("net:hub"))
+        await press("5", "v")
+        a.pick(hub.lookup("net:d18"))
+        hub.put_records("net", [{"key": "room", "kind": "k", "name": "room"}])
+        hub.put_relations("net", [{"type": "in_room", "from": "net:hub", "to": "net:room"}])
+        await press("r")
+        assert a.drawing.spot(a.chosen) and a.chosen == app.selected == hub.lookup("net:hub") and "8 more" in a.plain
+    drive(hub, (140, 40), go)
+
+
+def test_a_drawing_fits_a_window_that_changed_while_it_was_hidden(lt):
+    async def go(app, pilot, press):
+        a = app.query_one(AroundView)
+        app.load_neighbors(lt.lookup("net:host"))
+        await press("5", "v")
+        assert "▶" in a.plain
+        await press("8")
+        await pilot.resize_terminal(60, 40)
+        await press("5")
+        assert "→" in a.plain and "▶" not in a.plain
+    drive(lt, (120, 40), go)
