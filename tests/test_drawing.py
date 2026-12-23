@@ -273,3 +273,10 @@ def test_a_pick_made_while_the_map_loads_stays(lt):
         await settle(app, pilot)
         assert m.chosen == app.selected == lt.lookup("net:host") != before
     drive(lt, (140, 44), go)
+
+
+def test_a_thing_only_under_a_cut_cycle_is_still_drawn():
+    """k0 leads back to k2, which it hangs under: what only that copy of k2 held is drawn under the real one"""
+    k2 = node("k2", node("k3"), node("k4"))
+    top = D.hang([k2, node("k3", node("k0"))], node("k0", node("k2", node("k3", seen=True), node("k4"))))
+    assert D.map_wide(top, "k0").spot("k4") and D.map_wide(top, "k0").text.plain.count("■ k2 ↻") == 1

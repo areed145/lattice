@@ -110,7 +110,6 @@ def label(n: dict) -> str:
 def hang(way: list[dict], sub: dict) -> dict:
     """A tree on the way it sits at: each of ``way`` (from the top down, with its children) opens to the next, and the
     last to ``sub``. A thing that is in it already is marked seen, as Lattice does in a tree it sends."""
-    have = set(index(sub)) | {n["id"] for n in way}
     ups = {n["id"] for n in way}
 
     def cut(n: dict) -> dict:
@@ -119,6 +118,7 @@ def hang(way: list[dict], sub: dict) -> dict:
         return {**n, "children": [cut(k) for k in n["children"]]} if n.get("children") else n
 
     top = cut(sub)
+    have = ups | {i for i, n in index(top).items() if not n.get("seen")}
     for n in reversed(way):
         kids = []
         for k in n.get("children") or []:
