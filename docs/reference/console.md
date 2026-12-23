@@ -96,7 +96,7 @@ its records and its relations, and where it sits in each hierarchy.
 | `/` | Search: words in the name, `kind=equipment`, `source=erp`. |
 | `c` | Only joins whose sources disagree, most disagreements first (and back). |
 
-These act on the selected thing: the one highlighted on the open tab, or the one `g` last showed.
+These act on the selected thing: the highlighted entity here, or whatever the Tree, Neighbors or `g` last showed.
 
 | Key | Does |
 |---|---|

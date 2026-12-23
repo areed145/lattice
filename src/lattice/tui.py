@@ -763,19 +763,6 @@ class LatticeTUI(Switching):
         """what the open tab's keys go to"""
         return self.main_of(self.query_one("#tabs", TabbedContent).active)
 
-    def _highlighted(self, target: str | None) -> str | None:
-        """the thing picked on a tab: what n, e and x act on once it opens"""
-        if target in ("#map", "#around"):
-            return self.query_one(target, DrawingView).chosen
-        if target in ("#htree", "#nbrs"):
-            node = self.query_one(target, Tree).cursor_node
-            return ((node.data or {}) if node else {}).get("id")
-        if target == "#ents":
-            i = self.query_one("#ents", DataTable).cursor_row
-            return self.ents[i]["id"] if 0 <= i < len(self.ents) else None
-        pair = self._current()[1] if target == "#qtable" else None
-        return pair["a"] if pair else None
-
     def _listed(self, eid: str) -> None:
         """a list highlighted a thing: n, e and x act on it, unless a drawing is open and the list only filled behind it"""
         if self.shown() not in ("#map", "#around"):
@@ -796,7 +783,6 @@ class LatticeTUI(Switching):
             self.open_url(f"#{pane}", new_tab=False)       # the page puts it in its address (static/terminal.html)
         if target in ("#map", "#around"):         # it may have been hidden while the window changed size
             self.query_one(target, DrawingView).draw()
-        self.selected = self._highlighted(target) or self.selected
         if target and not (self.focused and ev.pane in self.focused.ancestors):
             self.query_one(target).focus()
 
@@ -1431,7 +1417,10 @@ class LatticeTUI(Switching):
         self.set_drawn(not self.drawn)
         if self.drawn:
             self.query_one(AroundView).draw()
-        self.selected = self._highlighted(self.main_of("neighbors")) or self.selected
+            self.selected = self.query_one(AroundView).chosen or self.selected
+        else:                                     # the list's own again: what n, e and x act on
+            node = self.query_one("#nbrs", Tree).cursor_node
+            self.selected = ((node.data or {}) if node else {}).get("id") or self.selected
 
     def set_drawn(self, on: bool) -> None:
         """show the drawing or the list, and keep the focus when it was on the other"""

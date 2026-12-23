@@ -369,18 +369,24 @@ def test_asking_for_a_thing_again_picks_it(lt):
     drive(lt, (140, 40), go)
 
 
-def test_each_tab_acts_on_what_it_highlights(lt):
+@pytest.mark.parametrize("drawn", [False, True])
+def test_the_keys_act_on_the_thing_last_shown(lt, drawn):
+    """visiting a tab changes nothing; n from Entities acts on the row, in the list and on the drawing"""
     async def go(app, pilot, press):
-        await press("v", "right")
-        m, here = app.query_one(MapView), app.selected
-        assert m.chosen == here
-        await press("3", "down", "down", "down")
-        ent = app.ents[app.query_one("#ents").cursor_row]["id"]
-        assert app.selected == ent != here
-        await press("4")
-        assert app.selected == here
+        if drawn:
+            app.load_neighbors(lt.lookup("net:host"))
+            await press("5", "v", "right", "4", "v", "right")
+        ents = app.query_one("#ents")
         await press("3")
-        assert app.selected == ent
+        for row in range(1, 5):
+            await press("3")
+            ents.move_cursor(row=row)
+            await settle(app, pilot)
+            eid = app.ents[row]["id"]
+            await press("4", "5", "3")
+            assert app.selected == eid
+            await press("n")
+            assert app.focus_id == app.selected == eid
     drive(lt, (140, 40), go)
 
 
