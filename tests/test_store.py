@@ -44,6 +44,14 @@ def test_records_resolve_on_write_across_sources(store):
     assert e["sources"] == ["crm", "support"] and len(e["members"]) == 2 and e["attributes"]["title"] == "Buyer"
 
 
+def test_a_search_needs_each_word_somewhere(store):
+    store.set_ontology("crm", CRM)
+    store.put_records("crm", [ana()], source="crm")
+    for q in ("ana trujillo", "trujillo ANA", "ana northwind", "buyer  ana", "P-1"):
+        assert store.entities("crm", q=q)["total"] == 1, q
+    assert store.entities("crm", q="ana smith")["total"] == 0 and store.entities("crm", q=" ")["total"] == 1
+
+
 def test_an_unchanged_record_is_not_rewritten_and_replace_removes_the_rest(store):
     store.put_records("crm", [ana(), {"key": "P-2", "name": "Thomas Hardy"}], source="crm")
     again = store.put_records("crm", [ana()], source="crm", replace=True)

@@ -7,6 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A search for several words finds a thing that has each of them somewhere, in any order, so "kitchen lights" finds `light.kitchen_lights`. It used to need the words exactly as typed (#75).
 - Lattice doesn't start when its config file sets `auth.protect_reads: true` or lists `auth.clients` and every token's variable is unset or empty. It used to start and let anyone read and write. A file with only `auth.token_env` still runs open without a token (#62).
 - The terminal console's Neighbors tab says how to pick a thing when none is picked yet, instead of opening blank (#63).
 - A thing that two sources put under the same parent is one child in the hierarchy tree, one in its counts, and one path, not one for each source. With several levels said twice, `path` could fill its 20 paths with copies and leave out a second parent (#59). The Neighbors tab, `lattice neighbors` and the web map draw such a link once too, and an entity's relations name their source when there are several.
