@@ -79,6 +79,17 @@ def test_relay_config_is_checked():
         config.parse({"relay": {"nope": 1}})
 
 
+def test_the_lake_deployment_still_runs_open_with_a_blank_token(monkeypatch):
+    from pathlib import Path
+
+    from lattice import config
+
+    monkeypatch.setenv("LATTICE_TOKEN", "")
+    monkeypatch.delenv("LATTICE_CONSOLE_SIGN_IN", raising=False)
+    cfg = config.load(str(Path(__file__).parent.parent / "deploy" / "lattice.lake.yaml"))
+    assert not cfg.auth_on and not cfg.console.sign_in
+
+
 def test_the_lake_deployment_publishes_to_the_hub_on_its_network():
     from pathlib import Path
 

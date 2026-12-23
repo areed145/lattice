@@ -173,6 +173,50 @@ def test_client_config_is_checked():
     assert cfg.clients[0].token_env == "LATTICE_HOME_LAB_TOKEN" and cfg.clients[0].access == "write" and not cfg.reads_protected
 
 
+ASKS_FOR_A_TOKEN = [
+    "auth: {token_env: LATTICE_TOKEN, protect_reads: true}",
+    "auth: {protect_reads: true}",
+    "auth: {clients: {crm: {token_env: CRM_TOKEN, namespaces: [crm]}}}",
+    "auth: {protect_reads: false, clients: {crm: {token_env: CRM_TOKEN, namespaces: [crm]}}}",
+]
+
+
+@pytest.mark.parametrize("value", ["", None])
+@pytest.mark.parametrize("text", ASKS_FOR_A_TOKEN)
+def test_a_file_that_asks_for_a_token_does_not_start_without_one(tmp_path, monkeypatch, text, value):
+    f = tmp_path / "config.yaml"
+    f.write_text(text)
+    for name in ("LATTICE_TOKEN", "CRM_TOKEN"):
+        monkeypatch.delenv(name, raising=False) if value is None else monkeypatch.setenv(name, value)
+    with pytest.raises(ValueError, match="LATTICE_TOKEN") as e:
+        config.load(str(f))
+    assert ("CRM_TOKEN" in str(e.value)) == ("CRM_TOKEN" in text)
+    monkeypatch.setenv("LATTICE_TOKEN", "admin")
+    assert config.load(str(f)).auth_on
+
+
+def test_one_token_is_enough_to_start(tmp_path, monkeypatch):
+    """a client whose variable is still blank just can't get in"""
+    f = tmp_path / "config.yaml"
+    f.write_text("auth: {clients: {crm: {token_env: CRM_TOKEN, namespaces: [crm]}, new: {token_env: NEW_TOKEN, namespaces: [new]}}}")
+    monkeypatch.setenv("LATTICE_TOKEN", "")
+    monkeypatch.setenv("CRM_TOKEN", "crm-secret")
+    monkeypatch.setenv("NEW_TOKEN", "")
+    cfg = config.load(str(f))
+    assert not cfg.can(cfg.who(""), "new", "read") and not cfg.can(cfg.who("Bearer "), "new", "write")
+    assert cfg.can(cfg.who("Bearer crm-secret"), "crm", "write")
+
+
+@pytest.mark.parametrize("value", ["", None])
+@pytest.mark.parametrize("text", ["", "auth: {token_env: LATTICE_TOKEN}", "auth: {protect_reads: false}", "auth: {clients: {}}"])
+def test_a_file_that_asks_for_no_token_still_runs_open(tmp_path, monkeypatch, text, value):
+    f = tmp_path / "config.yaml"
+    f.write_text(text)
+    monkeypatch.delenv("LATTICE_TOKEN", raising=False) if value is None else monkeypatch.setenv("LATTICE_TOKEN", value)
+    cfg = config.load(str(f))
+    assert not cfg.auth_on and cfg.can(cfg.who(""), "crm", "write")
+
+
 def test_a_slow_store_call_does_not_stop_the_server(tmp_path):
     """the store runs in a worker thread: while one request works, health checks and the page still answer"""
     import asyncio

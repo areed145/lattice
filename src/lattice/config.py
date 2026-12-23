@@ -226,9 +226,22 @@ def parse(d: dict) -> Config:
                   namespaces=nss, relay=relay, console=con)
 
 
+def _check_tokens(cfg: Config) -> None:
+    """A file that protects reads or lists clients asks for a token. With every variable unset or empty, nothing would
+    be checked and anyone could read and write, so that is an error. auth.token_env alone still runs open."""
+    if cfg.auth_on or not (cfg.protect_reads or cfg.clients):
+        return
+    asks = " and ".join(["auth.protect_reads"] * bool(cfg.protect_reads) + ["auth.clients"] * bool(cfg.clients))
+    names = ", ".join(f"${n}" for n in [cfg.token_env, *(c.token_env for c in cfg.clients)])
+    raise ValueError(f"the config file sets {asks}, but no token is set, so anyone could read and write. "
+                     f"Give one of these a value: {names}. To run open, remove {asks} from the file")
+
+
 def load(path: str | None = None) -> Config:
     path = path or _env("LATTICE_CONFIG", DEFAULT_PATH)
     if not os.path.exists(path):
         return from_env()
     with open(path) as f:
-        return parse(yaml.safe_load(f) or {})
+        cfg = parse(yaml.safe_load(f) or {})
+    _check_tokens(cfg)
+    return cfg

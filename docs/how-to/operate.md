@@ -22,7 +22,7 @@ an access proxy: the console, the page and the API share the one port.
 |---|---|---|
 | Admin | Every namespace, read and write | `auth.token_env` (default `LATTICE_TOKEN`) |
 | Client | Only the namespaces listed for it, `write` or `read` | `auth.clients.<name>` |
-| None | Anyone who can reach the port can write | Leave both unset |
+| None | Anyone who can reach the port can write | Leave the token unset, and `auth.protect_reads` and `auth.clients` out of the config |
 
 Tokens are read from the environment, never from the config file. With systemd they sit together in
 `/etc/lattice/lattice.env`, readable by root and the `lattice` group only. See

@@ -7,6 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Lattice doesn't start when its config file sets `auth.protect_reads: true` or lists `auth.clients` and every token's variable is unset or empty. It used to start and let anyone read and write. A file with only `auth.token_env` still runs open without a token (#62).
 - The terminal console's Neighbors tab says how to pick a thing when none is picked yet, instead of opening blank (#63).
 - A thing that two sources put under the same parent is one child in the hierarchy tree, one in its counts, and one path, not one for each source. With several levels said twice, `path` could fill its 20 paths with copies and leave out a second parent (#59). The Neighbors tab, `lattice neighbors` and the web map draw such a link once too, and an entity's relations name their source when there are several.
 - VS Code picks this folder's own `.venv`: the dev kit no longer sets `python.defaultInterpreterPath` to `${workspaceFolder}/...`, which reported an invalid interpreter in the multi-root workspace, and the dev container writes `/workspaces/ops-os.code-workspace` (areed145/relay#133).
