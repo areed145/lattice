@@ -14,7 +14,7 @@ It opens on a splash of the ``lattice`` banner (any key skips it), then eight ta
   with, or keep it apart from, any other thing.
 * **Tree**: a hierarchy, opened a level at a time; the selected thing and where it sits on the right. ``h`` the
   next hierarchy, ``v`` draws it as a map: what the selected thing is under and what is under it.
-* **Neighbors**: the things around one entity, grouped by relation, opened a hop at a time.
+* **Neighbors**: the things around one entity, grouped by relation, opened a hop at a time; ``v`` draws them.
 * **Ontology**: the ontology drawn, the schema as trees, and the probabilistic model's weights.
 * **Issues**: refused joins, relations that point at nothing, and each hierarchy's broken rules.
 * **History**: every decision, newest first (``z`` takes the highlighted one back, after a confirmation), and the
@@ -103,6 +103,8 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b]h[/]            the next hierarchy
   [b]v[/]            draw the hierarchy as a map (and back); the arrow
                keys or a click pick a thing on it, [b]t[/] the next top
+               On Neighbors, [b]v[/] draws the thing and what it connects
+               to, and [b]enter[/] goes on to the one picked
 
   [b {ACCENT}]History[/]
   [b]z[/]            take the highlighted decision back (asks first)
@@ -388,44 +390,37 @@ class HierTree(OpenTree):
     BINDINGS = [Binding("h", "app.next_hierarchy", "hierarchy"), Binding("v", "app.map", "map")]
 
 
-class MapView(ScrollableContainer, can_focus=True):
-    """A hierarchy drawn as a map. The arrow keys move between things, or a click picks one."""
+class NbrTree(OpenTree):
+    BINDINGS = [Binding("v", "app.around", "draw")]
+
+
+class DrawingView(ScrollableContainer, can_focus=True):
+    """A drawing whose things can be picked, with the arrow keys or a click."""
     BINDINGS = [
-        Binding("v", "app.map", "list"),
-        Binding("h", "app.next_hierarchy", "hierarchy"),
-        Binding("t", "app.next_top", "next top"),
         Binding("up", "step(-1)", "up", show=False),
         Binding("down", "step(1)", "down", show=False),
-        Binding("left", "out", "above", show=False),
-        Binding("right,enter", "into", "below", show=False),
     ]
 
     def __init__(self, **kw: Any):
         super().__init__(**kw)
-        self.top: dict | None = None              # the tree drawn, from its top
         self.chosen: str | None = None
         self.info: dict = {}
         self.drawing: D.Drawing | None = None
 
     def compose(self) -> ComposeResult:
-        yield Static(id="map-drawing")
+        yield Static(classes="drawing")
+
+    def make(self, narrow: bool) -> D.Drawing | None:
+        """what there is to draw"""
+        raise NotImplementedError
 
     @property
     def plain(self) -> str:
         return self.drawing.text.plain if self.drawing else ""
 
-    def show(self, top: dict | None, chosen: str | None, info: dict) -> None:
-        self.top, self.chosen, self.info = top, chosen, info
-        self.draw()
-
     def draw(self) -> None:
-        if self.top is None or self.chosen is None:
-            self.drawing = None
-            self.query_one("#map-drawing", Static).update("")
-            return
-        lay = D.map_narrow if self.app.size.width < NARROW else D.map_wide
-        self.drawing = lay(self.top, self.chosen, self.info)
-        self.query_one("#map-drawing", Static).update(self.drawing.text)
+        self.drawing = self.make(self.app.size.width < NARROW)
+        self.query_one(".drawing", Static).update(self.drawing.text if self.drawing else "")
         self.call_after_refresh(self._into_view)
 
     def _into_view(self) -> None:
@@ -437,20 +432,51 @@ class MapView(ScrollableContainer, can_focus=True):
         self.draw()
 
     def pick(self, eid: str) -> None:
-        """select a thing on the map: the app says what it is, and loads what is under it if that isn't here yet"""
+        """select a thing on the drawing"""
         self.chosen = eid
         self.draw()
-        self.app.map_picked(eid)                                # type: ignore[attr-defined]
 
     def action_step(self, by: int) -> None:
         """the next thing up or down: in the same column, or any on a phone's list"""
         here = self.drawing.spot(self.chosen) if self.drawing else None
         if not self.drawing or not here:
             return
-        line = [s for s in self.drawing.spots if s.col == here.col]
+        line = [s for s in self.drawing.stops() if s.col == here.col]
         i = line.index(here) + by
         if 0 <= i < len(line):
             self.pick(line[i].id)
+
+    def on_click(self, event: Any) -> None:
+        at = event.get_content_offset(self.query_one(".drawing"))
+        eid = self.drawing.at(at.x, at.y) if self.drawing and at else None
+        if eid:
+            self.pick(eid)
+
+
+class MapView(DrawingView):
+    """A hierarchy drawn as a map."""
+    BINDINGS = [
+        Binding("v", "app.map", "list"),
+        Binding("h", "app.next_hierarchy", "hierarchy"),
+        Binding("t", "app.next_top", "next top"),
+        Binding("left", "out", "above", show=False),
+        Binding("right,enter", "into", "below", show=False),
+    ]
+    top: dict | None = None                       # the tree drawn, from its top
+
+    def show(self, top: dict | None, chosen: str | None, info: dict) -> None:
+        self.top, self.chosen, self.info = top, chosen, info
+        self.draw()
+
+    def make(self, narrow: bool) -> D.Drawing | None:
+        if self.top is None or self.chosen is None:
+            return None
+        return (D.map_narrow if narrow else D.map_wide)(self.top, self.chosen, self.info)
+
+    def pick(self, eid: str) -> None:
+        """the app says what it is, and loads what is under it if that isn't here yet"""
+        super().pick(eid)
+        self.app.map_picked(eid)                                # type: ignore[attr-defined]
 
     def action_out(self) -> None:
         if self.top and self.chosen:
@@ -466,11 +492,59 @@ class MapView(ScrollableContainer, can_focus=True):
         if drawn:
             self.pick(drawn[0])
 
-    def on_click(self, event: Any) -> None:
-        at = event.get_content_offset(self.query_one("#map-drawing"))
-        eid = self.drawing.at(at.x, at.y) if self.drawing and at else None
-        if eid:
-            self.pick(eid)
+
+class AroundView(DrawingView):
+    """One thing, drawn with what points at it and what it points at."""
+    BINDINGS = [
+        Binding("v", "app.around", "list"),
+        Binding("enter", "go", "go on to it"),
+        Binding("left", "side(-1)", "left", show=False),
+        Binding("right", "side(1)", "right", show=False),
+    ]
+    res: dict | None = None                       # the neighbors drawn, one hop out
+
+    def show(self, res: dict | None) -> None:
+        self.res = res
+        self.chosen, self.info = (res["root"], res.get("kind_info") or {}) if res else (None, {})
+        self.draw()
+
+    def make(self, narrow: bool) -> D.Drawing | None:
+        if self.res is None or self.chosen is None:
+            return None
+        return (D.around_narrow if narrow else D.around_wide)(self.res, self.chosen, self.info)
+
+    def pick(self, eid: str) -> None:
+        super().pick(eid)
+        self.app.around_picked(eid)                             # type: ignore[attr-defined]
+
+    def action_step(self, by: int) -> None:
+        """up or down the same side; on a phone's list, any"""
+        here = self.drawing.spot(self.chosen) if self.drawing else None
+        if self.drawing and here:
+            line = [s for s in self.drawing.stops() if self._side(s) == self._side(here)]
+            i = line.index(here) + by
+            if 0 <= i < len(line):
+                self.pick(line[i].id)
+
+    def _side(self, s: D.Spot) -> int:
+        """-1 for the left of the thing drawn, 0 for itself, 1 for the right; all one side when it is a list"""
+        me = self.drawing.spot(self.res["root"]) if self.drawing and self.res else None
+        if me is None or me.col == s.col and me.id != s.id or self.app.size.width < NARROW:
+            return 0
+        return (s.col > me.col) - (s.col < me.col)
+
+    def action_side(self, by: int) -> None:
+        """across: from one side to the thing itself, to the other side"""
+        here = self.drawing.spot(self.chosen) if self.drawing else None
+        if not self.drawing or not here:
+            return
+        line = [s for s in self.drawing.stops() if self._side(s) == self._side(here) + by]
+        if line:
+            self.pick(min(line, key=lambda s: abs(s.row - here.row)).id)
+
+    def action_go(self) -> None:
+        if self.chosen and self.res and self.chosen != self.res["root"]:
+            self.app.load_neighbors(self.chosen)                # type: ignore[attr-defined]
 
 
 # ---------------------------------------------------------------------------------------------- the console
@@ -496,11 +570,11 @@ class LatticeTUI(Switching):
     .page {{ height: 1fr; border: round {LINE}; padding: 0 1; }}
     .page:focus {{ border: round {ACCENT}; }}
     #htree, #nbrs {{ width: 45%; }}
-    #map {{ height: 1fr; border: round {LINE}; padding: 0 1; }}
-    #map:focus {{ border: round {ACCENT}; }}
-    #map-drawing {{ width: auto; height: auto; }}
+    #map, #around {{ height: 1fr; border: round {LINE}; padding: 0 1; }}
+    #map:focus, #around:focus {{ border: round {ACCENT}; }}
+    .drawing {{ width: auto; height: auto; }}
     #map-caption {{ height: auto; max-height: 40%; padding: 0 2; }}
-    #mapping {{ display: none; }}
+    #mapping, #drawn {{ display: none; }}
     .-narrow TabPane > Horizontal {{ layout: vertical; }}
     .-narrow #htree, .-narrow #nbrs {{ width: 100%; height: 45%; }}
     #status {{ height: 1; padding: 0 1; background: {PANEL}; color: {C.DIM}; }}
@@ -551,6 +625,7 @@ class LatticeTUI(Switching):
         self.hiers: list[dict] = []
         self.hier: str | None = None
         self.mapping = False                      # the Tree tab shows the map, not the list
+        self.drawn = False                        # the Neighbors tab shows the drawing, not the list
         self.tops: list[str] = []                 # the hierarchy's tops, for the map's next one
         self.selected: str | None = None          # the entity last shown anywhere: what n, e and x act on
         self.focus_id: str | None = None          # the neighbors screen's root
@@ -584,10 +659,13 @@ class LatticeTUI(Switching):
                     yield MapView(id="map")
                     yield Static(id="map-caption")
             with TabPane("5 Neighbors", id="neighbors"):
-                with Horizontal():
-                    yield OpenTree("neighbors", id="nbrs")
+                with Horizontal(id="nbr-listing"):
+                    yield NbrTree("neighbors", id="nbrs")
                     with VerticalScroll(classes="detail", id="nbr-scroll"):
                         yield Panel(id="nbrside")
+                with Vertical(id="drawn"):
+                    yield AroundView(id="around")
+                    yield Static(id="around-caption", classes="head")
             with TabPane("6 Ontology", id="ontology"):
                 with VerticalScroll(id="onto-scroll", classes="page"):
                     yield Panel(id="onto")
@@ -676,8 +754,19 @@ class LatticeTUI(Switching):
         self.query_one(self.main_of(name)).focus()
 
     def main_of(self, tab: str | None) -> str:
-        """what a tab's keys go to: the Tree tab's map while it is drawn"""
+        """what a tab's keys go to: the Tree tab's map while it is drawn, and the Neighbors tab's drawing"""
+        if tab == "neighbors" and self.drawn:
+            return "#around"
         return "#map" if tab == "tree" and self.mapping else FOCUS.get(tab or "", "#home-scroll")
+
+    def shown(self) -> str:
+        """what the open tab's keys go to"""
+        return self.main_of(self.query_one("#tabs", TabbedContent).active)
+
+    def _listed(self, eid: str) -> None:
+        """a list highlighted a thing: n, e and x act on it, unless a drawing is open and the list only filled behind it"""
+        if self.shown() not in ("#map", "#around"):
+            self.selected = eid
 
     def action_detail(self) -> None:
         tab = self.query_one("#tabs", TabbedContent).active
@@ -692,6 +781,8 @@ class LatticeTUI(Switching):
         target = self.main_of(pane) if pane in FOCUS else None
         if self.is_web and pane:
             self.open_url(f"#{pane}", new_tab=False)       # the page puts it in its address (static/terminal.html)
+        if target in ("#map", "#around"):         # its own pick again: what n, e and x act on
+            self.selected = self.query_one(target, DrawingView).chosen or self.selected
         if target and not (self.focused and ev.pane in self.focused.ancestors):
             self.query_one(target).focus()
 
@@ -740,6 +831,8 @@ class LatticeTUI(Switching):
         self.query_one("#map-head", Static).update("")
         self.query_one("#map-caption", Static).update("")
         self.query_one("#nbrs", Tree).clear()
+        self.set_drawn(False)
+        self.query_one(AroundView).show(None)
         self._nbrs_hint()
         self.say(f"namespace {self.lt.ns}")
         self.action_refresh()
@@ -842,7 +935,7 @@ class LatticeTUI(Switching):
             return
         pos = f"{self.items.index(s) + 1 if s in self.items else '?'} of {len(self.items)}"
         self.post(self.query_one("#pairview", Panel).show, C.pair_view(s, a, b, pos))
-        self.selected = s["a"]
+        self._listed(s["a"])
 
     def _current(self) -> tuple[int, dict | None]:
         t = self.query_one("#qtable", DataTable)
@@ -965,8 +1058,9 @@ class LatticeTUI(Switching):
     @on(DataTable.RowHighlighted, "#ents")
     def _ent_highlight(self, ev: DataTable.RowHighlighted) -> None:
         if 0 <= ev.cursor_row < len(self.ents):
-            self.selected = self.ents[ev.cursor_row]["id"]
-            self.show_entity(self.selected, "#entview")
+            eid = self.ents[ev.cursor_row]["id"]
+            self._listed(eid)
+            self.show_entity(eid, "#entview")
 
     def action_search(self) -> None:
         now = " ".join(f"{k}={v}" if k != "q" else v for k, v in self.search.items())
@@ -1182,7 +1276,7 @@ class LatticeTUI(Switching):
         if top and m.chosen != was and m.chosen in D.index(top):
             chosen = m.chosen                     # picked while this was read: it stays picked
         m.show(top, chosen, info)
-        if chosen and self.mapping:
+        if chosen and self.shown() == "#map":
             self.selected = chosen
         self._map_words()
 
@@ -1237,7 +1331,8 @@ class LatticeTUI(Switching):
     def _tree_pick(self, ev: Tree.NodeHighlighted) -> None:
         d = ev.node.data or {}
         if d.get("id"):
-            self.selected = d["id"]
+            if not self.mapping:                  # the map has its own
+                self._listed(d["id"])
             self.show_entity(d["id"], "#treeside")
 
     @bg(exclusive=True, group="side")
@@ -1309,7 +1404,56 @@ class LatticeTUI(Switching):
             return
         self.focus_id = res["root"]
         self.post(self._nbrs_root, res)
+        self.post(self._show_around, res)
         self.show_entity(res["root"], "#nbrside")
+
+    def action_around(self) -> None:
+        """the thing and what it connects to as a drawing, and back"""
+        if not self.focus_id and not self.drawn:
+            self.say("pick a thing first: g goes to one, n takes the one selected on another tab", C.WARN)
+            return
+        self.set_drawn(not self.drawn)
+        if self.drawn:
+            self.selected = self.query_one(AroundView).chosen or self.selected
+        else:                                     # the list's own again: what n, e and x act on
+            node = self.query_one("#nbrs", Tree).cursor_node
+            self.selected = ((node.data or {}) if node else {}).get("id") or self.selected
+
+    def set_drawn(self, on: bool) -> None:
+        """show the drawing or the list, and keep the focus when it was on the other"""
+        had = self.focused in (self.query_one("#nbrs"), self.query_one("#around"), self.query_one("#nbr-scroll"))
+        self.drawn = on
+        self.query_one("#nbr-listing").display = not on
+        self.query_one("#drawn").display = on
+        if had:
+            self.query_one(self.main_of("neighbors")).focus()
+
+    def _show_around(self, res: dict) -> None:
+        a = self.query_one(AroundView)
+        keep = a.chosen if a.res and a.res["root"] == res["root"] and a.chosen in {e["id"] for e in res["entities"]} else None
+        a.show(res)
+        if keep and keep != a.chosen:             # a refresh: the same one stays picked
+            a.chosen = keep
+            a.draw()
+        if self.shown() == "#around":
+            self.selected = a.chosen
+        self._around_words()
+
+    def around_picked(self, eid: str) -> None:
+        """a thing was selected on the drawing"""
+        self.selected = eid
+        self._around_words()
+
+    def _around_words(self) -> None:
+        """the line below the drawing: what the selected thing is"""
+        a = self.query_one(AroundView)
+        n = next((e for e in (a.res or {}).get("entities") or [] if e["id"] == a.chosen), None)
+        line = C.node_label(n, a.info) if n else Text("")
+        if a.res and a.chosen != a.res["root"]:
+            line.append("   enter goes on to it", style=C.DIM)
+        elif a.res and not a.res.get("relations"):
+            line.append("   connects to nothing", style=C.DIM)
+        self.query_one("#around-caption", Static).update(line)
 
     def _nbrs_root(self, res: dict) -> None:
         tree = self.query_one("#nbrs", Tree)
@@ -1361,7 +1505,8 @@ class LatticeTUI(Switching):
     def _nbr_pick(self, ev: Tree.NodeHighlighted) -> None:
         d = ev.node.data or {}
         if d.get("id"):
-            self.selected = d["id"]
+            if not self.drawn:                    # as on the map
+                self._listed(d["id"])
             self.show_entity(d["id"], "#nbrside")
 
     # ------------------------------------------------------------------ the ontology

@@ -1,4 +1,5 @@
-"""Drawings for the terminal console, in box characters: a hierarchy as a map.
+"""Drawings for the terminal console, in box characters: a hierarchy as a map, and one thing with what it
+connects to.
 
 Like :mod:`lattice.console`, it takes the API's JSON as it comes back and knows nothing of what the things are. A
 drawing comes with where each thing is on it, so the console can move between them and take a click.
@@ -11,7 +12,17 @@ from typing import Any
 from rich.cells import cell_len
 from rich.text import Text
 
-from .console import ACCENT, ACCENT_SOFT, DIM, INK, WARN, _fit, _plural, kind_color
+from .console import (
+    ACCENT,
+    ACCENT_SOFT,
+    DIM,
+    INK,
+    WARN,
+    _fit,
+    _plural,
+    by_thing,
+    kind_color,
+)
 
 ABOVE, BELOW = ACCENT, WARN                 # the way up from the selected thing, and everything under it
 UP, DOWN, LEFT, RIGHT = 1, 2, 4, 8          # the arms of a line's cell
@@ -19,7 +30,7 @@ LINES = {UP: "│", DOWN: "│", UP | DOWN: "│", LEFT: "─", RIGHT: "─", LE
          UP | RIGHT: "└", UP | LEFT: "┘", UP | DOWN | RIGHT: "├", UP | DOWN | LEFT: "┤", LEFT | RIGHT | DOWN: "┬",
          LEFT | RIGHT | UP: "┴", UP | DOWN | LEFT | RIGHT: "┼"}
 NAME = 32                                   # the longest name drawn whole
-ROWS = 60                                   # open things from the top down until the map is about this tall
+ROWS = 40                                   # open things from the top down until the map is about this tall
 FEW, MANY = 12, 60                          # how many things are drawn under one, and under the selected one
 GAP = 5                                     # columns between a level and the next, for the lines
 
@@ -45,6 +56,10 @@ class Drawing:
                 if abs(s.row - row) == near and s.col <= col < s.col + s.width:
                     return s.id
         return None
+
+    def stops(self) -> list[Spot]:
+        """each thing once, where it comes first: what the arrow keys step through"""
+        return [s for s in self.spots if self.spot(s.id) is s]
 
     def spot(self, eid: str | None) -> Spot | None:
         return next((s for s in self.spots if s.id == eid), None)
@@ -392,3 +407,124 @@ def map_caption(top: dict, eid: str, outside: dict | None = None) -> Text:
         out.append("Not in this hierarchy: " + ", ".join(f"{v['outside']} of {_plural(v['total'], k or 'thing')}"
                                                         for k, v in outside.items()), style=DIM)
     return out
+
+
+# ---------------------------------------------------------------------------------------------- one thing
+
+def links(res: dict) -> tuple[list[dict], list[dict]]:
+    """The relations of a thing's neighbors (``GET .../entities/<id>/neighbors`` one hop out), as a drawing groups
+    them -> (those that point at it, those it points at), each {type, things: [(node, when)], more}"""
+    eid, ents = res["root"], {e["id"]: e for e in res["entities"]}
+    found: dict[tuple[bool, str], list[tuple[str, dict]]] = {}
+    for r in res.get("relations") or []:
+        if r["from_entity"] == eid and r["to_entity"] != eid:
+            found.setdefault((True, r["type"]), []).append((r["to_entity"], r))
+        elif r["to_entity"] == eid and r["from_entity"] != eid:
+            found.setdefault((False, r["type"]), []).append((r["from_entity"], r))
+    into: list[dict] = []
+    out: list[dict] = []
+    for (away, typ), pairs in sorted(found.items()):
+        things = sorted(((ents.get(i) or {"id": i}, when) for i, when in by_thing(pairs)),
+                        key=lambda t: (t[0].get("kind") or "", label(t[0]).lower()))
+        cap = FEW if len(found) > 1 else MANY
+        (out if away else into).append({"type": typ, "things": things[:cap], "more": len(things) - len(things[:cap])})
+    return into, out
+
+
+def around_wide(res: dict, chosen: str, info: dict | None = None) -> Drawing:
+    """A thing in the middle, what points at it on the left and what it points at on the right, each line named after
+    its relation. ``chosen`` is the selected one of them."""
+    g, spots = Grid(), []
+    me = next((e for e in res["entities"] if e["id"] == res["root"]), {"id": res["root"]})
+    into, out = links(res)
+
+    def named(n: dict) -> str:
+        return _fit(label(n), NAME)
+
+    def height(groups: list[dict]) -> int:
+        return sum(len(x["things"]) + (1 if x["more"] else 0) for x in groups) + max(0, len(groups) - 1)
+
+    tall = max(height(into), height(out), 3)
+    names = max([cell_len(named(n)) for x in into for n, _ in x["things"]]
+                + [cell_len(f"… {x['more']} more") for x in into if x["more"]], default=0)
+    dates = max((cell_len(when) + 2 for x in into for _, when in x["things"] if when), default=0)
+    types = max((cell_len(x["type"]) for x in into), default=0)
+    first = names + dates + 3                                       # the column of the left side's square
+    bus = first + 3
+    main = bus + types + 6
+    box_at = main + 4 if into else 0
+    width = cell_len(named(me)) + 6
+    center = tall // 2
+
+    def thing(n: dict, col: int, row: int, square: int) -> None:
+        g.put(square, row, "■", kind_color(n.get("kind") or "", info))
+        g.put(col, row, named(n), f"bold {INK} on {ACCENT_SOFT}" if n["id"] == chosen else INK)
+        at = min(col, square)
+        spots.append(Spot(n["id"], row, at, max(col + cell_len(named(n)), square + 1) - at))
+
+    def side(groups: list[dict], left: bool, trunk: int, branch: int) -> None:
+        """one side: a trunk beside the box, a named line for each relation, and its things on a branch"""
+        row = (tall - height(groups)) // 2
+        for x in groups:
+            rows = range(row, row + len(x["things"]))
+            mid = (rows[0] + rows[-1]) // 2
+            g.down(trunk, center, mid, DIM)
+            g.across(min(trunk, branch), max(trunk, branch), mid, DIM)
+            for r, (n, when) in zip(rows, x["things"]):
+                g.down(branch, mid, r, DIM)
+                if left:
+                    thing(n, first - 2 - cell_len(named(n)), r, first)
+                    g.put(0, r, when, DIM)
+                    g.across(first + 2, branch, r, DIM)
+                else:
+                    g.across(branch, branch + 2, r, DIM)
+                    g.put(branch + 3, r, "▶", DIM)
+                    thing(n, branch + 7, r, branch + 5)
+                    g.put(branch + 9 + cell_len(named(n)), r, when, DIM)
+            if x["more"]:
+                g.put(first - 2 - cell_len(f"… {x['more']} more") if left else branch + 5, rows[-1] + 1, f"… {x['more']} more", DIM)
+            g.put(min(trunk, branch) + 2, mid, f" {x['type']} ", ACCENT)
+            row = rows[-1] + 2 + (1 if x["more"] else 0)
+
+    if into:
+        side(into, True, main, bus)
+        g.across(main, main + 2, center, DIM)
+        g.put(main + 3, center, "▶", DIM)
+    g.box(box_at, center, width, ACCENT)
+    thing(me, box_at + 4, center, box_at + 2)
+    spots[-1] = Spot(me["id"], center, box_at, width)
+    if out:
+        trunk = box_at + width + 2
+        g.across(box_at + width, trunk, center, DIM)
+        side(out, False, trunk, trunk + max(cell_len(x["type"]) for x in out) + 5)
+    return Drawing(g.text(), sorted(spots, key=lambda s: (s.row, s.col)))
+
+
+def around_narrow(res: dict, chosen: str, info: dict | None = None) -> Drawing:
+    """The same for a phone's width: a thing to a line, under the relation that joins it"""
+    text, spots, rows = Text(no_wrap=True, end=""), [], 0
+    me = next((e for e in res["entities"] if e["id"] == res["root"]), {"id": res["root"]})
+    into, out = links(res)
+
+    def thing(n: dict, before: str, when: str = "") -> None:
+        text.append(before, style=DIM)
+        text.append("■ ", style=kind_color(n.get("kind") or "", info))
+        text.append(_fit(label(n), NAME), style=f"bold {INK} on {ACCENT_SOFT}" if n["id"] == chosen else INK)
+        text.append(f"  {when}" if when else "", style=DIM)
+        spots.append(Spot(n["id"], rows, 0, 10_000))
+
+    thing(me, "")
+    groups = [("→ ", x) for x in out] + [("← ", x) for x in into]
+    for i, (arrow, x) in enumerate(groups):
+        last = i == len(groups) - 1
+        text.append("\n" + ("└─ " if last else "├─ "), style=DIM)
+        text.append(arrow + x["type"], style=ACCENT)
+        rows += 1
+        rail = "   " if last else "│  "
+        for j, (n, when) in enumerate(x["things"]):
+            rows += 1
+            thing(n, "\n" + rail + ("└─ " if j == len(x["things"]) - 1 and not x["more"] else "├─ "), when)
+        if x["more"]:
+            rows += 1
+            text.append(f"\n{rail}└─ … {x['more']} more", style=DIM)
+    return Drawing(text, spots)
