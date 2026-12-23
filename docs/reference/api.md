@@ -54,7 +54,7 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 |---|---|
 | `GET /api/ns/<ns>/lookup?ref=<ref>` | `{ref, entities: [ids]}`. `?scheme=&value=` works too. An identifier several entities share returns them all. |
 | `POST /api/ns/<ns>/lookup` `{refs: [...]}` | `{entities: {ref: id, null, or [ids]}}`, for many at once. |
-| `GET /api/ns/<ns>/entities` | `{total, entities: [{id, kind, name, attributes, sources, records, conflicts}]}`. `?kind=`, `?q=` (names, keys, identifiers, attributes), `?source=`, `?limit=` (100), `?offset=`. |
+| `GET /api/ns/<ns>/entities` | `{total, entities: [{id, kind, name, attributes, sources, records, conflicts}]}`. `?kind=`, `?q=` (names, keys, identifiers, attributes; every word somewhere, in any order), `?source=`, `?limit=` (100), `?offset=`. |
 | `GET /api/ns/<ns>/entities/<id>` | One entity with `members` (its records), `conflicts` (each source's value), `overrides`, `former_ids`, and its `relations`. A merged id returns the winner with `requested`. |
 | `PUT /api/ns/<ns>/entities/<id>/overrides` `{fields: {field: value}, by}` | Sets values on the entity that win over every source; `null` removes one. Returns the entity. |
 | `GET /api/ns/<ns>/entities/<id>/impact` | What a failure of the entity would reach, along the relations the ontology marks with [`impact`](../explanation/ontology.md#impact): `{root, direction, relation_types, entities, truncated}`, nearest first, each entity with its `depth` and the relation type it was reached `via`. `?direction=downstream` (the default) or `upstream` (whose failure would reach it), `?depth=` (1 to 12, default 6), `?at=<ISO date>`. |

@@ -7,6 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A search for several words finds a thing that has each of them somewhere, in any order, so "kitchen lights" finds `light.kitchen_lights`. It used to need the words exactly as typed (#75).
 - `deploy/docker-compose.lake.yml` doesn't start Lattice while `LATTICE_TOKEN` is blank or missing in `lake.env`, which left the API open. Every command on that file now needs `--env-file lake.env`, as its instructions already say. The console there still opens without a sign-in (#77).
 - Lattice doesn't start when its config file sets `auth.protect_reads: true` or lists `auth.clients` and every token's variable is unset or empty. It used to start and let anyone read and write. A file with only `auth.token_env` still runs open without a token (#62).
 - The terminal console's Neighbors tab says how to pick a thing when none is picked yet, instead of opening blank (#63).
