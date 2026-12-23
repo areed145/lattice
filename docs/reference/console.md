@@ -125,6 +125,26 @@ tops: `→` or `enter` opens a level, `←` closes it, and `h` switches hierarch
 its path from the top. A thing with two parents shows two paths. The tree reads stored, indexed relation ends, so it
 answers in milliseconds on a million records.
 
+`v` draws the hierarchy as a map, from the highlighted thing, and `v` again goes back to the list:
+
+![The console's Tree tab as a map: a server selected on a home network, the way up to the modem in cyan and its guests in amber](../assets/cli/homelab-tui-map.svg)
+
+| Key | On the map |
+|---|---|
+| `↑` `↓` | The next thing up or down, in the same column. |
+| `←` `→` | What the selected thing is under, and the first thing under it (`enter` does the same). |
+| `h` | The next hierarchy, on the same thing when it's in that one too. |
+| `t` | The next top, when the hierarchy has several. |
+
+A click or a tap picks a thing too. Everything the selected thing is under is cyan and everything under it is amber,
+and the lines below the map say both in words. In a network hierarchy, that is a thing's way out and what depends on
+it. The last line counts the things of each kind that have no place in the hierarchy, such as devices that name no
+connection.
+
+A big hierarchy opens from the top down while there is room: `▸ 37` is a thing with 37 more under it, not drawn, and
+picking it opens it. `↻` marks a thing under a second parent, drawn in full where it comes first. Below 70 columns, as
+on a phone, the map is an indented list.
+
 ## Neighbors
 
 The things around one entity, grouped by relation type and direction: `→` opens the next hop. `g` goes to any

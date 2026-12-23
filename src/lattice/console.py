@@ -832,6 +832,8 @@ def ontology_view(doc: dict, report: dict | None = None, ns: str = "") -> Group:
             rules = [] if h.get("single_parent", True) is False else ["one parent each"]
             if h.get("max_depth"):
                 rules.append(f"at most {h['max_depth']} deep")
+            for attr, values in (h.get("where") or {}).items():
+                rules.append(f"only links whose {attr} is {', '.join(str(v) for v in values)}")
             for k, r in (h.get("kinds") or {}).items():
                 r = r or {}
                 rules.append(f"{k} {'needs a parent' if r.get('required') else 'goes'}"

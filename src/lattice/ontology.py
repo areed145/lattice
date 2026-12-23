@@ -33,6 +33,9 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
         kinds:                          # rules per kind
           tag:    {parents: [system, tag], required: true}   # a tag sits under a system or a tag, always
           system: {parents: [facility]}
+      network:
+        relations: [connects_to, runs_on]
+        where: {connection: [ethernet, wi-fi, runs on]}      # only relations whose attributes say one of these
     scoring:                            # how suggestions are scored (see scoring.py)
       model: probabilistic              # rules (the default) or probabilistic: one match probability per pair
       suggest_above: 0.05               # leave out pairs less likely than this
@@ -67,7 +70,7 @@ NORMALIZERS = ("trim", "lower", "upper", "alnum", "collapse", "digits")
 NAME = re.compile(r"^[A-Za-z][\w.-]{0,63}$")
 KEYS = {"strict", "kinds", "relations", "identifiers", "fields", "source_priority", "label", "description", "scoring",
         "sources", "hierarchies"}
-HIERARCHY_KEYS = {"label", "description", "relations", "relation", "direction", "single_parent", "max_depth", "kinds"}
+HIERARCHY_KEYS = {"label", "description", "relations", "relation", "direction", "single_parent", "max_depth", "kinds", "where"}
 HIERARCHY_KIND_KEYS = {"parents", "required"}
 IMPACTS = ("upstream", "downstream")
 SOURCE_KEYS = {"identity_only", "values"}
@@ -180,6 +183,14 @@ def _validate_hierarchies(o: dict) -> list[str]:
         md = spec.get("max_depth")
         if md is not None and not (isinstance(md, int) and not isinstance(md, bool) and md >= 1):
             errs.append(f"{at}.max_depth: a whole number, 1 or more")
+        where = spec.get("where")
+        if where is not None and not isinstance(where, dict):
+            errs.append(f"{at}.where: a mapping of a relation's attribute to the values that count")
+        for attr, values in (where if isinstance(where, dict) else {}).items():
+            if not isinstance(attr, str) or not attr or '"' in attr:
+                errs.append(f"{at}.where: an attribute's name is text without a double quote")
+            if not isinstance(values, list) or not values or not all(isinstance(v, (str, int, float)) for v in values):
+                errs.append(f"{at}.where.{attr}: the values that count (a list of text, numbers, true or false)")
         ks = spec.get("kinds")
         if ks is not None and not isinstance(ks, dict):
             errs.append(f"{at}.kinds: a mapping of kind to its rules")
@@ -200,19 +211,19 @@ def _validate_hierarchies(o: dict) -> list[str]:
 
 def _hierarchies(doc: dict) -> dict[str, dict]:
     """every hierarchy, with its defaults filled in: {name: {label, description, relations, direction,
-    single_parent, max_depth, kinds}}"""
+    single_parent, max_depth, kinds, where}}"""
     out = {}
     for name, spec in (doc.get("relations") or {}).items():
         if (spec or {}).get("hierarchy"):
             out[name] = {"label": (spec or {}).get("label") or name, "description": "", "relations": [name],
-                         "direction": "up", "single_parent": True, "max_depth": None, "kinds": {}}
+                         "direction": "up", "single_parent": True, "max_depth": None, "kinds": {}, "where": {}}
     for name, spec in (doc.get("hierarchies") or {}).items():
         spec = spec or {}
         types = spec.get("relations", spec.get("relation"))
         out[name] = {"label": spec.get("label") or name, "description": spec.get("description") or "",
                      "relations": [types] if isinstance(types, str) else list(types),
                      "direction": spec.get("direction", "up"), "single_parent": spec.get("single_parent", True),
-                     "max_depth": spec.get("max_depth"),
+                     "max_depth": spec.get("max_depth"), "where": {a: list(v) for a, v in (spec.get("where") or {}).items()},
                      "kinds": {k: {"parents": list((r or {}).get("parents") or []), "required": bool((r or {}).get("required"))}
                                for k, r in (spec.get("kinds") or {}).items()}}
     return out

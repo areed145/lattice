@@ -1841,7 +1841,7 @@ class Store:
         types = [t for t in (types.split(",") if isinstance(types, str) else types or []) if t]
         if types:
             return ",".join(types), {"label": ", ".join(types), "description": "", "relations": types, "direction": "up",
-                                     "single_parent": True, "max_depth": None, "kinds": {}}
+                                     "single_parent": True, "max_depth": None, "kinds": {}, "where": {}}
         try:
             return self.ontology(ns).hierarchy(hierarchy)
         except KeyError as e:
@@ -1852,18 +1852,29 @@ class Store:
         """(the child's column, the parent's column) on a relation row"""
         return ("from_entity", "to_entity") if spec["direction"] == "up" else ("to_entity", "from_entity")
 
+    @staticmethod
+    def _links(spec: dict, p: str = "r") -> tuple[str, list]:
+        """the relations a hierarchy is made of, as SQL and its arguments: its types and, with ``where``, only those
+        whose attributes have one of the values it names"""
+        sql, args = f"{p}.type IN ({','.join('?' * len(spec['relations']))})", list(spec["relations"])
+        for attr, values in spec["where"].items():
+            sql += f" AND json_extract({p}.attributes, ?) IN ({','.join('?' * len(values))})"
+            args += [f'$."{attr}"', *values]
+        return sql, args
+
     def _edges(self, ns: str, spec: dict, side: str, ids: list[str], at: str | None, per: int | None = None) -> list:
         """the links of a hierarchy whose `side` end is one of ids (both ends mapped, no loops), with the other end's
         entity; per: at most this many for each id, ordered by kind and name. Two things are linked once, however many
         sources say so, by the relation stored first"""
         child, parent = self._sides(spec)
         other = parent if side == child else child
+        links, link_args = self._links(spec)
         out = []
         for i in range(0, len(ids), 400):
             chunk = ids[i:i + 400]
-            where = ["r.ns=?", f"r.{side} IN ({','.join('?' * len(chunk))})", f"r.type IN ({','.join('?' * len(spec['relations']))})",
+            where = ["r.ns=?", f"r.{side} IN ({','.join('?' * len(chunk))})", links,
                      f"r.{other} IS NOT NULL", "r.from_entity != r.to_entity"]
-            args: list = [ns, *chunk, *spec["relations"]]
+            args: list = [ns, *chunk, *link_args]
             self._at(at or _now_iso(), where, args)
             # the + keeps SQLite on the index of the ids asked for, not one that gives the grouping its order
             sql = (f"SELECT r.type, l.here, e.id, e.kind, e.name, e.members, e.sources, "
@@ -1878,12 +1889,13 @@ class Store:
     def _counts(self, ns: str, spec: dict, ids: list[str], at: str | None) -> dict:
         """{parent id: {child kind: how many}} for each of ids"""
         child, parent = self._sides(spec)
+        links, link_args = self._links(spec)
         out: dict = {}
         for i in range(0, len(ids), 400):
             chunk = ids[i:i + 400]
-            where = ["r.ns=?", f"r.{parent} IN ({','.join('?' * len(chunk))})", f"r.type IN ({','.join('?' * len(spec['relations']))})",
+            where = ["r.ns=?", f"r.{parent} IN ({','.join('?' * len(chunk))})", links,
                      "r.from_entity != r.to_entity"]
-            args: list = [ns, *chunk, *spec["relations"]]
+            args: list = [ns, *chunk, *link_args]
             self._at(at or _now_iso(), where, args)
             for r in self.q(f"SELECT r.{parent} p, coalesce(e.kind, '') k, count(DISTINCT r.{child}) c FROM relation r JOIN entity e ON e.ns=r.ns "
                             f"AND e.id=r.{child} WHERE {' AND '.join(where)} GROUP BY 1, 2", *args):
@@ -1899,24 +1911,27 @@ class Store:
         """the tops of a hierarchy: things with children in it and no parent"""
         name, spec = self._hier_spec(ns, hierarchy, types)
         child, parent = self._sides(spec)
-        marks = ",".join("?" * len(spec["relations"]))
+        r_links, r_args = self._links(spec)
+        x_links, x_args = self._links(spec, "x")
         w1, a1 = [], []
         self._at(at or _now_iso(), w1, a1, "r.")
         w2, a2 = [], []
         self._at(at or _now_iso(), w2, a2, "x.")
         rows = self.q(
             f"SELECT e.* FROM entity e WHERE e.ns=? AND e.merged_into IS NULL AND e.retired=0 AND e.id IN ("
-            f"SELECT DISTINCT r.{parent} FROM relation r WHERE r.ns=? AND r.type IN ({marks}) AND r.{parent} IS NOT NULL "
+            f"SELECT DISTINCT r.{parent} FROM relation r WHERE r.ns=? AND {r_links} AND r.{parent} IS NOT NULL "
             f"AND r.from_entity != r.to_entity {''.join(' AND ' + w for w in w1)}) AND NOT EXISTS (SELECT 1 FROM relation x "
-            f"WHERE x.ns=? AND x.{child}=e.id AND x.type IN ({marks}) AND x.{parent} IS NOT NULL AND x.from_entity != x.to_entity"
+            f"WHERE x.ns=? AND x.{child}=e.id AND {x_links} AND x.{parent} IS NOT NULL AND x.from_entity != x.to_entity"
             f"{''.join(' AND ' + w for w in w2)}) ORDER BY e.kind, e.name COLLATE NOCASE LIMIT ?",
-            ns, ns, *spec["relations"], *a1, ns, *spec["relations"], *a2, limit)
+            ns, ns, *r_args, *a1, ns, *x_args, *a2, limit)
         return [self._node(r) for r in rows]
 
-    def tree(self, ns: str, ref=None, hierarchy: str | None = None, types=None, depth=2, limit=25, at: str | None = None) -> dict:
+    def tree(self, ns: str, ref=None, hierarchy: str | None = None, types=None, depth=2, limit=25, at: str | None = None,
+             nodes: int | None = None) -> dict:
         """What sits under a thing in a hierarchy, depth levels down, at most limit children under each (the rest
         counted by kind). With no ref, from the hierarchy's roots. -> {hierarchy, label, roots: [node]}, where a
-        node is {id, kind, name, records, children: [node], children_total, kinds: {kind: n}, more}."""
+        node is {id, kind, name, records, children: [node], children_total, kinds: {kind: n}, more}. nodes: list about
+        this many things at most, nearest the top first; a thing whose children don't fit has them counted, not listed."""
         name, spec = self._hier_spec(ns, hierarchy, types)
         if ref:
             eid = self.follow(ns, ref) if ENTITY_ID.match(str(ref)) else self.resolve_one(ns, ref)
@@ -1933,6 +1948,14 @@ class Store:
                 break
             ids = [n["id"] for n in level]
             counts = self._counts(ns, spec, ids, at)
+            if nodes is not None:                     # open what fits, whole; the rest stay closed
+                fits, room = [], nodes - len(seen)
+                for i in ids:
+                    n_kids = min(limit, sum(counts.get(i, {}).values()))
+                    if n_kids <= room:
+                        fits.append(i)
+                        room -= n_kids
+                ids = fits
             kids: dict = {}
             for r in self._edges(ns, spec, parent, ids, at, per=limit):
                 kids.setdefault(r["here"], []).append({**self._node(r), "via": r["type"]})
@@ -1998,26 +2021,28 @@ class Store:
         for name, spec in self.ontology(ns).hierarchies.items():
             c = self.hierarchy_check(ns, name)
             out.append({"name": name, **{k: spec[k] for k in ("label", "description", "relations", "direction",
-                                                                 "single_parent", "max_depth", "kinds")},
-                        **c["stats"], "problems": c["total"], "by_rule": c["by_rule"]})
+                                                                 "single_parent", "max_depth", "kinds", "where")},
+                        **c["stats"], "outside": c["outside"], "problems": c["total"], "by_rule": c["by_rule"]})
         return out
 
     def hierarchy_check(self, ns: str, hierarchy: str | None = None, limit=500) -> dict:
         """Check one hierarchy's rules against the graph as it is now: two parents (single_parent), a kind under a
         parent it may not have (kinds.K.parents), a kind with no parent where one is required (kinds.K.required),
-        a cycle, and deeper than max_depth. -> {hierarchy, stats, total, by_rule, problems}"""
+        a cycle, and deeper than max_depth. -> {hierarchy, stats, outside, total, by_rule, problems}, where outside
+        counts the things that have no place in it, for each kind that sits under something: {kind: {outside, total}}"""
         name, spec = self._hier_spec(ns, hierarchy)
         cache = self._hier.setdefault(ns, {})
         if name in cache:
             c = cache[name]
             return {**c, "problems": c["problems"][:limit]}
         child, parent = self._sides(spec)
-        marks = ",".join("?" * len(spec["relations"]))
+        links, link_args = self._links(spec)
+        x_links, x_args = self._links(spec, "x")
         where, args = [], []
         self._at(_now_iso(), where, args)
-        rows = self.q(f"SELECT r.{child} c, r.{parent} p, r.id, r.type FROM relation r WHERE r.ns=? AND r.type IN ({marks}) "
+        rows = self.q(f"SELECT r.{child} c, r.{parent} p, r.id, r.type FROM relation r WHERE r.ns=? AND {links} "
                       f"AND r.from_entity IS NOT NULL AND r.to_entity IS NOT NULL AND {' AND '.join(where)}",
-                      ns, *spec["relations"], *args)
+                      ns, *link_args, *args)
         ups: dict[str, set] = {}
         loops = []
         for r in rows:
@@ -2061,8 +2086,8 @@ class Store:
                                     f"({meta(p)['name'] or p}); a {k} goes under {', '.join(rule['parents'])}")
             if rule["required"]:
                 for r in self.q(f"SELECT id, kind, name FROM entity e WHERE e.ns=? AND e.kind=? AND e.merged_into IS NULL AND e.retired=0 "
-                                f"AND NOT EXISTS (SELECT 1 FROM relation x WHERE x.ns=? AND x.{child}=e.id AND x.type IN ({marks}) "
-                                f"AND x.{parent} IS NOT NULL AND x.from_entity != x.to_entity) ORDER BY e.name", ns, k, ns, *spec["relations"]):
+                                f"AND NOT EXISTS (SELECT 1 FROM relation x WHERE x.ns=? AND x.{child}=e.id AND {x_links} "
+                                f"AND x.{parent} IS NOT NULL AND x.from_entity != x.to_entity) ORDER BY e.name", ns, k, ns, *x_args):
                     by["orphan"] = by.get("orphan", 0) + 1
                     if len(probs) < 2000:
                         probs.append({"type": "hierarchy", "hierarchy": name, "rule": "orphan", "entity": r["id"], "kind": r["kind"],
@@ -2099,9 +2124,18 @@ class Store:
                 add("depth", n, depth=d, detail=f"{d} levels below the top; at most {md}")
         roots = sum(1 for n in nodes if n not in ups)
         stats = {"nodes": len(nodes), "edges": len({(r["c"], r["p"]) for r in rows}), "roots": roots, "depth": max(depth.values(), default=0)}
+        outside = {}
+        if info is not None:
+            placed: dict[str, int] = {}
+            for n in nodes:
+                placed[kind_of(n)] = placed.get(kind_of(n), 0) + 1
+            under = {kind_of(c) for c in ups}
+            for r in self.q("SELECT coalesce(kind, '') k, count(*) c FROM entity WHERE ns=? AND merged_into IS NULL AND retired=0 GROUP BY 1", ns):
+                if r["k"] in under and r["c"] > placed[r["k"]]:
+                    outside[r["k"]] = {"outside": r["c"] - placed[r["k"]], "total": r["c"]}
         order = {"cycle": 0, "parents": 1, "parent_kind": 2, "orphan": 3, "depth": 4}
         probs.sort(key=lambda p: (order.get(p["rule"], 9), p.get("kind") or "", p.get("name") or ""))
-        cache[name] = {"hierarchy": name, "label": spec["label"], "stats": stats, "total": sum(by.values()),
+        cache[name] = {"hierarchy": name, "label": spec["label"], "stats": stats, "outside": outside, "total": sum(by.values()),
                        "by_rule": by, "problems": probs}
         return {**cache[name], "problems": probs[:limit]}
 

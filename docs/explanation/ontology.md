@@ -69,7 +69,23 @@ hierarchies:
 | `max_depth` | none | No thing deeper than this many levels below a top. |
 | `kinds.<kind>.parents` | any | The kinds a thing of this kind may sit under. |
 | `kinds.<kind>.required` | `false` | A thing of this kind must have a parent. |
+| `where` | every relation | `{attribute: [values]}`: only relations whose own attributes have one of the values count. With several attributes, each must match. |
 | `label`, `description` | | What the terminal and the page call it. |
+
+`where` is for a relation type that says several things. A home's `connects_to` can be a cable, a backup or a cloud
+service, with the relation's `connection` attribute saying which. This keeps the wiring, which the console's Tree tab
+then [draws as a map](../reference/console.md#tree):
+
+```yaml
+hierarchies:
+  network:
+    label: Network
+    relations: [connects_to, runs_on]
+    where: {connection: [ethernet, wi-fi, runs on]}
+    single_parent: false          # a server with two uplinks is no mistake
+```
+
+A namespace with more than one hierarchy has no only one, so a call that left the name out (`-`) has to give it.
 
 A relation type with `hierarchy: true` is a hierarchy of its own, named after the type, with the defaults and no
 kind rules.

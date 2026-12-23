@@ -95,11 +95,11 @@ In the console, `7` opens the Issues tab (`r` refreshes it, or wait for the next
 
 ### Read the hierarchy
 
-The ontology declares one hierarchy, `location`: a sensor sits in a device, a device in an area, an area on a floor
-and a floor at a site, through `part_of` and `located_in`. Below the issues, the same tab checks those rules against
-what the sources sent: 227 things in three trees, four levels deep at most, and no problems. A sensor with no device,
-or a device in two rooms, would be listed there. Rules are checked, not enforced: Lattice keeps what the sources sent
-and lists the break.
+The ontology declares two hierarchies. In `location`, a sensor sits in a device, a device in an area, an area on a
+floor and a floor at a site, through `part_of` and `located_in`. In `network`, a thing sits under what it connects to
+or runs on. Below the issues, the same tab checks each one's rules against what the sources sent: `location` has 227
+things in three trees, four levels deep at most, and no problems. A sensor with no device, or a device in two rooms,
+would be listed there. Rules are checked, not enforced: Lattice keeps what the sources sent and lists the break.
 
 ### Go live: strict on
 
@@ -114,7 +114,7 @@ lattice ontology apply ontology.yaml
 ![Strict on](../../assets/cli/homelab-live.svg)
 
 `6` in the console draws what's now in force, with what the data uses next to each part. Scroll down for the
-schema: the location hierarchy from the top down, then every kind with the relations leaving it.
+schema: each hierarchy from the top down, then every kind with the relations leaving it.
 
 ![The console's Ontology tab](../../assets/cli/homelab-ontology.svg)
 
@@ -319,6 +319,11 @@ the location tree a level at a time, with the selected thing and where it sits o
 a parent.
 
 ![The console's Tree tab](../../assets/cli/homelab-tui-tree.svg)
+
+`h` goes to the other hierarchy, `network`, and `v` draws it as a map: here `lake/pve1` is selected, its way out to
+the modem is cyan and the guests that run on it are amber.
+
+![The console's Tree tab as a map of the lake house's network](../../assets/cli/homelab-tui-map.svg)
 
 From here,
 a scheduled connector keeps it current, and the [review](../../how-to/review.md) loop runs when the Suggestions or
