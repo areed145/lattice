@@ -737,6 +737,8 @@ class LatticeTUI(Switching):
         self.filters, self.search, self.skipped, self.undo_stack = {}, {}, set(), []
         self.selected = self.focus_id = None
         self.query_one(MapView).show(None, None, {})
+        self.query_one("#map-head", Static).update("")
+        self.query_one("#map-caption", Static).update("")
         self.query_one("#nbrs", Tree).clear()
         self._nbrs_hint()
         self.say(f"namespace {self.lt.ns}")
@@ -1080,8 +1082,10 @@ class LatticeTUI(Switching):
         tree = self.query_one("#htree", Tree)
         tree.clear()
         side = self.query_one("#treeside", Panel)
-        if self.mapping:
+        if self.mapping and self.hiers:
             self.load_map(self.query_one(MapView).chosen)
+        elif self.mapping:
+            self.set_mapping(False)               # nothing to draw: the list says why
         if not self.hiers:
             side.show(Text("No hierarchies: declare one in the ontology (hierarchies:, or hierarchy: true on a relation "
                            "type) to browse it here.", style=C.DIM))
@@ -1099,19 +1103,25 @@ class LatticeTUI(Switching):
 
     def action_map(self) -> None:
         """the hierarchy as a map, from the thing highlighted in the list, and back"""
-        if not self.hiers:
+        if not self.hiers and not self.mapping:
             self.say("no hierarchy to draw: the ontology declares none", C.WARN)
             return
-        self.mapping = not self.mapping
-        self.query_one("#listing").display = not self.mapping
-        self.query_one("#mapping").display = self.mapping
-        self.query_one(self.main_of("tree")).focus()
+        self.set_mapping(not self.mapping)
         node = self.query_one("#htree", Tree).cursor_node
         eid = ((node.data or {}) if node else {}).get("id")
         if self.mapping:
             self.load_map(eid)
         elif eid:                                 # the list's own again: what n, e and x act on
             self.selected = eid
+
+    def set_mapping(self, on: bool) -> None:
+        """show the map or the list, and keep the focus when it was on the other"""
+        had = self.focused in (self.query_one("#htree"), self.query_one("#map"), self.query_one("#tree-scroll"))
+        self.mapping = on
+        self.query_one("#listing").display = not on
+        self.query_one("#mapping").display = on
+        if had:
+            self.query_one(self.main_of("tree")).focus()
 
     def action_next_top(self) -> None:
         top = self.query_one(MapView).top
@@ -1130,9 +1140,12 @@ class LatticeTUI(Switching):
         if n.get("children_total") and not n.get("children"):
             self.load_map(eid)
 
-    @bg(exclusive=True, group="map")
     def load_map(self, eid: str | None) -> None:
         """the hierarchy around a thing: from the top it sits under, as far down as a map can use"""
+        self._read_map(eid, self.query_one(MapView).chosen)
+
+    @bg(exclusive=True, group="map")
+    def _read_map(self, eid: str | None, was: str | None) -> None:
         hier = self.hier
         try:
             tops = self.lt.tree(None, hierarchy=hier, depth=0)["roots"]
@@ -1140,9 +1153,11 @@ class LatticeTUI(Switching):
             if eid:
                 paths = self.lt.path(eid, hierarchy=hier)["paths"]
                 if len(paths[0]) > 1 or eid in {t["id"] for t in tops}:
-                    way = min(paths, key=len)
+                    # one that comes back on itself starts with the thing it met again: the rest of it is the way
+                    straight = [p for p in paths if not any(n.get("cycle") for n in p)]
+                    way = min(straight or [[n for n in p if not n.get("cycle")] for p in paths], key=len)
             if not way:
-                self.post(self._show_map, hier, None, None, {}, [])
+                self.post(self._show_map, hier, None, None, was, {}, [])
                 return
             chosen = way[-1]["id"]
             res = self.lt.tree(way[0]["id"], hierarchy=hier, depth=12, limit=MAP_CHILDREN, nodes=MAP_THINGS)
@@ -1151,18 +1166,22 @@ class LatticeTUI(Switching):
             if not here or (here.get("children_total") and not here.get("children")):
                 # too far down a big tree to be in it: the thing and what is under it, on the way it sits at
                 top = self.lt.tree(chosen, hierarchy=hier, depth=12, limit=MAP_CHILDREN, nodes=MAP_THINGS)["roots"][0]
-                for n in reversed(way[:-1]):
-                    top = {**n, "children": [top], "children_total": None}
+                top = D.hang([self.lt.tree(n["id"], hierarchy=hier, depth=1, limit=MAP_CHILDREN)["roots"][0]
+                              for n in way[:-1]], top)
         except Exception as e:
             self.call_from_thread(self.say, f"map: {e}", C.BAD)
             return
-        self.post(self._show_map, hier, top, chosen, res.get("kind_info") or {}, [t["id"] for t in tops])
+        self.post(self._show_map, hier, top, chosen, was, res.get("kind_info") or {}, [t["id"] for t in tops])
 
-    def _show_map(self, hier: str | None, top: dict | None, chosen: str | None, info: dict, tops: list[str]) -> None:
+    def _show_map(self, hier: str | None, top: dict | None, chosen: str | None, was: str | None, info: dict,
+                  tops: list[str]) -> None:
         if hier != self.hier:                     # h was pressed meanwhile: that one's map is on its way
             return
         self.tops = tops
-        self.query_one(MapView).show(top, chosen, info)
+        m = self.query_one(MapView)
+        if top and m.chosen != was and m.chosen in D.index(top):
+            chosen = m.chosen                     # picked while this was read: it stays picked
+        m.show(top, chosen, info)
         if chosen and self.mapping:
             self.selected = chosen
         self._map_words()
@@ -1177,7 +1196,7 @@ class LatticeTUI(Switching):
             self.query_one("#map-caption", Static).update(
                 Text("Nothing in this hierarchy yet: no relations of its types link two things.", style=C.DIM))
             return
-        head.append(f"   {m.top.get('name') or m.top['id']}", style=C.DIM)
+        head.append(f"   {D.label(m.top)}", style=C.DIM)
         if len(self.tops) > 1 and m.top["id"] in self.tops:
             head.append(f"   {self.tops.index(m.top['id']) + 1} of {len(self.tops)}, t for the next", style=C.DIM)
         self.query_one("#map-head", Static).update(head)

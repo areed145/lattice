@@ -58,14 +58,8 @@ class Grid:
         self.arms: dict[tuple[int, int], tuple[int, str]] = {}
 
     def put(self, col: int, row: int, text: str, style: str) -> None:
-        for ch in text:
-            wide = cell_len(ch)
-            if not wide and (col - 1, row) in self.chars:       # an accent or joiner belongs to the letter before it
-                self.chars[col - 1, row] = (self.chars[col - 1, row][0] + ch, style)
-                continue
-            for i in range(wide):                               # an emoji takes two columns
-                self.chars[col + i, row] = (ch if not i else "", style)
-            col += wide
+        for i in range(cell_len(text)):         # kept whole: an emoji can be several characters in two columns
+            self.chars[col + i, row] = ("" if i else text, style)
 
     def _arm(self, col: int, row: int, arms: int, style: str) -> None:
         self.arms[col, row] = (self.arms.get((col, row), (0, ""))[0] | arms, style)
@@ -83,7 +77,8 @@ class Grid:
     def box(self, col: int, row: int, width: int, style: str) -> None:
         """a box three rows tall whose middle is row"""
         self.put(col, row - 1, "╭" + "─" * (width - 2) + "╮", style)
-        self.put(col, row, "│" + " " * (width - 2) + "│", style)
+        self.put(col, row, "│", style)
+        self.put(col + width - 1, row, "│", style)
         self.put(col, row + 1, "╰" + "─" * (width - 2) + "╯", style)
 
     def text(self) -> Text:
@@ -105,6 +100,39 @@ class Grid:
                 run += ch
             out.append(run, style=last)
         return out
+
+
+def label(n: dict) -> str:
+    """a thing's name on one line, or its id"""
+    return " ".join((n.get("name") or "").split()) or n["id"]
+
+
+def hang(way: list[dict], sub: dict) -> dict:
+    """A tree on the way it sits at: each of ``way`` (from the top down, with its children) opens to the next, and the
+    last to ``sub``. A thing that is in it already is marked seen, as Lattice does in a tree it sends."""
+    have = set(index(sub)) | {n["id"] for n in way}
+    ups = {n["id"] for n in way}
+
+    def cut(n: dict) -> dict:
+        if n["id"] in ups:
+            return {"id": n["id"], "name": n.get("name"), "kind": n.get("kind"), "seen": True}
+        return {**n, "children": [cut(k) for k in n["children"]]} if n.get("children") else n
+
+    top = cut(sub)
+    for n in reversed(way):
+        kids = []
+        for k in n.get("children") or []:
+            if k["id"] == top["id"]:
+                kids.append(top)
+            elif k["id"] in have:
+                kids.append({"id": k["id"], "name": k.get("name"), "kind": k.get("kind"), "seen": True})
+            else:
+                have.add(k["id"])
+                kids.append(k)
+        if top not in kids:                                  # past the children that were read
+            kids.append(top)
+        top = {**n, "children": kids, "children_total": max(n.get("children_total") or 0, len(kids))}
+    return top
 
 
 def index(top: dict) -> dict[str, dict]:
@@ -192,12 +220,13 @@ def _fold(top: dict, eid: str) -> dict:
         if i not in opened and nodes[i].get("children"):
             opened[i] = pick(nodes[i])
     rows = sum(len(k) for k, _ in opened.values())
-    level = [top]
+    level, visited = [top], set()
     while level:
         nxt: list[dict] = []
         for n in level:
-            if n.get("seen"):
+            if n.get("seen") or n["id"] in visited:
                 continue
+            visited.add(n["id"])
             if n["id"] not in opened and n.get("children"):
                 kids, more = pick(n)
                 if rows + len(kids) > ROWS:
@@ -235,7 +264,7 @@ def map_wide(top: dict, eid: str, info: dict | None = None) -> Drawing:
 
     def measure(t: dict, depth: int) -> None:
         n = t["node"]
-        t["name"] = _fit(n.get("name") or n["id"], NAME)
+        t["name"] = _fit(label(n), NAME)
         t["tail"] = "" if t["kids"] else _tail(n)
         t["width"] = cell_len(t["name"]) + cell_len(t["tail"]) + (6 if t["kids"] else 2)
         widths[depth] = max(widths.get(depth, 0), t["width"])
@@ -309,7 +338,7 @@ def map_narrow(top: dict, eid: str, info: dict | None = None) -> Drawing:
         out.append_text(rail)
         out.append(branch, style=line or DIM)
         out.append("■ ", style=kind_color(n.get("kind") or "", info))
-        name = _fit(n.get("name") or n["id"], NAME)
+        name = _fit(label(n), NAME)
         out.append(name, style=f"bold {INK} on {ACCENT_SOFT}" if chosen else color(n["id"]) or INK)
         out.append("" if t["kids"] else _tail(n), style=DIM)
         if not n.get("seen"):
@@ -335,7 +364,7 @@ def map_caption(top: dict, eid: str, outside: dict | None = None) -> Text:
     nodes, way = index(top), trail(top, eid)
 
     def name(i: str) -> str:
-        return nodes[i].get("name") or i
+        return label(nodes[i])
     out = Text()
     out.append("━ ", style=ABOVE)
     if len(way) == 1:

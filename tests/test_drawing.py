@@ -214,3 +214,62 @@ def test_a_map_of_nothing(loaded):
         await press("v", "down", "right", "left", "t", "h", "v", "v")
         assert "Nothing in this hierarchy yet" in text(app, "#map-caption")
     drive(lt, (100, 30), go)
+
+
+def test_names_that_are_not_plain_letters():
+    from rich.cells import cell_len
+    for name in ("👨‍👩‍👧 family", "❤️ lamp", "two\nlines"):
+        d = D.map_wide({**node("x", node("tv")), "name": name}, "x")
+        rows = d.text.plain.split("\n")
+        assert len(rows) == 3 and {cell_len(r) for r in (rows[0], rows[2])} == {d.spots[0].width}
+        assert cell_len(rows[1].split("──")[0]) == d.spots[0].width
+
+
+def chain(lt, links, hierarchies=None):
+    lt.put_ontology({"hierarchies": hierarchies or {"net": {"relations": ["to"], "single_parent": False}}})
+    lt.put_records("net", [{"key": k, "kind": "k", "name": k} for k in sorted({x for ab in links for x in ab})])
+    lt.put_relations("net", [{"type": "to", "from": f"net:{a}", "to": f"net:{b}"} for a, b in links])
+    return lt
+
+
+def test_a_deep_map_with_a_cycle_above_it(loaded):
+    """the way to a thing past what the map read can come back on itself: it is drawn once, not forever"""
+    links = [("a", "t"), ("b", "a"), ("a", "b"), ("c01", "b")] + [(f"c{i + 1:02}", f"c{i:02}") for i in range(1, 15)]
+    lt = chain(client.Lattice("http://testserver", "deep"), links + [("c15", "side"), ("side", "c04"), ("z", "c04"), ("b", "c14")])
+
+    async def go(app, pilot, press):
+        m = app.query_one(MapView)
+        await press("v")
+        for name in ("c10", "c15"):
+            app.load_map(lt.lookup(f"net:{name}"))
+            await settle(app, pilot)
+            assert m.chosen == lt.lookup(f"net:{name}") and f"■ {name}" in m.plain and "■ t" in m.plain
+        app.load_map(lt.lookup("net:c14"))
+        await settle(app, pilot)
+        assert "■ z" in m.plain and "■ b ↻" in m.plain          # c04's others are there, and what leads back up is marked
+    drive(lt, (180, 44), go)
+
+
+def test_the_map_closes_when_there_is_nothing_to_draw(lt):
+    client.Lattice("http://testserver", "empty").put_ontology({"kinds": {"site": {}}})
+
+    async def go(app, pilot, press):
+        app.namespaces = ["home", "empty"]
+        await press("v", "N")
+        assert not app.mapping and app.focused is app.query_one("#htree") and "404" not in text(app, "#status")
+        assert "No hierarchies" in text(app, "#treeside") and "modem" not in text(app, "#map-caption")
+        await press("v")
+        assert not app.mapping
+    drive(lt, (140, 44), go)
+
+
+def test_a_pick_made_while_the_map_loads_stays(lt):
+    async def go(app, pilot, press):
+        m = app.query_one(MapView)
+        await press("v")
+        before = m.chosen
+        app.load_map(before)                                    # a refresh, answered after the pick
+        m.pick(lt.lookup("net:host"))
+        await settle(app, pilot)
+        assert m.chosen == app.selected == lt.lookup("net:host") != before
+    drive(lt, (140, 44), go)
