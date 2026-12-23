@@ -122,6 +122,21 @@ def test_neighbors_says_how_to_pick_a_thing(loaded):
     asyncio.run(go())
 
 
+def test_neighbors_hint_goes_when_the_tree_fills(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+    monkeypatch.setattr(LatticeTUI, "show_entity", lambda *a, **kw: None)    # another tab's details replaced these
+
+    async def go():
+        app = console(lt, tab="neighbors")
+        async with app.run_test(size=(140, 40)) as pilot:
+            await settle(app, pilot)
+            assert "Nothing picked yet" in text(app, "#nbrside")
+            app.load_neighbors(lt.lookup("crm:P-1"))
+            await settle(app, pilot)
+            assert app.query_one("#nbrs").root.children and "Nothing picked yet" not in text(app, "#nbrside")
+    asyncio.run(go())
+
+
 def test_entities_search_set_and_split(loaded):
     lt = client.Lattice("http://testserver", "crm")
     ana = lt.lookup("crm:P-1")

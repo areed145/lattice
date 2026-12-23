@@ -1100,6 +1100,8 @@ class LatticeTUI(Switching):
 
     def _nbrs_root(self, res: dict) -> None:
         tree = self.query_one("#nbrs", Tree)
+        if not tree.root.children:                # the hint goes now: the details can be late, or never come
+            self.query_one("#nbrside", Panel).show(Text(""))
         tree.clear()
         info = res.get("kind_info") or {}
         root = next((x for x in res["entities"] if x["id"] == res["root"]), {"id": res["root"]})
