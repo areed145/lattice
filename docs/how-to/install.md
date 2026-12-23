@@ -55,6 +55,9 @@ cp lake.env.example lake.env        # LATTICE_TOKEN, and the hub's RELAY_TOKEN
 docker compose -f docker-compose.lake.yml --env-file lake.env up -d
 ```
 
+Compose stops with an error while `LATTICE_TOKEN` is blank or missing, or when a command leaves out `--env-file lake.env`. A
+`LATTICE_TOKEN` exported in your shell wins over the one in `lake.env`.
+
 The network is `deploy_default` unless `RELAY_NETWORK` in `lake.env` names another. Settings are in
 `deploy/lattice.lake.yaml`. The console there opens without a token, since the house's network is private; set
 `LATTICE_CONSOLE_SIGN_IN=true` in `lake.env` to ask for it. Then load the house and switch Relay's lookup on, as in Relay's

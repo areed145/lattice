@@ -103,5 +103,7 @@ def test_the_lake_deployment_publishes_to_the_hub_on_its_network():
     compose = yaml.safe_load((deploy / "docker-compose.lake.yml").read_text())
     assert compose["networks"]["relay"]["external"] is True      # the hub's network, where Relay looks for "lattice"
     assert compose["services"]["lattice"]["networks"] == ["relay"]
+    # Compose refuses to start it while the token is blank or missing: ":?" is an error for both
+    assert compose["services"]["lattice"]["environment"]["LATTICE_TOKEN"].startswith("${LATTICE_TOKEN:?")
     env = (deploy / "lake.env.example").read_text()
     assert f"{cfg.token_env}=" in env and "RELAY_TOKEN=" in env
