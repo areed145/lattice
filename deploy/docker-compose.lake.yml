@@ -10,6 +10,8 @@ services:
     build: ..
     command: ["lattice", "serve"]
     env_file: lake.env
+    environment:                             # without a token anyone on the network could write, so Compose stops here
+      LATTICE_TOKEN: ${LATTICE_TOKEN:?set it in lake.env and pass --env-file lake.env}
     ports: ["8095:8095"]
     volumes:
       - ./lattice.lake.yaml:/etc/lattice/config.yaml:ro
