@@ -151,6 +151,12 @@ The things around one entity, grouped by relation type and direction: `→` open
 thing by reference, and `n` opens the neighbors of whatever is selected on another tab.
 Until a thing is picked, the tab says how to pick one.
 
+`v` draws it: the thing in the middle, what points at it on the left and what it points at on the right, each line
+named after its relation. The arrow keys or a click pick one of them, `enter` goes on to it, and `v` goes back to the
+list. Below 70 columns, as on a phone, it is an indented list. A link from a thing to itself is only in the list.
+
+![The console's Neighbors tab drawn: a server with its guests on the left, and its switch and house on the right](../assets/cli/homelab-tui-around.svg)
+
 ## Ontology
 
 The ontology in force, drawn: kinds, relations, identifiers, hierarchies and sources, with what the data uses next

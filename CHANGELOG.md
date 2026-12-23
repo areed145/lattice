@@ -13,6 +13,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `v` on the terminal console's Neighbors tab draws the thing and what it connects to: what points at it on the left, what it points at on the right, each line named after its relation. `enter` goes on to the thing picked (#67).
 - `v` on the terminal console's Tree tab draws the hierarchy as a map: the selected thing, what it is under and what is under it, each in its own color, with a caption that says both in words. At a phone's width the map is an indented list. A big hierarchy opens from the top down while there is room, and counts the rest (#66).
 - `where` on an ontology hierarchy keeps only the relations whose attributes have a value it names, such as `where: {connection: [ethernet, wi-fi]}` (#66).
 - `GET .../hierarchies` and `.../check` say how many things have no place in the hierarchy (`outside`), and `.../tree` takes `?nodes=` for at most about that many things (#66).

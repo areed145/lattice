@@ -12,7 +12,7 @@ from lattice import client
 from lattice import drawing as D
 from lattice.console import INK
 from lattice.ontology import validate
-from lattice.tui import LatticeTUI, MapView
+from lattice.tui import AroundView, LatticeTUI, MapView
 
 NETWORK = {"kinds": {"gear": {}, "server": {}, "guest": {}, "phone": {}},
            "hierarchies": {"network": {"label": "Network", "relations": ["connects_to", "runs_on"], "single_parent": False,
@@ -168,7 +168,7 @@ def test_the_tree_tab_draws_a_map(lt):
         await press("left", "left")
         assert m.chosen == ids["switch"]
         s = m.drawing.spot(ids["nas"])
-        await pilot.click("#map-drawing", offset=(s.col + 1, s.row))
+        await pilot.click("#map .drawing", offset=(s.col + 1, s.row))
         await settle(app, pilot)
         assert m.chosen == app.selected == ids["nas"]
         await press("h")                                            # the other hierarchy, the same thing
@@ -280,3 +280,139 @@ def test_a_thing_only_under_a_cut_cycle_is_still_drawn():
     k2 = node("k2", node("k3"), node("k4"))
     top = D.hang([k2, node("k3", node("k0"))], node("k0", node("k2", node("k3", seen=True), node("k4"))))
     assert D.map_wide(top, "k0").spot("k4") and D.map_wide(top, "k0").text.plain.count("■ k2 ↻") == 1
+
+
+def near(me, *rels):
+    """a neighbors answer: rels are (from, type, to[, valid_from])"""
+    ids = sorted({me} | {x for r in rels for x in (r[0], r[2])})
+    return {"root": me, "entities": [{"id": i, "name": i, "kind": "k"} for i in ids],
+            "relations": [{"from_entity": r[0], "type": r[1], "to_entity": r[2], "valid_from": (r + (None,))[3]} for r in rels]}
+
+
+def test_one_thing_and_what_it_connects_to():
+    res = near("nuc", ("web", "runs_on", "nuc"), ("db", "runs_on", "nuc"), ("nuc", "located_in", "rack", "2024-01"),
+               ("nuc", "connects_to", "switch"), ("nuc", "connects_to", "nuc"), ("web", "runs_on", "nuc"))
+    d = D.around_wide(res, "nuc")
+    out = d.text.plain
+    assert out.count("■ nuc") == 1 and out.count("■ rack") == 1 and "web  ■" in out and "2024-01" in out
+    side = {s.id: s.col < d.spot("nuc").col for s in d.spots if s.id != "nuc"}
+    assert side == {"web": True, "db": True, "rack": False, "switch": False}
+    for word in ("runs_on", "located_in", "connects_to"):
+        assert out.count(word) == 1
+    assert D.around_narrow(res, "nuc").text.plain.split("\n") == [
+        "■ nuc", "├─ → connects_to", "│  └─ ■ switch", "├─ → located_in", "│  └─ ■ rack  2024-01", "└─ ← runs_on", "   ├─ ■ db",
+        "   └─ ■ web"]
+
+
+@pytest.mark.parametrize("draw", [D.around_wide, D.around_narrow])
+def test_one_thing_with_nothing_or_too_much_around_it(draw):
+    assert "■ alone" in draw(near("alone"), "alone").text.plain
+    many = near("hub", ("hub", "in", "room"), *[(f"d{i:02}", "on", "hub") for i in range(40)])
+    out = draw(many, "hub").text.plain
+    assert "■" in out and "… 28 more" in out and "d11" in out and "d12" not in out
+    assert "d39" in draw(near("hub", *[(f"d{i:02}", "on", "hub") for i in range(40)]), "hub").text.plain
+
+
+def test_the_neighbors_tab_draws_a_thing(lt):
+    ids = {n: lt.lookup(f"net:{n}") for n in ("switch", "host", "nas", "web", "db")}
+
+    async def go(app, pilot, press):
+        a = app.query_one(AroundView)
+        await press("5", "v")
+        assert not app.drawn and "pick a thing first" in text(app, "#status")
+        app.load_neighbors(ids["host"])
+        await settle(app, pilot)
+        await press("v")
+        assert app.focused is a and a.chosen == app.selected == ids["host"]
+        await press("left")
+        assert a.chosen in (ids["web"], ids["db"])
+        await press("right", "right")
+        assert a.chosen == app.selected and a.chosen in (ids["switch"], ids["nas"]) and "enter goes on" in text(app, "#around-caption")
+        picked = a.chosen
+        await press("r")                                            # a refresh keeps the pick, and what n, e and x act on
+        assert a.chosen == app.selected == picked
+        await press("enter")
+        assert app.focus_id == a.res["root"] == a.chosen == picked and app.focused is a
+        await press("4", "5")
+        assert app.focused is a
+        await press("v")
+        assert app.focused is app.query_one("#nbrs") and app.selected == picked
+    drive(lt, (140, 40), go)
+
+
+def test_a_thing_on_both_sides_does_not_trap_the_keys(lt):
+    lt = chain(client.Lattice("http://testserver", "both"), [("a", "m"), ("m", "a"), ("z", "m"), ("m", "b")])
+
+    async def go(app, pilot, press):
+        a = app.query_one(AroundView)
+        app.load_neighbors(lt.lookup("net:m"))
+        await press("5", "v")
+        seen = [a.chosen]
+        for _ in range(6):
+            await press("down")
+            seen.append(a.chosen)
+        assert {lt.lookup(f"net:{x}") for x in "abmz"} == set(seen)
+    drive(lt, (48, 40), go)
+
+
+def test_asking_for_a_thing_again_picks_it(lt):
+    ids = {n: lt.lookup(f"net:{n}") for n in ("host", "nas", "switch")}
+
+    async def go(app, pilot, press):
+        a = app.query_one(AroundView)
+        app.load_neighbors(ids["host"])
+        await press("5", "v", "right", "right")
+        assert a.chosen == app.selected != ids["host"]
+        app.selected = ids["host"]                                  # as g and n do
+        await press("n")
+        assert a.chosen == app.selected == ids["host"]
+    drive(lt, (140, 40), go)
+
+
+@pytest.mark.parametrize("drawn", [False, True])
+def test_the_keys_act_on_the_thing_last_shown(lt, drawn):
+    """visiting a tab changes nothing; n from Entities acts on the row, in the list and on the drawing"""
+    async def go(app, pilot, press):
+        if drawn:
+            app.load_neighbors(lt.lookup("net:host"))
+            await press("5", "v", "right", "4", "v", "right")
+        ents = app.query_one("#ents")
+        await press("3")
+        for row in range(1, 5):
+            await press("3")
+            ents.move_cursor(row=row)
+            await settle(app, pilot)
+            eid = app.ents[row]["id"]
+            await press("4", "5", "3")
+            assert app.selected == eid
+            await press("n")
+            assert app.focus_id == app.selected == eid
+    drive(lt, (140, 40), go)
+
+
+def test_a_pick_that_is_no_longer_drawn_goes_back_to_the_middle(lt):
+    hub = chain(client.Lattice("http://testserver", "hub"), [(f"d{i:02}", "hub") for i in range(20)])
+
+    async def go(app, pilot, press):
+        a = app.query_one(AroundView)
+        app.load_neighbors(hub.lookup("net:hub"))
+        await press("5", "v")
+        a.pick(hub.lookup("net:d18"))
+        hub.put_records("net", [{"key": "room", "kind": "k", "name": "room"}])
+        hub.put_relations("net", [{"type": "in_room", "from": "net:hub", "to": "net:room"}])
+        await press("r")
+        assert a.drawing.spot(a.chosen) and a.chosen == app.selected == hub.lookup("net:hub") and "8 more" in a.plain
+    drive(hub, (140, 40), go)
+
+
+def test_a_drawing_fits_a_window_that_changed_while_it_was_hidden(lt):
+    async def go(app, pilot, press):
+        a = app.query_one(AroundView)
+        app.load_neighbors(lt.lookup("net:host"))
+        await press("5", "v")
+        assert "▶" in a.plain
+        await press("8")
+        await pilot.resize_terminal(60, 40)
+        await press("5")
+        assert "→" in a.plain and "▶" not in a.plain
+    drive(lt, (120, 40), go)

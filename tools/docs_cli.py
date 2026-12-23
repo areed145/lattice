@@ -52,7 +52,7 @@ FOCUS = {
     "homelab": {"thing": "lake/octopi", "find": "octopi", "external": None,
                 "path": "lake/sensor.living_room_lamp_power", "tree": ("lake/floor/main", 2), "queue": None,
                 "tui_tree": ["4", "down", "down", "right", "down", "right", "down", "right", "down", "right", "down"],
-                "tui_map": ["4", "h", "v", "t", "right", "right", "right", "down", "down"]},
+                "tui_map": ["4", "h", "v", "t", "right", "right", "right", "down", "down"], "tui_around": "proxmox:lake/pve1"},
     "fuzer": {"thing": "tag/OSB20P2001A", "find": "20-P-2001A", "external": "pi_series",
               "accept": [["--source", "ner", "--kind", "tag"]],
               "path": "tag/OSB20PT2001B", "tree": ("sys/OSB20", 2), "queue": "kind=equipment sort=impact"},
@@ -319,6 +319,8 @@ class Guide:
         self.console("tui-tree", self.focus.get("tui_tree", ["4", "right", "down", "down", "right", "down"]))
         if self.focus.get("tui_map"):
             self.console("tui-map", self.focus["tui_map"])
+        if self.focus.get("tui_around"):
+            self.console("tui-around", [*self.goto(self.focus["tui_around"]), "v"])
         self.console("show-final", self.goto(ref))
         self.shot("history", ["events", "--entity", ref])
         self.console("final", [])
