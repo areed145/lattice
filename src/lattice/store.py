@@ -1207,7 +1207,7 @@ class Store:
         if kind is not None:
             where.append("kind=?")
             args.append(kind)
-        for word in (q or "").split():  # each somewhere, in any order: "kitchen lights" is light.kitchen_lights too
+        for word in list(dict.fromkeys((q or "").split()))[:50]:  # each somewhere, in any order: "kitchen lights" is light.kitchen_lights too
             where.append("(name LIKE ? OR id = ? OR attributes LIKE ? OR id IN (SELECT entity FROM record WHERE ns=? AND (key LIKE ? OR name LIKE ? OR identifiers LIKE ?)))")
             like = f"%{word}%"
             args += [like, word, like, ns, like, like, like]
