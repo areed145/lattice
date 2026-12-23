@@ -506,6 +506,7 @@ class LatticeTUI(Switching):
         self._lay_out(self.size.width)
         self.query_one("#htree", Tree).show_root = False
         self.query_one("#nbrs", Tree).show_root = False
+        self._nbrs_hint()
         self.action_refresh()
         if self.every:
             self.set_interval(self.every, self._auto_refresh)
@@ -631,7 +632,7 @@ class LatticeTUI(Switching):
         self.filters, self.search, self.skipped, self.undo_stack = {}, {}, set(), []
         self.selected = self.focus_id = None
         self.query_one("#nbrs", Tree).clear()
-        self.query_one("#nbrside", Panel).show(Text("g goes to a thing; n shows the selected thing's neighbors.", style=C.DIM))
+        self._nbrs_hint()
         self.say(f"namespace {self.lt.ns}")
         self.action_refresh()
 
@@ -1050,6 +1051,17 @@ class LatticeTUI(Switching):
         self.post(self.query_one(where, Panel).show, Group(*parts))
 
     # ------------------------------------------------------------------ neighbors
+    def _nbrs_hint(self) -> None:
+        """what the tab says until a thing is picked"""
+        def key(k: str) -> tuple[str, str]:
+            return k, f"bold {ACCENT}"
+        self.query_one("#nbrside", Panel).show(Group(
+            Text("Nothing picked yet", style=f"bold {C.INK}"),
+            Text("This tab shows what one thing is connected to.", style=C.DIM),
+            Text(""),
+            Text.assemble("Highlight a thing in ", key("3"), " Entities or ", key("4"), " Tree, then press ", key("n"), "."),
+            Text.assemble("Or press ", key("g"), " and type its id.")))
+
     def action_neighbors(self) -> None:
         if self.selected:
             self.load_neighbors(self.selected)
@@ -1088,6 +1100,8 @@ class LatticeTUI(Switching):
 
     def _nbrs_root(self, res: dict) -> None:
         tree = self.query_one("#nbrs", Tree)
+        if not tree.root.children:                # the hint goes now: the details can be late, or never come
+            self.query_one("#nbrside", Panel).show(Text(""))
         tree.clear()
         info = res.get("kind_info") or {}
         root = next((x for x in res["entities"] if x["id"] == res["root"]), {"id": res["root"]})

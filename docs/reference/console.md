@@ -129,6 +129,7 @@ answers in milliseconds on a million records.
 
 The things around one entity, grouped by relation type and direction: `→` opens the next hop. `g` goes to any
 thing by reference, and `n` opens the neighbors of whatever is selected on another tab.
+Until a thing is picked, the tab says how to pick one.
 
 ## Ontology
 
