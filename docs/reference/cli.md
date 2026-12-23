@@ -67,7 +67,8 @@ with a banner, then logs one line saying where it listens and where its data is:
 
 !!! warning "No token, open writes"
     Without `$LATTICE_TOKEN`, the start-up line says so: anyone who can reach the port can write. Set a token
-    before Lattice listens anywhere but your own machine. See [Configuration](configuration.md).
+    before Lattice listens anywhere but your own machine. A config file that sets `auth.protect_reads: true` or lists
+    `auth.clients` doesn't start without one. See [Configuration](configuration.md).
 
 The console's Home tab shows the same from the outside, with what each namespace holds and when each source last
 synced. A source that hasn't synced for a day is marked **stale**, the sign of a connector that stopped.

@@ -51,6 +51,10 @@ ui:
 
 A bad config stops Lattice at start-up with every problem listed.
 
+An empty token variable is the same as an unset one. With `auth.protect_reads: true` or any `auth.clients`, Lattice doesn't
+start until at least one token has a value: the admin's or a client's. A client whose own variable is empty can't get in.
+To run without a token on purpose, leave both out: a file with only `auth.token_env` runs open, and the start-up line says so.
+
 ## One Lattice, several projects
 
 One instance can serve several unrelated projects. Give each its own namespaces and its own token:
