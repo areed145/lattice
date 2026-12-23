@@ -1,0 +1,282 @@
+"""The console's drawings: a hierarchy as a map."""
+import asyncio
+import re
+
+import pytest
+
+pytest.importorskip("textual")
+
+from test_tui import settle, text
+
+from lattice import client
+from lattice import drawing as D
+from lattice.console import INK
+from lattice.ontology import validate
+from lattice.tui import LatticeTUI, MapView
+
+NETWORK = {"kinds": {"gear": {}, "server": {}, "guest": {}, "phone": {}},
+           "hierarchies": {"network": {"label": "Network", "relations": ["connects_to", "runs_on"], "single_parent": False,
+                                       "where": {"by": ["ethernet", "wi-fi", "host"]}},
+                           "every": {"relations": ["connects_to", "runs_on"], "single_parent": False}}}
+
+
+def node(name, *kids, total=None, **kw):
+    n = {"id": name, "name": name, "kind": "k", **kw}
+    return n if n.get("seen") else {**n, "children": list(kids), "children_total": len(kids) if total is None else total}
+
+
+def house():
+    return node("modem", node("switch", node("ap", node("tv"), node("phone")), node("server", node("web"), node("db"), node("mail"))))
+
+
+def style_at(d, word):
+    """the style a word is drawn in"""
+    at = d.text.plain.index(word)
+    return " ".join(str(s.style) for s in d.text.spans if s.start <= at < s.end)
+
+
+def test_a_map_draws_what_is_above_and_below():
+    d = D.map_wide(house(), "server")
+    rows = d.text.plain.split("\n")
+    line = next(r for r in rows if "■ server" in r)
+    assert re.search(r"[├└]─ │ ■ server │─+┼─ ■ db", line)
+    assert "│ ■ modem │──── │ ■ switch │" in next(r for r in rows if "modem" in r)
+    assert D.ABOVE in style_at(d, "│ ■ server") and D.BELOW in style_at(d, "web") and INK in style_at(d, "tv")
+    assert [s.id for s in d.spots if s.col == d.spot("ap").col] == ["ap", "server"]
+    s = d.spot("server")
+    assert d.at(s.col + 3, s.row) == d.at(s.col, s.row + 1) == "server" and d.at(s.col, s.row + 9) is None
+    assert D.map_caption(house(), "server", {"phone": {"outside": 3, "total": 4}}).plain == (
+        "━ above it  modem › switch\n━ below it  3  web, db, mail\nNot in this hierarchy: 3 of 4 phones")
+    assert "at the top" in D.map_caption(house(), "modem").plain and "nothing below it" in D.map_caption(house(), "tv").plain
+
+
+def test_a_narrow_map_is_a_list_with_a_row_for_each_thing():
+    d = D.map_narrow(house(), "ap")
+    assert d.text.plain.split("\n") == [
+        "■ modem", "└─ ■ switch", "   ├─ ■ ap", "   │  ├─ ■ tv", "   │  └─ ■ phone", "   └─ ■ server", "      ├─ ■ web",
+        "      ├─ ■ db", "      └─ ■ mail"]
+    assert [d.at(0, i) for i in (0, 5, 8)] == ["modem", "server", "mail"] and d.spot("server").row == 5
+
+
+@pytest.mark.parametrize("draw", [D.map_wide, D.map_narrow])
+def test_a_big_map_counts_what_it_does_not_draw(draw):
+    top = node("top", *[node(f"b{i}", *[node(f"b{i}-{j}") for j in range(30)]) for i in range(20)])
+    d = draw(top, "b7")
+    out = d.text.plain
+    assert len(out.split("\n")) < 150 and "■ b7-29" in out                      # the selected thing's are all there
+    assert "… 8 more" in out and "▸ 30" in out and "■ b7" in out                # 12 of the 20, the rest counted
+    assert "■ b19-0" not in out
+    assert "■ b19-3" in draw(top, "b19-3").text.plain                            # the way to the selected one is always drawn
+
+
+@pytest.mark.parametrize("draw", [D.map_wide, D.map_narrow])
+def test_a_second_parent_and_a_cycle(draw):
+    top = node("top", node("a", node("x", node("y", node("a", seen=True)))), node("b", node("x", seen=True)))
+    out = draw(top, "x")
+    assert out.text.plain.count("■ x") == 2 and "■ x ↻" in out.text.plain
+    assert D.above(top, "x") == {"a", "b", "top", "y"} and D.below(top, "b") == {"x", "y", "a"}
+    assert "and also under b" in D.map_caption(top, "x").plain
+
+
+def test_a_wide_letter_keeps_the_box_square():
+    d = D.map_wide(node("🏠 lake", node("tv")), "🏠 lake")
+    from rich.cells import cell_len
+    assert {cell_len(r.rstrip()) for r in d.text.plain.split("\n")[::2]} == {d.spots[0].width}
+
+
+def wired(lt):
+    lt.put_ontology(NETWORK)
+    kinds = {"modem": "gear", "switch": "gear", "nas": "server", "host": "server", "web": "guest", "db": "guest",
+             "adam": "phone", "ana": "phone", "cloud": "gear"}
+    links = [("switch", "modem", "ethernet"), ("nas", "switch", "ethernet"), ("host", "switch", "ethernet"),
+             ("adam", "switch", "wi-fi"), ("host", "nas", "backups"), ("nas", "cloud", "backups")]
+    rels = [{"type": "connects_to", "from": f"net:{a}", "to": f"net:{b}", "key": f"{a}|{b}|{by}", "attributes": {"by": by}}
+            for a, b, by in links]
+    rels += [{"type": "runs_on", "from": f"net:{g}", "to": "net:host", "attributes": {"by": "host"}} for g in ("web", "db")]
+    lt.put_records("net", [{"key": k, "kind": v, "name": k} for k, v in kinds.items()])
+    lt.put_relations("net", rels)
+    return lt
+
+
+@pytest.fixture
+def lt(loaded):
+    return wired(client.Lattice("http://testserver", "home"))
+
+
+def names(n):
+    return {n["name"]: [names(k) for k in n["children"]] if n.get("children") else n["children_total"]}
+
+
+def test_where_keeps_only_the_links_that_count(lt):
+    (top,) = lt.tree(hierarchy="network", depth=9)["roots"]
+    assert names(top) == {"modem": [{"switch": [{"adam": 0}, {"host": [{"db": 0}, {"web": 0}]}, {"nas": 0}]}]}
+    assert {r["name"] for r in lt.tree(hierarchy="every")["roots"]} == {"modem", "cloud"}
+    assert [n["name"] for n in lt.path("net:host", hierarchy="network")["paths"][0]] == ["modem", "switch", "host"]
+    assert len(lt.path("net:host", hierarchy="every")["paths"]) > 1
+    h = next(h for h in lt.hierarchies() if h["name"] == "network")
+    assert (h["nodes"], h["edges"], h["roots"]) == (7, 6, 1) and h["where"] == NETWORK["hierarchies"]["network"]["where"]
+    assert h["outside"] == {"gear": {"outside": 1, "total": 3}, "phone": {"outside": 1, "total": 2}}
+
+
+def test_where_validates():
+    def errs(where):
+        return " ".join(validate({"hierarchies": {"h": {"relations": ["r"], "where": where}}}))
+    assert errs({"by": ["wi-fi", 2, True]}) == ""
+    assert "where: a mapping" in errs(["wi-fi"]) and "where.by" in errs({"by": "wi-fi"}) and "where.by" in errs({"by": []})
+    assert "double quote" in errs({'b"y': ["x"]})
+
+
+def test_a_required_parent_is_one_that_counts(lt):
+    o = {**NETWORK, "hierarchies": {"network": {**NETWORK["hierarchies"]["network"], "where": {"by": ["wi-fi"]},
+                                                "kinds": {"server": {"required": True}}}}}
+    lt.put_ontology(o)
+    assert {p["name"] for p in lt.hierarchy_check("network")["problems"]} == {"host", "nas"}
+
+
+def test_a_tree_of_at_most_so_many_things(lt):
+    (top,) = lt.tree(hierarchy="network", depth=9, nodes=5)["roots"]
+    assert names(top) == {"modem": [{"switch": [{"adam": 0}, {"host": 2}, {"nas": 0}]}]}
+
+
+def drive(lt, size, go, **kw):
+    async def run():
+        app = LatticeTUI(lt, by="t", refresh=0, splash=False, namespaces=[lt.ns], tab="tree", **kw)
+        async with app.run_test(size=size) as pilot:
+            await settle(app, pilot)
+
+            async def press(*keys):
+                for k in keys:
+                    await pilot.press(k)
+                    await settle(app, pilot)
+            await go(app, pilot, press)
+    asyncio.run(run())
+
+
+def test_the_tree_tab_draws_a_map(lt):
+    ids = {n: lt.lookup(f"net:{n}") for n in ("modem", "switch", "host", "adam", "db", "nas")}
+
+    async def go(app, pilot, press):
+        m = app.query_one(MapView)
+        await press("v")
+        assert app.focused is m and m.chosen == app.selected == ids["modem"] and "■ web" in m.plain
+        assert "1 of 2 phones" in text(app, "#map-caption")
+        await press("right", "right", "down")
+        assert m.chosen == app.selected == ids["host"]
+        assert "modem › switch" in text(app, "#map-caption") and "db, web" in text(app, "#map-caption")
+        await press("right")
+        assert m.chosen == ids["db"]
+        await press("left", "left")
+        assert m.chosen == ids["switch"]
+        s = m.drawing.spot(ids["nas"])
+        await pilot.click("#map-drawing", offset=(s.col + 1, s.row))
+        await settle(app, pilot)
+        assert m.chosen == app.selected == ids["nas"]
+        await press("h")                                            # the other hierarchy, the same thing
+        assert app.hier == "every" and m.chosen == ids["nas"] and "cloud 1 of 2" in text(app, "#map-head")
+        await press("t")
+        assert m.chosen == m.top["id"] == ids["modem"]
+        await press("5", "4")
+        assert app.focused is m                                     # the tab comes back to its map
+        await press("v")
+        assert app.focused is app.query_one("#htree") and app.query_one("#listing").display
+    drive(lt, (140, 44), go)
+
+
+def test_the_map_on_a_phone(lt):
+    async def go(app, pilot, press):
+        await press("v", "down", "down")
+        m = app.query_one(MapView)
+        assert m.plain.startswith("■ modem\n└─ ■ switch") and m.chosen == lt.lookup("net:adam")
+    drive(lt, (48, 40), go)
+
+
+def test_a_map_of_a_tree_too_big_to_read_whole(lt, monkeypatch):
+    """a thing below what the map read is drawn on the way it sits at, and one left closed opens when picked"""
+    monkeypatch.setattr("lattice.tui.MAP_THINGS", 4)
+
+    async def go(app, pilot, press):
+        m = app.query_one(MapView)
+        await press("v")
+        assert "■ switch ▸ 3" in m.plain and "host" not in m.plain
+        await press("right")
+        assert "■ host" in m.plain and m.chosen == lt.lookup("net:switch")
+        await press("right", "down")
+        assert m.chosen == lt.lookup("net:host") and "■ web" in m.plain and "■ modem" in m.plain
+        assert "modem › switch" in text(app, "#map-caption")
+    drive(lt, (140, 44), go)
+
+
+def test_a_map_of_nothing(loaded):
+    lt = client.Lattice("http://testserver", "bare")
+    lt.put_ontology({"hierarchies": {"places": {"relations": ["in"]}}})
+
+    async def go(app, pilot, press):
+        await press("v", "down", "right", "left", "t", "h", "v", "v")
+        assert "Nothing in this hierarchy yet" in text(app, "#map-caption")
+    drive(lt, (100, 30), go)
+
+
+def test_names_that_are_not_plain_letters():
+    from rich.cells import cell_len
+    for name in ("👨‍👩‍👧 family", "❤️ lamp", "two\nlines"):
+        d = D.map_wide({**node("x", node("tv")), "name": name}, "x")
+        rows = d.text.plain.split("\n")
+        assert len(rows) == 3 and {cell_len(r) for r in (rows[0], rows[2])} == {d.spots[0].width}
+        assert cell_len(rows[1].split("──")[0]) == d.spots[0].width
+
+
+def chain(lt, links, hierarchies=None):
+    lt.put_ontology({"hierarchies": hierarchies or {"net": {"relations": ["to"], "single_parent": False}}})
+    lt.put_records("net", [{"key": k, "kind": "k", "name": k} for k in sorted({x for ab in links for x in ab})])
+    lt.put_relations("net", [{"type": "to", "from": f"net:{a}", "to": f"net:{b}"} for a, b in links])
+    return lt
+
+
+def test_a_deep_map_with_a_cycle_above_it(loaded):
+    """the way to a thing past what the map read can come back on itself: it is drawn once, not forever"""
+    links = [("a", "t"), ("b", "a"), ("a", "b"), ("c01", "b")] + [(f"c{i + 1:02}", f"c{i:02}") for i in range(1, 15)]
+    lt = chain(client.Lattice("http://testserver", "deep"), links + [("c15", "side"), ("side", "c04"), ("z", "c04"), ("b", "c14")])
+
+    async def go(app, pilot, press):
+        m = app.query_one(MapView)
+        await press("v")
+        for name in ("c10", "c15"):
+            app.load_map(lt.lookup(f"net:{name}"))
+            await settle(app, pilot)
+            assert m.chosen == lt.lookup(f"net:{name}") and f"■ {name}" in m.plain and "■ t" in m.plain
+        app.load_map(lt.lookup("net:c14"))
+        await settle(app, pilot)
+        assert "■ z" in m.plain and "■ b ↻" in m.plain          # c04's others are there, and what leads back up is marked
+    drive(lt, (180, 44), go)
+
+
+def test_the_map_closes_when_there_is_nothing_to_draw(lt):
+    client.Lattice("http://testserver", "empty").put_ontology({"kinds": {"site": {}}})
+
+    async def go(app, pilot, press):
+        app.namespaces = ["home", "empty"]
+        await press("v", "N")
+        assert not app.mapping and app.focused is app.query_one("#htree") and "404" not in text(app, "#status")
+        assert "No hierarchies" in text(app, "#treeside") and "modem" not in text(app, "#map-caption")
+        await press("v")
+        assert not app.mapping
+    drive(lt, (140, 44), go)
+
+
+def test_a_pick_made_while_the_map_loads_stays(lt):
+    async def go(app, pilot, press):
+        m = app.query_one(MapView)
+        await press("v")
+        before = m.chosen
+        app.load_map(before)                                    # a refresh, answered after the pick
+        m.pick(lt.lookup("net:host"))
+        await settle(app, pilot)
+        assert m.chosen == app.selected == lt.lookup("net:host") != before
+    drive(lt, (140, 44), go)
+
+
+def test_a_thing_only_under_a_cut_cycle_is_still_drawn():
+    """k0 leads back to k2, which it hangs under: what only that copy of k2 held is drawn under the real one"""
+    k2 = node("k2", node("k3"), node("k4"))
+    top = D.hang([k2, node("k3", node("k0"))], node("k0", node("k2", node("k3", seen=True), node("k4"))))
+    assert D.map_wide(top, "k0").spot("k4") and D.map_wide(top, "k0").text.plain.count("■ k2 ↻") == 1

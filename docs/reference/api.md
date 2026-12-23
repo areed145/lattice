@@ -69,9 +69,9 @@ parent, however many sources put it there; `GET /api/ns/<ns>/relations` has each
 
 | Method and path | Returns |
 |---|---|
-| `GET /api/ns/<ns>/hierarchies` | `{hierarchies: [{name, label, relations, direction, single_parent, max_depth, kinds, nodes, edges, roots, depth, problems, by_rule}]}`. |
-| `GET /api/ns/<ns>/hierarchies/<name>/check` | `{stats, total, by_rule, problems: [{rule, entity, kind, name, parents, detail}]}`. `rule` is `parents`, `parent_kind`, `orphan`, `cycle` or `depth`. `?limit=`. |
-| `GET /api/ns/<ns>/hierarchies/<name>/tree` | `{hierarchy, label, relations, direction, kind_info, roots}`: the tops, or with `?root=<ref>` that one thing. Each node has `id, kind, name, records, sources, via`, `children_total` and `kinds` (its children counted by kind), `children` `?depth=` (0 to 12) levels down and `?limit=` per node, and `more` (those not listed). A node already shown higher up (a second parent) is marked `seen` and not opened again. |
+| `GET /api/ns/<ns>/hierarchies` | `{hierarchies: [{name, label, relations, direction, single_parent, max_depth, kinds, where, nodes, edges, roots, depth, outside, problems, by_rule}]}`. `outside` is `{<kind>: {outside, total}}`: of the kinds that sit under something here, how many things have no place in it. |
+| `GET /api/ns/<ns>/hierarchies/<name>/check` | `{stats, outside, total, by_rule, problems: [{rule, entity, kind, name, parents, detail}]}`. `rule` is `parents`, `parent_kind`, `orphan`, `cycle` or `depth`. `?limit=`. |
+| `GET /api/ns/<ns>/hierarchies/<name>/tree` | `{hierarchy, label, relations, direction, kind_info, roots}`: the tops, or with `?root=<ref>` that one thing. Each node has `id, kind, name, records, sources, via`, `children_total` and `kinds` (its children counted by kind), `children` `?depth=` (0 to 12) levels down and `?limit=` per node, and `more` (those not listed). `?nodes=` lists about that many things at most, nearest the top first; a node whose children don't fit has them counted, not listed. A node already shown higher up (a second parent) is marked `seen` and not opened again. |
 | `GET /api/ns/<ns>/hierarchies/<name>/path?ref=<ref>` | `{hierarchy, entity, paths}`: each path from a top down to the thing, every step with `id, kind, name` and the relation (`via`) that holds it. Two parents give two paths. |
 | `GET /api/ns/<ns>/entities/<id>/tree` / `.../path` | The same, from an entity; `?hierarchy=` picks one. |
 

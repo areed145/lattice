@@ -39,6 +39,11 @@ hierarchies:
       sensor: {parents: [device], required: true}
       floor:  {parents: [site], required: true}
       area:   {parents: [floor, site], required: true}
+  network:
+    label: Network
+    description: What each thing reaches the rest through, and what runs on what
+    relations: [connects_to, runs_on]
+    single_parent: false                                      # a device may have two uplinks
 
 fields:
   kind:         {priority: [proxmox, manual, ha_lake, ha_hewie, z2m_lake, z2m_hewie, unifi]}

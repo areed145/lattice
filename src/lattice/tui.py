@@ -13,7 +13,7 @@ It opens on a splash of the ``lattice`` banner (any key skips it), then eight ta
   entities whose sources disagree, ``e`` sets values by hand, ``x`` splits a record off, and ``j`` / ``a`` join it
   with, or keep it apart from, any other thing.
 * **Tree**: a hierarchy, opened a level at a time; the selected thing and where it sits on the right. ``h`` the
-  next hierarchy.
+  next hierarchy, ``v`` draws it as a map: what the selected thing is under and what is under it.
 * **Neighbors**: the things around one entity, grouped by relation, opened a hop at a time.
 * **Ontology**: the ontology drawn, the schema as trees, and the probabilistic model's weights.
 * **Issues**: refused joins, relations that point at nothing, and each hierarchy's broken rules.
@@ -47,12 +47,14 @@ from textual import on, work
 from textual.worker import get_current_worker
 from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.containers import Horizontal, ScrollableContainer, Vertical, VerticalScroll
+from textual.geometry import Region
 from textual.screen import ModalScreen
 from textual.theme import Theme
 from textual.widgets import DataTable, Footer, Header, Input, Static, TabbedContent, TabPane, Tree
 
 from . import console as C
+from . import drawing as D
 from .console import ACCENT, ACCENT_SOFT, CANVAS, LINE, PANEL
 from .switcher import Switching
 
@@ -99,6 +101,8 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b {ACCENT}]Tree[/] and [b {ACCENT}]Neighbors[/]
   [b]→[/] or [b]enter[/]   open a level;  [b]←[/]  close it
   [b]h[/]            the next hierarchy
+  [b]v[/]            draw the hierarchy as a map (and back); the arrow
+               keys or a click pick a thing on it, [b]t[/] the next top
 
   [b {ACCENT}]History[/]
   [b]z[/]            take the highlighted decision back (asks first)
@@ -108,6 +112,7 @@ HELP = f"""[b {ACCENT}]Keys[/]
 [dim]press any key[/]"""
 
 
+MAP_CHILDREN, MAP_THINGS = 100, 1500      # how much of a hierarchy a map reads: children of one thing, and in all
 NARROW = 70                     # columns: a phone's screen has about 48
 
 # the tables' columns, and the ones a phone's width shows, in order: the detail below has the rest
@@ -380,7 +385,92 @@ class OpenTree(Tree):
 
 
 class HierTree(OpenTree):
-    BINDINGS = [Binding("h", "app.next_hierarchy", "hierarchy")]
+    BINDINGS = [Binding("h", "app.next_hierarchy", "hierarchy"), Binding("v", "app.map", "map")]
+
+
+class MapView(ScrollableContainer, can_focus=True):
+    """A hierarchy drawn as a map. The arrow keys move between things, or a click picks one."""
+    BINDINGS = [
+        Binding("v", "app.map", "list"),
+        Binding("h", "app.next_hierarchy", "hierarchy"),
+        Binding("t", "app.next_top", "next top"),
+        Binding("up", "step(-1)", "up", show=False),
+        Binding("down", "step(1)", "down", show=False),
+        Binding("left", "out", "above", show=False),
+        Binding("right,enter", "into", "below", show=False),
+    ]
+
+    def __init__(self, **kw: Any):
+        super().__init__(**kw)
+        self.top: dict | None = None              # the tree drawn, from its top
+        self.chosen: str | None = None
+        self.info: dict = {}
+        self.drawing: D.Drawing | None = None
+
+    def compose(self) -> ComposeResult:
+        yield Static(id="map-drawing")
+
+    @property
+    def plain(self) -> str:
+        return self.drawing.text.plain if self.drawing else ""
+
+    def show(self, top: dict | None, chosen: str | None, info: dict) -> None:
+        self.top, self.chosen, self.info = top, chosen, info
+        self.draw()
+
+    def draw(self) -> None:
+        if self.top is None or self.chosen is None:
+            self.drawing = None
+            self.query_one("#map-drawing", Static).update("")
+            return
+        lay = D.map_narrow if self.app.size.width < NARROW else D.map_wide
+        self.drawing = lay(self.top, self.chosen, self.info)
+        self.query_one("#map-drawing", Static).update(self.drawing.text)
+        self.call_after_refresh(self._into_view)
+
+    def _into_view(self) -> None:
+        s = self.drawing.spot(self.chosen) if self.drawing else None
+        if s:
+            self.scroll_to_region(Region(s.col, max(0, s.row - 1), min(s.width, self.size.width), 3), animate=False)
+
+    def on_resize(self) -> None:
+        self.draw()
+
+    def pick(self, eid: str) -> None:
+        """select a thing on the map: the app says what it is, and loads what is under it if that isn't here yet"""
+        self.chosen = eid
+        self.draw()
+        self.app.map_picked(eid)                                # type: ignore[attr-defined]
+
+    def action_step(self, by: int) -> None:
+        """the next thing up or down: in the same column, or any on a phone's list"""
+        here = self.drawing.spot(self.chosen) if self.drawing else None
+        if not self.drawing or not here:
+            return
+        line = [s for s in self.drawing.spots if s.col == here.col]
+        i = line.index(here) + by
+        if 0 <= i < len(line):
+            self.pick(line[i].id)
+
+    def action_out(self) -> None:
+        if self.top and self.chosen:
+            way = D.trail(self.top, self.chosen)
+            if len(way) > 1:
+                self.pick(way[-2])
+
+    def action_into(self) -> None:
+        if not self.top or not self.chosen or not self.drawing:
+            return
+        kids = [k["id"] for k in D.index(self.top)[self.chosen].get("children") or []]
+        drawn = [k for k in kids if self.drawing.spot(k)]
+        if drawn:
+            self.pick(drawn[0])
+
+    def on_click(self, event: Any) -> None:
+        at = event.get_content_offset(self.query_one("#map-drawing"))
+        eid = self.drawing.at(at.x, at.y) if self.drawing and at else None
+        if eid:
+            self.pick(eid)
 
 
 # ---------------------------------------------------------------------------------------------- the console
@@ -406,6 +496,11 @@ class LatticeTUI(Switching):
     .page {{ height: 1fr; border: round {LINE}; padding: 0 1; }}
     .page:focus {{ border: round {ACCENT}; }}
     #htree, #nbrs {{ width: 45%; }}
+    #map {{ height: 1fr; border: round {LINE}; padding: 0 1; }}
+    #map:focus {{ border: round {ACCENT}; }}
+    #map-drawing {{ width: auto; height: auto; }}
+    #map-caption {{ height: auto; max-height: 40%; padding: 0 2; }}
+    #mapping {{ display: none; }}
     .-narrow TabPane > Horizontal {{ layout: vertical; }}
     .-narrow #htree, .-narrow #nbrs {{ width: 100%; height: 45%; }}
     #status {{ height: 1; padding: 0 1; background: {PANEL}; color: {C.DIM}; }}
@@ -455,6 +550,8 @@ class LatticeTUI(Switching):
         self.decs: list[dict] = []
         self.hiers: list[dict] = []
         self.hier: str | None = None
+        self.mapping = False                      # the Tree tab shows the map, not the list
+        self.tops: list[str] = []                 # the hierarchy's tops, for the map's next one
         self.selected: str | None = None          # the entity last shown anywhere: what n, e and x act on
         self.focus_id: str | None = None          # the neighbors screen's root
 
@@ -478,10 +575,14 @@ class LatticeTUI(Switching):
                     with VerticalScroll(classes="detail", id="ent-scroll"):
                         yield Panel(id="entview")
             with TabPane("4 Tree", id="tree"):
-                with Horizontal():
+                with Horizontal(id="listing"):
                     yield HierTree("hierarchy", id="htree")
                     with VerticalScroll(classes="detail", id="tree-scroll"):
                         yield Panel(id="treeside")
+                with Vertical(id="mapping"):
+                    yield Static(id="map-head", classes="head")
+                    yield MapView(id="map")
+                    yield Static(id="map-caption")
             with TabPane("5 Neighbors", id="neighbors"):
                 with Horizontal():
                     yield OpenTree("neighbors", id="nbrs")
@@ -572,7 +673,11 @@ class LatticeTUI(Switching):
 
     def action_tab(self, name: str) -> None:
         self.query_one("#tabs", TabbedContent).active = name
-        self.query_one(FOCUS[name]).focus()
+        self.query_one(self.main_of(name)).focus()
+
+    def main_of(self, tab: str | None) -> str:
+        """what a tab's keys go to: the Tree tab's map while it is drawn"""
+        return "#map" if tab == "tree" and self.mapping else FOCUS.get(tab or "", "#home-scroll")
 
     def action_detail(self) -> None:
         tab = self.query_one("#tabs", TabbedContent).active
@@ -584,7 +689,7 @@ class LatticeTUI(Switching):
     @on(TabbedContent.TabActivated)
     def _tab_activated(self, ev: TabbedContent.TabActivated) -> None:
         pane = ev.pane.id if ev.pane is not None else None
-        target = FOCUS.get(pane)
+        target = self.main_of(pane) if pane in FOCUS else None
         if self.is_web and pane:
             self.open_url(f"#{pane}", new_tab=False)       # the page puts it in its address (static/terminal.html)
         if target and not (self.focused and ev.pane in self.focused.ancestors):
@@ -631,6 +736,9 @@ class LatticeTUI(Switching):
         self.sub_title = self.where
         self.filters, self.search, self.skipped, self.undo_stack = {}, {}, set(), []
         self.selected = self.focus_id = None
+        self.query_one(MapView).show(None, None, {})
+        self.query_one("#map-head", Static).update("")
+        self.query_one("#map-caption", Static).update("")
         self.query_one("#nbrs", Tree).clear()
         self._nbrs_hint()
         self.say(f"namespace {self.lt.ns}")
@@ -974,13 +1082,17 @@ class LatticeTUI(Switching):
         tree = self.query_one("#htree", Tree)
         tree.clear()
         side = self.query_one("#treeside", Panel)
+        if self.mapping and self.hiers:
+            self.load_map(self.query_one(MapView).chosen)
+        elif self.mapping:
+            self.set_mapping(False)               # nothing to draw: the list says why
         if not self.hiers:
             side.show(Text("No hierarchies: declare one in the ontology (hierarchies:, or hierarchy: true on a relation "
                            "type) to browse it here.", style=C.DIM))
             return
         h = next(x for x in self.hiers if x["name"] == self.hier)
         tree.root.set_label(Text(h["label"]))
-        side.show(Group(C.hierarchies_view(self.hiers), Text(""), Text("h for the next hierarchy; → opens a level.", style=C.DIM)))
+        side.show(Group(C.hierarchies_view(self.hiers), Text(""), Text("h for the next hierarchy; → opens a level; v draws a map.", style=C.DIM)))
         self.fill(tree.root, None)
 
     def action_next_hierarchy(self) -> None:
@@ -988,6 +1100,107 @@ class LatticeTUI(Switching):
             names = [h["name"] for h in self.hiers]
             self.hier = names[(names.index(self.hier) + 1) % len(names)]
             self._tree_roots()
+
+    def action_map(self) -> None:
+        """the hierarchy as a map, from the thing highlighted in the list, and back"""
+        if not self.hiers and not self.mapping:
+            self.say("no hierarchy to draw: the ontology declares none", C.WARN)
+            return
+        self.set_mapping(not self.mapping)
+        node = self.query_one("#htree", Tree).cursor_node
+        eid = ((node.data or {}) if node else {}).get("id")
+        if self.mapping:
+            self.load_map(eid)
+        elif eid:                                 # the list's own again: what n, e and x act on
+            self.selected = eid
+
+    def set_mapping(self, on: bool) -> None:
+        """show the map or the list, and keep the focus when it was on the other"""
+        had = self.focused in (self.query_one("#htree"), self.query_one("#map"), self.query_one("#tree-scroll"))
+        self.mapping = on
+        self.query_one("#listing").display = not on
+        self.query_one("#mapping").display = on
+        if had:
+            self.query_one(self.main_of("tree")).focus()
+
+    def action_next_top(self) -> None:
+        top = self.query_one(MapView).top
+        if top and len(self.tops) > 1:
+            i = self.tops.index(top["id"]) if top["id"] in self.tops else -1
+            self.load_map(self.tops[(i + 1) % len(self.tops)])
+        else:
+            self.say("this hierarchy has only one top")
+
+    def map_picked(self, eid: str) -> None:
+        """a thing was selected on the map"""
+        m = self.query_one(MapView)
+        self.selected = eid
+        self._map_words()
+        n = D.index(m.top)[eid] if m.top else {}
+        if n.get("children_total") and not n.get("children"):
+            self.load_map(eid)
+
+    def load_map(self, eid: str | None) -> None:
+        """the hierarchy around a thing: from the top it sits under, as far down as a map can use"""
+        self._read_map(eid, self.query_one(MapView).chosen)
+
+    @bg(exclusive=True, group="map")
+    def _read_map(self, eid: str | None, was: str | None) -> None:
+        hier = self.hier
+        try:
+            tops = self.lt.tree(None, hierarchy=hier, depth=0)["roots"]
+            way = [{"id": tops[0]["id"]}] if tops else []
+            if eid:
+                paths = self.lt.path(eid, hierarchy=hier)["paths"]
+                if len(paths[0]) > 1 or eid in {t["id"] for t in tops}:
+                    # one that comes back on itself starts with the thing it met again: the rest of it is the way
+                    straight = [p for p in paths if not any(n.get("cycle") for n in p)]
+                    way = min(straight or [[n for n in p if not n.get("cycle")] for p in paths], key=len)
+            if not way:
+                self.post(self._show_map, hier, None, None, was, {}, [])
+                return
+            chosen = way[-1]["id"]
+            res = self.lt.tree(way[0]["id"], hierarchy=hier, depth=12, limit=MAP_CHILDREN, nodes=MAP_THINGS)
+            top = res["roots"][0]
+            here = D.index(top).get(chosen) or {}
+            if not here or (here.get("children_total") and not here.get("children")):
+                # too far down a big tree to be in it: the thing and what is under it, on the way it sits at
+                top = self.lt.tree(chosen, hierarchy=hier, depth=12, limit=MAP_CHILDREN, nodes=MAP_THINGS)["roots"][0]
+                top = D.hang([self.lt.tree(n["id"], hierarchy=hier, depth=1, limit=MAP_CHILDREN)["roots"][0]
+                              for n in way[:-1]], top)
+        except Exception as e:
+            self.call_from_thread(self.say, f"map: {e}", C.BAD)
+            return
+        self.post(self._show_map, hier, top, chosen, was, res.get("kind_info") or {}, [t["id"] for t in tops])
+
+    def _show_map(self, hier: str | None, top: dict | None, chosen: str | None, was: str | None, info: dict,
+                  tops: list[str]) -> None:
+        if hier != self.hier:                     # h was pressed meanwhile: that one's map is on its way
+            return
+        self.tops = tops
+        m = self.query_one(MapView)
+        if top and m.chosen != was and m.chosen in D.index(top):
+            chosen = m.chosen                     # picked while this was read: it stays picked
+        m.show(top, chosen, info)
+        if chosen and self.mapping:
+            self.selected = chosen
+        self._map_words()
+
+    def _map_words(self) -> None:
+        """the line above the map and the ones below it"""
+        m = self.query_one(MapView)
+        h = next((x for x in self.hiers if x["name"] == self.hier), {})
+        head = Text.assemble((h.get("label") or "", f"bold {C.INK}"))
+        if m.top is None or m.chosen is None:
+            self.query_one("#map-head", Static).update(head)
+            self.query_one("#map-caption", Static).update(
+                Text("Nothing in this hierarchy yet: no relations of its types link two things.", style=C.DIM))
+            return
+        head.append(f"   {D.label(m.top)}", style=C.DIM)
+        if len(self.tops) > 1 and m.top["id"] in self.tops:
+            head.append(f"   {self.tops.index(m.top['id']) + 1} of {len(self.tops)}, t for the next", style=C.DIM)
+        self.query_one("#map-head", Static).update(head)
+        self.query_one("#map-caption", Static).update(D.map_caption(m.top, m.chosen, h.get("outside")))
 
     @bg(group="tree-fill")
     def fill(self, node, eid: str | None) -> None:

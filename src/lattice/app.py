@@ -239,7 +239,8 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     def tree(request, ns):
         p = request.query_params
         return S.tree(known(ns), request.path_params.get("id") or p.get("root"), depth=_int(request, "depth", 2, 0, 12),
-                      limit=_int(request, "limit", 25, 1, 1000), **_hier(request))
+                      limit=_int(request, "limit", 25, 1, 1000),
+                      nodes=_int(request, "nodes", 100000, 1, 100000) if "nodes" in p else None, **_hier(request))
 
     def path(request, ns):
         ref = request.path_params.get("id") or request.query_params.get("ref")

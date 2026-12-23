@@ -146,9 +146,10 @@ class Lattice:
         return self._call("GET", f"/hierarchies/{quote(name, safe='')}/check", params={"limit": limit})
 
     def tree(self, ref: str | None = None, hierarchy: str | None = None, type: str | None = None, depth: int = 2,
-             limit: int = 25, at: str | None = None):
-        """what sits under a thing (or, with no ref, under the hierarchy's roots), depth levels down"""
-        params = {k: v for k, v in {"root": ref, "type": type, "depth": depth, "limit": limit, "at": at}.items() if v is not None}
+             limit: int = 25, at: str | None = None, nodes: int | None = None):
+        """what sits under a thing (or, with no ref, under the hierarchy's roots), depth levels down; nodes: about
+        this many things at most, the rest counted"""
+        params = {k: v for k, v in {"root": ref, "type": type, "depth": depth, "limit": limit, "at": at, "nodes": nodes}.items() if v is not None}
         return self._call("GET", f"/hierarchies/{quote(hierarchy or '-', safe='')}/tree", params=params)
 
     def path(self, ref: str, hierarchy: str | None = None, type: str | None = None, at: str | None = None):

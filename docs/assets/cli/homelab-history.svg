@@ -19,48 +19,48 @@
         font-weight: 700;
     }
 
-    .terminal-3208676396-matrix {
+    .terminal-1306231905-matrix {
         font-family: Fira Code, monospace;
         font-size: 20px;
         line-height: 24.4px;
         font-variant-east-asian: full-width;
     }
 
-    .terminal-3208676396-title {
+    .terminal-1306231905-title {
         font-size: 18px;
         font-weight: bold;
         font-family: arial;
     }
 
-    .terminal-3208676396-r1 { fill: #36e8ff;font-weight: bold }
-.terminal-3208676396-r2 { fill: #f3f1ee;font-weight: bold }
-.terminal-3208676396-r3 { fill: #f3f1ee }
-.terminal-3208676396-r4 { fill: #9fa1ab }
-.terminal-3208676396-r5 { fill: #4ade80 }
-.terminal-3208676396-r6 { fill: #36e8ff }
+    .terminal-1306231905-r1 { fill: #36e8ff;font-weight: bold }
+.terminal-1306231905-r2 { fill: #f3f1ee;font-weight: bold }
+.terminal-1306231905-r3 { fill: #f3f1ee }
+.terminal-1306231905-r4 { fill: #9fa1ab }
+.terminal-1306231905-r5 { fill: #4ade80 }
+.terminal-1306231905-r6 { fill: #36e8ff }
     </style>
 
     <defs>
-    <clipPath id="terminal-3208676396-clip-terminal">
+    <clipPath id="terminal-1306231905-clip-terminal">
       <rect x="0" y="0" width="1267.8" height="47.8" />
     </clipPath>
-    <clipPath id="terminal-3208676396-line-0">
+    <clipPath id="terminal-1306231905-line-0">
     <rect x="0" y="1.5" width="1268.8" height="24.65"/>
             </clipPath>
     </defs>
 
-    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="96.8" rx="8"/><text class="terminal-3208676396-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;events&#160;--entity&#160;ha_lake:cd678b447a320adc67d5cf47a05b</text>
+    <rect fill="#181b1f" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1285" height="96.8" rx="8"/><text class="terminal-1306231905-title" fill="#f3f1ee" text-anchor="middle" x="642" y="27">lattice&#160;events&#160;--entity&#160;ha_lake:cd678b447a320adc67d5cf47a05b</text>
             <g transform="translate(26,22)">
             <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
             <circle cx="22" cy="0" r="7" fill="#febc2e"/>
             <circle cx="44" cy="0" r="7" fill="#28c840"/>
             </g>
         
-    <g transform="translate(9, 41)" clip-path="url(#terminal-3208676396-clip-terminal)">
+    <g transform="translate(9, 41)" clip-path="url(#terminal-1306231905-clip-terminal)">
     
-    <g class="terminal-3208676396-matrix">
-    <text class="terminal-3208676396-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-3208676396-line-0)">$&#160;</text><text class="terminal-3208676396-r2" x="24.4" y="20" textLength="780.8" clip-path="url(#terminal-3208676396-line-0)">lattice&#160;events&#160;--entity&#160;ha_lake:cd678b447a320adc67d5cf47a05b0512</text><text class="terminal-3208676396-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-3208676396-line-0)">
-</text><text class="terminal-3208676396-r4" x="0" y="44.4" textLength="170.8" clip-path="url(#terminal-3208676396-line-1)">&#160;&#160;&#160;&#160;1&#160;&#160;02:28&#160;&#160;</text><text class="terminal-3208676396-r5" x="170.8" y="44.4" textLength="73.2" clip-path="url(#terminal-3208676396-line-1)">mint&#160;&#160;</text><text class="terminal-3208676396-r6" x="244" y="44.4" textLength="170.8" clip-path="url(#terminal-3208676396-line-1)">&#160;lt-0df000ffe0</text><text class="terminal-3208676396-r4" x="414.8" y="44.4" textLength="122" clip-path="url(#terminal-3208676396-line-1)">&#160;device&#160;&#160;&#160;</text><text class="terminal-3208676396-r3" x="536.8" y="44.4" textLength="329.4" clip-path="url(#terminal-3208676396-line-1)">&#160;lake/OctoPi&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-3208676396-r3" x="866.2" y="44.4" textLength="244" clip-path="url(#terminal-3208676396-line-1)">&#160;←&#160;sync&#160;of&#160;7&#160;sources</text><text class="terminal-3208676396-r4" x="1110.2" y="44.4" textLength="158.6" clip-path="url(#terminal-3208676396-line-1)">&#160;&#160;ha_lake:cd…</text><text class="terminal-3208676396-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-3208676396-line-1)">
+    <g class="terminal-1306231905-matrix">
+    <text class="terminal-1306231905-r1" x="0" y="20" textLength="24.4" clip-path="url(#terminal-1306231905-line-0)">$&#160;</text><text class="terminal-1306231905-r2" x="24.4" y="20" textLength="780.8" clip-path="url(#terminal-1306231905-line-0)">lattice&#160;events&#160;--entity&#160;ha_lake:cd678b447a320adc67d5cf47a05b0512</text><text class="terminal-1306231905-r3" x="1268.8" y="20" textLength="12.2" clip-path="url(#terminal-1306231905-line-0)">
+</text><text class="terminal-1306231905-r4" x="0" y="44.4" textLength="170.8" clip-path="url(#terminal-1306231905-line-1)">&#160;&#160;&#160;&#160;1&#160;&#160;13:01&#160;&#160;</text><text class="terminal-1306231905-r5" x="170.8" y="44.4" textLength="73.2" clip-path="url(#terminal-1306231905-line-1)">mint&#160;&#160;</text><text class="terminal-1306231905-r6" x="244" y="44.4" textLength="170.8" clip-path="url(#terminal-1306231905-line-1)">&#160;lt-6bde4ad6d3</text><text class="terminal-1306231905-r4" x="414.8" y="44.4" textLength="122" clip-path="url(#terminal-1306231905-line-1)">&#160;device&#160;&#160;&#160;</text><text class="terminal-1306231905-r3" x="536.8" y="44.4" textLength="329.4" clip-path="url(#terminal-1306231905-line-1)">&#160;lake/OctoPi&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-1306231905-r3" x="866.2" y="44.4" textLength="244" clip-path="url(#terminal-1306231905-line-1)">&#160;←&#160;sync&#160;of&#160;7&#160;sources</text><text class="terminal-1306231905-r4" x="1110.2" y="44.4" textLength="158.6" clip-path="url(#terminal-1306231905-line-1)">&#160;&#160;ha_lake:cd…</text><text class="terminal-1306231905-r3" x="1268.8" y="44.4" textLength="12.2" clip-path="url(#terminal-1306231905-line-1)">
 </text>
     </g>
     </g>

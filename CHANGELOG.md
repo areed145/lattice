@@ -13,6 +13,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `v` on the terminal console's Tree tab draws the hierarchy as a map: the selected thing, what it is under and what is under it, each in its own color, with a caption that says both in words. At a phone's width the map is an indented list. A big hierarchy opens from the top down while there is room, and counts the rest (#66).
+- `where` on an ontology hierarchy keeps only the relations whose attributes have a value it names, such as `where: {connection: [ethernet, wi-fi]}` (#66).
+- `GET .../hierarchies` and `.../check` say how many things have no place in the hierarchy (`outside`), and `.../tree` takes `?nodes=` for at most about that many things (#66).
 - `0` in the terminal console goes to another piece's, in the same browser tab, once `OPS_OS_LINKS` says where the pieces are
   (areed145/relay#193, #57). A phone's key bar has a button for it.
 - The console in the browser: `lattice serve` serves it at `/` with textual-serve, on a computer or a phone, and the page moves to `/web`. `console.on`, `console.sign_in` (`LATTICE_CONSOLE_SIGN_IN`) and `console.limit` set how; the lake asks for no sign-in. `lattice --tab NAME` opens on a tab, and the console fits 48 columns (#54).
