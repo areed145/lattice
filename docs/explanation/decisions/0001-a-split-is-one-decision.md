@@ -25,9 +25,11 @@ Two smaller changes don't work:
 - **One undo takes all of it back.** Undoing any of its decisions removes them all. History, `lattice console` and the
   page show a split as one row.
 - **An undo gives back what the split set aside.** A "same" decision between the record and one of the others can't hold
-  with the split, so the split's decision keeps it (`replaced`) and the undo restores it.
-- **"Same" across a split takes the split back.** Someone who joins the two things again, by any of their records, is
-  saying that the record belongs.
+  with the split, so the split's decision keeps it (`replaced`) and the undo restores it. While a later "different" still
+  keeps the two sides apart, that one keeps it instead, until its own undo.
+- **"Same" across a split takes it back between the things it joins.** Someone who joins the record with the rest again,
+  by any of their records, is saying that it belongs, and nothing is left of the split. When the rest had come apart, the
+  split still holds against the part that wasn't named.
 - **Only a person joins what a person kept apart.** An automatic join (`scoring.auto_join`) that would bring together the
   two sides of a "different" decision isn't made, and the pair waits in the queue. This holds for every "different"
   decision, not only for splits. Automatic joins made earlier stay.

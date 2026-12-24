@@ -76,15 +76,22 @@ class Groups:
             x = self.parent[x]
         return x
 
-    def why_not(self, a, b) -> str | None:
+    def apart_pair(self, a, b) -> tuple[str, str] | None:
+        """the two records, one on each side, that a decision keeps apart. Of several, always the same ones"""
         ra, rb = self.find(a), self.find(b)
         if ra == rb:
             return None
         small = ra if len(self.members[ra]) <= len(self.members[rb]) else rb
         few, many = (ra, rb) if self.limits[ra] <= self.limits[rb] else (rb, ra)      # the shorter list to read
         pairs = ((x, y) for x in self.members[few] for y in self.apart.get(x, ()) if self.find(y) == many) if self.limits[few] else ()
-        decided = min(((x, y) if few == small else (y, x) for x, y in pairs), default=None)
-        if decided:                        # a split gives several: name the same one every time
+        return min(((x, y) if few == small else (y, x) for x, y in pairs), default=None)
+
+    def why_not(self, a, b) -> str | None:
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return None
+        decided = self.apart_pair(a, b)
+        if decided:
             return f"decided different: {decided[0]} and {decided[1]}"
         ua, ub = self.unique.get(ra, {}), self.unique.get(rb, {})
         for s, v in ua.items():

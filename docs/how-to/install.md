@@ -83,16 +83,18 @@ The database carries over. Back it up, and try the new version on a copy, before
 
     ```bash
     docker compose -f docker-compose.lake.yml --env-file lake.env stop lattice
-    docker compose -f docker-compose.lake.yml --env-file lake.env cp lattice:/var/lib/lattice ./lattice-backup
+    docker compose -f docker-compose.lake.yml --env-file lake.env cp lattice:/var/lib/lattice ~/lattice-backup-1
     docker compose -f docker-compose.lake.yml --env-file lake.env start lattice
     ```
 
-2. **Try the new version on a second copy**, installed in a venv of its own. Run it without your config file, so that
+    Use a new name for each backup. Copying to a folder that is already there puts the new copy inside the old one.
+
+2. **Try the new version on a second copy**, under a new name too, with Lattice installed in a venv of its own. Run it without your config file, so that
    the copy doesn't publish on Relay, and on another port:
 
     ```bash
-    cp -r lattice-backup lattice-trial && touch lattice-trial/empty.yaml
-    LATTICE_CONFIG=lattice-trial/empty.yaml LATTICE_DATA_DIR=lattice-trial PORT=8195 LATTICE_TOKEN=trial lattice serve
+    cp -r ~/lattice-backup-1 ~/lattice-trial-1 && touch ~/lattice-trial-1/empty.yaml
+    LATTICE_CONFIG=~/lattice-trial-1/empty.yaml LATTICE_DATA_DIR=~/lattice-trial-1 PORT=8195 LATTICE_TOKEN=trial lattice serve
     ```
 
     In another terminal, resolve a namespace whole (`home` at the lake). `changed` should be 0:
@@ -101,17 +103,33 @@ The database carries over. Back it up, and try the new version on a copy, before
     curl -X POST -H "Authorization: Bearer trial" http://127.0.0.1:8195/api/ns/home/resolve
     ```
 
-3. **Upgrade.** Install the new version into the service's venv, or rebuild the image, and restart.
+3. **Upgrade.** Install the new version into the service's venv and restart it. With Compose, check the new version out
+   and build it:
+
+    ```bash
+    docker compose -f docker-compose.lake.yml --env-file lake.env up -d --build
+    ```
 
 ### Going back
 
-Install the earlier version again and restart. It opens the same database, and what was decided before the upgrade
-holds.
+Install the earlier version again and restart, or check it out and run the same `up -d --build`. It opens the same
+database, and what was decided before the upgrade holds.
 
 **From a version with one-undo splits, first undo every split made since the upgrade**, on the console's History tab or
 the page. An earlier version reads such a split as separate decisions, and can let the rest of that thing fall apart.
-[Decision 1](../explanation/decisions/0001-a-split-is-one-decision.md) says why. Restoring the backup is the other way
-back, and loses everything written since.
+[Decision 1](../explanation/decisions/0001-a-split-is-one-decision.md) says why.
+
+Restoring the backup is the other way back, and loses everything written since. Stop the service, remove `lattice.db`,
+`lattice.db-wal` and `lattice.db-shm` from the data directory, copy the backup's in, and give them to the user the
+service runs as. With Compose:
+
+```bash
+docker compose -f docker-compose.lake.yml --env-file lake.env stop lattice
+docker compose -f docker-compose.lake.yml --env-file lake.env run --rm --no-deps --user root \
+  -v ~/lattice-backup-1:/backup:ro lattice \
+  sh -c 'test -f /backup/lattice.db && rm -f /var/lib/lattice/lattice.db* && cp /backup/lattice.db* /var/lib/lattice/ && chown lattice /var/lib/lattice/lattice.db*'
+docker compose -f docker-compose.lake.yml --env-file lake.env start lattice
+```
 
 ### Notes for particular versions
 

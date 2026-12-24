@@ -267,23 +267,99 @@ def test_a_join_across_a_split_in_one_batch_puts_nobody_out(store):
     assert groups(store) == [["a:1", "b:1", "c:1", "x:1"]]
 
 
-def test_an_undone_split_leaves_a_later_one_of_the_same_records_standing(store):
+def test_putting_a_companion_back_does_not_bring_the_rest(store):
+    """d was in the thing only through e: joining the two again says nothing about b and c"""
+    thing(store, "bce")
+    store.put_records(
+        "crm", [{"source": "d", "key": "1", "kind": "organization", "name": "D"}]
+    )
+    store.decide("crm", "e:1", "d:1", True)
+    out = split(store, "e:1")
+    assert len(out["rest"]) == 2
+    store.decide("crm", "e:1", "d:1", True)
+    assert groups(store) == [["b:1", "c:1"], ["d:1", "e:1"]]
+    assert (
+        store.undecide("crm", out["id"])["removed"] == 2
+    )  # what is left of the split is still one
+    assert groups(store) == [["b:1", "c:1", "d:1", "e:1"]]
+
+
+def test_a_join_after_two_splits_puts_nobody_out(store):
+    thing(store, "bc")
     store.put_records(
         "crm",
-        [{"source": s, "key": "1", "kind": "organization", "name": s} for s in "ab"],
+        [{"source": s, "key": "1", "kind": "organization", "name": s} for s in "de"],
     )
-    store.decide("crm", "a:1", "b:1", True, by="bo")
-    before = rows(store)
-    one = split(store, "a:1")
-    store.db.execute("UPDATE decision SET a='b:1', b='a:1' WHERE id=?", (one["id"],))
-    store.db.execute(
-        "INSERT INTO decision (ns, a, b, same, by, why, at, split) VALUES ('crm', 'a:1', 'b:1', 0, '', '', 1, ?)",
-        (one["id"] + 1,),
+    store.decide("crm", "e:1", "d:1", True)
+    store.decide("crm", "d:1", "c:1", True)
+    split(store, "e:1")
+    split(store, "d:1")
+    store.decide("crm", "b:1", "e:1", True)
+    assert ["b:1", "c:1"] == [
+        r for g in groups(store) if "b:1" in g for r in g if r[0] in "bc"
+    ]
+    assert store.resolve_one("crm", "b:1") == store.resolve_one("crm", "e:1")
+
+
+def test_a_batch_follows_each_thing_it_reaches(store):
+    thing(store, "abc")
+    store.put_records(
+        "crm",
+        [
+            {
+                "source": s,
+                "key": "1",
+                "kind": "organization",
+                "name": s,
+                "identifiers": [["phone", s]],
+            }
+            for s in "wx"
+        ],
     )
+    split(store, "c:1")
+    store.decide("crm", "c:1", "w:1", True)
+    store.decide_many(
+        "crm",
+        [
+            {"a": "x:1", "b": "w:1", "same": True},
+            {"a": "x:1", "b": "a:1", "same": True},
+        ],
+    )
+    assert groups(store) == [["a:1", "b:1", "c:1", "w:1", "x:1"]]
+
+
+@pytest.mark.parametrize("renamed", [False, True])
+def test_undoing_an_earlier_split_does_not_undo_a_later_one(store, renamed):
+    """a held b and c: both ties can't come back while b and c are kept apart, so one waits for that split's undo"""
+    store.put_records(
+        "crm",
+        [{"source": s, "key": "1", "kind": "organization", "name": s} for s in "abc"],
+    )
+    for x, y in ("ab", "ac", "bc"):
+        store.decide("crm", f"{x}:1", f"{y}:1", True, by="bo")
+    one, two = split(store, "a:1"), split(store, "b:1")
     store.undecide("crm", one["id"])
-    assert groups(store) == [["a:1"], ["b:1"]]
-    store.undecide("crm", one["id"] + 1)
-    assert groups(store) == [["a:1", "b:1"]] and rows(store) == before
+    c = "c:1"
+    if renamed:
+        store.put_records(
+            "crm",
+            [
+                {
+                    "source": "c",
+                    "key": "2",
+                    "previous_keys": ["1"],
+                    "kind": "organization",
+                    "name": "c",
+                }
+            ],
+        )
+        c = "c:2"
+    assert groups(store) == [["a:1", "b:1"], [c]]
+    store.undecide("crm", two["id"])
+    assert groups(store) == [["a:1", "b:1", c]]
+    assert sorted(
+        (d["a"], d["b"], d["same"], d["by"]) for d in store.decisions("crm")
+    ) == [("a:1", "b:1", True, "bo"), ("a:1", c, True, "bo"), ("b:1", c, True, "bo")]
 
 
 def test_a_split_whose_first_decision_is_gone_can_still_be_undone(store):
