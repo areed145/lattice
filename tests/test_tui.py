@@ -526,6 +526,51 @@ def test_home_reads_again_by_itself(loaded):
     asyncio.run(go())
 
 
+def test_history_stays_on_its_decision_when_a_new_one_comes(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    lt.put_records("yard", [{"key": str(i), "name": f"Shed {i}"} for i in range(4)])
+    lt.decide("yard:0", "yard:1", False, by="ada")
+    lt.decide("yard:0", "yard:2", False, by="ada")
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("6", "down")
+            await settle(app, pilot)
+            table = app.query_one("#decs")
+            was = app.decs[table.cursor_row]["id"]
+            lt.decide("yard:0", "yard:3", False, by="ben")
+            app._refresh_quietly()
+            await settle(app, pilot)
+            assert len(app.decs) == 3 and app.decs[table.cursor_row]["id"] == was and table.cursor_row == 2
+    asyncio.run(go())
+
+
+def test_a_refresh_lets_a_slow_read_finish(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+            service, answers, asks = lt.service, threading.Event(), []
+
+            def slow():
+                asks.append(1)
+                answers.wait(10)
+                return service()
+
+            monkeypatch.setattr(lt, "service", slow)
+            for _ in range(3):
+                app._refresh_quietly()
+                await pilot.pause(0.1)
+            answers.set()
+            await settle(app, pilot)
+            assert len(asks) == 1
+    asyncio.run(go())
+
+
 def test_issues_and_namespaces(loaded):
     lt = client.Lattice("http://testserver", "crm")
     lt.put_relations("hr", [{"type": "works_at", "from": "crm:P-1", "to": "crm:missing"}])

@@ -910,12 +910,12 @@ class LatticeTUI(Switching):
         self.push_screen(HelpScreen())
 
     def _refresh_quietly(self) -> None:           # not _auto_refresh: Textual keeps an attribute of that name, None
-        if len(self.screen_stack) == 1:
-            self.load_home()
-            if self.lt.ns == "-":
-                return
-            self.load_issues()
-            self.load_history()
+        if len(self.screen_stack) > 1:
+            return
+        busy = {w.group for w in self.workers if not w.is_finished}     # a slow read goes on: another would only start it over
+        for group, load in (("home", self.load_home), ("issues", self.load_issues), ("history", self.load_history)):
+            if group not in busy and (group == "home" or self.lt.ns != "-"):
+                load()
 
     def action_refresh(self) -> None:
         self.load_home()
@@ -1790,11 +1790,14 @@ class LatticeTUI(Switching):
     def _show_history(self, ds: list[dict], evs: list[dict]) -> None:
         t = self.query_one("#decs", DataTable)
         keep = t.cursor_row
-        self.decs = ds
-        self._decision_rows()
-        self.refresh_bindings()
-        if ds:
-            t.move_cursor(row=min(keep, len(ds) - 1))
+        if ds != self.decs or not ds:             # else it is as it was, and so is where it was scrolled to
+            held = self.decs[keep]["id"] if 0 <= keep < len(self.decs) else None
+            self.decs = ds
+            self._decision_rows()
+            self.refresh_bindings()
+            ids = [d["id"] for d in ds]
+            if ds:                                # on the same decision wherever it is now, since z takes that one back
+                t.move_cursor(row=ids.index(held) if held in ids else min(keep, len(ds) - 1))
         parts: list = [Text.assemble(("Decisions", f"bold {C.INK}"), (f"   {len(ds)}", ACCENT),
                                      ("   newest first above; z takes the highlighted one back", C.DIM))]
         if not ds:
