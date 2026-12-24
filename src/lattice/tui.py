@@ -207,17 +207,14 @@ def parse_values(text: str) -> dict:
 
 
 def split_off(lt, e: dict, ref: str, by: str, why: str) -> dict:
-    """split one record off an entity: a "different" decision between it and another of the entity's records,
-    which (like the page's "Not this thing") keeps it apart from the whole entity"""
+    """split one record off an entity, like the page's "Not this thing": apart from each of the others, as one
+    decision that one undo takes back"""
     members = [m["ref"] for m in e.get("members") or []]
     if ref not in members:
         raise ValueError(f"{ref} isn't one of {e['id']}'s records: {', '.join(members)}")
     if len(members) < 2:
         raise ValueError(f"{e['id']} has only one record: there's nothing to split it from")
-    other = next(m for m in members if m != ref)
-    res = lt.decide(ref, other, same=False, by=by, why=why)
-    res["entity"], res["record"] = lt.lookup(ref), ref
-    return res
+    return lt.split(e["id"], ref, by=by, why=why)
 
 
 # ---------------------------------------------------------------------------------------------- widgets
@@ -1193,7 +1190,9 @@ class LatticeTUI(Switching):
             self.call_from_thread(self.say, f"not split: {e}", C.BAD)
             return
         self.call_from_thread(self.say, f"decision {res['id']}: {res['record']} split off {eid}" +
-                              (f", now {res['entity']}" if res.get("entity") else "") + ". z on the History tab undoes it.", C.WARN)
+                              (f", now {res['entity']}" if res.get("entity") else "") + "." +
+                              (f" Only it held the rest together: they are now {len(res['rest'])} things."
+                               if len(res["rest"]) > 1 else "") + " z on the History tab undoes it.", C.WARN)
         self.call_from_thread(self._changed, eid)
         self.call_from_thread(self.load_history)
 
@@ -1617,7 +1616,7 @@ class LatticeTUI(Switching):
     @bg(exclusive=True, group="history")
     def load_history(self) -> None:
         try:
-            ds = list(reversed(self.lt.decisions()))
+            ds = list(reversed(C.split_rows(self.lt.decisions())))
             evs = self._latest_events(200)
         except Exception as e:
             self.call_from_thread(self.say, f"history: {e}", C.BAD)
@@ -1643,9 +1642,10 @@ class LatticeTUI(Switching):
     def _decision_rows(self) -> None:
         for d in self.decs:
             fit = 14 if self.narrow else 34
+            word, style, other = C.decision_words(d)
             self._row("decs", [
-                Text(str(d["id"]), style=C.DIM), Text("same" if d["same"] else "different", style=C.GOOD if d["same"] else C.BAD),
-                Text(C._fit(d["a"], fit), style=C.INK), Text(C._fit(d["b"], fit), style=C.INK), Text(d.get("by") or ""),
+                Text(str(d["id"]), style=C.DIM), Text(word, style=style),
+                Text(C._fit(d["a"], fit), style=C.INK), Text(C._fit(other, fit), style=C.INK), Text(d.get("by") or ""),
                 Text(C._fit(d.get("why") or "", 30), style=C.DIM), Text(C._when(d.get("at")), style=C.DIM)], key=str(d["id"]))
 
     def action_undecide(self) -> None:
@@ -1654,12 +1654,13 @@ class LatticeTUI(Switching):
         if not 0 <= i < len(self.decs):
             return
         d = self.decs[i]
-        word = "one thing" if d["same"] else "different things"
+        what = (f"{d['a']} was split off {C.decision_words(d)[2]}. All of it is taken back" if d.get("rest") else
+                f"{d['a']} and {d['b']} are {'one thing' if d['same'] else 'different things'}")
 
         def done(yes: bool | None) -> None:
             if yes:
                 self.undecide(d)
-        self.push_screen(ConfirmScreen(f"Take back decision {d['id']}?\n\n{d['a']} and {d['b']} are {word}"
+        self.push_screen(ConfirmScreen(f"Take back decision {d['id']}?\n\n{what}"
                                        f" ({d.get('by') or 'someone'}, {C._when(d.get('at'))})."), done)
 
     @bg(group="decide")

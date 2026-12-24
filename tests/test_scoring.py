@@ -106,6 +106,23 @@ def test_auto_join_records_decisions_and_undo_keeps_apart():
     assert s.lookup("p", auto[0]["a"]) != s.lookup("p", auto[0]["b"])
 
 
+def test_auto_join_leaves_what_a_person_kept_apart():
+    """a record that matches both sides of a split joins one of them; joining the other is a person's to answer"""
+    s = Store(":memory:")
+    s.set_ontology("p", {"identifiers": {"nm": {"match": "suggest"}, "em": {"match": "lookup"}, "tag": {"match": "exact"}},
+                         "scoring": {"model": "probabilistic", "auto_join": 0.9}})
+    for i in range(30):
+        s.put_records("p", [{"source": "z", "key": str(i), "identifiers": {"nm": f"n{i}", "em": f"m{i}"}}])
+    for k in "abc":
+        ids = {"tag": "1"} if k == "b" else {"tag": "1", "nm": "q", "em": "e"}
+        s.put_records("p", [{"source": k, "key": "1", "identifiers": ids}])
+    s.split("p", s.resolve_one("p", "c:1"), "c:1", by="ana")
+    s.put_records("p", [{"source": "x", "key": "1", "identifiers": {"nm": "q", "em": "e"}}])
+    a, b, c, x = (s.resolve_one("p", f"{k}:1") for k in "abcx")
+    assert a == b != c and x in (a, c)
+    assert [d["by"] for d in s.decisions("p") if d["same"]] == ["lattice (auto_join)"]
+
+
 @pytest.mark.parametrize("bad,msg", [
     ({"model": "neural"}, "scoring.model"),
     ({"model": "probabilistic", "auto_join": 0.3}, "scoring.auto_join"),

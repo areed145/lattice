@@ -65,6 +65,22 @@ def test_review_flow_over_http(make):
     assert any(e["type"] == "merge" for e in c.get("/api/ns/h/events").json()["events"])
 
 
+def test_a_split_over_http_is_one_decision(make):
+    c = make()
+    for s in "abc":
+        c.post("/api/ns/crm/records", json={"source": s, "records": [{"key": "1", "name": s, "identifiers": {"domain": "one.example"}}]})
+    first = c.get("/api/ns/crm/lookup?ref=a:1").json()["entities"][0]
+    r = c.post(f"/api/ns/crm/entities/{first}/split", json={"record": "a:1", "by": "ana"}).json()
+    assert r["record"] == "a:1" and len(r["rest"]) == 1 and r["entity"] not in r["rest"]
+    assert [m["ref"] for m in c.get(f"/api/ns/crm/entities/{r['rest'][0]}").json()["members"]] == ["b:1", "c:1"]
+    assert {d["split"] for d in c.get("/api/ns/crm/decisions").json()["decisions"]} == {r["id"]}
+    bad = c.post(f"/api/ns/crm/entities/{r['entity']}/split", json={"record": "b:1"})
+    assert bad.status_code == 400 and "isn't one of" in bad.json()["error"]
+    undone = c.delete(f"/api/ns/crm/decisions/{r['id']}").json()
+    assert undone["removed"] == 2 and undone["split"] == r["id"]
+    assert not c.get("/api/ns/crm/decisions").json()["decisions"]
+
+
 def test_errors_are_json_with_a_message(make):
     c = make()
     assert c.get("/api/ns/nope/entities").status_code == 404
