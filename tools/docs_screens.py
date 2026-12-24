@@ -289,16 +289,16 @@ def terminal(url: str) -> None:
               v.report_view({k: out["report"][k] for k in ("kinds",)}, "Trying trial.yaml on assets"),
               Text("\n".join(f"  • {p}" for p in out["problems"][:3]), style="#f87171"))
     console_shot(lt, "console-home", [])
-    console_shot(lt, "console-queue", ["2"])
-    console_shot(lt, "console-joins", ["3", "c"])
-    console_shot(lt, "console-issues", ["7"])
+    console_shot(lt, "console-queue", ["4"])
+    console_shot(lt, "console-joins", ["2", "c"])
+    console_shot(lt, "console-issues", ["4", "i"])
 
     async def answer(app, pilot, settle):                   # one join, so History has something in it
         await pilot.press("s")
         await settle()
-        await pilot.press("8")
+        await pilot.press("6")
         await settle()
-    console_shot(lt, "console-history", ["2"], answer)
+    console_shot(lt, "console-history", ["4"], answer)
     for d in lt.decisions():                                # and back, so the page's screenshots start clean
         lt.undecide(d["id"])
 

@@ -146,7 +146,10 @@ def drive(lt, size, go, **kw):
 
             async def press(*keys):
                 for k in keys:
-                    await pilot.press(k)
+                    if k == "neighbors":                            # of the thing already loaded, as n and g open them
+                        app.open_neighbors()
+                    else:
+                        await pilot.press(k)
                     await settle(app, pilot)
             await go(app, pilot, press)
     asyncio.run(run())
@@ -175,7 +178,7 @@ def test_the_tree_tab_draws_a_map(lt):
         assert app.hier == "every" and m.chosen == ids["nas"] and "cloud 1 of 2" in text(app, "#map-head")
         await press("t")
         assert m.chosen == m.top["id"] == ids["modem"]
-        await press("5", "4")
+        await press("6", "3")
         assert app.focused is m                                     # the tab comes back to its map
         await press("v")
         assert app.focused is app.query_one("#htree") and app.query_one("#listing").display
@@ -318,11 +321,8 @@ def test_the_neighbors_tab_draws_a_thing(lt):
 
     async def go(app, pilot, press):
         a = app.query_one(AroundView)
-        await press("5", "v")
-        assert not app.drawn and "pick a thing first" in text(app, "#status")
         app.load_neighbors(ids["host"])
-        await settle(app, pilot)
-        await press("v")
+        await press("neighbors", "v")
         assert app.focused is a and a.chosen == app.selected == ids["host"]
         await press("left")
         assert a.chosen in (ids["web"], ids["db"])
@@ -333,7 +333,7 @@ def test_the_neighbors_tab_draws_a_thing(lt):
         assert a.chosen == app.selected == picked
         await press("enter")
         assert app.focus_id == a.res["root"] == a.chosen == picked and app.focused is a
-        await press("4", "5")
+        await press("3", "2")                                       # another tab and back: still open
         assert app.focused is a
         await press("v")
         assert app.focused is app.query_one("#nbrs") and app.selected == picked
@@ -346,7 +346,7 @@ def test_a_thing_on_both_sides_does_not_trap_the_keys(lt):
     async def go(app, pilot, press):
         a = app.query_one(AroundView)
         app.load_neighbors(lt.lookup("net:m"))
-        await press("5", "v")
+        await press("neighbors", "v")
         seen = [a.chosen]
         for _ in range(6):
             await press("down")
@@ -361,7 +361,7 @@ def test_asking_for_a_thing_again_picks_it(lt):
     async def go(app, pilot, press):
         a = app.query_one(AroundView)
         app.load_neighbors(ids["host"])
-        await press("5", "v", "right", "right")
+        await press("neighbors", "v", "right", "right")
         assert a.chosen == app.selected != ids["host"]
         app.selected = ids["host"]                                  # as g and n do
         await press("n")
@@ -375,15 +375,15 @@ def test_the_keys_act_on_the_thing_last_shown(lt, drawn):
     async def go(app, pilot, press):
         if drawn:
             app.load_neighbors(lt.lookup("net:host"))
-            await press("5", "v", "right", "4", "v", "right")
+            await press("neighbors", "v", "right", "3", "v", "right")
         ents = app.query_one("#ents")
-        await press("3")
+        await press("2")
         for row in range(1, 5):
-            await press("3")
+            await press("2")
             ents.move_cursor(row=row)
             await settle(app, pilot)
             eid = app.ents[row]["id"]
-            await press("4", "5", "3")
+            await press("3", "neighbors", "2")
             assert app.selected == eid
             await press("n")
             assert app.focus_id == app.selected == eid
@@ -394,7 +394,7 @@ def test_a_refresh_keeps_what_the_keys_act_on(lt):
     """the lists behind the open tab fill again too, and used to take the keys with them"""
     async def go(app, pilot, press):
         app.load_neighbors(lt.lookup("net:host"))
-        await press("3")
+        await press("2")
         ents = app.query_one("#ents")
         for row in range(len(app.ents)):
             ents.move_cursor(row=row)
@@ -417,18 +417,18 @@ def test_the_keys_act_on_the_open_tab_s_own_pick(lt, drawn):
         app.load_neighbors(ids["host"])
         await settle(app, pilot)
         if drawn:
-            await press("4", "v", "5", "v")
-        await press("3")
+            await press("3", "v", "neighbors", "v")
+        await press("2")
         row = next(i for i, e in enumerate(app.ents) if e["id"] not in ids.values())
         app.query_one("#ents").move_cursor(row=row)
         await settle(app, pilot)
         other = app.ents[row]["id"]
-        for tab, own in (("4", ids["modem"]), ("5", ids["host"]), ("3", other)):
+        for tab, own in (("3", ids["modem"]), ("2", other), ("neighbors", ids["host"])):
             await press(tab)
             assert app.selected == own
             await press("r")
             assert app.selected == own
-            await press("8")                                        # a tab with no things of its own changes nothing
+            await press("6")                                        # a tab with no things of its own changes nothing
             assert app.selected == own
     drive(lt, (140, 40), go)
 
@@ -450,7 +450,7 @@ def test_a_refresh_leaves_every_pane_on_its_own_tab_s_thing(lt, monkeypatch):
 
     async def go(app, pilot, press):
         app.load_neighbors(ids["host"])
-        await press("3")
+        await press("2")
         row = next(i for i, e in enumerate(app.ents) if e["id"] not in ids.values())
         app.query_one("#ents").move_cursor(row=row)
         await settle(app, pilot)
@@ -462,7 +462,7 @@ def test_a_refresh_leaves_every_pane_on_its_own_tab_s_thing(lt, monkeypatch):
     drive(lt, (140, 60), go)
 
 
-@pytest.mark.parametrize("tab", ["3", "4", "5"])
+@pytest.mark.parametrize("tab", ["2", "3", "neighbors"])
 def test_a_split_by_number_takes_the_record_shown_beside_it(loaded, monkeypatch, tab):
     lt = client.Lattice("http://testserver", "many")
     lt.put_ontology({"identifiers": {"sn": {"match": "exact", "unique": False}}, "hierarchies": {"places": {"relations": ["in"]}}})
@@ -473,12 +473,12 @@ def test_a_split_by_number_takes_the_record_shown_beside_it(loaded, monkeypatch,
     lt.put_relations("a", [{"type": "in", "from": "a:2", "to": "a:1"}])
     pump = lt.lookup("a:1")
     assert lt.entity(pump)["records"] == 5
-    pane = {"3": "#entview", "4": "#treeside", "5": "#nbrside"}[tab]
+    pane = {"2": "#entview", "3": "#treeside", "neighbors": "#nbrside"}[tab]
 
     async def go(app, pilot, press):
         app.load_neighbors(pump)
         await press(tab)
-        if tab == "3":
+        if tab == "2":
             app.query_one("#ents").move_cursor(row=[e["id"] for e in app.ents].index(pump))
             await settle(app, pilot)
         for _ in range(2):
@@ -502,7 +502,7 @@ def test_a_split_by_number_takes_the_record_shown_beside_it(loaded, monkeypatch,
 
 def test_a_number_is_refused_when_the_records_change_behind_the_dialog(lt):
     async def go(app, pilot, press):
-        await press("4")
+        await press("3")
         eid = app.selected
         await press("x")
         app._show_pane("#treeside", "", eid, ["net:other", "net:modem"])       # a read that was on its way
@@ -515,7 +515,7 @@ def test_a_number_is_refused_when_the_records_change_behind_the_dialog(lt):
 
 def test_a_pane_says_so_when_its_thing_cannot_be_read(lt, monkeypatch):
     async def go(app, pilot, press):
-        await press("3")
+        await press("2")
         first = app.ents[0]["id"]
         assert first in app.query_one("#entview").plain
 
@@ -543,7 +543,7 @@ def test_a_thing_is_read_after_a_switch_of_namespace(lt, monkeypatch):
 
     async def go(app, pilot, press):
         app.namespaces = ["home", "other"]
-        await press("3", "N")
+        await press("2", "N")
         assert app.lt.ns == "other"
         assert "Alone" in app.query_one("#entview").plain and "read it" not in app.query_one("#entview").plain
     drive(lt, (140, 60), go)
@@ -554,7 +554,7 @@ def test_an_empty_list_s_pane_stays_empty(lt, monkeypatch):
     slowly(monkeypatch, lt, 0.4)
 
     async def go(app, pilot, press):
-        app.action_tab("entities")
+        app.action_tab("things")
         app.show_entity(app.ents[0]["id"], "#entview")
         app._show_entities({"entities": [], "total": 0}, None, None, None)
         await settle(app, pilot)
@@ -568,7 +568,7 @@ def test_a_pick_that_is_no_longer_drawn_goes_back_to_the_middle(lt):
     async def go(app, pilot, press):
         a = app.query_one(AroundView)
         app.load_neighbors(hub.lookup("net:hub"))
-        await press("5", "v")
+        await press("neighbors", "v")
         a.pick(hub.lookup("net:d18"))
         hub.put_records("net", [{"key": "room", "kind": "k", "name": "room"}])
         hub.put_relations("net", [{"type": "in_room", "from": "net:hub", "to": "net:room"}])
@@ -581,10 +581,10 @@ def test_a_drawing_fits_a_window_that_changed_while_it_was_hidden(lt):
     async def go(app, pilot, press):
         a = app.query_one(AroundView)
         app.load_neighbors(lt.lookup("net:host"))
-        await press("5", "v")
+        await press("neighbors", "v")
         assert "▶" in a.plain
-        await press("8")
+        await press("6")
         await pilot.resize_terminal(60, 40)
-        await press("5")
+        await press("2")
         assert "→" in a.plain and "▶" not in a.plain
     drive(lt, (120, 40), go)

@@ -3,25 +3,26 @@
 (The other way to run Lattice is headless, ``lattice serve``: see :mod:`lattice.app`. Pipelines and cron jobs use
 the few scripting commands in :mod:`lattice.cli`.)
 
-It opens on a splash of the ``lattice`` banner (any key skips it), then eight tabs:
+It opens on a splash of the ``lattice`` banner (any key skips it), then six tabs:
 
 * **Home**: the banner, the service and each namespace at a glance (entities, records, suggestions, issues), its
   sources and when each last synced, and the latest events.
-* **Queue**: the review queue, filtered and sorted; the highlighted pair's two sides are shown below. ``s`` same
-  thing, ``d`` different, ``k`` skip, ``u`` undo, ``/`` filter, ``o`` change the order.
-* **Entities**: search by name, kind or source (``/``); the highlighted entity is shown below. ``c`` lists joined
-  entities whose sources disagree, ``e`` sets values by hand, ``x`` splits a record off, and ``j`` / ``a`` join it
+* **Things**: search by name, kind or source (``/``); the highlighted thing is shown below. ``c`` lists joined
+  things whose sources disagree, ``e`` sets values by hand, ``x`` splits a record off, and ``j`` / ``a`` join it
   with, or keep it apart from, any other thing.
 * **Tree**: a hierarchy, opened a level at a time; the selected thing and where it sits on the right. ``h`` the
   next hierarchy, ``v`` draws it as a map: what the selected thing is under and what is under it.
-* **Neighbors**: the things around one entity, grouped by relation, opened a hop at a time; ``v`` draws them.
+* **Review**: the suggestions to answer, filtered and sorted; the highlighted pair's two sides are shown below. ``s``
+  same thing, ``d`` different, ``k`` skip, ``u`` undo, ``/`` filter, ``o`` change the order. ``i`` shows the issues
+  instead: refused joins, relations that point at nothing, and each hierarchy's broken rules.
 * **Ontology**: the ontology drawn, the schema as trees, and the probabilistic model's weights.
-* **Issues**: refused joins, relations that point at nothing, and each hierarchy's broken rules.
 * **History**: every decision, newest first (``z`` takes the highlighted one back, after a confirmation), and the
   latest events.
 
-``1``-``8`` switch tabs, ``g`` goes to any reference (an id, ``source:key`` or ``scheme=value``), ``n`` shows the
-selected thing's neighbors, ``N`` switches namespace, ``r`` refreshes, ``?`` shows the keys and ``q`` quits.
+``n`` shows what the selected thing is connected to, on any tab: its neighbors, grouped by relation, opened a hop at a
+time (``v`` draws them), and ``esc`` goes back. ``g`` does the same for any reference (an id, ``source:key`` or
+``scheme=value``). ``1``-``6`` switch tabs, ``N`` switches namespace, ``r`` refreshes, ``?`` shows the keys and ``q``
+quits.
 
 Everything goes through :class:`lattice.client.Lattice`, like the scripting commands, and draws with the same Rich
 views (:mod:`lattice.console`), so the console and the commands always agree. Lattice's calls run in worker
@@ -43,7 +44,7 @@ from typing import Any, ClassVar
 
 from rich.console import Console, Group
 from rich.text import Text
-from textual import on, work
+from textual import events, on, work
 from textual.worker import get_current_worker
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -68,30 +69,24 @@ THEME = Theme(name="areed145-dark", dark=True, primary=ACCENT, secondary=ACCENT,
 SORTS = ["score", "uncertain", "impact", "oldest"]
 FILTER_KEYS = {"kind": "kind", "source": "source", "identifier": "identifier", "id": "identifier", "band": "band",
                "match": "match", "min": "min_score", "max": "max_score", "sort": "sort"}
-TABS = ["home", "queue", "entities", "tree", "neighbors", "ontology", "issues", "history"]
+TABS = ["home", "things", "tree", "review", "ontology", "history"]
+MOVED = {"entities": "things", "neighbors": "things", "queue": "review", "issues": "review"}    # tabs there used to be
 PANES = {"#ents": "#entview", "#htree": "#treeside", "#nbrs": "#nbrside"}      # the lists with a pane that numbers a thing's records
-FOCUS = {"home": "#home-scroll", "queue": "#qtable", "entities": "#ents", "tree": "#htree", "neighbors": "#nbrs",
-         "ontology": "#onto-scroll", "issues": "#issues-scroll", "history": "#decs"}
+FOCUS = {"home": "#home-scroll", "things": "#ents", "tree": "#htree", "review": "#qtable",
+         "ontology": "#onto-scroll", "history": "#decs"}
 
 HELP = f"""[b {ACCENT}]Keys[/]
 
-  [b]1-8[/]          Home, Queue, Entities, Tree, Neighbors, Ontology,
-               Issues, History
+  [b]1-6[/]          Home, Things, Tree, Review, Ontology, History
   [b]↑ ↓ PgUp PgDn[/] move in the list
   [b]enter[/]        jump to the detail pane (tab or esc to come back)
   [b]g[/]            go to a thing: an id, source:key or scheme=value
-  [b]n[/]            the neighbors of the selected thing
+  [b]n[/]            what the selected thing is connected to; [b]esc[/] back
   [b]N[/]            the next namespace
   [b]r[/]            refresh now
   [b]0[/]            go to another piece of Ops OS, when it is set up
 
-  [b {ACCENT}]Queue[/]
-  [b]s[/] same thing   [b]d[/] different   [b]k[/] skip   [b]u[/] undo
-  [b]/[/]            filter: kind=tag source=ner band=high id=description
-               min=0.8 sort=impact
-  [b]o[/]            order: score, uncertain, impact, oldest
-
-  [b {ACCENT}]Entities[/]
+  [b {ACCENT}]Things[/]
   [b]/[/]            search: words in the name, kind=tag source=erp
   [b]c[/]            only joins whose sources disagree (and back)
 
@@ -100,13 +95,20 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b]x[/]            split a record off (its number or source:key)
   [b]j[/] / [b]a[/]        join with / keep apart from another thing, for good
 
-  [b {ACCENT}]Tree[/] and [b {ACCENT}]Neighbors[/]
+  [b {ACCENT}]Tree[/] and [b {ACCENT}]neighbors[/]
   [b]→[/] or [b]enter[/]   open a level;  [b]←[/]  close it
   [b]h[/]            the next hierarchy
   [b]v[/]            draw the hierarchy as a map (and back); the arrow
                keys or a click pick a thing on it, [b]t[/] the next top
-               On Neighbors, [b]v[/] draws the thing and what it connects
+               On neighbors, [b]v[/] draws the thing and what it connects
                to, and [b]enter[/] goes on to the one picked
+
+  [b {ACCENT}]Review[/]
+  [b]s[/] same thing   [b]d[/] different   [b]k[/] skip   [b]u[/] undo
+  [b]/[/]            filter: kind=tag source=ner band=high id=description
+               min=0.8 sort=impact
+  [b]o[/]            order: score, uncertain, impact, oldest
+  [b]i[/]            the issues, and the suggestions again
 
   [b {ACCENT}]History[/]
   [b]z[/]            take the highlighted decision back (asks first)
@@ -346,12 +348,18 @@ class QueueTable(DataTable):
         Binding("u", "app.undo", "undo"),
         Binding("slash", "app.filter", "filter"),
         Binding("o", "app.order", "order"),
+        Binding("i", "app.issues", "issues"),
     ]
+
+
+class IssuesPage(VerticalScroll):
+    BINDINGS = [Binding("i,escape", "app.issues", "suggestions")]
 
 
 class EntityTable(DataTable):
     BINDINGS = [
         Binding("slash", "app.search", "search"),
+        Binding("n", "app.neighbors", "neighbors"),
         Binding("c", "app.conflicts", "disagree"),
         Binding("e", "app.set_values", "set values"),
         Binding("x", "app.split", "split off"),
@@ -384,11 +392,12 @@ class OpenTree(Tree):
 
 
 class HierTree(OpenTree):
-    BINDINGS = [Binding("h", "app.next_hierarchy", "hierarchy"), Binding("v", "app.map", "map")]
+    BINDINGS = [Binding("h", "app.next_hierarchy", "hierarchy"), Binding("v", "app.map", "map"),
+                Binding("n", "app.neighbors", "neighbors")]
 
 
 class NbrTree(OpenTree):
-    BINDINGS = [Binding("v", "app.around", "draw")]
+    BINDINGS = [Binding("escape", "app.leave_neighbors", "back"), Binding("v", "app.around", "draw")]
 
 
 class DrawingView(ScrollableContainer, can_focus=True):
@@ -493,6 +502,7 @@ class MapView(DrawingView):
 class AroundView(DrawingView):
     """One thing, drawn with what points at it and what it points at."""
     BINDINGS = [
+        Binding("escape", "app.leave_neighbors", "back"),
         Binding("v", "app.around", "list"),
         Binding("enter", "go", "go on to it"),
         Binding("left", "side(-1)", "left", show=False),
@@ -571,7 +581,7 @@ class LatticeTUI(Switching):
     #map:focus, #around:focus {{ border: round {ACCENT}; }}
     .drawing {{ width: auto; height: auto; }}
     #map-caption {{ height: auto; max-height: 40%; padding: 0 2; }}
-    #mapping, #drawn {{ display: none; }}
+    #mapping, #nbr-listing, #drawn, #issues-scroll {{ display: none; }}
     .-narrow TabPane > Horizontal {{ layout: vertical; }}
     .-narrow #htree, .-narrow #nbrs {{ width: 100%; height: 45%; }}
     #status {{ height: 1; padding: 0 1; background: {PANEL}; color: {C.DIM}; }}
@@ -581,13 +591,11 @@ class LatticeTUI(Switching):
         Binding("q", "quit", "quit"),
         Binding("question_mark", "help", "keys"),
         Binding("1", "tab('home')", "home"),
-        Binding("2", "tab('queue')", "queue"),
-        Binding("3", "tab('entities')", "entities"),
-        Binding("4", "tab('tree')", "tree"),
-        Binding("5", "tab('neighbors')", "neighbors"),
-        Binding("6", "tab('ontology')", "ontology", show=False),
-        Binding("7", "tab('issues')", "issues", show=False),
-        Binding("8", "tab('history')", "history", show=False),
+        Binding("2", "tab('things')", "things"),
+        Binding("3", "tab('tree')", "tree"),
+        Binding("4", "tab('review')", "review"),
+        Binding("5", "tab('ontology')", "ontology", show=False),
+        Binding("6", "tab('history')", "history", show=False),
         Binding("g", "goto", "go to"),
         Binding("n", "neighbors", "neighbors", show=False),
         Binding("N", "next_namespace", "namespace", show=False),
@@ -601,7 +609,11 @@ class LatticeTUI(Switching):
     def __init__(self, lt, by: str = "", refresh: float = 30.0, splash: bool = True,
                  namespaces: list[str] | None = None, tab: str = "home"):
         super().__init__()
-        self.first_tab = tab
+        self.first_tab = MOVED.get(tab, tab)
+        self.issuing = tab == "issues"            # the Review tab shows the issues, not the suggestions
+        self.connected = False                    # the Things tab shows one thing's neighbors, not the list
+        self.pressed_on = ""                      # the tab that was open when the mouse or a finger went down
+        self.came_from = "things"                 # the tab they were opened on, which esc goes back to
         self.narrow: bool | None = None           # what the tables' columns were last laid out for
         self.register_theme(THEME)
         self.theme = THEME.name
@@ -613,6 +625,8 @@ class LatticeTUI(Switching):
         self.filters: dict = {}
         self.sort = "score"
         self.items: list[dict] = []
+        self.queue: dict = {}                     # the review queue as it was last read
+        self.issue_count = 0
         self.skipped: set = set()
         self.undo_stack: list[dict] = []
         self.search: dict = {}
@@ -622,7 +636,7 @@ class LatticeTUI(Switching):
         self.hiers: list[dict] = []
         self.hier: str | None = None
         self.mapping = False                      # the Tree tab shows the map, not the list
-        self.drawn = False                        # the Neighbors tab shows the drawing, not the list
+        self.drawn = False                        # the neighbors are a drawing, not a list
         self.tops: list[str] = []                 # the hierarchy's tops, for the map's next one
         self.selected: str | None = None          # what n, e, x and j act on: the open tab's pick, else the last one
         self.records: dict[str, tuple[str, list[str]]] = {}      # each pane's thing and its records, as numbered there
@@ -636,19 +650,20 @@ class LatticeTUI(Switching):
             with TabPane("1 Home", id="home"):
                 with VerticalScroll(id="home-scroll", classes="page"):
                     yield Panel(id="home-panel")
-            with TabPane("2 Queue", id="queue"):
-                with Vertical():
-                    yield Static(id="qhead", classes="head")
-                    yield QueueTable(id="qtable", cursor_type="row")
-                    with VerticalScroll(classes="detail", id="pair-scroll"):
-                        yield Panel(id="pairview")
-            with TabPane("3 Entities", id="entities"):
-                with Vertical():
+            with TabPane("2 Things", id="things"):
+                with Vertical(id="ent-listing"):
                     yield Static(id="ehead", classes="head")
                     yield EntityTable(id="ents", cursor_type="row")
                     with VerticalScroll(classes="detail", id="ent-scroll"):
                         yield Panel(id="entview")
-            with TabPane("4 Tree", id="tree"):
+                with Horizontal(id="nbr-listing"):
+                    yield NbrTree("neighbors", id="nbrs")
+                    with VerticalScroll(classes="detail", id="nbr-scroll"):
+                        yield Panel(id="nbrside")
+                with Vertical(id="drawn"):
+                    yield AroundView(id="around")
+                    yield Static(id="around-caption", classes="head")
+            with TabPane("3 Tree", id="tree"):
                 with Horizontal(id="listing"):
                     yield HierTree("hierarchy", id="htree")
                     with VerticalScroll(classes="detail", id="tree-scroll"):
@@ -657,21 +672,18 @@ class LatticeTUI(Switching):
                     yield Static(id="map-head", classes="head")
                     yield MapView(id="map")
                     yield Static(id="map-caption")
-            with TabPane("5 Neighbors", id="neighbors"):
-                with Horizontal(id="nbr-listing"):
-                    yield NbrTree("neighbors", id="nbrs")
-                    with VerticalScroll(classes="detail", id="nbr-scroll"):
-                        yield Panel(id="nbrside")
-                with Vertical(id="drawn"):
-                    yield AroundView(id="around")
-                    yield Static(id="around-caption", classes="head")
-            with TabPane("6 Ontology", id="ontology"):
+            with TabPane("4 Review", id="review"):
+                with Vertical(id="pairs"):
+                    yield Static(id="qhead", classes="head")
+                    yield QueueTable(id="qtable", cursor_type="row")
+                    with VerticalScroll(classes="detail", id="pair-scroll"):
+                        yield Panel(id="pairview")
+                with IssuesPage(id="issues-scroll", classes="page"):
+                    yield Panel(id="issues-panel")
+            with TabPane("5 Ontology", id="ontology"):
                 with VerticalScroll(id="onto-scroll", classes="page"):
                     yield Panel(id="onto")
-            with TabPane("7 Issues", id="issues"):
-                with VerticalScroll(id="issues-scroll", classes="page"):
-                    yield Panel(id="issues-panel")
-            with TabPane("8 History", id="history"):
+            with TabPane("6 History", id="history"):
                 with Vertical():
                     yield DecisionTable(id="decs", cursor_type="row")
                     with VerticalScroll(classes="detail", id="events-scroll"):
@@ -684,11 +696,11 @@ class LatticeTUI(Switching):
         self._lay_out(self.size.width)
         self.query_one("#htree", Tree).show_root = False
         self.query_one("#nbrs", Tree).show_root = False
-        self._nbrs_hint()
+        self._show_issues(self.issuing)
         self.action_refresh()
         if self.every:
             self.set_interval(self.every, self._auto_refresh)
-        self.query_one(FOCUS[self.first_tab]).focus()
+        self.query_one(self.main_of(self.first_tab)).focus()
         if self.splash:
             self.push_screen(SplashScreen(), self._splash_gone)
 
@@ -750,14 +762,35 @@ class LatticeTUI(Switching):
         return super().check_action(action, parameters)
 
     def action_tab(self, name: str) -> None:
+        """open a tab; its key again, on the tab itself, goes back to its list"""
+        if name == self.query_one("#tabs", TabbedContent).active:
+            if name == "things":
+                self.set_connected(False)
+            elif name == "review":
+                self._show_issues(False)
+        self.open_tab(name)
+
+    def on_mouse_down(self, event: events.MouseDown) -> None:
+        self.pressed_on = self.query_one("#tabs", TabbedContent).active if len(self.screen_stack) == 1 else ""
+
+    @on(events.Click, "ContentTab")
+    def _tab_tapped(self, event: events.Click) -> None:
+        """a tap on the open tab does what its key does: no other event says so"""
+        if self.pressed_on and event.widget is self.query_one("#tabs", TabbedContent).get_tab(self.pressed_on):
+            self.action_tab(self.pressed_on)
+
+    def open_tab(self, name: str) -> None:
         self.query_one("#tabs", TabbedContent).active = name
         self._own_pick()                          # now: the next key can come before the tab says it opened
         self.query_one(self.main_of(name)).focus()
 
     def main_of(self, tab: str | None) -> str:
-        """what a tab's keys go to: the Tree tab's map while it is drawn, and the Neighbors tab's drawing"""
-        if tab == "neighbors" and self.drawn:
-            return "#around"
+        """what a tab's keys go to: the Tree tab's map while it is drawn, a thing's neighbors while they are open, and
+        the issues while they are"""
+        if tab == "things" and self.connected:
+            return "#around" if self.drawn else "#nbrs"
+        if tab == "review" and self.issuing:
+            return "#issues-scroll"
         return "#map" if tab == "tree" and self.mapping else FOCUS.get(tab or "", "#home-scroll")
 
     def shown(self) -> str:
@@ -779,8 +812,8 @@ class LatticeTUI(Switching):
 
     def action_detail(self) -> None:
         tab = self.query_one("#tabs", TabbedContent).active
-        target = {"queue": "#pair-scroll", "entities": "#ent-scroll", "history": "#events-scroll",
-                  "tree": "#tree-scroll", "neighbors": "#nbr-scroll"}.get(tab)
+        target = {"review": "#pair-scroll", "things": "#nbr-scroll" if self.connected else "#ent-scroll",
+                  "history": "#events-scroll", "tree": "#tree-scroll"}.get(tab)
         if target:
             self.query_one(target).focus()
 
@@ -802,7 +835,7 @@ class LatticeTUI(Switching):
 
     def on_key(self, event) -> None:
         if event.key == "escape" and len(self.screen_stack) == 1:
-            self.action_tab(self.query_one("#tabs", TabbedContent).active)
+            self.open_tab(self.query_one("#tabs", TabbedContent).active)
 
     def action_help(self) -> None:
         self.push_screen(HelpScreen())
@@ -843,10 +876,12 @@ class LatticeTUI(Switching):
         self.query_one("#map-head", Static).update("")
         self.query_one("#map-caption", Static).update("")
         self.query_one("#nbrs", Tree).clear()
+        self.clear_pane("#nbrside", Text(""))
         self.set_drawn(False)
+        self.set_connected(False, focus=True)
+        self.came_from = "things"
         self.query_one(AroundView).show(None)
         self._around_words()
-        self._nbrs_hint()
         self.say(f"namespace {self.lt.ns}")
         self.action_refresh()
 
@@ -905,13 +940,8 @@ class LatticeTUI(Switching):
 
     def _show_queue(self, q: dict, keep: int | None) -> None:
         self.items = [s for s in q["items"] if s["key"] not in self.skipped]
-        head = [Text.assemble(("Review queue", f"bold {C.INK}"), (f"   {q['open']} open", ACCENT),
-                              (f"   {q['total']} match" if self.filters else "", C.INK),
-                              ("   " + " ".join(f"{k}={v}" for k, v in self.filters.items()) if self.filters else "", C.DIM),
-                              (f"   by {self.sort}", C.DIM), (f"   {len(self.skipped)} skipped" if self.skipped else "", C.DIM))]
-        f = q.get("facets") or {}
-        head += [C.facet_line(d, f.get(d) or {}, self.filters.get(d)) for d in ("band", "kind", "source") if f.get(d)]
-        self.query_one("#qhead", Static).update(Group(*head))
+        self.queue = q
+        self._queue_head()
         t = self.query_one("#qtable", DataTable)
         t.clear()
         self._queue_rows()
@@ -924,6 +954,21 @@ class LatticeTUI(Switching):
         t.move_cursor(row=row)
         self._picked("#qtable", self.items[row]["a"])
         self.show_pair(self.items[row])
+
+    def _queue_head(self) -> None:
+        """how many wait and how they split, and the issues that are a key away"""
+        q = self.queue
+        if not q:
+            return
+        head = [Text.assemble(("Review queue", f"bold {C.INK}"), (f"   {q['open']} open", ACCENT),
+                              (f"   {q['total']} match" if self.filters else "", C.INK),
+                              ("   " + " ".join(f"{k}={v}" for k, v in self.filters.items()) if self.filters else "", C.DIM),
+                              (f"   by {self.sort}", C.DIM), (f"   {len(self.skipped)} skipped" if self.skipped else "", C.DIM))]
+        f = q.get("facets") or {}
+        head += [C.facet_line(d, f.get(d) or {}, self.filters.get(d)) for d in ("band", "kind", "source") if f.get(d)]
+        if n := self.issue_count:
+            head.append(Text(f"{n} issue{'s' * (n != 1)}: i shows {'them' if n != 1 else 'it'}", style=C.WARN))
+        self.query_one("#qhead", Static).update(Group(*head))
 
     def _queue_rows(self) -> None:
         for i, s in enumerate(self.items, 1):
@@ -972,7 +1017,7 @@ class LatticeTUI(Switching):
             return
         self.undo_stack.append({"decision": res["id"], "pair": s})
         word = f"joined, now {res.get('entity')}" if same else "kept apart"
-        tail = " e on the Entities tab picks a value where they disagree." if same else ""
+        tail = " e on the Things tab picks a value where they disagree." if same else ""
         self.call_from_thread(self.say, f"decision {res['id']}: {s.get('a_name')} and {s.get('b_name')} {word}. u undoes it.{tail}",
                               C.GOOD if same else ACCENT)
         if same and res.get("entity"):
@@ -981,7 +1026,7 @@ class LatticeTUI(Switching):
         self.call_from_thread(self.load_history)
 
     def _joined(self, eid: str) -> None:
-        """the Entities tab goes to the joined thing, where e picks its values; so do the keys when no pair is left"""
+        """the Things tab goes to the joined thing, where e picks its values; so do the keys when no pair is left"""
         self._picked("#qtable", eid)              # until the queue fills again, with the next pair or none
         self.load_entities(eid)
 
@@ -1035,7 +1080,7 @@ class LatticeTUI(Switching):
     # ------------------------------------------------------------------ entities
     @bg(exclusive=True, group="ents")
     def load_entities(self, keep: str | None = None) -> None:
-        """fill the Entities tab, on the thing to ``keep``: it is listed first when the search or the limit leaves it out"""
+        """fill the Things tab, on the thing to ``keep``: it is listed first when the search or the limit leaves it out"""
         was = self.picks.get("#ents")
         res: dict[str, Any]
         extra: dict | None = None
@@ -1067,12 +1112,12 @@ class LatticeTUI(Switching):
             keep = now                            # highlighted while this was read: it stays
         elif extra and keep not in {e["id"] for e in self.ents}:
             self.ents = [extra, *self.ents]
-        what = "Joins whose sources disagree" if self.conflicts_only else "Entities"
+        what = "Joins whose sources disagree" if self.conflicts_only else "Things"
         filt = " ".join(f"{k}={v}" if k != "q" else v for k, v in self.search.items())
         self.query_one("#ehead", Static).update(Text.assemble(
             (what, f"bold {C.INK}"), (f"   {res.get('total', len(self.ents))}", ACCENT),
             (f"   {filt}" if filt else "", C.DIM), (f"   showing {len(self.ents)}" if len(self.ents) < res.get("total", 0) else "", C.DIM),
-            ("   / search  c " + ("all entities" if self.conflicts_only else "only disagreements"), C.DIM)))
+            ("   / search  c " + ("all things" if self.conflicts_only else "only disagreements"), C.DIM)))
         t = self.query_one("#ents", DataTable)
         t.clear()
         self._entity_rows()
@@ -1434,21 +1479,38 @@ class LatticeTUI(Switching):
         self.post(self._show_pane, where, Group(*parts), eid, [m["ref"] for m in e.get("members") or []])
 
     # ------------------------------------------------------------------ neighbors
-    def _nbrs_hint(self) -> None:
-        """what the tab says until a thing is picked"""
-        def key(k: str) -> tuple[str, str]:
-            return k, f"bold {ACCENT}"
-        self.clear_pane("#nbrside", Group(
-            Text("Nothing picked yet", style=f"bold {C.INK}"),
-            Text("This tab shows what one thing is connected to.", style=C.DIM),
-            Text(""),
-            Text.assemble("Highlight a thing in ", key("3"), " Entities or ", key("4"), " Tree, then press ", key("n"), "."),
-            Text.assemble("Or press ", key("g"), " and type its id.")))
-
     def action_neighbors(self) -> None:
-        if self.selected:
-            self.load_neighbors(self.selected)
-            self.action_tab("neighbors")
+        if not self.selected:
+            self.say("pick a thing first: on Things or Tree, or with g", C.WARN)
+            return
+        self.load_neighbors(self.selected)
+        self.open_neighbors()
+
+    def open_neighbors(self) -> None:
+        """a thing's neighbors in place of the Things tab's list, until esc"""
+        now = self.query_one("#tabs", TabbedContent).active
+        if not (self.connected and now == "things"):
+            self.came_from = now
+        self.set_connected(True)
+        self.open_tab("things")
+        if self.drawn:                            # it may have been hidden while the window changed size
+            self.query_one(AroundView).draw()
+
+    def action_leave_neighbors(self) -> None:
+        """from a thing's neighbors to where they were opened"""
+        self.set_connected(False)
+        self.open_tab(self.came_from)
+
+    def set_connected(self, on: bool, focus: bool = False) -> None:
+        """show a thing's neighbors or the list of things; ``focus``: keep the focus when it was on the other"""
+        had = focus and self.focused is not None and self.query_one("#things") in self.focused.ancestors
+        self.connected = on
+        self.query_one("#ent-listing").display = not on
+        self.query_one("#nbr-listing").display = on and not self.drawn
+        self.query_one("#drawn").display = on and self.drawn
+        self._own_pick()
+        if had:
+            self.query_one(self.main_of("things")).focus()
 
     def action_goto(self) -> None:
         def done(ref: str | None) -> None:
@@ -1467,7 +1529,7 @@ class LatticeTUI(Switching):
             self.call_from_thread(self.say, f"{ref} names {'no entity' if not hits else f'{len(hits)} entities'}", C.WARN)
             return
         self.call_from_thread(self.load_neighbors, hits[0])
-        self.call_from_thread(self.action_tab, "neighbors")
+        self.call_from_thread(self.open_neighbors)
 
     @bg(exclusive=True, group="nbrs")
     def load_neighbors(self, eid: str, again: bool = False) -> None:
@@ -1483,22 +1545,14 @@ class LatticeTUI(Switching):
 
     def action_around(self) -> None:
         """the thing and what it connects to as a drawing, and back"""
-        if not self.focus_id and not self.drawn:
-            self.say("pick a thing first: g goes to one, n takes the one selected on another tab", C.WARN)
-            return
         self.set_drawn(not self.drawn)
         if self.drawn:
             self.query_one(AroundView).draw()
 
     def set_drawn(self, on: bool) -> None:
         """show the drawing or the list, and keep the focus when it was on the other"""
-        had = self.focused in (self.query_one("#nbrs"), self.query_one("#around"), self.query_one("#nbr-scroll"))
         self.drawn = on
-        self.query_one("#nbr-listing").display = not on
-        self.query_one("#drawn").display = on
-        self._own_pick()
-        if had:
-            self.query_one(self.main_of("neighbors")).focus()
+        self.set_connected(self.connected, focus=True)
 
     def _show_around(self, res: dict, again: bool = False) -> None:
         a = self.query_one(AroundView)
@@ -1605,12 +1659,32 @@ class LatticeTUI(Switching):
         except Exception as e:
             self.call_from_thread(self.say, f"issues: {e}", C.BAD)
             return
-        parts: list = [Text("Issues", style=f"bold {C.INK}"), C.issues_table(issues)]
+        parts: list = [Text.assemble(("Issues", f"bold {C.INK}"), ("   i shows the suggestions", C.DIM)), C.issues_table(issues)]
         if hs:
             parts += [Text(""), C.hierarchies_view(hs)]
         for c in checks:
             parts += [Text(""), C.hierarchy_check_view(c)]
-        self.post(self.query_one("#issues-panel", Panel).show, Group(*parts))
+        self.post(self._issues_read, Group(*parts), len(issues) + sum(h.get("problems") or 0 for h in hs))
+
+    def _issues_read(self, view: Group, count: int) -> None:
+        self.query_one("#issues-panel", Panel).show(view)
+        self.issue_count = count
+        self._queue_head()
+
+    @on(events.Click, "#qhead")
+    def _head_tapped(self) -> None:               # a phone has no i without its keyboard
+        if self.issue_count:
+            self.action_issues()
+
+    def action_issues(self) -> None:
+        """the Review tab's issues, and its suggestions again"""
+        self._show_issues(not self.issuing)
+        self.open_tab("review")
+
+    def _show_issues(self, on: bool) -> None:
+        self.issuing = on
+        self.query_one("#pairs").display = not on
+        self.query_one("#issues-scroll").display = on
 
     # ------------------------------------------------------------------ history
     @bg(exclusive=True, group="history")
@@ -1634,7 +1708,7 @@ class LatticeTUI(Switching):
         parts: list = [Text.assemble(("Decisions", f"bold {C.INK}"), (f"   {len(ds)}", ACCENT),
                                      ("   newest first above; z takes the highlighted one back", C.DIM))]
         if not ds:
-            parts.append(Text("No decisions yet: answer pairs on the Queue tab.", style=C.DIM))
+            parts.append(Text("No decisions yet: answer pairs on the Review tab.", style=C.DIM))
         parts += [Text(""), Text.assemble(("Latest events", f"bold {C.INK}"), ("   newest last; `lattice events -f` follows them", C.DIM))]
         parts += [C.event_line(ev) for ev in evs] or [Text("No events yet.", style=C.DIM)]
         self.query_one("#events-panel", Panel).show(Group(*parts))

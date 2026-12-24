@@ -28,8 +28,8 @@ lattice --by alice --refresh 10 --no-splash
 | `--token TOKEN` | `LATTICE_TOKEN` | API token, for the decisions and values the console writes |
 | `-n`, `--namespace NAME` | `LATTICE_NAMESPACE` | Which namespace to open (default: the first; `N` switches) |
 | `--by NAME` | | Who is deciding, stored on every decision (default: your user name) |
-| `--refresh 30` | | Seconds between automatic refreshes of Home, Issues and History (`0` for never) |
-| `--tab NAME` | | Open on this tab: `home`, `queue`, `entities`, `tree`, `neighbors`, `ontology`, `issues` or `history` |
+| `--refresh 30` | | Seconds between automatic refreshes of Home, the issues and History (`0` for never) |
+| `--tab NAME` | | Open on this tab: `home`, `things`, `tree`, `review`, `ontology` or `history` |
 | `--no-splash` | | Skip the banner at launch |
 
 It's built on [Textual](https://textual.textualize.io), runs in any terminal and over SSH, and talks to Lattice
@@ -179,7 +179,7 @@ suggestion that fits a rule, in one go, and resolves once:
 
 The options combine, and `accept` needs at least one. A pair is joined only when it is one side's single best
 match and the other side's best: several mentions may join one tag, but a mention with two equally good tags is a
-choice, and stays for the console's [review queue](console.md#queue). `--dry-run` lists the pairs first.
+choice, and stays for the console's [review queue](console.md#review). `--dry-run` lists the pairs first.
 
 ![lattice accept: the mention and tag pairs it would join, and the ones it leaves for review](../assets/cli/fuzer-accept.svg)
 

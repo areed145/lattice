@@ -79,7 +79,7 @@ def test_review_with_single_keys(loaded):
         app = console(lt)
         async with app.run_test(size=(140, 40)) as pilot:
             await settle(app, pilot)
-            await pilot.press("2")
+            await pilot.press("4")
             assert len(app.items) == 1
             await pilot.press("s")                     # same thing
             await settle(app, pilot)
@@ -96,8 +96,8 @@ def test_review_with_single_keys(loaded):
             await pilot.press(*"crm:P-1", "enter")
             await settle(app, pilot)
             assert app.focus_id == lt.lookup("crm:P-1")
-            assert app.query_one("#tabs").active == "neighbors"
-            await pilot.press("6")
+            assert app.query_one("#tabs").active == "things" and app.connected
+            await pilot.press("5")
             await settle(app, pilot)
             assert "Identifiers" in text(app, "#onto")
     asyncio.run(go())
@@ -111,14 +111,14 @@ def test_a_join_is_what_entities_shows_next(loaded):
         app = console(lt)
         async with app.run_test(size=(140, 40)) as pilot:
             await settle(app, pilot)
-            await pilot.press("2", "s")
+            await pilot.press("4", "s")
             await settle(app, pilot)
             joined = lt.lookup("crm:C-1")
             assert not app.items and joined == lt.lookup("billing:O-9") and app.selected == joined
-            await pilot.press("3")
+            await pilot.press("2")
             await settle(app, pilot)
             assert app.selected == joined == app.ents[app.query_one("#ents").cursor_row]["id"]
-            await pilot.press("2", "u")                # taken back: the list has both again
+            await pilot.press("4", "u")                # taken back: the list has both again
             await settle(app, pilot)
             assert {lt.lookup("crm:C-1"), lt.lookup("billing:O-9")} <= {e["id"] for e in app.ents}
     asyncio.run(go())
@@ -131,9 +131,9 @@ def test_a_join_is_listed_when_a_search_leaves_it_out(loaded):
         app = console(lt)
         async with app.run_test(size=(140, 40)) as pilot:
             await settle(app, pilot)
-            await pilot.press("3", "slash", *"kind=person", "enter")
+            await pilot.press("2", "slash", *"kind=person", "enter")
             await settle(app, pilot)
-            await pilot.press("2", "s")
+            await pilot.press("4", "s")
             await settle(app, pilot)
             joined = lt.lookup("crm:C-1")
             for key in ("3", "r"):                     # and a refresh keeps it there
@@ -150,7 +150,7 @@ def test_a_row_picked_while_entities_loads_stays(loaded):
     lt = client.Lattice("http://testserver", "crm")
 
     async def go():
-        app = console(lt, tab="entities")
+        app = console(lt, tab="things")
         async with app.run_test(size=(140, 40)) as pilot:
             await settle(app, pilot)
             first, second = (e["id"] for e in app.ents[:2])
@@ -167,12 +167,12 @@ def test_a_key_right_after_a_tab_key_acts_on_that_tab(loaded):
     lt = client.Lattice("http://testserver", "crm")
 
     async def go():
-        app = console(lt, tab="entities")
+        app = console(lt, tab="things")
         async with app.run_test(size=(140, 40)) as pilot:
             await settle(app, pilot)
             app.load_neighbors(app.ents[1]["id"])
             await settle(app, pilot)
-            app.action_tab("neighbors")                # before the tab says it opened
+            app.open_neighbors()                # before the tab says it opened
             assert app.selected == app.ents[1]["id"] != app.ents[0]["id"]
     asyncio.run(go())
 
@@ -185,7 +185,7 @@ def test_a_join_on_entities_stays_on_the_joined_thing(loaded, one, other):
         app = console(lt)
         async with app.run_test(size=(140, 44)) as pilot:
             await settle(app, pilot)
-            await pilot.press("3")
+            await pilot.press("2")
             app.query_one("#ents").move_cursor(row=[e["id"] for e in app.ents].index(lt.lookup(one)))
             await settle(app, pilot)
             await pilot.press("j", *other, "enter")
@@ -197,37 +197,82 @@ def test_a_join_on_entities_stays_on_the_joined_thing(loaded, one, other):
     asyncio.run(go())
 
 
-def test_neighbors_says_how_to_pick_a_thing(loaded):
+def test_neighbors_open_over_any_tab_and_esc_goes_back(loaded):
     lt = client.Lattice("http://testserver", "crm")
     client.Lattice("http://testserver", "empty").put_ontology({"kinds": {"site": {}}})
 
     async def go():
-        app = LatticeTUI(lt, by="tester", refresh=0, splash=False, namespaces=["crm", "empty"], tab="neighbors")
+        app = LatticeTUI(lt, by="tester", refresh=0, splash=False, namespaces=["crm", "empty"], tab="history")
         async with app.run_test(size=(140, 40)) as pilot:
             await settle(app, pilot)
-            hint = text(app, "#nbrside")
-            assert "Nothing picked yet" in hint and "3 Entities or 4 Tree, then press n" in hint
-            await pilot.press("3", "n")                # a picked thing takes the hint's place
+            app.selected = None
+            await pilot.press("n")
+            assert "pick a thing first" in text(app, "#status") and not app.connected
+            await pilot.press("g", *"crm:P-1", "enter")
             await settle(app, pilot)
-            assert app.focus_id and "Nothing picked yet" not in text(app, "#nbrside")
-            await pilot.press("N")                     # another namespace: nothing is picked again
+            eid = lt.lookup("crm:P-1")
+            assert app.connected and app.focus_id == app.selected == eid and app.focused.id == "nbrs"
+            assert eid in text(app, "#nbrside") and not app.query_one("#ent-listing").display
+            await pilot.press("tab", "escape")         # to the details and back, then back to where it was opened
+            assert app.focused.id == "nbrs"
+            await pilot.press("escape")
+            assert app.query_one("#tabs").active == "history" and app.focused.id == "decs" and not app.connected
+            await pilot.press("2", "n")
             await settle(app, pilot)
-            assert app.lt.ns != "crm" and "Nothing picked yet" in text(app, "#nbrside")
+            assert app.connected and app.focused.id == "nbrs"
+            await pilot.press("v")
+            assert app.focused.id == "around"
+            await pilot.press("2")                     # the tab's own key again: its list
+            assert app.focused.id == "ents" and app.query_one("#ent-listing").display
+            await pilot.press("n")
+            await settle(app, pilot)
+            assert app.focused.id == "around"          # drawn, as it was left
+            await pilot.click("#--content-tab-things") # a tap on the open tab does the same
+            await settle(app, pilot)
+            assert app.focused.id == "ents" and not app.connected
+            await pilot.press("n")
+            await settle(app, pilot)
+            await pilot.click("#--content-tab-tree")   # and on another only opens that one
+            await settle(app, pilot)
+            assert app.focused.id == "htree" and app.connected
+            await pilot.press("N")                     # another namespace: its list, with nothing of the first
+            await settle(app, pilot)
+            assert app.lt.ns != "crm" and not app.connected and app.focus_id is None and eid not in text(app, "#nbrside")
     asyncio.run(go())
 
 
-def test_neighbors_hint_goes_when_the_tree_fills(loaded, monkeypatch):
+@pytest.mark.parametrize(("old", "tab", "main"), [("entities", "things", "ents"), ("neighbors", "things", "ents"),
+                                                  ("queue", "review", "qtable"), ("issues", "review", "issues-scroll")])
+def test_an_old_tab_opens_the_one_that_has_its_rows_now(loaded, old, tab, main):
     lt = client.Lattice("http://testserver", "crm")
-    monkeypatch.setattr(LatticeTUI, "show_entity", lambda *a, **kw: None)    # another tab's details replaced these
 
     async def go():
-        app = console(lt, tab="neighbors")
+        app = console(lt, tab=old)
         async with app.run_test(size=(140, 40)) as pilot:
             await settle(app, pilot)
-            assert "Nothing picked yet" in text(app, "#nbrside")
-            app.load_neighbors(lt.lookup("crm:P-1"))
+            assert app.query_one("#tabs").active == tab and app.focused.id == main
+    asyncio.run(go())
+
+
+def test_review_says_how_many_issues_there_are_and_shows_them(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    lt.put_relations("hr", [{"type": "works_at", "from": "crm:P-1", "to": "crm:missing"}])
+
+    async def go():
+        app = console(lt, tab="review")
+        async with app.run_test(size=(48, 34)) as pilot:
             await settle(app, pilot)
-            assert app.query_one("#nbrs").root.children and "Nothing picked yet" not in text(app, "#nbrside")
+            head = app.query_one("#qhead").content.renderables
+            assert "1 issue: i shows it" in [str(x) for x in head]
+            await pilot.press("i")
+            assert app.focused.id == "issues-scroll" and "relation end not found" in text(app, "#issues-panel")
+            await pilot.press("s")                     # answers nothing: no pair is on screen
+            await settle(app, pilot)
+            assert not lt.decisions()
+            await pilot.press("escape")
+            assert app.focused.id == "qtable"
+            await pilot.click("#qhead")                # a tap does what i does
+            assert app.focused.id == "issues-scroll"
     asyncio.run(go())
 
 
@@ -239,7 +284,7 @@ def test_entities_search_set_and_split(loaded):
         app = console(lt)
         async with app.run_test(size=(140, 44)) as pilot:
             await settle(app, pilot)
-            await pilot.press("3")
+            await pilot.press("2")
             assert len(app.ents) == 3
             await pilot.press("slash", *"trujillo", "enter")      # search by name
             await settle(app, pilot)
@@ -272,7 +317,7 @@ def test_entities_search_set_and_split(loaded):
             await pilot.press("r")
             await settle(app, pilot)
 
-            await pilot.press("8")                                 # History: take the split back
+            await pilot.press("6")                                 # History: take the split back
             await settle(app, pilot)
             assert app.decs[0]["id"] == d["id"]
             await pilot.press("z", "n")                            # asked, and no
@@ -294,7 +339,7 @@ def test_joins_whose_sources_disagree(loaded):
         app = console(lt)
         async with app.run_test(size=(140, 44)) as pilot:
             await settle(app, pilot)
-            await pilot.press("3", "c")
+            await pilot.press("2", "c")
             await settle(app, pilot)
             assert {e["id"] for e in app.ents} == {lt.lookup("crm:C-1"), lt.lookup("crm:P-1")}
             assert all(e["records"] > 1 and e["conflicts"] for e in app.ents)
@@ -316,7 +361,7 @@ def test_issues_and_namespaces(loaded):
         app = LatticeTUI(lt, by="tester", refresh=0, splash=False, namespaces=["crm", "other"])
         async with app.run_test(size=(140, 44)) as pilot:
             await settle(app, pilot)
-            await pilot.press("7")
+            await pilot.press("4", "i")
             await settle(app, pilot)
             assert "relation end not found" in text(app, "#issues-panel")
             await pilot.press("N")                                 # the next namespace
@@ -332,10 +377,10 @@ def test_every_tab_fits_a_phone_and_a_desk(loaded, width):
     lt = client.Lattice("http://testserver", "crm")
 
     async def go():
-        app = console(lt, tab="queue")
+        app = console(lt, tab="review")
         async with app.run_test(size=(width, 34)) as pilot:
             await settle(app, pilot)
-            assert app.query_one("#tabs").active == "queue" and app.focused.id == "qtable"
+            assert app.query_one("#tabs").active == "review" and app.focused.id == "qtable"
             for i, tab in enumerate(TABS, 1):
                 await pilot.press(str(i))
                 await settle(app, pilot)
@@ -386,7 +431,7 @@ def test_the_place_is_kept_when_the_width_changes(loaded):
     lt.put_records("b", [{"key": f"k{i}", "kind": "x", "name": f"thing {i}", "identifiers": {"n": f"same {i}"}} for i in range(5)])
 
     async def go():
-        app = console(lt, tab="queue")
+        app = console(lt, tab="review")
         async with app.run_test(size=(48, 34)) as pilot:
             await settle(app, pilot)
             await pilot.press("down", "down", "down")
@@ -412,8 +457,8 @@ def test_a_key_goes_to_another_piece(loaded, monkeypatch, linked):
             await pilot.press("0", "1")
             await pilot.pause()
             assert opened == (["http://testserver:8110"] if linked else [])
-            await pilot.press("2")          # the console's own keys work again
-            assert app.query_one("#tabs").active == "queue"
+            await pilot.press("4")          # the console's own keys work again
+            assert app.query_one("#tabs").active == "review"
 
     asyncio.run(run())
 
@@ -452,14 +497,14 @@ def test_the_first_record_split_off_is_one_row_in_history(loaded):
         app = console(lt)
         async with app.run_test(size=(140, 44)) as pilot:
             await settle(app, pilot)
-            await pilot.press("3")
+            await pilot.press("2")
             await settle(app, pilot)
             app.query_one("#ents").move_cursor(row=[e["id"] for e in app.ents].index(pine))
             await settle(app, pilot)
             await pilot.press("x", "1", "enter")
             await settle(app, pilot)
             assert lt.lookup("b:1") == lt.lookup("c:1") != lt.lookup("a:1")
-            await pilot.press("8")
+            await pilot.press("6")
             await settle(app, pilot)
             row = [str(c) for c in app.query_one("#decs").get_row_at(0)]
             assert app.query_one("#decs").row_count == 1 and row[1:4] == ["split off", "a:1", "b:1 and 1 more"]

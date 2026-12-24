@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+
+- The terminal console has 6 tabs instead of 8: Home, Things, Tree, Review, Ontology and History (#91). `n` on any thing shows its
+  neighbors and `esc` goes back, so there is no empty Neighbors tab. Review has the suggestions and says how many issues there
+  are, which `i` shows. `--tab` and addresses with the old names open the tab that has their rows now.
+
 ### Fixed
 
 - **Not this thing: split it off** on the page, and `x` in the console, split off the record you pick. They could leave it in place and split off another, because only one other record was kept apart from it. A split now keeps the record apart from every other one, shows as one row in History and is taken back by one undo, which also gives back a "same" decision the split set aside. Decisions made before are read as they were. `POST .../entities/<id>/split` and `Lattice.split` do the same. An automatic join no longer brings together what someone decided is different: the pair waits in the queue. Before going back to an earlier version, undo the splits made since: [Upgrading](docs/how-to/install.md#upgrading) has the steps, with a backup and a trial on a copy (#86).

@@ -9,7 +9,7 @@ Run from the repository root:
 
 For each use case in examples/usecases it starts a throwaway Lattice, then follows the guide in
 docs/tutorials/guides/<use case>.md step by step: onboarding (trial ontology, a dry run and the first sync, report, issues,
-known decisions), discovery (the next syncs, events, the console's Entities, Neighbors, Tree and Home tabs), review
+known decisions), discovery (the next syncs, events, the console's Things (and a thing's neighbors), Tree and Home tabs), review
 (accept by rule, the console's queue, joins and history) and the fixes and re-sync. A command step runs the
 command's own code, in this process; a console step drives the console with keys through Textual's test pilot. Each
 is saved as docs/assets/cli/<use case>-<step>.svg. The pairs answered in the console are answered from the use
@@ -51,8 +51,8 @@ import harness
 FOCUS = {
     "homelab": {"thing": "lake/octopi", "find": "octopi", "external": None,
                 "path": "lake/sensor.living_room_lamp_power", "tree": ("lake/floor/main", 2), "queue": None,
-                "tui_tree": ["4", "down", "down", "right", "down", "right", "down", "right", "down", "right", "down"],
-                "tui_map": ["4", "h", "v", "t", "right", "right", "right", "down", "down"], "tui_around": "proxmox:lake/pve1"},
+                "tui_tree": ["3", "down", "down", "right", "down", "right", "down", "right", "down", "right", "down"],
+                "tui_map": ["3", "h", "v", "t", "right", "right", "right", "down", "down"], "tui_around": "proxmox:lake/pve1"},
     "fuzer": {"thing": "tag/OSB20P2001A", "find": "20-P-2001A", "external": "pi_series",
               "accept": [["--source", "ner", "--kind", "tag"]],
               "path": "tag/OSB20PT2001B", "tree": ("sys/OSB20", 2), "queue": "kind=equipment sort=impact"},
@@ -243,10 +243,10 @@ class Guide:
         self.shot("apply", ["ontology", "apply", "ontology.yaml"])
         self.sync(first, step="first-sync", dry="first-dry")
         self.shot("report", ["ontology", "check"])
-        self.console("issues", ["7"])
+        self.console("issues", ["4", "i"])
         Path("ontology.yaml").write_text(yaml.safe_dump(uc.ontology, sort_keys=False))
         self.shot("live", ["ontology", "apply", "ontology.yaml"])
-        self.console("ontology", ["6"])
+        self.console("ontology", ["5"])
         known = [{"a": self.ref_of(d["a"][1:].split("#")[0], d["a"].partition("#")[2] or None),
                   "b": self.ref_of(d["b"][1:].split("#")[0], d["b"].partition("#")[2] or None),
                   "same": d["same"], "why": d.get("why", "")} for d in sc.get("known_decisions") or []]
@@ -267,10 +267,10 @@ class Guide:
             run.follow_events()
             run.stage(f"discovery ({s})")
         ref = self.ref_of(self.focus["thing"])
-        self.console("find", ["3", "slash", *typed(self.focus["find"]), "enter"])
+        self.console("find", ["2", "slash", *typed(self.focus["find"]), "enter"])
         self.console("neighbors", self.goto(ref))
         self.console("path", self.goto(self.ref_of(self.focus["path"])))
-        self.console("tree", self.focus.get("tui_tree", ["4", "right", "down", "down", "right", "down"]))
+        self.console("tree", self.focus.get("tui_tree", ["3", "right", "down", "down", "right", "down"]))
         self.console("home", [])
 
         # 3. review: the clear matches by rule, the rest by hand, wrong joins, refusals, curation
@@ -281,11 +281,11 @@ class Guide:
                 self.shot("accept", ["accept", *rule], keep=40)
             else:
                 self.cli(["accept", *rule])
-        self.console("queue", ["2"])
+        self.console("queue", ["4"])
         if self.focus["queue"]:
-            self.console("queue-slice", ["2", "slash", *typed(self.focus["queue"]), "enter"])
-        self.console("review", ["2"], self.answer_pairs)
-        self.console("joins", ["3", "c"])
+            self.console("queue-slice", ["4", "slash", *typed(self.focus["queue"]), "enter"])
+        self.console("review", ["4"], self.answer_pairs)
+        self.console("joins", ["2", "c"])
         run.review_wrong_joins()             # the rest, the same way (the harness looks at every one)
         run.review_suggestions()
         run.review_issues()
@@ -293,7 +293,7 @@ class Guide:
         overrides = sc.get("overrides") or []
         if overrides:
             self.console("set", self.goto(self.ref_of(overrides[0]["ref"][1:])))
-        self.console("decisions", ["8"])
+        self.console("decisions", ["6"])
         for d in self.lt.decisions():                  # what the console and accept answered, counted the harness's way
             if d.get("by") == "reviewer" and d.get("why") == "lattice console":
                 run.review["same" if d["same"] else "different"] += 1
@@ -308,7 +308,7 @@ class Guide:
             self.sync(s, step="fixes" if s == uc.syncs[-1] else None)
             run.follow_events()
             run.stage(f"discovery ({s})")
-        self.console("issues-after", ["7"])
+        self.console("issues-after", ["4", "i"])
         seq = run.seq
         self.sync(uc.syncs[-1], step="resync")
         self.shot("resync-events", ["events", "--since", str(seq)])
@@ -318,7 +318,7 @@ class Guide:
             ext = uc.external[self.focus["external"]][0]
             self.console("lookup", self.goto(ext["ref"]))
         self.shot("queue-changes", ["events", "--queue", "--since", str(self._queue_seq)], keep=14)
-        self.console("tui-tree", self.focus.get("tui_tree", ["4", "right", "down", "down", "right", "down"]))
+        self.console("tui-tree", self.focus.get("tui_tree", ["3", "right", "down", "down", "right", "down"]))
         if self.focus.get("tui_map"):
             self.console("tui-map", self.focus["tui_map"])
         if self.focus.get("tui_around"):

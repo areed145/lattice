@@ -332,7 +332,7 @@ def suggestions_table(sugs: list[dict], footer: bool = True) -> Group:
                   Text.assemble((s.get("b_name") or "", INK), "\n", (s["b"], ACCENT)), ev)
     if not footer:
         return Group(t)
-    return Group(t, Text(f"{len(sugs)} suggestion{'s' * (len(sugs) != 1)}. Settle them in the console's Queue tab, "
+    return Group(t, Text(f"{len(sugs)} suggestion{'s' * (len(sugs) != 1)}. Settle them in the console's Review tab, "
                          "or with `lattice accept` and a rule.", style=DIM))
 
 
@@ -354,7 +354,7 @@ def accept_table(sugs: list[dict]) -> Table:
 
 
 def pair_view(s: dict, a: dict, b: dict, pos: str = "") -> Panel:
-    """one suggestion, both sides next to each other, for the console's Queue tab"""
+    """one suggestion, both sides next to each other, for the console's Review tab"""
     hot = {(r["identifier"], x) for r in s["reasons"] for x in (r["value"] if isinstance(r["value"], list) else [r["value"]])}
     t = Table(box=box.SIMPLE_HEAD, header_style=f"bold {INK}", pad_edge=False, expand=True)
     t.add_column("", style=DIM, no_wrap=True)
@@ -588,7 +588,7 @@ def report_view(rep: dict, title: str = "Ontology report") -> Group:
 
 
 def join_view(e: dict, pos: str = "") -> Panel:
-    """one joined entity and its records, numbered, with the values its sources disagree on, for the console's Entities tab"""
+    """one joined entity and its records, numbered, with the values its sources disagree on, for the console's Things tab"""
     conflicts = e.get("conflicts") or {}
     fields = [f for f in conflicts if f not in ("name", "kind")][:4]
     t = Table(box=box.SIMPLE_HEAD, header_style=f"bold {INK}", pad_edge=False, expand=True)
@@ -742,7 +742,7 @@ def path_view(res: dict) -> Group:
     if len(paths) == 1 and len(paths[0]) == 1:
         parts.append(Text("It has no parent here: it's at the top, or not in this hierarchy.", style=DIM))
     if res.get("cycle"):
-        parts.append(Text("↻ the path comes back on itself: a cycle (see the Issues tab).", style=BAD))
+        parts.append(Text("↻ the path comes back on itself: a cycle (see the issues, i on the Review tab).", style=BAD))
     return Group(*parts)
 
 
@@ -993,7 +993,7 @@ def hierarchies_view(hs: list[dict]) -> Group:
             probs.append("  " + ", ".join(f"{n} {RULE_WORDS.get(r, r)}" for r, n in h["by_rule"].items()), style=DIM)
         t.add_row(Text(h["name"], style=f"bold {INK}"), Text(", ".join(h["relations"]), style=ACCENT), str(h["nodes"]),
                   str(h["roots"]), str(h["depth"]), probs)
-    return Group(t, Text("The Issues tab lists each one's problems; the Tree tab browses it.", style=DIM))
+    return Group(t, Text("The Review tab's issues (i) list each one's problems; the Tree tab browses it.", style=DIM))
 
 
 RULE_WORDS = {"parents": "with two parents", "parent_kind": "under the wrong kind", "orphan": "with no parent",
@@ -1057,7 +1057,7 @@ def queue_view(q: dict, filters: dict | None = None) -> Group:
                       side("a"), side("b"), Text(ev, style=DIM), Text(_ago(s.get("since")) if s.get("since") else "", style=DIM))
         parts += [Text(""), t]
         shown = f"{start + 1}–{start + len(items)} of {q['total']}"
-        parts.append(Text(f"{shown}. Work them in the console's Queue tab.", style=DIM))
+        parts.append(Text(f"{shown}. Work them in the console's Review tab.", style=DIM))
     else:
         parts.append(Text("No open suggestion matches.", style=DIM))
     return Group(*parts)

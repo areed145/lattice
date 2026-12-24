@@ -94,9 +94,9 @@ ontology doesn't know: fix it before going live.
 
 ### Read the issues
 
-In the console (`lattice`, in a second terminal), `7` opens the Issues tab:
+In the console (`lattice`, in a second terminal), `4` then `i` shows the issues:
 
-![The console's Issues tab](../../assets/cli/fuzer-issues.svg)
+![The console's issues](../../assets/cli/fuzer-issues.svg)
 
 One Maximo asset, `A-77133`, carries pump A's serial and pump B's SAP equipment number. Both are `unique`, so
 Lattice refuses to join it either way and lists both refusals. Joining on one would mean ignoring the other.
@@ -132,7 +132,7 @@ lattice ontology apply ontology.yaml
 
 ![Strict on](../../assets/cli/fuzer-live.svg)
 
-`6` in the console draws what's now in force, with what the data uses next to each part. Scroll down for the
+`5` in the console draws what's now in force, with what the data uses next to each part. Scroll down for the
 schema: the physical hierarchy's kinds from the top down, then every kind with the relations leaving it and how many
 there are. A relation the ontology doesn't allow would show in red.
 
@@ -192,9 +192,9 @@ decommissioned, and a test location is deleted from Maximo. The guide sends that
 
 ### Look at one thing
 
-In the console, `3` opens the Entities tab, and `/` searches it: type `20-P-2001A` and Enter.
+In the console, `2` opens the Things tab, and `/` searches it: type `20-P-2001A` and Enter.
 
-![The console's Entities tab, searched for 20-P-2001A](../../assets/cli/fuzer-find.svg)
+![The console's Things tab, searched for 20-P-2001A](../../assets/cli/fuzer-find.svg)
 
 Both facilities have a `20-P-2001A`, so the search finds two tags: Osprey B's and Kestrel's. The tag key starts
 with the facility, which keeps them apart. The highlighted one is Osprey B's export pump A position: where it sits,
@@ -202,10 +202,10 @@ three records, one value per field, and below them its relations. Maximo sends s
 `1`; the ontology maps them to SAP's `active` and `A`, so they agree and nothing is flagged. `installed_at` is
 dated: the failed pump's installation closed on the day the spare's opened.
 
-`g` goes to any thing by reference (here `maximo:LOC/OSB/20/P-2001A`) and opens the Neighbors tab: each relation
+`g` goes to any thing by reference (here `maximo:LOC/OSB/20/P-2001A`) and shows its neighbors: each relation
 type and direction, then the things at the end of it, with the thing itself on the right.
 
-![The console's Neighbors tab](../../assets/cli/fuzer-neighbors.svg)
+![A thing's neighbors in the console](../../assets/cli/fuzer-neighbors.svg)
 
 ### Where it sits
 
@@ -214,7 +214,7 @@ transmitter has two places, because of the P&ID reader's extra relation (`g`, th
 
 ![The console: pump B's transmitter and its two paths](../../assets/cli/fuzer-path.svg)
 
-The Tree tab (`4`) goes the other way: the physical hierarchy from the top, `→` opening a level at a time. The
+The Tree tab (`3`) goes the other way: the physical hierarchy from the top, `→` opening a level at a time. The
 transmitter shows under both pumps.
 
 ![The console's Tree tab](../../assets/cli/fuzer-tree.svg)
@@ -261,15 +261,15 @@ once is wrong at scale.
 
 ### The review queue
 
-`2` in the console:
+`4` in the console:
 
-![The console's Queue tab](../../assets/cli/fuzer-queue.svg)
+![The console's Review tab](../../assets/cli/fuzer-queue.svg)
 
 The queue is every open suggestion, surest first, with how it splits: by confidence band, by kind and by source,
 and the highlighted pair's two sides below. Filter and sort it to work one slice at a time. Here, the equipment
 pairs with the most records and relations at stake first: `/`, then `kind=equipment sort=impact`.
 
-![The console's Queue tab, a slice](../../assets/cli/fuzer-queue-slice.svg)
+![The console's Review tab, a slice](../../assets/cli/fuzer-queue-slice.svg)
 
 `sort=uncertain` puts the pairs nearest an even chance first, and `sort=oldest` the ones open longest. `o` steps
 through the orders.
@@ -284,7 +284,7 @@ through the orders.
 `s` says the highlighted pair is the same thing, `d` that it's different, `k` skips it and `u` undoes your last
 answer.
 
-![The console's Queue tab after two answers](../../assets/cli/fuzer-review.svg)
+![The console's Review tab after two answers](../../assets/cli/fuzer-review.svg)
 
 What's left needs judgment. Several mentions of the same misspelled thing ("flare drum pmp B") are one thing;
 a mention of the crane in one facility's logs is the same crane as in the next entry. Read the records, not just
@@ -298,10 +298,10 @@ exchanger installed there, so it's **different** from JDE's equipment record wit
 
 ### Check the joins
 
-On the Entities tab, `c` lists joined entities whose sources disagree, most disagreements first, each with its
+On the Things tab, `c` lists joined entities whose sources disagree, most disagreements first, each with its
 records numbered.
 
-![The console's Entities tab with c](../../assets/cli/fuzer-joins.svg)
+![The console's Things tab with c](../../assets/cli/fuzer-joins.svg)
 
 Every join here is right, so there's nothing to split (`x` would). With names muted and Maximo's values mapped,
 30 joins are left to check, and what's left is worth a look: a manufacturer spelled two ways is fine, a serial that
@@ -311,7 +311,7 @@ differs would not be. Narrow the list with `/` (`kind=equipment source=jde`).
 
 Pump A's asset and pump B are different, so say so: `g` and `jde:880226` selects pump A's asset, then `a` (keep
 apart) and `maximo:A-77133`. The refusal is then a decision working, and leaves the issue list. The History
-tab (`8`) lists it with the rest:
+tab (`6`) lists it with the rest:
 
 ![The console's History tab](../../assets/cli/fuzer-decisions.svg)
 
@@ -336,7 +336,7 @@ lattice sync data/04-fixes
 The corrected serial lets Maximo's pump B join SAP's: one merge. The transmitter has one parent again. No issues
 left.
 
-![The Issues tab after the fixes](../../assets/cli/fuzer-issues-after.svg)
+![The issues after the fixes](../../assets/cli/fuzer-issues-after.svg)
 
 The same sync again changes nothing and writes no event:
 
@@ -388,7 +388,7 @@ merged into the position, one by the batch of 26 accepted decisions and one by a
 
 ![The console's Home tab, at the end](../../assets/cli/fuzer-final.svg)
 
-141 entities for 141 real things, no suggestions and no issues. `4` opens the physical tree a level at a time,
+141 entities for 141 real things, no suggestions and no issues. `3` opens the physical tree a level at a time,
 with the selected thing and where it sits on the right:
 
 ![The console's Tree tab](../../assets/cli/fuzer-tui-tree.svg)
