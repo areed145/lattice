@@ -362,6 +362,46 @@ def test_undoing_an_earlier_split_does_not_undo_a_later_one(store, renamed):
     ) == [("a:1", "b:1", True, "bo"), ("a:1", c, True, "bo"), ("b:1", c, True, "bo")]
 
 
+def test_a_deleted_record_ties_nobody(store):
+    """o held c and s. With o gone, joining c with something else says nothing about s, which was split off"""
+    thing(store, "cs")
+    store.put_records(
+        "crm",
+        [{"source": s, "key": "1", "kind": "organization", "name": s} for s in "oh"],
+    )
+    store.decide("crm", "o:1", "c:1", True)
+    store.decide("crm", "o:1", "s:1", True)
+    store.delete_record("crm", "o", "1")
+    split(store, "s:1")
+    store.decide("crm", "c:1", "h:1", True)
+    assert groups(store) == [["c:1", "h:1"], ["s:1"]]
+    assert [d["split"] for d in store.decisions("crm") if not d["same"]] != [None]
+
+
+@pytest.mark.parametrize("copied", [False, True])
+def test_undo_gives_back_a_same_that_already_overruled_a_different(store, copied):
+    store.put_records(
+        "crm",
+        [{"source": s, "key": "1", "kind": "organization", "name": s} for s in "abc"],
+    )
+    store.decide("crm", "a:1", "c:1", False)
+    store.decide("crm", "b:1", "c:1", True)
+    store.decide("crm", "a:1", "b:1", True)
+    was = [(d["a"], d["b"], d["same"]) for d in store.decisions("crm")]
+    assert groups(store) == [["a:1", "b:1", "c:1"]]
+    split(store, "a:1")
+    ns = "crm"
+    if copied:
+        ns = "copy"
+        store.import_(ns, store.export("crm"))
+    assert groups(store, ns) == [["a:1"], ["b:1", "c:1"]]
+    store.undecide(ns, store.decisions(ns)[-1]["id"])
+    assert groups(store, ns) == [["a:1", "b:1", "c:1"]]
+    assert sorted((d["a"], d["b"], d["same"]) for d in store.decisions(ns)) == sorted(
+        was
+    )
+
+
 def test_a_split_whose_first_decision_is_gone_can_still_be_undone(store):
     """an earlier version undoes a split one decision at a time, the first one first"""
     refs = thing(store)

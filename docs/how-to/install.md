@@ -120,15 +120,15 @@ the page. An earlier version reads such a split as separate decisions, and can l
 [Decision 1](../explanation/decisions/0001-a-split-is-one-decision.md) says why.
 
 Restoring the backup is the other way back, and loses everything written since. Stop the service, remove `lattice.db`,
-`lattice.db-wal` and `lattice.db-shm` from the data directory, copy the backup's in, and give them to the user the
-service runs as. With Compose:
+`lattice.db-wal` and `lattice.db-shm` from the data directory, copy the backup's in, give them to the user the
+service runs as, and start the earlier version. With Compose, from a checkout of the earlier version:
 
 ```bash
 docker compose -f docker-compose.lake.yml --env-file lake.env stop lattice
 docker compose -f docker-compose.lake.yml --env-file lake.env run --rm --no-deps --user root \
   -v ~/lattice-backup-1:/backup:ro lattice \
   sh -c 'test -f /backup/lattice.db && rm -f /var/lib/lattice/lattice.db* && cp /backup/lattice.db* /var/lib/lattice/ && chown lattice /var/lib/lattice/lattice.db*'
-docker compose -f docker-compose.lake.yml --env-file lake.env start lattice
+docker compose -f docker-compose.lake.yml --env-file lake.env up -d --build
 ```
 
 ### Notes for particular versions
