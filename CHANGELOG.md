@@ -7,7 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- Lattice doesn't start when `--config` or `LATTICE_CONFIG` names a file that isn't there. It used to ignore the path without a warning, which could leave it open to anyone. With no file named, it still runs from the environment alone. The Docker image no longer sets `LATTICE_CONFIG`, so it runs without a file too, and still reads one mounted at `/etc/lattice/config.yaml` (#74).
+- Lattice doesn't start when `--config` or `LATTICE_CONFIG` names a file that isn't there. It used to ignore the path without a warning, which could leave it open to anyone. With no file named, it still runs from the environment alone. The systemd unit names `/etc/lattice/config.yaml`, so an install without that file needs one, even empty, before it is upgraded. The Docker image no longer sets `LATTICE_CONFIG`, so it runs without a file too, and still reads one mounted at `/etc/lattice/config.yaml` (#74).
 - A search for several words finds a thing that has each of them somewhere, in any order, so "kitchen lights" finds `light.kitchen_lights`. It used to need the words exactly as typed (#75).
 - `deploy/docker-compose.lake.yml` doesn't start Lattice while `LATTICE_TOKEN` is blank or missing in `lake.env`, which left the API open. Every command on that file now needs `--env-file lake.env`, as its instructions already say. The console there still opens without a sign-in (#77).
 - Lattice doesn't start when its config file sets `auth.protect_reads: true` or lists `auth.clients` and every token's variable is unset or empty. It used to start and let anyone read and write. A file with only `auth.token_env` still runs open without a token (#62).

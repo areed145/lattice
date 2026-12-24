@@ -39,9 +39,13 @@ docker build -t lattice .
 docker run -d --name lattice -p 8095:8095 \
   -v $PWD/config.yaml:/etc/lattice/config.yaml:ro \
   -v lattice-data:/var/lib/lattice \
+  -e LATTICE_CONFIG=/etc/lattice/config.yaml \
   -e LATTICE_TOKEN=... \
   lattice
 ```
+
+`LATTICE_CONFIG` makes the file required: if it isn't mounted there, Lattice doesn't start. To run without a file, leave
+out that line and the one that mounts it.
 
 ## Beside a Relay hub
 
@@ -73,6 +77,9 @@ the import can be retried. Copying `lattice.db` while the service is stopped wor
 ## Upgrading
 
 Install the new version into the same venv and restart the service. The database carries over.
+
+The unit in `deploy/` names `/etc/lattice/config.yaml`, and a file that is named has to be there. If you never made one,
+create an empty one before you restart, or take `LATTICE_CONFIG` out of the unit.
 
 !!! warning "A bare `lattice` is now the console"
     `lattice` with no command used to run the service. It now opens the keyboard [console](../reference/console.md), so a unit
