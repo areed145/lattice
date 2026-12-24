@@ -186,8 +186,9 @@ def attention(infos: list[dict], here: str, stale_hours: float = 24.0, now: floa
     now = now or time.time()
     out: list[tuple[str, Text]] = []
     for i in infos:
-        out += [("", Text(f"source {s['source']} in {i['name']} last synced {_ago(s.get('last_sync'), now)}", style=WARN))
-                for s in i.get("sources", []) if not s.get("last_sync") or now - s["last_sync"] > stale_hours * 3600]
+        out += [("", Text(f"source {s['source']} in {i['name']} last synced {_ago(s['last_sync'], now)}", style=WARN))
+                for s in i.get("sources", []) if s.get("last_sync")   # one that only ever sends changes has no sync to miss
+                and now - max(s["last_sync"], s.get("last_update") or 0) > stale_hours * 3600]
     for what, one, more in (("issues", "issue", "issues"), ("suggestions", "suggestion to settle", "suggestions to settle")):
         out += [(what if i["name"] == here else "", Text(f"{i[what]:,} {one if i[what] == 1 else more} in {i['name']}", style=WARN))
                 for i in infos if i.get(what)]

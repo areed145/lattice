@@ -634,6 +634,7 @@ class LatticeTUI(Switching):
         self.issue_count = 0
         self.needs: list = []                     # what Home says needs a look
         self.unread = "reading"                   # why Home doesn't know that, or "" when it does
+        self.failed: dict[str, str] = {}          # the lists whose last read failed, and why
         self.skipped: set = set()
         self.undo_stack: list[dict] = []
         self.search: dict = {}
@@ -781,14 +782,27 @@ class LatticeTUI(Switching):
         """the status line of a tab that was just opened, or of Home when it was read: an error stays until a read works"""
         if self.unread:
             self.say(self.unread, C.DIM if self.unread == "reading" else C.BAD)
+        elif self.failed:                         # its page still shows what was read before
+            self.say("; ".join(f"{what}: {why}" for what, why in self.failed.items()), C.BAD)
         elif self.query_one("#tabs", TabbedContent).active == "home":
             n = len(self.needs)
             self.say(f"{n} thing{'s' * (n != 1)} to look at" if n else "nothing needs you")
         else:
             self.say("? shows every key")
 
+    def _list_read(self, what: str, error: str = "") -> None:
+        """remember why a list couldn't be read, until it can"""
+        if error:
+            self.failed[what] = error
+        elif self.failed.pop(what, None) is None:
+            return
+        self._summary()
+
     def action_look(self, name: str) -> None:
         """open what a line on Home is about: the suggestions, or the issues"""
+        if self.filters and name == "suggestions":  # it could hide the very pairs the line is about
+            self.filters = {}
+            self.load_queue()
         self._show_issues(name == "issues")
         self.open_tab("review")
 
@@ -981,8 +995,9 @@ class LatticeTUI(Switching):
         try:
             q = self.lt.queue(**self.filters, sort=self.sort, limit=500 + len(self.skipped))
         except Exception as e:
-            self.call_from_thread(self.say, f"queue: {e}", C.BAD)
+            self.call_from_thread(self._list_read, "queue", str(e))
             return
+        self.post(self._list_read, "queue")
         self.post(self._show_queue, q, keep)
 
     def _show_queue(self, q: dict, keep: int | None) -> None:
@@ -1150,8 +1165,9 @@ class LatticeTUI(Switching):
                 except LatticeError:              # it is gone: the list starts at the top
                     keep = None
         except Exception as e:
-            self.call_from_thread(self.say, f"entities: {e}", C.BAD)
+            self.call_from_thread(self._list_read, "entities", str(e))
             return
+        self.post(self._list_read, "entities")
         self.post(self._show_entities, res, keep, was, extra)
 
     def _show_entities(self, res: dict, keep: str | None, was: str | None, extra: dict | None) -> None:
@@ -1325,8 +1341,9 @@ class LatticeTUI(Switching):
         try:
             self.hiers = self.lt.hierarchies()
         except Exception as e:
-            self.call_from_thread(self.say, f"hierarchies: {e}", C.BAD)
+            self.call_from_thread(self._list_read, "hierarchies", str(e))
             return
+        self.post(self._list_read, "hierarchies")
         if self.hiers and self.hier not in {h["name"] for h in self.hiers}:
             self.hier = self.hiers[0]["name"]
         self.post(self._tree_roots)
@@ -1692,8 +1709,9 @@ class LatticeTUI(Switching):
             rep = self.lt.ontology_report()
             model = self.lt.scoring()
         except Exception as e:
-            self.call_from_thread(self.say, f"ontology: {e}", C.BAD)
+            self.call_from_thread(self._list_read, "ontology", str(e))
             return
+        self.post(self._list_read, "ontology")
         ns = self.lt.ns
         view = Group(C.ontology_view(rep["ontology"], rep, ns), Text(""), C.schema_tree(rep["ontology"], rep, ns),
                      Text(""), C.scoring_view(model, ns))
@@ -1707,8 +1725,9 @@ class LatticeTUI(Switching):
             hs = self.lt.hierarchies()
             checks = [self.lt.hierarchy_check(h["name"], limit=100) for h in hs if h.get("problems")]
         except Exception as e:
-            self.call_from_thread(self.say, f"issues: {e}", C.BAD)
+            self.call_from_thread(self._list_read, "issues", str(e))
             return
+        self.post(self._list_read, "issues")
         parts: list = [Text.assemble(("Issues", f"bold {C.INK}"), ("   i shows the suggestions", C.DIM)), C.issues_table(issues)]
         if hs:
             parts += [Text(""), C.hierarchies_view(hs)]
@@ -1743,8 +1762,9 @@ class LatticeTUI(Switching):
             ds = list(reversed(C.split_rows(self.lt.decisions())))
             evs = self._latest_events(200)
         except Exception as e:
-            self.call_from_thread(self.say, f"history: {e}", C.BAD)
+            self.call_from_thread(self._list_read, "history", str(e))
             return
+        self.post(self._list_read, "history")
         self.post(self._show_history, ds, evs)
 
     def _show_history(self, ds: list[dict], evs: list[dict]) -> None:

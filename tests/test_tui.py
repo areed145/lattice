@@ -5,7 +5,7 @@ import pytest
 
 pytest.importorskip("textual")
 
-from lattice import client  # noqa: E402
+from lattice import client, console as C  # noqa: E402
 from lattice.tui import (  # noqa: E402
     FOCUS,
     TABS,
@@ -80,6 +80,7 @@ def test_home_says_what_needs_a_look_and_opens_it(loaded):
         async with app.run_test(size=(120, 40)) as pilot:
             await settle(app, pilot)
             for says, main in (("1 issue in crm", "issues-scroll"), ("1 suggestion to settle in crm", "qtable")):
+                app.filters = {"kind": "nothing"}
                 await pilot.press("1")
                 assert f"{len(app.needs)} things to look at" in text(app, "#status")
                 lines = ["".join(s.text for s in strip) for strip in app.screen._compositor.render_strips()]
@@ -88,6 +89,7 @@ def test_home_says_what_needs_a_look_and_opens_it(loaded):
                 await pilot.click(offset=(lines[row].index(says) + 1, row))
                 await settle(app, pilot)
                 assert app.query_one("#tabs").active == "review" and app.focused.id == main
+            assert main != "qtable" or (app.items and not app.filters)      # the filter that hid the pair is gone
             keys = {b.binding.description for b in app.screen.active_bindings.values() if b.binding.show}
             assert {"same", "skip", "keys"} <= keys and not {"undo", "review", "palette"} & keys
             await pilot.press("left_square_bracket")
@@ -116,7 +118,25 @@ def test_the_status_line_keeps_saying_that_nothing_can_be_read(loaded, monkeypat
             await pilot.press("1", "r")
             await settle(app, pilot)
             assert "to look at" in text(app, "#status")
+
+            monkeypatch.setattr(lt, "queue", lambda **kw: away())   # one list alone: Home is read all the same
+            await pilot.press("r")
+            await settle(app, pilot)
+            await pilot.press("4", "1")
+            assert "queue: no answer" in text(app, "#status")
+            monkeypatch.undo()
+            await pilot.press("r")
+            await settle(app, pilot)
+            assert "to look at" in text(app, "#status")
     asyncio.run(go())
+
+
+def test_a_source_that_only_sends_changes_is_not_late():
+    day = 86400
+    src = [{"source": "full", "last_sync": day, "last_update": day}, {"source": "both", "last_sync": day, "last_update": 9.5 * day},
+           {"source": "changes", "last_sync": None, "last_update": 9.5 * day}]
+    [(_, says)] = C.attention([{"name": "crm", "sources": src}], "crm", now=10 * day)
+    assert "source full" in says.plain
 
 
 def test_review_with_single_keys(loaded):
