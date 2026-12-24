@@ -29,7 +29,7 @@ lattice --by alice --refresh 10 --no-splash
 | `-n`, `--namespace NAME` | `LATTICE_NAMESPACE` | Which namespace to open (default: the first; `N` switches) |
 | `--by NAME` | | Who is deciding, stored on every decision (default: your user name) |
 | `--refresh 30` | | Seconds between automatic refreshes of Home, the issues and History (`0` for never) |
-| `--tab NAME` | | Open on this tab: `home`, `queue`, `entities`, `tree`, `neighbors`, `ontology`, `issues` or `history` |
+| `--tab NAME` | | Open on this tab: `home`, `things`, `tree`, `review`, `ontology` or `history` |
 | `--no-splash` | | Skip the banner at launch |
 
 It's built on [Textual](https://textual.textualize.io), runs in any terminal and over SSH, and talks to Lattice

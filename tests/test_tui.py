@@ -227,6 +227,14 @@ def test_neighbors_open_over_any_tab_and_esc_goes_back(loaded):
             await pilot.press("n")
             await settle(app, pilot)
             assert app.focused.id == "around"          # drawn, as it was left
+            await pilot.click("#--content-tab-things") # a tap on the open tab does the same
+            await settle(app, pilot)
+            assert app.focused.id == "ents" and not app.connected
+            await pilot.press("n")
+            await settle(app, pilot)
+            await pilot.click("#--content-tab-tree")   # and on another only opens that one
+            await settle(app, pilot)
+            assert app.focused.id == "htree" and app.connected
             await pilot.press("N")                     # another namespace: its list, with nothing of the first
             await settle(app, pilot)
             assert app.lt.ns != "crm" and not app.connected and app.focus_id is None and eid not in text(app, "#nbrside")

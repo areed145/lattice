@@ -615,6 +615,7 @@ class LatticeTUI(Switching):
         self.first_tab = MOVED.get(tab, tab)
         self.issuing = tab == "issues"            # the Review tab shows the issues, not the suggestions
         self.connected = False                    # the Things tab shows one thing's neighbors, not the list
+        self.pressed_on = ""                      # the tab that was open when the mouse or a finger went down
         self.came_from = "things"                 # the tab they were opened on, which esc goes back to
         self.narrow: bool | None = None           # what the tables' columns were last laid out for
         self.register_theme(THEME)
@@ -771,6 +772,15 @@ class LatticeTUI(Switching):
             elif name == "review":
                 self._show_issues(False)
         self.open_tab(name)
+
+    def on_mouse_down(self, event: events.MouseDown) -> None:
+        self.pressed_on = self.query_one("#tabs", TabbedContent).active if len(self.screen_stack) == 1 else ""
+
+    @on(events.Click, "ContentTab")
+    def _tab_tapped(self, event: events.Click) -> None:
+        """a tap on the open tab does what its key does: no other event says so"""
+        if self.pressed_on and event.widget is self.query_one("#tabs", TabbedContent).get_tab(self.pressed_on):
+            self.action_tab(self.pressed_on)
 
     def open_tab(self, name: str) -> None:
         self.query_one("#tabs", TabbedContent).active = name
