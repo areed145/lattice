@@ -234,3 +234,102 @@ def test_a_database_from_before_splits_keeps_its_groups(tmp_path):
     s.undecide("crm", 2)
     assert groups(s) == [["a:1", "c:1"], ["b:1"]]
     s.db.close()
+
+
+def test_a_join_made_after_a_split_puts_nobody_out(store):
+    """x, the earlier record, stands for the split-off one's thing: joining the two things still ends the split"""
+    store.put_records(
+        "crm", [{"source": "x", "key": "1", "kind": "organization", "name": "X"}]
+    )
+    thing(store, "abc")
+    split(store, "c:1")
+    store.decide("crm", "x:1", "c:1", True)
+    store.decide(
+        "crm", store.resolve_one("crm", "c:1"), store.resolve_one("crm", "a:1"), True
+    )
+    assert groups(store) == [["a:1", "b:1", "c:1", "x:1"]]
+    assert not [d for d in store.decisions("crm") if d["split"]]
+
+
+def test_a_join_across_a_split_in_one_batch_puts_nobody_out(store):
+    store.put_records(
+        "crm", [{"source": "x", "key": "1", "kind": "organization", "name": "X"}]
+    )
+    thing(store, "abc")
+    split(store, "c:1")
+    store.decide_many(
+        "crm",
+        [
+            {"a": "x:1", "b": "c:1", "same": True},
+            {"a": "x:1", "b": "a:1", "same": True},
+        ],
+    )
+    assert groups(store) == [["a:1", "b:1", "c:1", "x:1"]]
+
+
+def test_an_undone_split_leaves_a_later_one_of_the_same_records_standing(store):
+    store.put_records(
+        "crm",
+        [{"source": s, "key": "1", "kind": "organization", "name": s} for s in "ab"],
+    )
+    store.decide("crm", "a:1", "b:1", True, by="bo")
+    before = rows(store)
+    one = split(store, "a:1")
+    store.db.execute("UPDATE decision SET a='b:1', b='a:1' WHERE id=?", (one["id"],))
+    store.db.execute(
+        "INSERT INTO decision (ns, a, b, same, by, why, at, split) VALUES ('crm', 'a:1', 'b:1', 0, '', '', 1, ?)",
+        (one["id"] + 1,),
+    )
+    store.undecide("crm", one["id"])
+    assert groups(store) == [["a:1"], ["b:1"]]
+    store.undecide("crm", one["id"] + 1)
+    assert groups(store) == [["a:1", "b:1"]] and rows(store) == before
+
+
+def test_a_split_whose_first_decision_is_gone_can_still_be_undone(store):
+    """an earlier version undoes a split one decision at a time, the first one first"""
+    refs = thing(store)
+    out = split(store, "a:1")
+    store.db.execute("DELETE FROM decision WHERE id=?", (out["id"],))
+    assert store.undecide("crm", out["id"])["removed"] == 2
+    assert store.decisions("crm") == [] and groups(store) == [refs]
+
+
+def test_a_failed_split_leaves_no_trace(store, monkeypatch):
+    refs = thing(store)
+    eid = store.resolve_one("crm", "a:1")
+    real, calls = store._changed, []
+
+    def fail_once(ns):  # late: the new entity is made by now
+        real(ns)
+        calls.append(ns)
+        if len(calls) == 1:
+            raise RuntimeError("disk")
+
+    monkeypatch.setattr(store, "_changed", fail_once)
+    with pytest.raises(RuntimeError):
+        split(store, "a:1")
+    monkeypatch.undo()
+    assert store.decisions("crm") == [] and groups(store) == [refs]
+    assert (
+        store.resolve_one("crm", "a:1") == eid and store.resolve("crm")["entities"] == 1
+    )
+
+
+def test_a_split_needs_a_record_not_a_thing(store):
+    thing(store)
+    eid = store.resolve_one("crm", "a:1")
+    with pytest.raises(Invalid, match="source:key"):
+        store.split("crm", eid, eid)
+
+
+def test_an_upgrade_stopped_half_way_finishes_on_the_next_start(tmp_path):
+    path = str(tmp_path / "half.db")
+    s = Store(path)
+    thing(s, "abc")
+    s.db.execute("ALTER TABLE decision DROP COLUMN replaced")
+    s.db.close()
+    s = Store(path)
+    split(s, "a:1")
+    assert groups(s) == [["a:1"], ["b:1", "c:1"]]
+    s.db.close()

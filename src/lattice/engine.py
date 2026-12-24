@@ -68,6 +68,7 @@ class Groups:
         self.left: dict[str, list[set]] = {}                                # ref -> what each split left it out of
         for ref, rest in splits:
             self.left.setdefault(ref, []).append(set(rest))
+        self.limits = {r: len(self.apart.get(r, ())) for r in refs}         # root -> how many pairs hold it apart
 
     def find(self, x):
         while self.parent[x] != x:
@@ -79,8 +80,10 @@ class Groups:
         ra, rb = self.find(a), self.find(b)
         if ra == rb:
             return None
-        small, other = (ra, rb) if len(self.members[ra]) <= len(self.members[rb]) else (rb, ra)
-        decided = min(((x, y) for x in self.members[small] for y in self.apart.get(x, ()) if self.find(y) == other), default=None)
+        small = ra if len(self.members[ra]) <= len(self.members[rb]) else rb
+        few, many = (ra, rb) if self.limits[ra] <= self.limits[rb] else (rb, ra)      # the shorter list to read
+        pairs = ((x, y) for x in self.members[few] for y in self.apart.get(x, ()) if self.find(y) == many) if self.limits[few] else ()
+        decided = min(((x, y) if few == small else (y, x) for x, y in pairs), default=None)
         if decided:                        # a split gives several: name the same one every time
             return f"decided different: {decided[0]} and {decided[1]}"
         ua, ub = self.unique.get(ra, {}), self.unique.get(rb, {})
@@ -89,16 +92,13 @@ class Groups:
                 return f"two {s} values: {', '.join(sorted(v))} and {', '.join(sorted(ub[s]))}"
         return None
 
-    def rest(self, a, b) -> set:
-        """a and b were refused: the records b's side was left with when a record on a's side was split off it (none
-        when no split says so, or when it is b's side that left)"""
+    def rest(self, a, b) -> list[set]:
+        """a and b were refused: the records b's side was left with, for each split that took a record on a's side off
+        it (none when no split says so, or when it is b's side that left)"""
+        if not self.left:
+            return []
         mine = self.members[self.find(b)]
-        out: set = set()
-        for x in self.members[self.find(a)]:
-            for rest in self.left.get(x, ()):
-                if rest & mine:
-                    out |= rest
-        return out
+        return [rest for x in self.members[self.find(a)] for rest in self.left.get(x, ()) if not rest.isdisjoint(mine)]
 
     def union(self, a, b, force=False) -> str | None:
         """-> None when joined (or already one), else why not"""
@@ -113,6 +113,7 @@ class Groups:
             ra, rb = rb, ra
         self.parent[rb] = ra
         self.members[ra] |= self.members.pop(rb)
+        self.limits[ra] += self.limits.pop(rb)
         if rb in self.kinds:
             self.kinds.setdefault(ra, set()).update(self.kinds.pop(rb))
         merged = self.unique.pop(rb, {})
@@ -233,26 +234,26 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
         across = onto.scheme(s).get("across_kinds")
         for i, r in enumerate(rs):
             bridged = None                 # an earlier record whose own kind agrees, in a cluster whose kinds don't
-            rest: set | None = None        # refused by a split: only these, which it was left with, are tried next
+            tried: list[list[set]] = []    # refused by splits: only records it was left with each time are tried next
             for q in rs[:i]:
-                if rest is not None and q.ref not in rest:
+                if not all(any(q.ref in rest for rest in left) for left in tried):
                     continue
                 if across or G.kinds_agree(q.ref, r.ref):
                     why = G.union(q.ref, r.ref)
                     if why:
                         decided = why.startswith("decided different")
-                        if rest is None or not decided:
+                        if not tried or not decided:
                             issues.append({"type": "refused", "a": q.ref, "b": r.ref, "identifier": [s, nv], "why": why,
                                            "decided": decided})
-                        left = G.rest(q.ref, r.ref) if decided else set()
-                        rest = left if rest is None else rest & left
-                        if rest:
+                        left = G.rest(q.ref, r.ref) if decided else []
+                        if left:
+                            tried.append(left)
                             continue
                     break
                 if bridged is None and kinds_agree(q.kind, r.kind) and G.find(q.ref) != G.find(r.ref):
                     bridged = q
             else:
-                if bridged is not None and rest is None:
+                if bridged is not None and not tried:
                     mine = sorted(G.kinds.get(G.find(r.ref), set())) or ["no kind"]
                     theirs = sorted(G.kinds.get(G.find(bridged.ref), set())) or ["no kind"]
                     issues.append({"type": "refused", "a": bridged.ref, "b": r.ref, "identifier": [s, nv],

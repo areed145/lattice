@@ -12,13 +12,14 @@ References, wherever one names a thing:
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
 import sqlite3
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import datetime, timezone
 
 from . import engine
@@ -165,9 +166,10 @@ class Store:
         if keyed:                                 # from before identifier ends were kept normalized
             self.db.execute("ALTER TABLE relation ADD COLUMN a_key TEXT")
             self.db.execute("ALTER TABLE relation ADD COLUMN b_key TEXT")
-        if "split" not in {r["name"] for r in self.q("PRAGMA table_info(decision)")}:     # from before a split was one
-            self.db.execute("ALTER TABLE decision ADD COLUMN split INTEGER")
-            self.db.execute("ALTER TABLE decision ADD COLUMN replaced TEXT")
+        cols = {r["name"] for r in self.q("PRAGMA table_info(decision)")}
+        for col in ("split INTEGER", "replaced TEXT"):       # from before a split was one decision
+            if col.split()[0] not in cols:
+                self.db.execute(f"ALTER TABLE decision ADD COLUMN {col}")
         self.db.executescript(INDEXES)
         self.lock = threading.RLock()
         self._tx_depth = 0                        # how many Tx are open on this thread (see _tx)
@@ -226,6 +228,18 @@ class Store:
                 finally:
                     store.lock.release()
         return Tx()
+
+    @contextlib.contextmanager
+    def _deciding(self, ns: str) -> Iterator[None]:
+        """one transaction for a decision and its resolve. If it fails part way, nothing in memory describes it either"""
+        try:
+            with self._tx():
+                yield
+        except (Invalid, NotFound):                          # refused before anything was written
+            raise
+        except Exception:
+            self._forget(ns)
+            raise
 
     # ------------------------------------------------------------------ namespaces and ontology
     def namespaces(self) -> list[dict]:
@@ -1187,17 +1201,22 @@ class Store:
 
     def _auto_join(self, ns: str, res: dict) -> int:
         """With scoring.auto_join, record a "same" decision for each suggestion at least that likely. Decisions are
-        kept on records like anyone's, so they show in the list, hold through syncs, and can be undone."""
+        kept on records like anyone's, so they show in the list, hold through syncs, and can be undone. A join that
+        would bring together what someone decided is different is left in the queue, for a person."""
         th = self.ontology(ns).scoring.get("auto_join")
         if not th:
             return 0
         first: dict = {}
         for ref, eid in sorted(res["crosswalk"].items()):
             first.setdefault(eid, ref)
+        together = engine.Groups(first, [(res["crosswalk"][a], res["crosswalk"][b]) for a, b, same in self._decisions(ns)
+                                         if not same and a in res["crosswalk"] and b in res["crosswalk"]])
         n = 0
         with self.lock:
             for sg in self._suggest.get(ns, []):
                 if sg["score"] < th or sg["a"] not in first or sg["b"] not in first:
+                    continue
+                if together.union(sg["a"], sg["b"]):
                     continue
                 why = f"match probability {sg['score']:.4f}: " + ", ".join(
                     f"{e['identifier']} {e['level']} ({e['weight']:+.1f})" for e in sg.get("evidence", []))
@@ -1282,14 +1301,16 @@ class Store:
     def decide(self, ns: str, a, b, same: bool, by="", why="", resolve=True) -> dict:
         """Record that two things are the same or different, in place of an earlier answer on the same two records.
         "Same" across a split takes the whole split back: the record belongs with the thing after all."""
-        with self._tx():
+        with self._deciding(ns):
             ra, rb = self._record_ref_for(ns, a), self._record_ref_for(ns, b)
             if ra == rb:
                 raise Invalid("a decision needs two different things")
             pair = "ns=? AND ((a=? AND b=?) OR (a=? AND b=?))"
             if same:
-                for r in self.q(f"SELECT DISTINCT split FROM decision WHERE {pair} AND split IS NOT NULL", ns, ra, rb, rb, ra):
-                    self._unsplit(ns, r["split"])
+                one = self._joined_by(ns, ra, rb)
+                for sid in dict.fromkeys(r["split"] for r in self.q("SELECT a, b, split FROM decision WHERE ns=? AND split IS NOT NULL ORDER BY id", ns)
+                                         if one.issuperset(self._decision_refs(ns, r["a"], r["b"]))):
+                    self._unsplit(ns, sid)
             else:                                     # a later answer than any "same" a split on this pair set aside
                 self.db.execute(f"UPDATE decision SET replaced=NULL WHERE {pair}", (ns, ra, rb, rb, ra))
             self.db.execute(f"DELETE FROM decision WHERE {pair} AND split IS NULL", (ns, ra, rb, rb, ra))
@@ -1300,6 +1321,24 @@ class Store:
             if resolve:
                 out["resolve"] = self.resolve(ns, cause={"what": "decision", "decision": cur.lastrowid, "same": bool(same), "by": by})
                 out["entity"] = self.resolve_one(ns, ra) if same else None
+        return out
+
+    def _joined_by(self, ns: str, ra: str, rb: str) -> set[str]:
+        """every record that "ra and rb are the same" makes one thing: both of their things, and what "same"
+        decisions tie to either (those not resolved yet too)"""
+        ents = {r["entity"] for ref in (ra, rb) for r in
+                self.q("SELECT entity FROM record WHERE ns=? AND source=? AND key=? AND entity IS NOT NULL", ns, *ref.split(":", 1))}
+        ties: dict[str, set] = {}
+        for a, b, same in self._decisions(ns):
+            if same:
+                ties.setdefault(a, set()).add(b)
+                ties.setdefault(b, set()).add(a)
+        todo = {ra, rb} | {f"{r['source']}:{r['key']}" for r in self._in("SELECT source, key FROM record WHERE ns=? AND entity IN ({})", ns, ents)}
+        out: set[str] = set()
+        while todo:
+            ref = todo.pop()
+            out.add(ref)
+            todo |= ties.get(ref, set()) - out
         return out
 
     def decide_many(self, ns: str, decisions: list, by="", why="") -> dict:
@@ -1332,7 +1371,9 @@ class Store:
         back. A "same" decision between it and one of them is set aside, and comes back with the undo.
         -> its id, the record, the entity the record is now, and the rest's (more than one when only the record held
         them together)"""
-        with self._tx():
+        if not RECORD_REF.match(ref_string(record)):
+            raise Invalid(f"record {record!r}: one of the entity's records, as source:key")
+        with self._deciding(ns):
             hits = self.lookup(ns, entity)
             if len(hits) != 1:
                 raise NotFound(f"{entity} names {'no entity' if not hits else 'more than one entity'}")
@@ -1369,7 +1410,16 @@ class Store:
         rows = self.q("SELECT * FROM decision WHERE ns=? AND split=? ORDER BY id", ns, sid)
         self.db.execute("DELETE FROM decision WHERE ns=? AND split=?", (ns, sid))
         for r in rows:
-            for d in json.loads(r["replaced"] or "[]"):
+            if not r["replaced"]:
+                continue
+            # a later split of the same two still stands: it sets the "same" aside now
+            later = self.q("SELECT id, replaced FROM decision WHERE ns=? AND split IS NOT NULL AND ((a=? AND b=?) OR (a=? AND b=?)) "
+                           "ORDER BY id LIMIT 1", ns, r["a"], r["b"], r["b"], r["a"])
+            if later:
+                self.db.execute("UPDATE decision SET replaced=? WHERE id=?",
+                                (_j(json.loads(r["replaced"]) + json.loads(later[0]["replaced"] or "[]")), later[0]["id"]))
+                continue
+            for d in json.loads(r["replaced"]):
                 a, b = (r["b"], r["a"]) if d.get("flipped") else (r["a"], r["b"])
                 self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
                                 (ns, a, b, 1, d["by"], d["why"], d["at"]))
@@ -1385,8 +1435,9 @@ class Store:
     def undecide(self, ns: str, did: int, resolve=True) -> dict:
         """Remove a decision. One that is part of a split takes the whole split back. Undoing an automatic join (scoring.auto_join) records "different" in its place,
         or the next resolve would make the same join again."""
-        with self._tx():
-            row = self.q("SELECT * FROM decision WHERE ns=? AND id=?", ns, did)
+        with self._deciding(ns):
+            # a split's id still names it when its first decision is gone (an earlier version undoes them one by one)
+            row = self.q("SELECT * FROM decision WHERE ns=? AND (id=? OR split=?) ORDER BY id LIMIT 1", ns, did, did)
             if not row:
                 raise NotFound(f"no decision {did}")
             if row[0]["split"] is not None:

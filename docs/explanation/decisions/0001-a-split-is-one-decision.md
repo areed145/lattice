@@ -26,7 +26,11 @@ Two smaller changes don't work:
   page show a split as one row.
 - **An undo gives back what the split set aside.** A "same" decision between the record and one of the others can't hold
   with the split, so the split's decision keeps it (`replaced`) and the undo restores it.
-- **"Same" across a split takes the split back.** Someone who joins the two again is saying that the record belongs.
+- **"Same" across a split takes the split back.** Someone who joins the two things again, by any of their records, is
+  saying that the record belongs.
+- **Only a person joins what a person kept apart.** An automatic join (`scoring.auto_join`) that would bring together the
+  two sides of a "different" decision isn't made, and the pair waits in the queue. This holds for every "different"
+  decision, not only for splits. Automatic joins made earlier stay.
 - **The rest aren't tied together.** Records that only the one split off held together come apart, since nothing else
   says they are one. The answer lists what they are now, and the page and the console say so.
 
