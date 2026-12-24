@@ -919,6 +919,7 @@ class LatticeTUI(Switching):
         self.lt.ns = self.namespaces[(i + 1) % len(self.namespaces)]
         self.sub_title = self.where
         self.filters, self.search, self.skipped, self.undo_stack = {}, {}, set(), []
+        self.failed.clear()                       # those were the other namespace's lists
         self.selected = self.focus_id = None
         self.picks.clear()
         self.hiers = []                           # the other namespace's: this one has no paths in them
@@ -948,7 +949,7 @@ class LatticeTUI(Switching):
                 infos.append(other.info())
             evs = self._latest_events(12) if self.lt.ns in self.namespaces else []
         except Exception as e:  # shown, not raised: the screen stays up
-            self.call_from_thread(self._home_read, [], str(e))
+            self.post(self._home_read, [], str(e))
             return
         mine = [i for i in infos if i["name"] == self.lt.ns]
 

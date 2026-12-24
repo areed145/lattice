@@ -1,5 +1,6 @@
 """The console, driven by keys through Textual's test pilot against an in-process Lattice."""
 import asyncio
+import threading
 
 import pytest
 
@@ -416,6 +417,35 @@ def test_joins_whose_sources_disagree(loaded):
             await pilot.press("c")
             await settle(app, pilot)
             assert not app.conflicts_only and "Solo" in {e["name"] for e in app.ents}
+    asyncio.run(go())
+
+
+def test_an_error_from_the_namespace_before_is_dropped(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+    client.Lattice("http://testserver", "other").put_records("x", [{"key": "1", "name": "Only one"}])
+    answers = threading.Event()
+
+    async def go():
+        app = LatticeTUI(lt, by="tester", refresh=0, splash=False, namespaces=["crm", "other"])
+        async with app.run_test(size=(140, 44)) as pilot:
+            await settle(app, pilot)
+            service, queue = lt.service, lt.queue
+
+            def slow(real):
+                def ask(**kw):
+                    if lt.ns == "crm":                         # asked before the switch, and fails after it
+                        answers.wait(10)
+                        raise OSError("too late")
+                    return real(**kw)
+                return ask
+
+            monkeypatch.setattr(lt, "service", slow(service))
+            monkeypatch.setattr(lt, "queue", slow(queue))
+            await pilot.press("r", "N")
+            await pilot.pause(0.3)
+            answers.set()
+            await settle(app, pilot)
+            assert lt.ns == "other" and "too late" not in text(app, "#status")
     asyncio.run(go())
 
 
