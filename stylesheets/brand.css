@@ -1,0 +1,33 @@
+/* Lattice brand: the plotting board mark (an edge-lit grid that fills the tile, a grease-pencil graph,
+   a violet hub and lamp), in the same skeuomorphic family as Sigint's radar scope and Relay's switchboard.
+   Everything brand-specific lives here and in the logo files (docs/assets/logo.svg, favicon.png and
+   logo/mark-*.svg), so a change of colorway is a change to those
+   alone. The site chrome (surfaces, text, links, the cyan accent) follows the shared areed145 tokens in
+   extra.css and does not change with the brand.
+
+   --lt-brand-1..3   the wordmark's gradient: steel, blue, the lamp's violet (light and dark variants)
+   --lt-glow         the faint glow behind the mark in dark mode, like Sigint's phosphor green
+*/
+:root, [data-md-color-scheme="default"] {
+  --lt-brand-1: #5b6b7d;   /* steel */
+  --lt-brand-2: #2563eb;   /* blue */
+  --lt-brand-3: #6d28d9;   /* violet */
+}
+[data-md-color-scheme="slate"] {
+  --lt-brand-1: #dbe4ee;
+  --lt-brand-2: #5b8fe0;
+  --lt-brand-3: #9b7bf7;
+  --lt-glow: rgba(123, 110, 240, .35);
+}
+
+/* The mark glows faintly in dark mode, in its own violet (the site style's one allowed glow). */
+[data-md-color-scheme="slate"] .md-header__button.md-logo img { filter: drop-shadow(0 0 3px var(--lt-glow)); }
+[data-md-color-scheme="slate"] .md-typeset img.hero-logo {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .55)) drop-shadow(0 0 10px var(--lt-glow));
+}
+
+/* Home page hero: the wordmark takes the mark's gradient in dark mode, the site's one gradient. */
+[data-md-color-scheme="slate"] .md-typeset .hero h1 {
+  background: linear-gradient(90deg, var(--lt-brand-1), var(--lt-brand-2) 55%, var(--lt-brand-3));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
