@@ -497,14 +497,14 @@ def test_the_first_record_split_off_is_one_row_in_history(loaded):
         app = console(lt)
         async with app.run_test(size=(140, 44)) as pilot:
             await settle(app, pilot)
-            await pilot.press("3")
+            await pilot.press("2")
             await settle(app, pilot)
             app.query_one("#ents").move_cursor(row=[e["id"] for e in app.ents].index(pine))
             await settle(app, pilot)
             await pilot.press("x", "1", "enter")
             await settle(app, pilot)
             assert lt.lookup("b:1") == lt.lookup("c:1") != lt.lookup("a:1")
-            await pilot.press("8")
+            await pilot.press("6")
             await settle(app, pilot)
             row = [str(c) for c in app.query_one("#decs").get_row_at(0)]
             assert app.query_one("#decs").row_count == 1 and row[1:4] == ["split off", "a:1", "b:1 and 1 more"]
