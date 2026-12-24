@@ -124,6 +124,59 @@ def test_a_join_is_what_entities_shows_next(loaded):
     asyncio.run(go())
 
 
+def test_a_join_is_listed_when_a_search_leaves_it_out(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(140, 40)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("3", "slash", *"kind=person", "enter")
+            await settle(app, pilot)
+            await pilot.press("2", "s")
+            await settle(app, pilot)
+            joined = lt.lookup("crm:C-1")
+            for key in ("3", "r"):                     # and a refresh keeps it there
+                await pilot.press(key)
+                await settle(app, pilot)
+                assert [e["id"] for e in app.ents] == [joined, lt.lookup("crm:P-1")] and app.selected == joined
+            await pilot.press("slash", "ctrl+u", "enter")
+            await settle(app, pilot)
+            assert len(app.ents) == 2                  # once, now the search has it
+    asyncio.run(go())
+
+
+def test_a_row_picked_while_entities_loads_stays(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = console(lt, tab="entities")
+        async with app.run_test(size=(140, 40)) as pilot:
+            await settle(app, pilot)
+            first, second = (e["id"] for e in app.ents[:2])
+            res = lt.entities()
+            app.query_one("#ents").move_cursor(row=1)
+            await settle(app, pilot)
+            app._show_entities(res, first, first, None)        # an answer that was on its way when it moved
+            await settle(app, pilot)
+            assert app.selected == second and app.query_one("#ents").cursor_row == 1
+    asyncio.run(go())
+
+
+def test_a_key_right_after_a_tab_key_acts_on_that_tab(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = console(lt, tab="entities")
+        async with app.run_test(size=(140, 40)) as pilot:
+            await settle(app, pilot)
+            app.load_neighbors(app.ents[1]["id"])
+            await settle(app, pilot)
+            app.action_tab("neighbors")                # before the tab says it opened
+            assert app.selected == app.ents[1]["id"] != app.ents[0]["id"]
+    asyncio.run(go())
+
+
 @pytest.mark.parametrize("one, other", [("crm:C-1", "billing:O-9"), ("billing:O-9", "crm:C-1")])
 def test_a_join_on_entities_stays_on_the_joined_thing(loaded, one, other):
     lt = client.Lattice("http://testserver", "crm")

@@ -55,6 +55,7 @@ from textual.widgets import DataTable, Footer, Header, Input, Static, TabbedCont
 
 from . import console as C
 from . import drawing as D
+from .client import LatticeError
 from .console import ACCENT, ACCENT_SOFT, CANVAS, LINE, PANEL
 from .switcher import Switching
 
@@ -752,6 +753,7 @@ class LatticeTUI(Switching):
 
     def action_tab(self, name: str) -> None:
         self.query_one("#tabs", TabbedContent).active = name
+        self._own_pick()                          # now: the next key can come before the tab says it opened
         self.query_one(self.main_of(name)).focus()
 
     def main_of(self, tab: str | None) -> str:
@@ -1034,6 +1036,10 @@ class LatticeTUI(Switching):
     # ------------------------------------------------------------------ entities
     @bg(exclusive=True, group="ents")
     def load_entities(self, keep: str | None = None) -> None:
+        """fill the Entities tab, on the thing to ``keep``: it is listed first when the search or the limit leaves it out"""
+        was = self.picks.get("#ents")
+        res: dict[str, Any]
+        extra: dict | None = None
         try:
             if self.conflicts_only:
                 es = [e for e in self.lt.entities(kind=self.search.get("kind"), source=self.search.get("source"),
@@ -1044,13 +1050,24 @@ class LatticeTUI(Switching):
             else:
                 res = self.lt.entities(kind=self.search.get("kind"), source=self.search.get("source"),
                                        q=self.search.get("q"), limit=500)
+            if keep and keep not in {e["id"] for e in res["entities"]}:
+                try:
+                    extra = self.lt.entity(keep)
+                    keep = extra["id"]            # another one, when it was joined into that
+                except LatticeError:              # it is gone: the list starts at the top
+                    keep = None
         except Exception as e:
             self.call_from_thread(self.say, f"entities: {e}", C.BAD)
             return
-        self.post(self._show_entities, res, keep)
+        self.post(self._show_entities, res, keep, was, extra)
 
-    def _show_entities(self, res: dict, keep: str | None) -> None:
+    def _show_entities(self, res: dict, keep: str | None, was: str | None, extra: dict | None) -> None:
         self.ents = res["entities"]
+        now = self.picks.get("#ents")
+        if keep and now != was and now in {e["id"] for e in self.ents}:
+            keep = now                            # highlighted while this was read: it stays
+        elif extra and keep not in {e["id"] for e in self.ents}:
+            self.ents = [extra, *self.ents]
         what = "Joins whose sources disagree" if self.conflicts_only else "Entities"
         filt = " ".join(f"{k}={v}" if k != "q" else v for k, v in self.search.items())
         self.query_one("#ehead", Static).update(Text.assemble(

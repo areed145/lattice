@@ -96,8 +96,9 @@ its records and its relations, and where it sits in each hierarchy.
 | `/` | Search: words in the name, `kind=equipment`, `source=erp`. |
 | `c` | Only joins whose sources disagree, most disagreements first (and back). |
 
-These act on the selected thing: the one the open tab shows, such as the highlighted entity here. On a tab that shows no
-thing of its own, such as Home or History, it is the last one another tab showed.
+These act on the selected thing: the one the open tab shows, such as the highlighted entity here. On a tab that shows
+nothing of its own, such as Home, History or an empty list, it is the last thing shown. The dialog says which thing it is
+for.
 
 | Key | Does |
 |---|---|
