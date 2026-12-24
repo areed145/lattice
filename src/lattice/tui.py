@@ -995,7 +995,7 @@ class LatticeTUI(Switching):
         try:
             q = self.lt.queue(**self.filters, sort=self.sort, limit=500 + len(self.skipped))
         except Exception as e:
-            self.call_from_thread(self._list_read, "queue", str(e))
+            self.post(self._list_read, "queue", str(e))
             return
         self.post(self._list_read, "queue")
         self.post(self._show_queue, q, keep)
@@ -1165,7 +1165,7 @@ class LatticeTUI(Switching):
                 except LatticeError:              # it is gone: the list starts at the top
                     keep = None
         except Exception as e:
-            self.call_from_thread(self._list_read, "entities", str(e))
+            self.post(self._list_read, "entities", str(e))
             return
         self.post(self._list_read, "entities")
         self.post(self._show_entities, res, keep, was, extra)
@@ -1341,7 +1341,7 @@ class LatticeTUI(Switching):
         try:
             self.hiers = self.lt.hierarchies()
         except Exception as e:
-            self.call_from_thread(self._list_read, "hierarchies", str(e))
+            self.post(self._list_read, "hierarchies", str(e))
             return
         self.post(self._list_read, "hierarchies")
         if self.hiers and self.hier not in {h["name"] for h in self.hiers}:
@@ -1709,7 +1709,7 @@ class LatticeTUI(Switching):
             rep = self.lt.ontology_report()
             model = self.lt.scoring()
         except Exception as e:
-            self.call_from_thread(self._list_read, "ontology", str(e))
+            self.post(self._list_read, "ontology", str(e))
             return
         self.post(self._list_read, "ontology")
         ns = self.lt.ns
@@ -1725,7 +1725,7 @@ class LatticeTUI(Switching):
             hs = self.lt.hierarchies()
             checks = [self.lt.hierarchy_check(h["name"], limit=100) for h in hs if h.get("problems")]
         except Exception as e:
-            self.call_from_thread(self._list_read, "issues", str(e))
+            self.post(self._list_read, "issues", str(e))
             return
         self.post(self._list_read, "issues")
         parts: list = [Text.assemble(("Issues", f"bold {C.INK}"), ("   i shows the suggestions", C.DIM)), C.issues_table(issues)]
@@ -1762,7 +1762,7 @@ class LatticeTUI(Switching):
             ds = list(reversed(C.split_rows(self.lt.decisions())))
             evs = self._latest_events(200)
         except Exception as e:
-            self.call_from_thread(self._list_read, "history", str(e))
+            self.post(self._list_read, "history", str(e))
             return
         self.post(self._list_read, "history")
         self.post(self._show_history, ds, evs)
