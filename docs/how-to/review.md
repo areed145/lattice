@@ -25,9 +25,9 @@ values and how close they are.
 Every decision is listed under the suggestions, newest first, with **Undo**.
 
 !!! tip "Review from a terminal"
-    The console (`lattice` with no command) has the same queue on its Queue tab, with the highlighted pair's two
+    The console (`lattice` with no command) has the same queue on its Review tab, with the highlighted pair's two
     sides below the list: `s` same, `d` different, `k` skip, `u` undo, `/` filter and `o` order. See
-    [The console](../reference/console.md#queue).
+    [The console](../reference/console.md#review).
 
 ### Review at scale
 
@@ -53,7 +53,7 @@ those by rule and keep people for the real choices:
 
 The open suggestions are a queue: each pair has a score, a confidence band (high at 0.9 and over, medium at 0.7,
 low below), a kind, the identifier that suggested it, the sources on each side and when it opened. Lattice keeps it
-current as syncs and decisions land, so it can be read a slice at a time. In the console, `/` on the Queue tab
+current as syncs and decisions land, so it can be read a slice at a time. In the console, `/` on the Review tab
 takes the filters (`kind=person band=medium`, `source=ner sort=impact`) and `o` changes the order.
 
 `GET /review` takes the same filters (`kind`, `source`, `identifier`, `match`, `band`, `min_score`, `max_score`) and
@@ -115,7 +115,7 @@ the winner.
 - If one source is reliably better for a field, say so in the ontology's `fields` priority. That fixes every
   entity at once.
 - If one entity needs a value no source has, set it on the entity: **Set name** in the page, or
-  `PUT /entities/<id>/overrides` for any field, or `e` on the console's Entities tab. Overrides win over every source and carry over when the entity
+  `PUT /entities/<id>/overrides` for any field, or `e` on the console's Things tab. Overrides win over every source and carry over when the entity
   merges. Clearing one goes back to the sources' value.
 
 ## Wrong joins
@@ -125,8 +125,8 @@ thing: split it off**. That records a "different" decision between it and the re
 larger side keeps the id. If the same kind of wrong join keeps happening, the identifier behind it should be
 `suggest`, not `exact`.
 
-In the console, `c` on the Entities tab lists every joined entity whose sources disagree, most disagreements first,
-with its records numbered, and `x` splits one off. See [The console](../reference/console.md#entities).
+In the console, `c` on the Things tab lists every joined entity whose sources disagree, most disagreements first,
+with its records numbered, and `x` splits one off. See [The console](../reference/console.md#things).
 
 !!! note "Review checklist"
     - Suggestions: answer them a slice of the queue at a time, or teach a scorer to.

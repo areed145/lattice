@@ -240,7 +240,7 @@ def test_hierarchy_views_and_console(run):
         async with app.run_test(size=(140, 44)) as pilot:
             from test_tui import settle
             await settle(app, pilot)
-            await pilot.press("4")
+            await pilot.press("3")
             await settle(app, pilot)
             tree = app.query_one("#htree")
             assert "Osprey" in str(tree.root.children[0].label)

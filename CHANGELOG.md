@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+
+- The terminal console has 6 tabs instead of 8: Home, Things, Tree, Review, Ontology and History (#91). `n` on any thing shows its
+  neighbors and `esc` goes back, so there is no empty Neighbors tab. Review has the suggestions and says how many issues there
+  are, which `i` shows. `--tab` and addresses with the old names open the tab that has their rows now.
+
 ### Fixed
 
 - In the terminal console, `x` with a number splits off the record the open tab shows beside that number. On Tree and Neighbors the list wasn't read again after a split, so a second split by number could take another record. A split or a set value now updates every pane that shows the thing (#85).

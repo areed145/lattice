@@ -2,7 +2,7 @@
 
 `lattice` with no command opens the console: a keyboard-driven, full-screen view of a running Lattice, with
 everything a person does by hand in one place. It opens on the banner (any key skips it, `--no-splash` leaves it
-out), then on eight tabs. The number keys switch between them.
+out), then on six tabs. The number keys switch between them.
 
 ```bash
 lattice                                  # on $LATTICE_URL, else http://localhost:8095
@@ -22,7 +22,7 @@ phone with nothing to install. [The page](screens.md) is at `/web`.
 - **Signing in.** With an admin token set, a browser is asked for it once and remembers it for 30 days, in a cookie
   that opens the console and nothing else. The console then reads and writes with the admin token. With
   `console.sign_in: false` it opens without asking, and anyone who can reach the port can decide there.
-- **A link to a tab** is the address with its name, such as `http://<host>:8095/#queue`.
+- **A link to a tab** is the address with its name, such as `http://<host>:8095/#review`.
 - **On a phone,** tap a tab, a row or a key, swipe to scroll, and use the row of keys below the screen. The lists show
   fewer columns; the rest is in the detail below them.
 - **Who decided** is recorded as `console`, since every browser signs in with the same token. Run `lattice --by alice`
@@ -32,20 +32,20 @@ phone with nothing to install. [The page](screens.md) is at `/web`.
 Each open page is one process on the server, at most `console.limit` of them. The settings are in
 [Configuration](configuration.md#keys).
 
-![The console's Queue tab in a phone's browser](../assets/screens/console-phone.png){ width="320" }
+![The console's Review tab in a phone's browser](../assets/screens/console-phone.png){ width="320" }
 
 ## Keys
 
 | Key | Anywhere |
 |---|---|
-| `1` to `8` | Home, Queue, Entities, Tree, Neighbors, Ontology, Issues, History |
+| `1` to `6` | Home, Things, Tree, Review, Ontology, History |
 | `↑` `↓` `PgUp` `PgDn` | Move in the list |
 | `enter` | Jump to the detail pane (`tab` or `esc` to come back) |
 | `g` | Go to any thing: an id, `source:key` or `scheme=value` |
-| `e` `x` `j` `a` | Set values on, split, join or keep apart the selected thing (see [Entities](#entities)) |
-| `n` | The selected thing's neighbors |
+| `e` `x` `j` `a` | Set values on, split, join or keep apart the selected thing (see [Things](#things)) |
+| `n` | The selected thing's [neighbors](#neighbors); `esc` goes back |
 | `N` | The next namespace |
-| `r` | Refresh now (Home, Issues and History also refresh every `--refresh` seconds) |
+| `r` | Refresh now (Home, the issues and History also refresh every `--refresh` seconds) |
 | `0` | Go to another piece of Ops OS, once `OPS_OS_LINKS` [says where they are](https://areed145.github.io/relay/reference/console/#going-to-another-piece) |
 | `?` / `q` | Every key / quit |
 
@@ -58,34 +58,7 @@ of a connector that stopped. The latest events follow.
 
 ![The console's Home tab: the banner, the namespace's counts and its sources](../assets/cli/console-home.svg)
 
-## Queue
-
-The [review queue](../how-to/review.md#the-review-queue): every open suggestion, surest first, with how it
-splits by confidence band, kind and source. Below the list, the highlighted pair's two sides are side by side, with
-the identifiers that are the evidence in green and differing values in amber.
-
-![The console's Queue tab: two boilers side by side, their shared description highlighted](../assets/cli/console-queue.svg)
-
-| Key | Answer |
-|---|---|
-| `s` | Same thing: they join. |
-| `d` | Different: they stay apart for good. |
-| `k` | Skip, for this session. |
-| `u` | Undo your last answer. |
-| `/` | Filter: `kind=person band=medium source=crm id=email min=0.8 sort=impact` (a bare word is a kind). |
-| `o` | Change the order: `score` (surest first), `uncertain` (nearest an even chance), `impact` (most records and relations at stake) or `oldest`. |
-
-Each answer is a decision, stored with your name (`--by`) and the reason `lattice console`. With
-[probabilistic scoring](../explanation/ontology.md#scoring), each pair shows its match probability and the weight
-of each piece of evidence, and `o` to `uncertain` puts the hard cases first.
-
-When two things you join disagree on a value (a name, a manufacturer), the joined entity keeps the value the
-ontology's source priorities chose. To settle it for good, open it on the Entities tab and press `e`.
-
-On a big first load, many suggestions have the same answer: [`lattice accept`](cli.md#many-answers-by-rule) answers
-them by rule, and leaves the rest here.
-
-## Entities
+## Things
 
 Every entity, with its kind, sources, record count and the fields its sources disagree on. The highlighted one is
 shown below: its values (an amber dot marks a value the sources disagree on, with each source's value after it),
@@ -94,6 +67,7 @@ its records and its relations, and where it sits in each hierarchy.
 | Key | Does |
 |---|---|
 | `/` | Search: words in the name, `kind=equipment`, `source=erp`. |
+| `n` | What the highlighted thing is connected to: its [neighbors](#neighbors). |
 | `c` | Only joins whose sources disagree, most disagreements first (and back). |
 
 These act on the selected thing: the one the open tab shows, such as the highlighted entity here. On a tab that shows
@@ -110,7 +84,7 @@ for.
 `c` is how to check the joins that exact identifiers made without asking. Each entity of more than one record shows
 its records numbered, with the values they disagree on:
 
-![The console's Entities tab with c: joins whose sources disagree, a pump's records numbered](../assets/cli/console-joins.svg)
+![The console's Things tab with c: joins whose sources disagree, a pump's records numbered](../assets/cli/console-joins.svg)
 
 A split is a "different" decision between that record and the rest of the entity, the same as **Not this thing**
 on the page, so it holds through every later sync. A value set by hand wins over every source and carries over when
@@ -119,6 +93,17 @@ the entity merges. Numbers, `true`/`false` and JSON lists are kept as such.
 !!! tip "Most conflicts are harmless"
     Two sources spelling a name differently is a conflict too. Use `/` to narrow the list, `e` to settle a value
     for good, and `conflicts: false` on a field in the ontology to stop counting it as a conflict at all.
+
+### Neighbors
+
+`n` on any tab shows the things around the selected one, grouped by relation type and direction, in place of the Things
+list. `g` does the same for any thing by reference. `→` opens the next hop, and `esc` goes back to where you were.
+
+`v` draws it: the thing in the middle, what points at it on the left and what it points at on the right, each line
+named after its relation. The arrow keys or a click pick one of them, `enter` goes on to it, and `v` goes back to the
+list. Below 70 columns, as on a phone, it is an indented list. A link from a thing to itself is only in the list.
+
+![The neighbors of a thing, drawn: a server with its guests on the left, and its switch and house on the right](../assets/cli/homelab-tui-around.svg)
 
 ## Tree
 
@@ -147,17 +132,44 @@ A big hierarchy opens from the top down while there is room: `▸ 37` is a thing
 picking it opens it. `↻` marks a thing under a second parent, drawn in full where it comes first. Below 70 columns, as
 on a phone, the map is an indented list.
 
-## Neighbors
+## Review
 
-The things around one entity, grouped by relation type and direction: `→` opens the next hop. `g` goes to any
-thing by reference, and `n` opens the neighbors of whatever is selected on another tab.
-Until a thing is picked, the tab says how to pick one.
+The [review queue](../how-to/review.md#the-review-queue): every open suggestion, surest first, with how it
+splits by confidence band, kind and source. Below the list, the highlighted pair's two sides are side by side, with
+the identifiers that are the evidence in green and differing values in amber.
 
-`v` draws it: the thing in the middle, what points at it on the left and what it points at on the right, each line
-named after its relation. The arrow keys or a click pick one of them, `enter` goes on to it, and `v` goes back to the
-list. Below 70 columns, as on a phone, it is an indented list. A link from a thing to itself is only in the list.
+![The console's Review tab: two boilers side by side, their shared description highlighted](../assets/cli/console-queue.svg)
 
-![The console's Neighbors tab drawn: a server with its guests on the left, and its switch and house on the right](../assets/cli/homelab-tui-around.svg)
+| Key | Answer |
+|---|---|
+| `s` | Same thing: they join. |
+| `d` | Different: they stay apart for good. |
+| `k` | Skip, for this session. |
+| `u` | Undo your last answer. |
+| `/` | Filter: `kind=person band=medium source=crm id=email min=0.8 sort=impact` (a bare word is a kind). |
+| `i` | The [issues](#issues), and the suggestions again. |
+| `o` | Change the order: `score` (surest first), `uncertain` (nearest an even chance), `impact` (most records and relations at stake) or `oldest`. |
+
+Each answer is a decision, stored with your name (`--by`) and the reason `lattice console`. With
+[probabilistic scoring](../explanation/ontology.md#scoring), each pair shows its match probability and the weight
+of each piece of evidence, and `o` to `uncertain` puts the hard cases first.
+
+When two things you join disagree on a value (a name, a manufacturer), the joined entity keeps the value the
+ontology's source priorities chose. To settle it for good, open it on the Things tab and press `e`.
+
+On a big first load, many suggestions have the same answer: [`lattice accept`](cli.md#many-answers-by-rule) answers
+them by rule, and leaves the rest here.
+
+### Issues
+
+`i` on the Review tab shows what no answer settles: the joins Lattice refused, the relations that point at nothing, and
+each hierarchy's size and broken rules, with the things that break them. The lines above the suggestions say how many
+there are; on a phone, tap them.
+
+![The console's issues: a refused join and a relation end that names no entity](../assets/cli/console-issues.svg)
+
+Fix them in the source that sent them; the next sync clears them. See
+[Review](../how-to/review.md#issues).
 
 ## Ontology
 
@@ -166,16 +178,6 @@ to each part; the schema as trees (each hierarchy's kinds from the top down, the
 leaving it); and, with probabilistic scoring, what each identifier's agreement is worth. To change it, edit the
 YAML (`lattice ontology show`), try it with `lattice ontology check FILE` and apply it with
 `lattice ontology apply FILE`.
-
-## Issues
-
-The joins Lattice refused, the relations that point at nothing, and each hierarchy's size and broken rules, with
-the things that break them.
-
-![The console's Issues tab: a refused join and a relation end that names no entity](../assets/cli/console-issues.svg)
-
-Fix them in the source that sent them; the next sync clears them. See
-[Review](../how-to/review.md#issues).
 
 ## History
 

@@ -610,7 +610,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="lattice", formatter_class=fmt,
         description="Entity resolution and relationships. Run `lattice` for the keyboard console, or "
                     "`lattice serve` to run headless.",
-        epilog="Console keys: 1-8 tabs, g go to, / filter, s same, d different, u undo, ? help, q quit. "
+        epilog="Console keys: 1-6 tabs, g go to, / filter, s same, d different, u undo, ? help, q quit. "
                "Run `lattice <command> --help` for a command's options. Docs: https://areed145.github.io/lattice/")
     ap.add_argument("-V", "--version", action="version", version=f"lattice {__version__}")
     con = ap.add_argument_group("console (the default)")
@@ -619,7 +619,7 @@ def build_parser() -> argparse.ArgumentParser:
     con.add_argument("--refresh", type=float, default=30.0, metavar="SECONDS",
                      help="seconds between automatic refreshes, 0 for never (default 30)")
     con.add_argument("--tab", metavar="NAME", default="home",
-                     help="open on this tab: home, queue, entities, tree, neighbors, ontology, issues or history")
+                     help="open on this tab: home, things, tree, review, ontology or history")
     con.add_argument("--no-splash", action="store_true", help="skip the banner at launch")
 
     sub = ap.add_subparsers(dest="cmd", metavar="<command>", title="headless and scripting")
@@ -773,11 +773,11 @@ def main(argv: list[str] | None = None) -> int:
 def cmd_console(a) -> int:
     """the keyboard console, on a running Lattice"""
     try:
-        from .tui import FOCUS, run_tui
+        from .tui import MOVED, TABS, run_tui
     except ImportError as e:  # textual isn't installed
         raise Fail(f"the console needs Textual: pip install textual ({e}). To run headless instead: lattice serve")
-    if a.tab not in FOCUS:
-        raise Fail(f"no tab {a.tab} (there are: {', '.join(FOCUS)})")
+    if a.tab not in (*TABS, *MOVED):
+        raise Fail(f"no tab {a.tab} (there are: {', '.join(TABS)})")
     lt = _client(a, need_ns=False)
     service = lt.service()
     names = [n["name"] for n in service["namespaces"]]

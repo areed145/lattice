@@ -64,9 +64,9 @@ away), and a person known to billing, the CRM and the help desk joined on their 
 
 ### Read the issues
 
-`7` in the console opens the Issues tab:
+`4` then `i` in the console shows the issues:
 
-![The console's Issues tab](../../assets/cli/customers-issues.svg)
+![The console's issues](../../assets/cli/customers-issues.svg)
 
 None: no two records share one identifier and disagree on another. That doesn't make every join right. A CRM
 account that has only a website joins whatever else has that website, and step 3 catches the ones that are wrong.
@@ -86,7 +86,7 @@ lattice ontology apply ontology.yaml
 
 ![Strict on](../../assets/cli/customers-live.svg)
 
-`6` in the console draws what's now in force, with what the data uses next to each part; scroll down for the
+`5` in the console draws what's now in force, with what the data uses next to each part; scroll down for the
 schema, every kind with the relations leaving it.
 
 ![The console's Ontology tab](../../assets/cli/customers-ontology.svg)
@@ -127,17 +127,17 @@ a consumer asks to be forgotten: the shop and the newsletter remove her. That sy
 
 ### Look at one person
 
-In the console, `3` opens the Entities tab, and `/` searches it: `Kofi Novak` and Enter.
+In the console, `2` opens the Things tab, and `/` searches it: `Kofi Novak` and Enter.
 
-![The console's Entities tab, searched for Kofi Novak](../../assets/cli/customers-find.svg)
+![The console's Things tab, searched for Kofi Novak](../../assets/cli/customers-find.svg)
 
 Kofi Novak is three entities: the old CRM contact at Northwind Holdings, the new one at Oakridge Analytics, and a
 shop account with a personal email. No identifier connects them; review will.
 
-`g` and `crm:CON-10052` opens the old CRM contact on the Neighbors tab: each relation type and direction, then the
+`g` and `crm:CON-10052` opens the old CRM contact with its neighbors: each relation type and direction, then the
 things at the end of it, with the contact itself on the right.
 
-![The console's Neighbors tab](../../assets/cli/customers-neighbors.svg)
+![A thing's neighbors in the console](../../assets/cli/customers-neighbors.svg)
 
 ### Corporate families
 
@@ -146,7 +146,7 @@ the UK arm of Lucerne Health (`g`, then `billing:CUST-C200073`):
 
 ![The console: Lucerne Health UK and its family](../../assets/cli/customers-path.svg)
 
-The Tree tab (`4`) starts from the tops: the six parents, each with its UK subsidiary.
+The Tree tab (`3`) starts from the tops: the six parents, each with its UK subsidiary.
 
 ![The console's Tree tab](../../assets/cli/customers-tree.svg)
 
@@ -185,15 +185,15 @@ each rule's dry run against what you know before running it.
 
 ### The review queue
 
-`2` in the console:
+`4` in the console:
 
-![The console's Queue tab](../../assets/cli/customers-queue.svg)
+![The console's Review tab](../../assets/cli/customers-queue.svg)
 
 The queue is every open suggestion, surest first, with how it splits: by confidence band, by kind and by source,
 and the highlighted pair's two sides below. All 47 rest on a name. Filter it to work one slice at a time, such as
 the people whose names are only alike: `/`, then `kind=person band=medium`.
 
-![The console's Queue tab, a slice](../../assets/cli/customers-queue-slice.svg)
+![The console's Review tab, a slice](../../assets/cli/customers-queue-slice.svg)
 
 Hana and Ana Kowalski, Sara and Tara Trujillo: one letter apart, and most likely different people. `sort=uncertain`
 in the filter (or `o`) puts the pairs nearest an even chance first.
@@ -208,7 +208,7 @@ in the filter (or `o`) puts the pairs nearest an even chance first.
 `s` says the highlighted pair is the same thing, `d` that it's different, `k` skips it and `u` undoes your last
 answer.
 
-![The console's Queue tab after two answers](../../assets/cli/customers-review.svg)
+![The console's Review tab after two answers](../../assets/cli/customers-review.svg)
 
 Look past the name to what else each side holds: a phone, a city, a company. A newsletter subscriber with a
 personal address may well be the CRM contact of the same name; two John Smiths at different companies are not one
@@ -236,15 +236,15 @@ A work system that turns review into tasks follows these changes, `--follow` fro
 
 ### Check the joins
 
-Joins on an exact identifier can still be wrong when a source reuses one. On the Entities tab, `c` puts the joined
+Joins on an exact identifier can still be wrong when a source reuses one. On the Things tab, `c` puts the joined
 entities with the most disagreement first, each with its records numbered:
 
-![The console's Entities tab with c](../../assets/cli/customers-joins.svg)
+![The console's Things tab with c](../../assets/cli/customers-joins.svg)
 
 Each UK subsidiary was entered in the CRM with its parent's website, so the domain joined it to the parent. `x`,
 then `3` and Enter, splits the UK record off, and the data provider's `subsidiary_of` relation links it to its
 parent instead. Further down the list, two people who share billing's `ap@` mailbox are split the same way. The
-History tab (`8`) lists every decision, and `z` takes one back:
+History tab (`6`) lists every decision, and `z` takes one back:
 
 ![The console's History tab](../../assets/cli/customers-decisions.svg)
 
@@ -268,7 +268,7 @@ lattice sync data/04-fixes
 
 Billing's two records change, and no id moves: the decisions made in review already split those people.
 
-![The Issues tab after the fixes](../../assets/cli/customers-issues-after.svg)
+![The issues after the fixes](../../assets/cli/customers-issues-after.svg)
 
 The same sync again changes nothing:
 
@@ -298,7 +298,7 @@ Kofi Novak's history: three ids minted as the records arrived, then two decision
 512 entities for 512 real people, companies and accounts. The erased consumer's records left with the sources
 that held them, and her entity was retired with an event, so every system that kept her id can follow.
 
-`4` opens the corporate families, with the selected company and its place on the right:
+`3` opens the corporate families, with the selected company and its place on the right:
 
 ![The console's Tree tab](../../assets/cli/customers-tui-tree.svg)
 

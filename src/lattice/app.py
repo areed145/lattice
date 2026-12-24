@@ -66,12 +66,12 @@ def _serve_console(app: Starlette, cfg: config.Config) -> bool:
     if not cfg.console.on:
         return False
     from .terminal import mount
-    from .tui import FOCUS
+    from .tui import MOVED, TABS
     host = {"0.0.0.0": "127.0.0.1", "::": "::1"}.get(cfg.host, cfg.host)
     url = f"http://{f'[{host}]' if ':' in host else host}:{cfg.port}"
     mount(app, piece="lattice", command=[sys.executable, "-m", "lattice", "--url", url, "--by", "console"],
           env={"LATTICE_TOKEN": cfg.token} if cfg.token else {}, token=cfg.token or None, sign_in=cfg.console.sign_in,
-          tabs=list(FOCUS), limit=cfg.console.limit)
+          tabs=[*TABS, *MOVED], limit=cfg.console.limit)
     return True
 
 
