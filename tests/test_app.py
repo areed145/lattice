@@ -217,6 +217,36 @@ def test_a_file_that_asks_for_no_token_still_runs_open(tmp_path, monkeypatch, te
     assert not cfg.auth_on and cfg.can(cfg.who(""), "crm", "write")
 
 
+@pytest.mark.parametrize("how", ["--config", "LATTICE_CONFIG"])
+def test_a_named_config_file_that_is_not_there_is_an_error(tmp_path, monkeypatch, how):
+    """a mistyped path used to be ignored, which left Lattice open when the file was what protected it"""
+    monkeypatch.delenv("LATTICE_TOKEN", raising=False)
+    gone = str(tmp_path / "confg.yaml")
+    monkeypatch.setenv("LATTICE_CONFIG", gone if how == "LATTICE_CONFIG" else "")
+    with pytest.raises(ValueError, match="confg.yaml") as e:
+        config.load(gone if how == "--config" else None)
+    assert how in str(e.value)
+
+
+def test_an_empty_config_option_is_an_error(monkeypatch):
+    """--config "$CONF" with CONF unset"""
+    monkeypatch.delenv("LATTICE_CONFIG", raising=False)
+    with pytest.raises(ValueError, match="--config"):
+        config.load("")
+
+
+@pytest.mark.parametrize("value", ["", None])
+def test_no_config_file_named_runs_from_the_environment(tmp_path, monkeypatch, value):
+    monkeypatch.delenv("LATTICE_CONFIG", raising=False) if value is None else monkeypatch.setenv("LATTICE_CONFIG", value)
+    monkeypatch.setattr(config, "DEFAULT_PATH", str(tmp_path / "config.yaml"))
+    monkeypatch.setenv("LATTICE_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("LATTICE_TOKEN", "admin")
+    cfg = config.load()
+    assert cfg.data_dir == str(tmp_path) and cfg.auth_on
+    (tmp_path / "config.yaml").write_text("ui: {title: Ours}")      # the default file is read when it is there
+    assert config.load().ui.title == "Ours"
+
+
 def test_a_slow_store_call_does_not_stop_the_server(tmp_path):
     """the store runs in a worker thread: while one request works, health checks and the page still answer"""
     import asyncio

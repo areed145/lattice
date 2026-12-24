@@ -238,10 +238,18 @@ def _check_tokens(cfg: Config) -> None:
 
 
 def load(path: str | None = None) -> Config:
-    path = path or _env("LATTICE_CONFIG", DEFAULT_PATH)
-    if not os.path.exists(path):
+    """The settings from the file at ``path`` (--config), else $LATTICE_CONFIG, else DEFAULT_PATH. A file named either
+    way has to be there: ignoring a mistyped path would drop the tokens it asks for. Only the default may be missing."""
+    named = "--config" if path is not None else "$LATTICE_CONFIG" if _env("LATTICE_CONFIG") else None
+    if path is None:
+        path = _env("LATTICE_CONFIG") or DEFAULT_PATH
+    try:
+        with open(path) as f:
+            cfg = parse(yaml.safe_load(f) or {})
+    except FileNotFoundError:
+        if named:
+            raise ValueError(f"{named} names a config file that isn't there: {path!r}. Correct the path, or leave "
+                             f"{named} out to run without a file") from None
         return from_env()
-    with open(path) as f:
-        cfg = parse(yaml.safe_load(f) or {})
     _check_tokens(cfg)
     return cfg
