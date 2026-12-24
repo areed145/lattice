@@ -112,8 +112,9 @@ its records numbered, with the values they disagree on:
 
 ![The console's Entities tab with c: joins whose sources disagree, a pump's records numbered](../assets/cli/console-joins.svg)
 
-A split is a "different" decision between that record and the rest of the entity, the same as **Not this thing**
-on the page, so it holds through every later sync. A value set by hand wins over every source and carries over when
+A split keeps that record apart from every other record of the entity, the same as **Not this thing** on the page, so it
+holds through every later sync. If only that record held the others together, they come apart too, and the console says
+so. A value set by hand wins over every source and carries over when
 the entity merges. Numbers, `true`/`false` and JSON lists are kept as such.
 
 !!! tip "Most conflicts are harmless"
@@ -180,7 +181,7 @@ Fix them in the source that sent them; the next sync clears them. See
 ## History
 
 Every decision, newest first, with who made it, why and when, and the latest events below. `z` takes the
-highlighted decision back, after a confirmation. Taking back an automatic join records the pair as different, or the
+highlighted decision back, after a confirmation. A split is one row, and `z` takes all of it back. Taking back an automatic join records the pair as different, or the
 next resolve would join it again.
 
 ![The console's History tab: one decision and the events it caused](../assets/cli/console-history.svg)

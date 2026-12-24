@@ -440,3 +440,30 @@ def test_a_link_two_sources_give_is_drawn_once(loaded):
             (group,) = app.query_one("#nbrs").root.children[0].children
             assert str(group.label) == "← part_of  1" and len(group.children) == 1
     asyncio.run(go())
+
+
+def test_the_first_record_split_off_is_one_row_in_history(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    for source in "abc":
+        lt.put_records(source, [{"key": "1", "kind": "organization", "name": "Pine", "identifiers": {"domain": "pine.example"}}])
+    pine = lt.lookup("a:1")
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(140, 44)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("3")
+            await settle(app, pilot)
+            app.query_one("#ents").move_cursor(row=[e["id"] for e in app.ents].index(pine))
+            await settle(app, pilot)
+            await pilot.press("x", "1", "enter")
+            await settle(app, pilot)
+            assert lt.lookup("b:1") == lt.lookup("c:1") != lt.lookup("a:1")
+            await pilot.press("8")
+            await settle(app, pilot)
+            row = [str(c) for c in app.query_one("#decs").get_row_at(0)]
+            assert app.query_one("#decs").row_count == 1 and row[1:4] == ["split off", "a:1", "b:1 and 1 more"]
+            await pilot.press("z", "y")
+            await settle(app, pilot)
+            assert not lt.decisions() and lt.lookup("a:1") == lt.lookup("b:1") == lt.lookup("c:1")
+    asyncio.run(go())

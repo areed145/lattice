@@ -388,12 +388,38 @@ def pair_view(s: dict, a: dict, b: dict, pos: str = "") -> Panel:
     return Panel(Group(t, ev), title=title, title_align="left", border_style=LINE, padding=(0, 1))
 
 
+def split_rows(ds: list[dict]) -> list[dict]:
+    """decisions as people made them: a split, stored as one decision for each record it is about, is one row (its
+    ``id`` is the split's, its ``rest`` the records it was split off)"""
+    out: list[dict] = []
+    splits: dict[int, dict] = {}
+    for d in ds:
+        sid = d.get("split")
+        if sid is None:
+            out.append(d)
+        elif sid in splits:
+            splits[sid]["rest"].append(d["b"])
+        else:
+            splits[sid] = {**d, "id": sid, "rest": [d["b"]]}
+            out.append(splits[sid])
+    return out
+
+
+def decision_words(d: dict) -> tuple[str, str, str]:
+    """a row of split_rows -> what was decided, its style, and the other side"""
+    rest = d.get("rest")
+    if rest:
+        return "split off", BAD, rest[0] if len(rest) == 1 else f"{rest[0]} and {len(rest) - 1} more"
+    return ("same", GOOD, d["b"]) if d["same"] else ("different", BAD, d["b"])
+
+
 def decisions_table(ds: list[dict]) -> Group:
     if not ds:
         return Group(Text("No decisions yet.", style=DIM))
     t = _table("id", "decision", "a", "b", "by", "why", "when")
-    for d in reversed(ds):
-        t.add_row(str(d["id"]), Text("same" if d["same"] else "different", style=GOOD if d["same"] else BAD), d["a"], d["b"],
+    for d in reversed(split_rows(ds)):
+        word, style, other = decision_words(d)
+        t.add_row(str(d["id"]), Text(word, style=style), d["a"], other,
                   d.get("by") or "", d.get("why") or "", _when(d.get("at")))
     return Group(t, Text("Newest first. z takes the highlighted one back.", style=DIM))
 
@@ -434,6 +460,8 @@ def cause_text(c: dict | None) -> str:
         return f"decision {c.get('decision')} ({'same' if c.get('same') else 'different'}){by}"
     if w == "decisions":
         return f"{c.get('count')} decisions{by}"
+    if w == "split":
+        return f"decision {c.get('decision')} ({c.get('record')} split off){by}"
     if w == "undo":
         return f"decision {c.get('decision')} undone"
     if w == "override":

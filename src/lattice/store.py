@@ -18,6 +18,7 @@ import re
 import sqlite3
 import threading
 import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 
 from . import engine
@@ -41,7 +42,8 @@ CREATE TABLE IF NOT EXISTS relation (
   valid_from TEXT, valid_to TEXT, confidence REAL, updated REAL, from_entity TEXT, to_entity TEXT,
   UNIQUE (ns, source, rkey));
 CREATE TABLE IF NOT EXISTS decision (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, ns TEXT, a TEXT, b TEXT, same INTEGER, by TEXT, why TEXT, at REAL);
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ns TEXT, a TEXT, b TEXT, same INTEGER, by TEXT, why TEXT, at REAL,
+  split INTEGER, replaced TEXT);
 CREATE TABLE IF NOT EXISTS override (ns TEXT, entity TEXT, field TEXT, value TEXT, by TEXT, at REAL,
   PRIMARY KEY (ns, entity, field));
 CREATE TABLE IF NOT EXISTS entity (
@@ -163,6 +165,9 @@ class Store:
         if keyed:                                 # from before identifier ends were kept normalized
             self.db.execute("ALTER TABLE relation ADD COLUMN a_key TEXT")
             self.db.execute("ALTER TABLE relation ADD COLUMN b_key TEXT")
+        if "split" not in {r["name"] for r in self.q("PRAGMA table_info(decision)")}:     # from before a split was one
+            self.db.execute("ALTER TABLE decision ADD COLUMN split INTEGER")
+            self.db.execute("ALTER TABLE decision ADD COLUMN replaced TEXT")
         self.db.executescript(INDEXES)
         self.lock = threading.RLock()
         self._tx_depth = 0                        # how many Tx are open on this thread (see _tx)
@@ -571,7 +576,7 @@ class Store:
         live_ids = [r["id"] for r in self.q("SELECT id FROM entity WHERE ns=? AND merged_into IS NULL AND retired=0", ns)]
         n = iter(range(1, 10 ** 9))
         res = engine.resolve(list(recs.values()), onto, self._decisions(ns), previous, history, overrides,
-                             mint=lambda: f"new-{next(n)}", live_ids=live_ids)
+                             mint=lambda: f"new-{next(n)}", live_ids=live_ids, splits=self._splits(ns))
         existing = {r["id"]: r for r in self.q("SELECT * FROM entity WHERE ns=?", ns)}
         gone_refs: dict[str, list] = {}
         for ref, eid in previous.items():
@@ -833,7 +838,8 @@ class Store:
         overrides: dict = {}
         for r in self._in("SELECT entity, field, value FROM override WHERE ns=? AND entity IN ({})", ns, history):
             overrides.setdefault(r["entity"], {})[r["field"]] = json.loads(r["value"])
-        res = engine.resolve(recs, onto, decisions, previous, history, overrides, mint=self._mint(ns), live_ids=live_ids)
+        res = engine.resolve(recs, onto, decisions, previous, history, overrides, mint=self._mint(ns), live_ids=live_ids,
+                             splits=self._splits(ns))
         prev_live = set(live_ids)
         changed = self._apply(ns, previous, res, gone_ents, cause, now)
         touched_ids = prev_live | set(res["entities"]) | {ev["id"] for ev in res["events"]}
@@ -1032,9 +1038,8 @@ class Store:
             out.append(f"{src}:{self._canon_key(ns, src, key)}")
         return out
 
-    def _decisions(self, ns):
-        """[(ref, ref, same)], with refs to a renamed key followed to the current one (decisions recorded before
-        renames moved them)"""
+    def _current(self, ns: str) -> Callable[[str], str]:
+        """a function from a record ref to the ref it has now, for decisions recorded before renames moved them"""
         aliases = {f"{r['source']}:{r['old_key']}": f"{r['source']}:{r['key']}"
                    for r in self.q("SELECT source, old_key, key FROM record_alias WHERE ns=?", ns)}
 
@@ -1044,8 +1049,24 @@ class Store:
                 seen.add(ref)
                 ref = aliases[ref]
             return ref
+        return current
+
+    def _decisions(self, ns):
+        """[(ref, ref, same)], with refs to a renamed key followed to the current one"""
+        current = self._current(ns)
         return [(current(r["a"]), current(r["b"]), bool(r["same"]))
                 for r in self.q("SELECT a, b, same FROM decision WHERE ns=? ORDER BY id", ns)]
+
+    def _splits(self, ns: str) -> list[tuple[str, set]]:
+        """[(record split off, the records it was split off)]"""
+        rows = self.q("SELECT a, b, split FROM decision WHERE ns=? AND split IS NOT NULL ORDER BY id", ns)
+        if not rows:
+            return []
+        current = self._current(ns)
+        out: dict[int, tuple[str, set]] = {}
+        for r in rows:
+            out.setdefault(r["split"], (current(r["a"]), set()))[1].add(current(r["b"]))
+        return list(out.values())
 
     def resolve(self, ns: str, _depth: int = 0, cause: dict | None = None, full: bool = False) -> dict:
         """re-resolve a namespace: -> counts and the id events it caused. cause says what led to it (a sync of one
@@ -1072,7 +1093,8 @@ class Store:
                 for r in self.q("SELECT entity, field, value FROM override WHERE ns=?", ns):
                     overrides.setdefault(r["entity"], {})[r["field"]] = json.loads(r["value"])
                 live_ids = [r["id"] for r in self.q("SELECT id FROM entity WHERE ns=? AND merged_into IS NULL AND retired=0", ns)]
-                res = engine.resolve(recs, onto, decisions, previous, history, overrides, live_ids=live_ids)
+                res = engine.resolve(recs, onto, decisions, previous, history, overrides, live_ids=live_ids,
+                                     splits=self._splits(ns))
                 changed = self._apply(ns, previous, res, gone_ents, cause, now)
                 self.relink(ns, res["crosswalk"], recs)
                 self.db.execute("DELETE FROM issue WHERE ns=?", (ns,))
@@ -1258,11 +1280,19 @@ class Store:
 
     # ------------------------------------------------------------------ decisions and suggestions
     def decide(self, ns: str, a, b, same: bool, by="", why="", resolve=True) -> dict:
-        with self.lock:
+        """Record that two things are the same or different, in place of an earlier answer on the same two records.
+        "Same" across a split takes the whole split back: the record belongs with the thing after all."""
+        with self._tx():
             ra, rb = self._record_ref_for(ns, a), self._record_ref_for(ns, b)
             if ra == rb:
                 raise Invalid("a decision needs two different things")
-            self.db.execute("DELETE FROM decision WHERE ns=? AND ((a=? AND b=?) OR (a=? AND b=?))", (ns, ra, rb, rb, ra))
+            pair = "ns=? AND ((a=? AND b=?) OR (a=? AND b=?))"
+            if same:
+                for r in self.q(f"SELECT DISTINCT split FROM decision WHERE {pair} AND split IS NOT NULL", ns, ra, rb, rb, ra):
+                    self._unsplit(ns, r["split"])
+            else:                                     # a later answer than any "same" a split on this pair set aside
+                self.db.execute(f"UPDATE decision SET replaced=NULL WHERE {pair}", (ns, ra, rb, rb, ra))
+            self.db.execute(f"DELETE FROM decision WHERE {pair} AND split IS NULL", (ns, ra, rb, rb, ra))
             cur = self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
                                   (ns, ra, rb, int(bool(same)), by, why, time.time()))
             self._touch(ns, refs=[ra, rb])
@@ -1297,18 +1327,72 @@ class Store:
             res = self.resolve(ns, cause={"what": "decisions", "count": len(ids), "by": by})
         return {"ids": ids, "resolve": res}
 
+    def split(self, ns: str, entity, record, by="", why="") -> dict:
+        """Split one record off its thing: "different" from each of the others, kept as one split that one undo takes
+        back. A "same" decision between it and one of them is set aside, and comes back with the undo.
+        -> its id, the record, the entity the record is now, and the rest's (more than one when only the record held
+        them together)"""
+        with self._tx():
+            hits = self.lookup(ns, entity)
+            if len(hits) != 1:
+                raise NotFound(f"{entity} names {'no entity' if not hits else 'more than one entity'}")
+            ref = self._record_ref_for(ns, record)
+            members = [f"{r['source']}:{r['key']}" for r in
+                       self.q("SELECT source, key FROM record WHERE ns=? AND entity=? ORDER BY rowid", ns, hits[0])]
+            if ref not in members:
+                raise Invalid(f"{ref} isn't one of {hits[0]}'s records: {', '.join(members)}")
+            rest = [m for m in members if m != ref]
+            if not rest:
+                raise Invalid(f"{hits[0]} has only one record: there's nothing to split it from")
+            current = self._current(ns)
+            replaced: dict[str, list] = {}
+            for r in self.q("SELECT * FROM decision WHERE ns=? AND same=1 ORDER BY id", ns):
+                a, b = current(r["a"]), current(r["b"])
+                other = b if a == ref else a if b == ref else None
+                if other in rest:
+                    replaced.setdefault(other, []).append({"by": r["by"], "why": r["why"], "at": r["at"], "flipped": b == ref})
+                    self.db.execute("DELETE FROM decision WHERE id=?", (r["id"],))
+            sid, now = None, time.time()
+            for m in rest:
+                cur = self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at, split, replaced) VALUES (?,?,?,?,?,?,?,?,?)",
+                                      (ns, ref, m, 0, by, why, now, sid, _j(replaced[m]) if m in replaced else None))
+                if sid is None:
+                    sid = cur.lastrowid
+                    self.db.execute("UPDATE decision SET split=? WHERE id=?", (sid, sid))
+            self._touch(ns, refs=members)
+            res = self.resolve(ns, cause={"what": "split", "decision": sid, "record": ref, "by": by})
+            return {"id": sid, "record": ref, "entity": self.resolve_one(ns, ref),
+                    "rest": list(dict.fromkeys(self.resolve_one(ns, m) for m in rest)), "resolve": res}
+
+    def _unsplit(self, ns: str, sid: int) -> int:
+        """take a split back whole, with the "same" decisions it set aside -> how many decisions it was"""
+        rows = self.q("SELECT * FROM decision WHERE ns=? AND split=? ORDER BY id", ns, sid)
+        self.db.execute("DELETE FROM decision WHERE ns=? AND split=?", (ns, sid))
+        for r in rows:
+            for d in json.loads(r["replaced"] or "[]"):
+                a, b = (r["b"], r["a"]) if d.get("flipped") else (r["a"], r["b"])
+                self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
+                                (ns, a, b, 1, d["by"], d["why"], d["at"]))
+        self._touch(ns, refs=sorted(set(self._decision_refs(ns, *(x for r in rows for x in (r["a"], r["b"]))))))
+        return len(rows)
+
     def decisions(self, ns: str) -> list[dict]:
+        """every decision, oldest first. split: the id of the split it is part of, or None"""
         return [{"id": r["id"], "a": r["a"], "b": r["b"], "same": bool(r["same"]), "by": r["by"], "why": r["why"], "at": r["at"],
-                 "a_entity": self.resolve_one(ns, r["a"]), "b_entity": self.resolve_one(ns, r["b"])}
+                 "split": r["split"], "a_entity": self.resolve_one(ns, r["a"]), "b_entity": self.resolve_one(ns, r["b"])}
                 for r in self.q("SELECT * FROM decision WHERE ns=? ORDER BY id", ns)]
 
     def undecide(self, ns: str, did: int, resolve=True) -> dict:
-        """Remove a decision. Undoing an automatic join (scoring.auto_join) records "different" in its place,
+        """Remove a decision. One that is part of a split takes the whole split back. Undoing an automatic join (scoring.auto_join) records "different" in its place,
         or the next resolve would make the same join again."""
-        with self.lock:
+        with self._tx():
             row = self.q("SELECT * FROM decision WHERE ns=? AND id=?", ns, did)
             if not row:
                 raise NotFound(f"no decision {did}")
+            if row[0]["split"] is not None:
+                n = self._unsplit(ns, row[0]["split"])
+                return {"removed": n, "split": row[0]["split"],
+                        **({"resolve": self.resolve(ns, cause={"what": "undo", "decision": row[0]["split"]})} if resolve else {})}
             self.db.execute("DELETE FROM decision WHERE ns=? AND id=?", (ns, did))
             self._touch(ns, refs=[x for x in self._decision_refs(ns, row[0]["a"], row[0]["b"])])
             out = {"removed": 1}
@@ -2156,7 +2240,10 @@ class Store:
                 "relations": [{"source": r["source"], "key": r["key"], "type": r["type"], "from": r["from"], "to": r["to"],
                                "attributes": r["attributes"], "valid_from": r["valid_from"], "valid_to": r["valid_to"],
                                "confidence": r["confidence"]} for r in self.relations(ns, limit=10 ** 9)["relations"]],
-                "decisions": [{k: d[k] for k in ("a", "b", "same", "by", "why")} for d in self.decisions(ns)],
+                "decisions": [{**{k: d[k] for k in ("a", "b", "by", "why")}, "same": bool(d["same"]),
+                               **({"split": d["split"]} if d["split"] is not None else {}),
+                               **({"replaced": json.loads(d["replaced"])} if d["replaced"] else {})}
+                              for d in self.q("SELECT * FROM decision WHERE ns=? ORDER BY id", ns)],
                 "overrides": [{"entity": r["entity"], "field": r["field"], "value": json.loads(r["value"]), "by": r["by"]}
                               for r in self.q("SELECT * FROM override WHERE ns=?", ns)],
                 "crosswalk": {r["ref"]: r["entity"] for r in recs if r["entity"]},
@@ -2197,9 +2284,16 @@ class Store:
         for old, into in (doc.get("merged") or {}).items():
             self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, merged_into, created, updated) "
                             "VALUES (?,?,?,?,?,?,?,?,?,?,?)", (ns, old, "", "", "{}", "{}", "[]", 0, into, now, now))
+        splits: dict = {}                            # a split's id in the export -> here: its first decision's
         for d in doc.get("decisions") or []:
-            self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at) VALUES (?,?,?,?,?,?,?)",
-                            (ns, d["a"], d["b"], int(bool(d["same"])), d.get("by") or "", d.get("why") or "", now))
+            replaced = [{"by": x.get("by") or "", "why": x.get("why") or "", "at": x.get("at") or now, "flipped": bool(x.get("flipped"))}
+                        for x in d.get("replaced") or []]
+            cur = self.db.execute("INSERT INTO decision (ns, a, b, same, by, why, at, replaced) VALUES (?,?,?,?,?,?,?,?)",
+                                  (ns, d["a"], d["b"], int(bool(d["same"])), d.get("by") or "", d.get("why") or "", now,
+                                   _j(replaced) if replaced else None))
+            if d.get("split") is not None:
+                self.db.execute("UPDATE decision SET split=? WHERE id=?",
+                                (splits.setdefault(d["split"], cur.lastrowid), cur.lastrowid))
         for o in doc.get("overrides") or []:
             self.db.execute("INSERT OR REPLACE INTO override (ns, entity, field, value, by, at) VALUES (?,?,?,?,?,?)",
                             (ns, o["entity"], o["field"], _j(o["value"]), o.get("by") or "", now))

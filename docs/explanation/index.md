@@ -140,3 +140,6 @@ change feed of pairs opening and closing. People answer them in the UI or the te
 ```
 
 A decision is stored against records, not entity ids, so it holds through every rebuild. Deleting it undoes it.
+
+Splitting one record off a thing is a "different" decision between it and each of the others, which stay together and
+are taken back together ([decision 1](decisions/0001-a-split-is-one-decision.md)).

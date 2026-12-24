@@ -98,6 +98,10 @@ class Lattice:
         """several decisions ({a, b, same, by?, why?}), then one resolve"""
         return self._call("POST", "/decisions", json={"decisions": decisions, "by": by, "why": why})
 
+    def split(self, entity: str, record: str, by: str = "", why: str = ""):
+        """split one record off its thing, apart from all of the others; undecide(id) takes the whole split back"""
+        return self._call("POST", f"/entities/{entity}/split", json={"record": record, "by": by, "why": why})
+
     def decisions(self):
         return self._call("GET", "/decisions")["decisions"]
 

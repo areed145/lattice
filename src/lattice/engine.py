@@ -10,6 +10,7 @@ Order of work:
   2. Records that share an identifier of an ``exact`` scheme join, when their clusters' kinds agree (or one names
      none yet): the check is on each whole cluster, so a record with no kind can't bridge two kinds.
      A join is refused when a "different" decision or a ``unique`` scheme forbids it; refusals are issues.
+     When it is a split that refuses (one record against the rest of its thing), the rest go on to each other.
   3. Each cluster keeps the id most of its records already had (on a tie, the id of the record that came first).
      Ids are never reused: a merged id points at the one that won (merged_into), a cluster that lost every earlier
      id gets a new one.
@@ -54,7 +55,7 @@ def new_id() -> str:
 class Groups:
     """Union-find over record refs that refuses a join a "different" pair or a unique scheme forbids."""
 
-    def __init__(self, refs, forbid=(), unique=None, kinds=None):
+    def __init__(self, refs, forbid=(), unique=None, kinds=None, splits=()):
         self.parent = {r: r for r in refs}
         self.members = {r: {r} for r in refs}
         self.kinds = {r: {k} for r, k in (kinds or {}).items() if k}      # root -> the kinds its records name
@@ -64,6 +65,9 @@ class Groups:
             if a in self.parent and b in self.parent:
                 self.apart.setdefault(a, set()).add(b)
                 self.apart.setdefault(b, set()).add(a)
+        self.left: dict[str, list[set]] = {}                                # ref -> what each split left it out of
+        for ref, rest in splits:
+            self.left.setdefault(ref, []).append(set(rest))
 
     def find(self, x):
         while self.parent[x] != x:
@@ -76,15 +80,25 @@ class Groups:
         if ra == rb:
             return None
         small, other = (ra, rb) if len(self.members[ra]) <= len(self.members[rb]) else (rb, ra)
-        for x in self.members[small]:
-            for y in self.apart.get(x, ()):
-                if self.find(y) == other:
-                    return f"decided different: {x} and {y}"
+        decided = min(((x, y) for x in self.members[small] for y in self.apart.get(x, ()) if self.find(y) == other), default=None)
+        if decided:                        # a split gives several: name the same one every time
+            return f"decided different: {decided[0]} and {decided[1]}"
         ua, ub = self.unique.get(ra, {}), self.unique.get(rb, {})
         for s, v in ua.items():
             if s in ub and not v & ub[s]:
                 return f"two {s} values: {', '.join(sorted(v))} and {', '.join(sorted(ub[s]))}"
         return None
+
+    def rest(self, a, b) -> set:
+        """a and b were refused: the records b's side was left with when a record on a's side was split off it (none
+        when no split says so, or when it is b's side that left)"""
+        mine = self.members[self.find(b)]
+        out: set = set()
+        for x in self.members[self.find(a)]:
+            for rest in self.left.get(x, ()):
+                if rest & mine:
+                    out |= rest
+        return out
 
     def union(self, a, b, force=False) -> str | None:
         """-> None when joined (or already one), else why not"""
@@ -178,10 +192,12 @@ def golden(members: list[Record], onto: Ontology, overrides: dict | None = None)
 
 
 def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict | None = None,
-            history: dict | None = None, overrides: dict | None = None, mint=new_id, live_ids=()) -> dict:
+            history: dict | None = None, overrides: dict | None = None, mint=new_id, live_ids=(), splits=()) -> dict:
     """
     records:   every record in the namespace
     decisions: [(ref, ref, same: bool)]
+    splits:    [(ref, refs it was split off)]: each pair is in decisions too, as different. These only say who
+               stays together, so a record that may not join the one split off tries the others it was with
     previous:  {record ref: entity id} from the last run
     history:   {entity id: merged_into or None} for every id ever minted (never reused)
     overrides: {entity id: {field: value}} set by people or clients on an entity
@@ -196,7 +212,7 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
             if onto.scheme(s).get("unique"):
                 unique.setdefault(r.ref, {}).setdefault(s, set()).add(onto.normalize(s, v))
     forbid = [(a, b) for a, b, same in decisions if not same]
-    G = Groups(by_ref, forbid, unique, kinds={r.ref: r.kind for r in records})
+    G = Groups(by_ref, forbid, unique, kinds={r.ref: r.kind for r in records}, splits=splits)
     issues = []
 
     for a, b, same in decisions:
@@ -217,17 +233,26 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
         across = onto.scheme(s).get("across_kinds")
         for i, r in enumerate(rs):
             bridged = None                 # an earlier record whose own kind agrees, in a cluster whose kinds don't
+            rest: set | None = None        # refused by a split: only these, which it was left with, are tried next
             for q in rs[:i]:
+                if rest is not None and q.ref not in rest:
+                    continue
                 if across or G.kinds_agree(q.ref, r.ref):
                     why = G.union(q.ref, r.ref)
                     if why:
-                        issues.append({"type": "refused", "a": q.ref, "b": r.ref, "identifier": [s, nv], "why": why,
-                                       "decided": why.startswith("decided different")})
+                        decided = why.startswith("decided different")
+                        if rest is None or not decided:
+                            issues.append({"type": "refused", "a": q.ref, "b": r.ref, "identifier": [s, nv], "why": why,
+                                           "decided": decided})
+                        left = G.rest(q.ref, r.ref) if decided else set()
+                        rest = left if rest is None else rest & left
+                        if rest:
+                            continue
                     break
                 if bridged is None and kinds_agree(q.kind, r.kind) and G.find(q.ref) != G.find(r.ref):
                     bridged = q
             else:
-                if bridged is not None:
+                if bridged is not None and rest is None:
                     mine = sorted(G.kinds.get(G.find(r.ref), set())) or ["no kind"]
                     theirs = sorted(G.kinds.get(G.find(bridged.ref), set())) or ["no kind"]
                     issues.append({"type": "refused", "a": bridged.ref, "b": r.ref, "identifier": [s, nv],
