@@ -71,6 +71,54 @@ def test_home_and_splash(loaded):
     asyncio.run(go())
 
 
+def test_home_says_what_needs_a_look_and_opens_it(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    lt.put_relations("hr", [{"type": "works_at", "from": "crm:P-1", "to": "crm:missing"}])
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+            for says, main in (("1 issue in crm", "issues-scroll"), ("1 suggestion to settle in crm", "qtable")):
+                await pilot.press("1")
+                assert f"{len(app.needs)} things to look at" in text(app, "#status")
+                lines = ["".join(s.text for s in strip) for strip in app.screen._compositor.render_strips()]
+                row = next(i for i, line in enumerate(lines) if says in line)
+                assert row < 10                        # the news is at the top, with no banner over it
+                await pilot.click(offset=(lines[row].index(says) + 1, row))
+                await settle(app, pilot)
+                assert app.query_one("#tabs").active == "review" and app.focused.id == main
+            keys = {b.binding.description for b in app.screen.active_bindings.values() if b.binding.show}
+            assert {"same", "skip", "keys"} <= keys and not {"undo", "review", "palette"} & keys
+            await pilot.press("left_square_bracket")
+            assert app.query_one("#tabs").active == "tree"
+    asyncio.run(go())
+
+
+def test_the_status_line_keeps_saying_that_nothing_can_be_read(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+
+            def away():
+                raise OSError("no answer")
+
+            monkeypatch.setattr(lt, "service", away)
+            await pilot.press("1", "r")
+            await settle(app, pilot)
+            await pilot.press("5")
+            await settle(app, pilot)
+            assert "no answer" in text(app, "#status")
+            monkeypatch.undo()
+            await pilot.press("1", "r")
+            await settle(app, pilot)
+            assert "to look at" in text(app, "#status")
+    asyncio.run(go())
+
+
 def test_review_with_single_keys(loaded):
     lt = client.Lattice("http://testserver", "crm")
     assert lt.queue()["open"] == 1

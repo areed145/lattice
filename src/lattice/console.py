@@ -21,6 +21,7 @@ from rich import box
 from rich.console import Console, Group
 from rich.padding import Padding
 from rich.panel import Panel
+from rich.style import Style
 from rich.table import Table
 from rich.text import Text
 
@@ -177,6 +178,29 @@ def _change_counts(c: dict) -> str:
              f"-{c['removed']}" if c.get("removed") else ""]
     moved = " ".join(x for x in moved if x)
     return moved or "no change"
+
+
+def attention(infos: list[dict], here: str, stale_hours: float = 24.0, now: float | None = None) -> list[tuple[str, Text]]:
+    """What needs a person, worst first: sources that stopped, issues and suggestions, by namespace. Each comes with the page to
+    open for it, when that is one of ``here``, the open namespace. Empty when nothing does."""
+    now = now or time.time()
+    out: list[tuple[str, Text]] = []
+    for i in infos:
+        out += [("", Text(f"source {s['source']} in {i['name']} last synced {_ago(s.get('last_sync'), now)}", style=WARN))
+                for s in i.get("sources", []) if not s.get("last_sync") or now - s["last_sync"] > stale_hours * 3600]
+    for what, one, more in (("issues", "issue", "issues"), ("suggestions", "suggestion to settle", "suggestions to settle")):
+        out += [(what if i["name"] == here else "", Text(f"{i[what]:,} {one if i[what] == 1 else more} in {i['name']}", style=WARN))
+                for i in infos if i.get(what)]
+    return out
+
+
+def looks(todo: list[tuple[str, Text]]) -> Group:
+    """What needs a person, a line each. One that a tab has is a link to it, in a link's own color."""
+    out = [Text("Needs a look", style=f"bold {INK}")]
+    for name, says in todo:
+        go = Style(meta={"@click": f"app.look({name!r})"}) if name else Style.parse(str(says.style))
+        out.append(Text.assemble(("● ", str(says.style)), (says.plain, go)))
+    return Group(*out, *([] if todo else [Text("nothing", style=GOOD)]))
 
 
 def sources_table(i: dict, stale_hours: float | None = None, now: float | None = None, narrow: bool = False) -> Table:
