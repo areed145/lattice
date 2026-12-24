@@ -481,6 +481,51 @@ def test_a_server_that_hangs_is_said_though_a_refresh_replaced_the_read(loaded, 
     asyncio.run(go())
 
 
+def test_a_late_error_doesnt_hide_a_newer_answer(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+    asks, gives_up = [], threading.Event()
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+            queue = lt.queue
+
+            def slow_once(**kw):
+                asks.append(1)
+                if len(asks) == 1:
+                    gives_up.wait(10)
+                    raise OSError("timed out")
+                return queue(**kw)
+
+            monkeypatch.setattr(lt, "queue", slow_once)
+            app.load_queue()
+            await pilot.pause(0.2)
+            app.load_queue()
+            await pilot.pause(0.5)
+            gives_up.set()
+            await settle(app, pilot)
+            assert len(asks) == 2 and not app.failed and "timed out" not in text(app, "#status")
+    asyncio.run(go())
+
+
+def test_home_reads_again_by_itself(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = LatticeTUI(lt, by="tester", refresh=0.5, splash=False, namespaces=["crm"])
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause(0.3)
+            was = [says.plain for _, says in app.needs]
+            lt.put_relations("hr", [{"type": "works_at", "from": "crm:P-1", "to": "crm:missing"}])
+            for _ in range(60):
+                await pilot.pause(0.1)
+                if [says.plain for _, says in app.needs] != was:
+                    break
+            assert "1 issue in crm" in [says.plain for _, says in app.needs]
+    asyncio.run(go())
+
+
 def test_issues_and_namespaces(loaded):
     lt = client.Lattice("http://testserver", "crm")
     lt.put_relations("hr", [{"type": "works_at", "from": "crm:P-1", "to": "crm:missing"}])

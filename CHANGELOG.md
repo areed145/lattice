@@ -11,6 +11,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   suggestions. A click or tap on a line opens it. The status line says how many there are, or why Lattice can't be read. The footer leaves
   out the tabs' numbers and keys with nothing to act on, `[` and `]` go to the tab before and after, and a column with nothing in it isn't
   shown (#94).
+- The terminal console reads Home, the issues and the history again every 30 seconds, as `--refresh` says. It never did, so an open
+  console showed what was so when it started, until `r` (#94).
 - The terminal console has 6 tabs instead of 8: Home, Things, Tree, Review, Ontology and History (#91). `n` on any thing shows its
   neighbors and `esc` goes back, so there is no empty Neighbors tab. Review has the suggestions and says how many issues there
   are, which `i` shows. `--tab` and addresses with the old names open the tab that has their rows now.

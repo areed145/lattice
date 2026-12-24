@@ -38,6 +38,7 @@ import copy
 import functools
 import getpass
 import io
+import itertools
 import json
 import shlex
 from typing import Any, ClassVar
@@ -130,12 +131,16 @@ COLUMNS = {
 }
 
 
+READS = itertools.count(1)
+
+
 def bg(**kw):
-    """@work(thread=True) that also notes the namespace the worker started in, for LatticeTUI.post"""
+    """@work(thread=True) that also notes the namespace the worker started in, and its place among them, for LatticeTUI.post"""
     def wrap(fn):
         @functools.wraps(fn)
         def run(self, *a, **k):
-            get_current_worker()._lattice_ns = self.lt.ns
+            worker = get_current_worker()
+            worker._lattice_ns, worker._lattice_n = self.lt.ns, next(READS)
             return fn(self, *a, **k)
         return work(thread=True, **kw)(run)
     return wrap
@@ -634,6 +639,7 @@ class LatticeTUI(Switching):
         self.issue_count = 0
         self.needs: list = []                     # what Home says needs a look
         self.unread = "reading"                   # why Home doesn't know that, or "" when it does
+        self.answered: dict[str, int] = {}        # by kind of read, the last one that was answered
         self.failed: dict[str, str] = {}          # the lists whose last read failed, and why
         self.skipped: set = set()
         self.undo_stack: list[dict] = []
@@ -711,7 +717,7 @@ class LatticeTUI(Switching):
         self._show_issues(self.issuing)
         self.action_refresh()
         if self.every:
-            self.set_interval(self.every, self._auto_refresh)
+            self.set_interval(self.every, self._refresh_quietly)
         self.query_one(self.main_of(self.first_tab)).focus()
         if self.splash:
             self.push_screen(SplashScreen(), self._splash_gone)
@@ -763,16 +769,19 @@ class LatticeTUI(Switching):
 
         def go():
             if not worker.is_cancelled and (ns is None or ns == self.lt.ns):     # again: it can be replaced meanwhile
+                self.answered[worker.group] = getattr(worker, "_lattice_n", 0)
                 fn(*args)
         self.call_from_thread(go)
 
     def post_error(self, fn, *args) -> None:
-        """From a worker whose read failed: run fn(*args) unless the namespace changed since. Unlike an answer it also counts
-        when a refresh has replaced the worker: a server that hangs would otherwise never be said to."""
-        ns = getattr(get_current_worker(), "_lattice_ns", None)
+        """From a worker whose read failed: run fn(*args) unless the namespace changed since, or a later read of the same was
+        answered. Unlike an answer it also counts when a refresh has replaced the worker: a server that hangs would
+        otherwise never be said to."""
+        worker = get_current_worker()
+        ns, n = getattr(worker, "_lattice_ns", None), getattr(worker, "_lattice_n", 0)
 
         def go():
-            if ns is None or ns == self.lt.ns:
+            if (ns is None or ns == self.lt.ns) and self.answered.get(worker.group, 0) <= n:
                 fn(*args)
         self.call_from_thread(go)
 
@@ -900,7 +909,7 @@ class LatticeTUI(Switching):
     def action_help(self) -> None:
         self.push_screen(HelpScreen())
 
-    def _auto_refresh(self) -> None:
+    def _refresh_quietly(self) -> None:           # not _auto_refresh: Textual keeps an attribute of that name, None
         if len(self.screen_stack) == 1:
             self.load_home()
             if self.lt.ns == "-":
