@@ -500,6 +500,19 @@ def test_a_split_by_number_takes_the_record_shown_beside_it(loaded, monkeypatch,
     drive(lt, (140, 60), go)
 
 
+def test_a_number_is_refused_when_the_records_change_behind_the_dialog(lt):
+    async def go(app, pilot, press):
+        await press("4")
+        eid = app.selected
+        await press("x")
+        app._show_pane("#treeside", "", eid, ["net:other", "net:modem"])       # a read that was on its way
+        await press("1", "enter")
+        assert "changed meanwhile" in text(app, "#status") and not lt.decisions()
+        await press("x", "²", "enter")                      # a digit, but not a number
+        assert "not split" in text(app, "#status")
+    drive(lt, (140, 60), go)
+
+
 def test_a_pane_says_so_when_its_thing_cannot_be_read(lt, monkeypatch):
     async def go(app, pilot, press):
         await press("3")

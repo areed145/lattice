@@ -1164,11 +1164,15 @@ class LatticeTUI(Switching):
             self.say("select a thing first", C.WARN)
             return
 
-        # a number is the record beside it on screen now: the thing's records can change under it
-        on, numbered = self.records.get(PANES.get(self.shown(), ""), ("", []))
+        # a number is the record beside it on screen: when the list changes behind the dialog, nobody can say which one
+        pane = PANES.get(self.shown(), "")
+        on, numbered = seen = self.records.get(pane, ("", []))
 
         def done(ref: str | None) -> None:
-            if ref and ref.isdigit():
+            if ref and ref.isdecimal():
+                if self.records.get(pane, ("", [])) != seen:
+                    self.say(f"not split: the records of {eid} changed meanwhile. Look again, then press x", C.WARN)
+                    return
                 if on != eid:
                     self.say(f"no numbered records of {eid} on this tab: give the record as source:key", C.WARN)
                     return
