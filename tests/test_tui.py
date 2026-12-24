@@ -192,6 +192,8 @@ def test_a_join_on_entities_stays_on_the_joined_thing(loaded, one, other):
             await settle(app, pilot)
             assert lt.lookup(one) == lt.lookup(other) == app.selected
             assert app.ents[app.query_one("#ents").cursor_row]["id"] == app.selected
+            pane = text(app, "#entview")               # and the pane shows it as it is now, both records
+            assert "crm:C-1" in pane and "billing:O-9" in pane
     asyncio.run(go())
 
 

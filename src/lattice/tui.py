@@ -1079,7 +1079,7 @@ class LatticeTUI(Switching):
         self._entity_rows()
         if not self.ents:
             self._picked("#ents", None)
-            self.query_one("#entview", Panel).show(Text("Nothing matches. / and an empty line clears the search.", style=C.DIM))
+            self.clear_pane("#entview", Text("Nothing matches. / and an empty line clears the search.", style=C.DIM))
             return
         ids = [e["id"] for e in self.ents]
         t.move_cursor(row=ids.index(keep) if keep in ids else 0)
@@ -1217,18 +1217,18 @@ class LatticeTUI(Switching):
         tree = self.query_one("#htree", Tree)
         tree.clear()
         self._picked("#htree", None)
-        side = self.query_one("#treeside", Panel)
         if self.mapping and self.hiers:
             self.load_map(self.query_one(MapView).chosen)
         elif self.mapping:
             self.set_mapping(False)               # nothing to draw: the list says why
         if not self.hiers:
-            side.show(Text("No hierarchies: declare one in the ontology (hierarchies:, or hierarchy: true on a relation "
+            self.clear_pane("#treeside", Text("No hierarchies: declare one in the ontology (hierarchies:, or hierarchy: true on a relation "
                            "type) to browse it here.", style=C.DIM))
             return
         h = next(x for x in self.hiers if x["name"] == self.hier)
         tree.root.set_label(Text(h["label"]))
-        side.show(Group(C.hierarchies_view(self.hiers), Text(""), Text("h for the next hierarchy; → opens a level; v draws a map.", style=C.DIM)))
+        self.clear_pane("#treeside", Group(C.hierarchies_view(self.hiers), Text(""),
+                                           Text("h for the next hierarchy; → opens a level; v draws a map.", style=C.DIM)))
         self.fill(tree.root, None)
 
     def action_next_hierarchy(self) -> None:
@@ -1373,8 +1373,17 @@ class LatticeTUI(Switching):
             self._picked("#htree", d["id"])
             self.show_entity(d["id"], "#treeside")
 
-    @bg(exclusive=True, group="side")
     def show_entity(self, eid: str, where: str) -> None:
+        """a thing's details in a pane. A new read replaces only that pane's last one: the tabs fill at the same time"""
+        self.run_worker(functools.partial(self._read_entity, eid, where, self.lt.ns), thread=True, exclusive=True, group=where)
+
+    def clear_pane(self, where: str, view: Any) -> None:
+        """a pane with no thing in it: details still on their way must not land over it"""
+        self.workers.cancel_group(self, where)
+        self.query_one(where, Panel).show(view)
+
+    def _read_entity(self, eid: str, where: str, ns: str) -> None:
+        get_current_worker()._lattice_ns = ns     # type: ignore[attr-defined]  # what post checks, as in bg
         try:
             e = self.lt.entity(eid)
             paths = []
@@ -1384,6 +1393,7 @@ class LatticeTUI(Switching):
                     paths.append((h["label"], p))
         except Exception as ex:
             self.call_from_thread(self.say, f"{ex}", C.WARN)
+            self.post(self.query_one(where, Panel).show, Text(f"{eid}: couldn't read it. {ex}", style=C.WARN))
             return
         parts: list = []
         for label, p in paths:
@@ -1401,7 +1411,7 @@ class LatticeTUI(Switching):
         """what the tab says until a thing is picked"""
         def key(k: str) -> tuple[str, str]:
             return k, f"bold {ACCENT}"
-        self.query_one("#nbrside", Panel).show(Group(
+        self.clear_pane("#nbrside", Group(
             Text("Nothing picked yet", style=f"bold {C.INK}"),
             Text("This tab shows what one thing is connected to.", style=C.DIM),
             Text(""),
@@ -1443,7 +1453,7 @@ class LatticeTUI(Switching):
         self.focus_id = res["root"]
         self.post(self._nbrs_root, res)
         self.post(self._show_around, res, again)
-        self.show_entity(res["root"], "#nbrside")
+        self.post(self.show_entity, res["root"], "#nbrside")
 
     def action_around(self) -> None:
         """the thing and what it connects to as a drawing, and back"""

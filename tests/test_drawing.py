@@ -433,6 +433,63 @@ def test_the_keys_act_on_the_open_tab_s_own_pick(lt, drawn):
     drive(lt, (140, 40), go)
 
 
+def slowly(monkeypatch, lt, seconds=0.1):
+    """entity details that take a moment, as over a network: reads overlap"""
+    import time
+    read = lt.entity
+
+    def entity(eid):
+        time.sleep(seconds)
+        return read(eid)
+    monkeypatch.setattr(lt, "entity", entity)
+
+
+def test_a_refresh_leaves_every_pane_on_its_own_tab_s_thing(lt, monkeypatch):
+    slowly(monkeypatch, lt)
+    ids = {n: lt.lookup(f"net:{n}") for n in ("modem", "host")}
+
+    async def go(app, pilot, press):
+        app.load_neighbors(ids["host"])
+        await press("3")
+        row = next(i for i, e in enumerate(app.ents) if e["id"] not in ids.values())
+        app.query_one("#ents").move_cursor(row=row)
+        await settle(app, pilot)
+        lt.set_overrides(app.ents[row]["id"], {"note": "changed"})
+        await press("r")
+        for pane, eid in (("#entview", app.ents[row]["id"]), ("#treeside", ids["modem"]), ("#nbrside", ids["host"])):
+            assert eid in app.query_one(pane).plain
+        assert "changed" in app.query_one("#entview").plain
+    drive(lt, (140, 60), go)
+
+
+def test_a_pane_says_so_when_its_thing_cannot_be_read(lt, monkeypatch):
+    async def go(app, pilot, press):
+        await press("3")
+        first = app.ents[0]["id"]
+        assert first in app.query_one("#entview").plain
+
+        def fails(eid):
+            raise RuntimeError("no answer")
+        monkeypatch.setattr(lt, "entity", fails)
+        await press("down")
+        pane = app.query_one("#entview").plain
+        assert first not in pane and app.selected in pane and "no answer" in pane
+    drive(lt, (140, 60), go)
+
+
+def test_an_empty_list_s_pane_stays_empty(lt, monkeypatch):
+    """details still being read when the list empties don't come back over what it says"""
+    slowly(monkeypatch, lt, 0.4)
+
+    async def go(app, pilot, press):
+        app.action_tab("entities")
+        app.show_entity(app.ents[0]["id"], "#entview")
+        app._show_entities({"entities": [], "total": 0}, None, None, None)
+        await settle(app, pilot)
+        assert "Nothing matches" in app.query_one("#entview").plain
+    drive(lt, (140, 60), go)
+
+
 def test_a_pick_that_is_no_longer_drawn_goes_back_to_the_middle(lt):
     hub = chain(client.Lattice("http://testserver", "hub"), [(f"d{i:02}", "hub") for i in range(20)])
 
