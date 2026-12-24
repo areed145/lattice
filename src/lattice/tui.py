@@ -733,12 +733,13 @@ class LatticeTUI(Switching):
     def post(self, fn, *args) -> None:
         """From a worker: run fn(*args) on the screen, unless the namespace changed (or the worker was replaced)
         since the worker started, so a slow answer never paints over a newer one."""
-        ns = getattr(get_current_worker(), "_lattice_ns", None)
-        if get_current_worker().is_cancelled:
+        worker = get_current_worker()
+        ns = getattr(worker, "_lattice_ns", None)
+        if worker.is_cancelled:
             return
 
         def go():
-            if ns is None or ns == self.lt.ns:
+            if not worker.is_cancelled and (ns is None or ns == self.lt.ns):     # again: it can be replaced meanwhile
                 fn(*args)
         self.call_from_thread(go)
 
@@ -840,6 +841,7 @@ class LatticeTUI(Switching):
         self.filters, self.search, self.skipped, self.undo_stack = {}, {}, set(), []
         self.selected = self.focus_id = None
         self.picks.clear()
+        self.hiers = []                           # the other namespace's: this one has no paths in them
         self.query_one(MapView).show(None, None, {})
         self.query_one("#map-head", Static).update("")
         self.query_one("#map-caption", Static).update("")
@@ -1453,7 +1455,6 @@ class LatticeTUI(Switching):
         self.focus_id = res["root"]
         self.post(self._nbrs_root, res)
         self.post(self._show_around, res, again)
-        self.post(self.show_entity, res["root"], "#nbrside")
 
     def action_around(self) -> None:
         """the thing and what it connects to as a drawing, and back"""
@@ -1511,6 +1512,7 @@ class LatticeTUI(Switching):
         self._add_hops(top, res, root["id"], set())
         tree.move_cursor(top)
         self._picked("#nbrs", root["id"])
+        self.show_entity(root["id"], "#nbrside")
 
     def _add_hops(self, node, res: dict, eid: str, skip: set) -> None:
         info = res.get("kind_info") or {}

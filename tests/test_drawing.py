@@ -477,6 +477,27 @@ def test_a_pane_says_so_when_its_thing_cannot_be_read(lt, monkeypatch):
     drive(lt, (140, 60), go)
 
 
+def test_a_thing_is_read_after_a_switch_of_namespace(lt, monkeypatch):
+    """its hierarchies can come after its things: the other namespace's have no path for them"""
+    import time
+    other = client.Lattice("http://testserver", "other")
+    other.put_ontology({"hierarchies": {"zone": {"relations": ["in"]}}})
+    other.put_records("s", [{"key": "a", "kind": "k", "name": "Alone"}])
+    read = lt.hierarchies
+
+    def late():
+        time.sleep(0.4)
+        return read()
+    monkeypatch.setattr(lt, "hierarchies", late)
+
+    async def go(app, pilot, press):
+        app.namespaces = ["home", "other"]
+        await press("3", "N")
+        assert app.lt.ns == "other"
+        assert "Alone" in app.query_one("#entview").plain and "read it" not in app.query_one("#entview").plain
+    drive(lt, (140, 60), go)
+
+
 def test_an_empty_list_s_pane_stays_empty(lt, monkeypatch):
     """details still being read when the list empties don't come back over what it says"""
     slowly(monkeypatch, lt, 0.4)
