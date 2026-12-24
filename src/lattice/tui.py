@@ -766,6 +766,16 @@ class LatticeTUI(Switching):
                 fn(*args)
         self.call_from_thread(go)
 
+    def post_error(self, fn, *args) -> None:
+        """From a worker whose read failed: run fn(*args) unless the namespace changed since. Unlike an answer it also counts
+        when a refresh has replaced the worker: a server that hangs would otherwise never be said to."""
+        ns = getattr(get_current_worker(), "_lattice_ns", None)
+
+        def go():
+            if ns is None or ns == self.lt.ns:
+                fn(*args)
+        self.call_from_thread(go)
+
     def say(self, msg: str, style: str = "") -> None:
         line = Text.assemble((self.lt.ns, f"bold {ACCENT}"), ("  ·  ", C.DIM), (msg, style or C.DIM))
         self.query_one("#status", Static).update(line)
@@ -949,7 +959,7 @@ class LatticeTUI(Switching):
                 infos.append(other.info())
             evs = self._latest_events(12) if self.lt.ns in self.namespaces else []
         except Exception as e:  # shown, not raised: the screen stays up
-            self.post(self._home_read, [], str(e))
+            self.post_error(self._home_read, [], str(e))
             return
         mine = [i for i in infos if i["name"] == self.lt.ns]
 
@@ -996,7 +1006,7 @@ class LatticeTUI(Switching):
         try:
             q = self.lt.queue(**self.filters, sort=self.sort, limit=500 + len(self.skipped))
         except Exception as e:
-            self.post(self._list_read, "queue", str(e))
+            self.post_error(self._list_read, "queue", str(e))
             return
         self.post(self._list_read, "queue")
         self.post(self._show_queue, q, keep)
@@ -1166,7 +1176,7 @@ class LatticeTUI(Switching):
                 except LatticeError:              # it is gone: the list starts at the top
                     keep = None
         except Exception as e:
-            self.post(self._list_read, "entities", str(e))
+            self.post_error(self._list_read, "entities", str(e))
             return
         self.post(self._list_read, "entities")
         self.post(self._show_entities, res, keep, was, extra)
@@ -1342,7 +1352,7 @@ class LatticeTUI(Switching):
         try:
             self.hiers = self.lt.hierarchies()
         except Exception as e:
-            self.post(self._list_read, "hierarchies", str(e))
+            self.post_error(self._list_read, "hierarchies", str(e))
             return
         self.post(self._list_read, "hierarchies")
         if self.hiers and self.hier not in {h["name"] for h in self.hiers}:
@@ -1710,7 +1720,7 @@ class LatticeTUI(Switching):
             rep = self.lt.ontology_report()
             model = self.lt.scoring()
         except Exception as e:
-            self.post(self._list_read, "ontology", str(e))
+            self.post_error(self._list_read, "ontology", str(e))
             return
         self.post(self._list_read, "ontology")
         ns = self.lt.ns
@@ -1726,7 +1736,7 @@ class LatticeTUI(Switching):
             hs = self.lt.hierarchies()
             checks = [self.lt.hierarchy_check(h["name"], limit=100) for h in hs if h.get("problems")]
         except Exception as e:
-            self.post(self._list_read, "issues", str(e))
+            self.post_error(self._list_read, "issues", str(e))
             return
         self.post(self._list_read, "issues")
         parts: list = [Text.assemble(("Issues", f"bold {C.INK}"), ("   i shows the suggestions", C.DIM)), C.issues_table(issues)]
@@ -1763,7 +1773,7 @@ class LatticeTUI(Switching):
             ds = list(reversed(C.split_rows(self.lt.decisions())))
             evs = self._latest_events(200)
         except Exception as e:
-            self.post(self._list_read, "history", str(e))
+            self.post_error(self._list_read, "history", str(e))
             return
         self.post(self._list_read, "history")
         self.post(self._show_history, ds, evs)

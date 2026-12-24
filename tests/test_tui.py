@@ -423,7 +423,7 @@ def test_joins_whose_sources_disagree(loaded):
 def test_an_error_from_the_namespace_before_is_dropped(loaded, monkeypatch):
     lt = client.Lattice("http://testserver", "crm")
     client.Lattice("http://testserver", "other").put_records("x", [{"key": "1", "name": "Only one"}])
-    answers = threading.Event()
+    asked, answers = threading.Event(), threading.Event()
 
     async def go():
         app = LatticeTUI(lt, by="tester", refresh=0, splash=False, namespaces=["crm", "other"])
@@ -434,6 +434,7 @@ def test_an_error_from_the_namespace_before_is_dropped(loaded, monkeypatch):
             def slow(real):
                 def ask(**kw):
                     if lt.ns == "crm":                         # asked before the switch, and fails after it
+                        asked.set()
                         answers.wait(10)
                         raise OSError("too late")
                     return real(**kw)
@@ -441,11 +442,42 @@ def test_an_error_from_the_namespace_before_is_dropped(loaded, monkeypatch):
 
             monkeypatch.setattr(lt, "service", slow(service))
             monkeypatch.setattr(lt, "queue", slow(queue))
-            await pilot.press("r", "N")
+            await pilot.press("r")
+            while not asked.is_set():
+                await pilot.pause(0.05)
+            await pilot.press("N")
             await pilot.pause(0.3)
             answers.set()
             await settle(app, pilot)
             assert lt.ns == "other" and "too late" not in text(app, "#status")
+    asyncio.run(go())
+
+
+def test_a_server_that_hangs_is_said_though_a_refresh_replaced_the_read(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+    asks, gives_up, over = [], threading.Event(), threading.Event()
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+
+            def hangs():
+                asks.append(1)
+                (gives_up if len(asks) == 1 else over).wait(10)     # the second is still hanging when the first gives up
+                raise OSError("timed out")
+
+            monkeypatch.setattr(lt, "service", hangs)
+            app.load_home()
+            await pilot.pause(0.2)
+            app.load_home()                                    # the next refresh, before the first gave up
+            await pilot.pause(0.2)
+            gives_up.set()
+            await pilot.pause(0.5)
+            said = text(app, "#status")
+            over.set()
+            await settle(app, pilot)
+            assert len(asks) == 2 and "timed out" in said
     asyncio.run(go())
 
 
