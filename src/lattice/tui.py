@@ -5,7 +5,7 @@ the few scripting commands in :mod:`lattice.cli`.)
 
 It opens on a splash of the ``lattice`` banner (any key skips it), then six tabs:
 
-* **Home**: the banner, the service and each namespace at a glance (entities, records, suggestions, issues), its
+* **Home**: what needs a look, the service and each namespace at a glance (entities, records, suggestions, issues), its
   sources and when each last synced, and the latest events.
 * **Things**: search by name, kind or source (``/``); the highlighted thing is shown below. ``c`` lists joined
   things whose sources disagree, ``e`` sets values by hand, ``x`` splits a record off, and ``j`` / ``a`` join it
@@ -38,6 +38,7 @@ import copy
 import functools
 import getpass
 import io
+import itertools
 import json
 import shlex
 from typing import Any, ClassVar
@@ -78,6 +79,7 @@ FOCUS = {"home": "#home-scroll", "things": "#ents", "tree": "#htree", "review": 
 HELP = f"""[b {ACCENT}]Keys[/]
 
   [b]1-6[/]          Home, Things, Tree, Review, Ontology, History
+  [b]\\[ ][/]          the tab before, the tab after
   [b]↑ ↓ PgUp PgDn[/] move in the list
   [b]enter[/]        jump to the detail pane (tab or esc to come back)
   [b]g[/]            go to a thing: an id, source:key or scheme=value
@@ -129,12 +131,16 @@ COLUMNS = {
 }
 
 
+READS = itertools.count(1)
+
+
 def bg(**kw):
-    """@work(thread=True) that also notes the namespace the worker started in, for LatticeTUI.post"""
+    """@work(thread=True) that also notes the namespace the worker started in, and its place among them, for LatticeTUI.post"""
     def wrap(fn):
         @functools.wraps(fn)
         def run(self, *a, **k):
-            get_current_worker()._lattice_ns = self.lt.ns
+            worker = get_current_worker()
+            worker._lattice_ns, worker._lattice_n = self.lt.ns, next(READS)
             return fn(self, *a, **k)
         return work(thread=True, **kw)(run)
     return wrap
@@ -558,6 +564,7 @@ class AroundView(DrawingView):
 
 class LatticeTUI(Switching):
     TITLE = "lattice"
+    ENABLE_COMMAND_PALETTE = False
     CSS = f"""
     Screen {{ background: {CANVAS}; }}
     Header {{ background: {PANEL}; color: {ACCENT}; }}
@@ -579,6 +586,7 @@ class LatticeTUI(Switching):
     #htree, #nbrs {{ width: 45%; }}
     #map, #around {{ height: 1fr; border: round {LINE}; padding: 0 1; }}
     #map:focus, #around:focus {{ border: round {ACCENT}; }}
+    #needs {{ height: auto; margin-bottom: 1; }}
     .drawing {{ width: auto; height: auto; }}
     #map-caption {{ height: auto; max-height: 40%; padding: 0 2; }}
     #mapping, #nbr-listing, #drawn, #issues-scroll {{ display: none; }}
@@ -590,12 +598,14 @@ class LatticeTUI(Switching):
     BINDINGS = [
         Binding("q", "quit", "quit"),
         Binding("question_mark", "help", "keys"),
-        Binding("1", "tab('home')", "home"),
-        Binding("2", "tab('things')", "things"),
-        Binding("3", "tab('tree')", "tree"),
-        Binding("4", "tab('review')", "review"),
+        Binding("1", "tab('home')", "home", show=False),      # the number is on the tab
+        Binding("2", "tab('things')", "things", show=False),
+        Binding("3", "tab('tree')", "tree", show=False),
+        Binding("4", "tab('review')", "review", show=False),
         Binding("5", "tab('ontology')", "ontology", show=False),
         Binding("6", "tab('history')", "history", show=False),
+        Binding("left_square_bracket", "step(-1)", "tab before", show=False),
+        Binding("right_square_bracket", "step(1)", "tab after", show=False),
         Binding("g", "goto", "go to"),
         Binding("n", "neighbors", "neighbors", show=False),
         Binding("N", "next_namespace", "namespace", show=False),
@@ -627,6 +637,10 @@ class LatticeTUI(Switching):
         self.items: list[dict] = []
         self.queue: dict = {}                     # the review queue as it was last read
         self.issue_count = 0
+        self.needs: list = []                     # what Home says needs a look
+        self.unread = "reading"                   # why Home doesn't know that, or "" when it does
+        self.answered: dict[str, int] = {}        # by kind of read, the last one that was answered
+        self.failed: dict[str, str] = {}          # the lists whose last read failed, and why
         self.skipped: set = set()
         self.undo_stack: list[dict] = []
         self.search: dict = {}
@@ -645,10 +659,11 @@ class LatticeTUI(Switching):
 
     # ------------------------------------------------------------------ layout
     def compose(self) -> ComposeResult:
-        yield Header(show_clock=True)
+        yield Header(icon="")
         with TabbedContent(initial=self.first_tab, id="tabs"):
             with TabPane("1 Home", id="home"):
                 with VerticalScroll(id="home-scroll", classes="page"):
+                    yield Static(id="needs")      # not a Panel: what that draws can't hold links
                     yield Panel(id="home-panel")
             with TabPane("2 Things", id="things"):
                 with Vertical(id="ent-listing"):
@@ -689,17 +704,20 @@ class LatticeTUI(Switching):
                     with VerticalScroll(classes="detail", id="events-scroll"):
                         yield Panel(id="events-panel")
         yield Static(id="status")
-        yield Footer()
+        yield Footer(show_command_palette=False)
 
     def on_mount(self) -> None:
         self.sub_title = self.where
         self._lay_out(self.size.width)
         self.query_one("#htree", Tree).show_root = False
         self.query_one("#nbrs", Tree).show_root = False
+        self.say("connecting")
+        if self.is_web:                           # a page starts without the focus, and the footer would hide the list's keys
+            self.call_after_refresh(setattr, self, "app_focus", True)
         self._show_issues(self.issuing)
         self.action_refresh()
         if self.every:
-            self.set_interval(self.every, self._auto_refresh)
+            self.set_interval(self.every, self._refresh_quietly)
         self.query_one(self.main_of(self.first_tab)).focus()
         if self.splash:
             self.push_screen(SplashScreen(), self._splash_gone)
@@ -720,24 +738,26 @@ class LatticeTUI(Switching):
         narrow = width < NARROW
         if narrow == self.narrow:
             return
-        first, self.narrow = self.narrow is None, narrow
+        self.narrow = narrow
         main = self.screen_stack[0]
         fill = {"qtable": self._queue_rows, "ents": self._entity_rows, "decs": self._decision_rows}
-        for name, (wide, few) in COLUMNS.items():
+        for name in COLUMNS:
             t = main.query_one(f"#{name}", DataTable)
             row = t.cursor_row
-            t.clear(columns=True)
-            t.add_columns(*(few if narrow else wide))
-            if not first:                         # the rows it already has, on the same one: nothing moves under the reader
-                fill[name]()
-                t.move_cursor(row=row)
+            fill[name]()                          # the rows it already has, on the same one: nothing moves under the reader
+            t.move_cursor(row=row)
 
-    def _row(self, table: str, cells: list, key: str) -> None:
-        """add a row given every column's cell, keeping the columns this width shows"""
+    def _fill(self, table: str, rows: list[tuple[str, list]]) -> None:
+        """a table's rows anew, each its key and every column's cell: with the columns this width shows, but not one that is
+        empty in every row"""
         wide, few = COLUMNS[table]
-        if self.narrow:
-            cells = [cells[wide.index(c)] for c in few]
-        self.screen_stack[0].query_one(f"#{table}", DataTable).add_row(*cells, key=key)
+        columns = [(c, wide.index(c)) for c in (few if self.narrow else wide)]
+        columns = [(c, i) for c, i in columns if not rows or any(str(cells[i]) for _, cells in rows)]
+        t = self.screen_stack[0].query_one(f"#{table}", DataTable)
+        t.clear(columns=True)
+        t.add_columns(*(c for c, _ in columns))
+        for key, cells in rows:
+            t.add_row(*(cells[i] for _, i in columns), key=key)
 
     def post(self, fn, *args) -> None:
         """From a worker: run fn(*args) on the screen, unless the namespace changed (or the worker was replaced)
@@ -749,6 +769,19 @@ class LatticeTUI(Switching):
 
         def go():
             if not worker.is_cancelled and (ns is None or ns == self.lt.ns):     # again: it can be replaced meanwhile
+                self.answered[worker.group] = getattr(worker, "_lattice_n", 0)
+                fn(*args)
+        self.call_from_thread(go)
+
+    def post_error(self, fn, *args) -> None:
+        """From a worker whose read failed: run fn(*args) unless the namespace changed since, or a later read of the same was
+        answered. Unlike an answer it also counts when a refresh has replaced the worker: a server that hangs would
+        otherwise never be said to."""
+        worker = get_current_worker()
+        ns, n = getattr(worker, "_lattice_ns", None), getattr(worker, "_lattice_n", 0)
+
+        def go():
+            if (ns is None or ns == self.lt.ns) and self.answered.get(worker.group, 0) <= n:
                 fn(*args)
         self.call_from_thread(go)
 
@@ -759,7 +792,42 @@ class LatticeTUI(Switching):
     def check_action(self, action: str, parameters: tuple) -> bool | None:
         if len(self.screen_stack) > 1 and action != "quit":
             return False  # the main screen's keys sleep while a dialog is open
+        needs = {"answer": self.items, "skip": self.items, "undo": self.undo_stack, "undecide": self.decs}
+        if action in needs and not needs[action]:
+            return False                          # there is nothing for it to act on, so it doesn't show
         return super().check_action(action, parameters)
+
+    def _summary(self) -> None:
+        """the status line of a tab that was just opened, or of Home when it was read: an error stays until a read works"""
+        if self.unread:
+            self.say(self.unread, C.DIM if self.unread == "reading" else C.BAD)
+        elif self.failed:                         # its page still shows what was read before
+            self.say("; ".join(f"{what}: {why}" for what, why in self.failed.items()), C.BAD)
+        elif self.query_one("#tabs", TabbedContent).active == "home":
+            n = len(self.needs)
+            self.say(f"{n} thing{'s' * (n != 1)} to look at" if n else "nothing needs you")
+        else:
+            self.say("? shows every key")
+
+    def _list_read(self, what: str, error: str = "") -> None:
+        """remember why a list couldn't be read, until it can"""
+        if error:
+            self.failed[what] = error
+        elif self.failed.pop(what, None) is None:
+            return
+        self._summary()
+
+    def action_look(self, name: str) -> None:
+        """open what a line on Home is about: the suggestions, or the issues"""
+        if self.filters and name == "suggestions":  # it could hide the very pairs the line is about
+            self.filters = {}
+            self.load_queue()
+        self._show_issues(name == "issues")
+        self.open_tab("review")
+
+    def action_step(self, by: int) -> None:
+        tabs = list(FOCUS)
+        self.open_tab(tabs[(tabs.index(self.query_one("#tabs", TabbedContent).active) + by) % len(tabs)])
 
     def action_tab(self, name: str) -> None:
         """open a tab; its key again, on the tab itself, goes back to its list"""
@@ -824,6 +892,7 @@ class LatticeTUI(Switching):
         if self.is_web and pane:
             self.open_url(f"#{pane}", new_tab=False)       # the page puts it in its address (static/terminal.html)
         self._own_pick()
+        self._summary()
         if target in ("#map", "#around"):         # it may have been hidden while the window changed size
             self.query_one(target, DrawingView).draw()
         if target and not (self.focused and ev.pane in self.focused.ancestors):
@@ -840,13 +909,13 @@ class LatticeTUI(Switching):
     def action_help(self) -> None:
         self.push_screen(HelpScreen())
 
-    def _auto_refresh(self) -> None:
-        if len(self.screen_stack) == 1:
-            self.load_home()
-            if self.lt.ns == "-":
-                return
-            self.load_issues()
-            self.load_history()
+    def _refresh_quietly(self) -> None:           # not _auto_refresh: Textual keeps an attribute of that name, None
+        if len(self.screen_stack) > 1:
+            return
+        busy = {w.group for w in self.workers if not w.is_finished}     # a slow read goes on: another would only start it over
+        for group, load in (("home", self.load_home), ("issues", self.load_issues), ("history", self.load_history)):
+            if group not in busy and (group == "home" or self.lt.ns != "-"):
+                load()
 
     def action_refresh(self) -> None:
         self.load_home()
@@ -869,6 +938,7 @@ class LatticeTUI(Switching):
         self.lt.ns = self.namespaces[(i + 1) % len(self.namespaces)]
         self.sub_title = self.where
         self.filters, self.search, self.skipped, self.undo_stack = {}, {}, set(), []
+        self.failed.clear()                       # those were the other namespace's lists
         self.selected = self.focus_id = None
         self.picks.clear()
         self.hiers = []                           # the other namespace's: this one has no paths in them
@@ -898,12 +968,15 @@ class LatticeTUI(Switching):
                 infos.append(other.info())
             evs = self._latest_events(12) if self.lt.ns in self.namespaces else []
         except Exception as e:  # shown, not raised: the screen stays up
-            self.call_from_thread(self.say, f"home: {e}", C.BAD)
+            self.post_error(self._home_read, [], str(e))
             return
         mine = [i for i in infos if i["name"] == self.lt.ns]
 
+        needs = C.attention(infos, self.lt.ns)
+        self.post(self._home_read, needs)
+
         def view(w):
-            parts = [C.banner(width=w), C.status_view(self.lt.url, svc, infos, narrow=w < NARROW)]
+            parts = [C.status_view(self.lt.url, svc, infos, narrow=w < NARROW)]
             if len(infos) > 1 and mine and mine[0].get("sources"):
                 parts += [Text(""), C.sources_table(mine[0], 24.0, narrow=w < NARROW)]
             if evs:
@@ -916,6 +989,14 @@ class LatticeTUI(Switching):
                 parts += [Text(""), Text(f"Showing {self.lt.ns}: N for the next namespace.", style=C.DIM)]
             return Group(*parts)
         self.post(self.query_one("#home-panel", Panel).show, view)
+
+    def _home_read(self, needs: list, unread: str = "") -> None:
+        said, self.unread = self.unread, unread
+        if not unread:
+            self.needs = needs
+            self.query_one("#needs", Static).update(C.looks(needs))
+        if unread or said or self.query_one("#tabs", TabbedContent).active == "home":
+            self._summary()
 
     def _latest_events(self, n: int) -> list[dict]:
         """the newest n events, oldest of them first"""
@@ -934,8 +1015,9 @@ class LatticeTUI(Switching):
         try:
             q = self.lt.queue(**self.filters, sort=self.sort, limit=500 + len(self.skipped))
         except Exception as e:
-            self.call_from_thread(self.say, f"queue: {e}", C.BAD)
+            self.post_error(self._list_read, "queue", str(e))
             return
+        self.post(self._list_read, "queue")
         self.post(self._show_queue, q, keep)
 
     def _show_queue(self, q: dict, keep: int | None) -> None:
@@ -943,8 +1025,8 @@ class LatticeTUI(Switching):
         self.queue = q
         self._queue_head()
         t = self.query_one("#qtable", DataTable)
-        t.clear()
         self._queue_rows()
+        self.refresh_bindings()                   # which keys show depends on there being a pair
         if not self.items:
             self._picked("#qtable", None)
             self.query_one("#pairview", Panel).show(Text("Nothing waiting here. " + (
@@ -971,15 +1053,17 @@ class LatticeTUI(Switching):
         self.query_one("#qhead", Static).update(Group(*head))
 
     def _queue_rows(self) -> None:
+        rows = []
         for i, s in enumerate(self.items, 1):
             ev = "; ".join(f"{r['identifier']} " + ("equal" if r.get("match") == "same" else f"{round((r.get('ratio') or 0) * 100)}%")
                            for r in s.get("reasons") or [])
             fit = 16 if self.narrow else 30
-            self._row("qtable", [
+            rows.append((s["key"], [
                 Text(str(i), style=C.DIM), Text(f"{s['score']:.2f}", style=f"bold {C.BAND_STYLE.get(s['band'], C.INK)}"),
                 Text(C._fit(s.get("a_name") or s["a"], fit), style=C.INK), Text(s.get("a_kind") or "—", style=C.DIM),
                 Text(C._fit(s.get("b_name") or s["b"], fit), style=C.INK), Text(s.get("b_kind") or "—", style=C.DIM),
-                Text(C._fit(ev, 40), style=C.DIM)], key=s["key"])
+                Text(C._fit(ev, 40), style=C.DIM)]))
+        self._fill("qtable", rows)
 
     @on(DataTable.RowHighlighted, "#qtable")
     def _highlight(self, ev: DataTable.RowHighlighted) -> None:
@@ -1101,8 +1185,9 @@ class LatticeTUI(Switching):
                 except LatticeError:              # it is gone: the list starts at the top
                     keep = None
         except Exception as e:
-            self.call_from_thread(self.say, f"entities: {e}", C.BAD)
+            self.post_error(self._list_read, "entities", str(e))
             return
+        self.post(self._list_read, "entities")
         self.post(self._show_entities, res, keep, was, extra)
 
     def _show_entities(self, res: dict, keep: str | None, was: str | None, extra: dict | None) -> None:
@@ -1119,7 +1204,6 @@ class LatticeTUI(Switching):
             (f"   {filt}" if filt else "", C.DIM), (f"   showing {len(self.ents)}" if len(self.ents) < res.get("total", 0) else "", C.DIM),
             ("   / search  c " + ("all things" if self.conflicts_only else "only disagreements"), C.DIM)))
         t = self.query_one("#ents", DataTable)
-        t.clear()
         self._entity_rows()
         if not self.ents:
             self._picked("#ents", None)
@@ -1131,12 +1215,14 @@ class LatticeTUI(Switching):
         self.show_entity(self.ents[t.cursor_row]["id"], "#entview")
 
     def _entity_rows(self) -> None:
+        rows = []
         for e in self.ents:
-            self._row("ents", [
+            rows.append((e["id"], [
                 Text(e["id"], style=ACCENT), Text(e.get("kind") or "—", style=C.DIM),
                 Text(C._fit(e.get("name") or e["id"], 24 if self.narrow else 36), style=C.INK),
                 Text(C._fit(", ".join(e.get("sources") or []), 30), style=C.DIM), str(e.get("records", "")),
-                Text(C._fit(", ".join(e.get("conflicts") or []), 30), style=C.WARN)], key=e["id"])
+                Text(C._fit(", ".join(e.get("conflicts") or []), 30), style=C.WARN)]))
+        self._fill("ents", rows)
 
     @on(DataTable.RowHighlighted, "#ents")
     def _ent_highlight(self, ev: DataTable.RowHighlighted) -> None:
@@ -1275,8 +1361,9 @@ class LatticeTUI(Switching):
         try:
             self.hiers = self.lt.hierarchies()
         except Exception as e:
-            self.call_from_thread(self.say, f"hierarchies: {e}", C.BAD)
+            self.post_error(self._list_read, "hierarchies", str(e))
             return
+        self.post(self._list_read, "hierarchies")
         if self.hiers and self.hier not in {h["name"] for h in self.hiers}:
             self.hier = self.hiers[0]["name"]
         self.post(self._tree_roots)
@@ -1642,8 +1729,9 @@ class LatticeTUI(Switching):
             rep = self.lt.ontology_report()
             model = self.lt.scoring()
         except Exception as e:
-            self.call_from_thread(self.say, f"ontology: {e}", C.BAD)
+            self.post_error(self._list_read, "ontology", str(e))
             return
+        self.post(self._list_read, "ontology")
         ns = self.lt.ns
         view = Group(C.ontology_view(rep["ontology"], rep, ns), Text(""), C.schema_tree(rep["ontology"], rep, ns),
                      Text(""), C.scoring_view(model, ns))
@@ -1657,8 +1745,9 @@ class LatticeTUI(Switching):
             hs = self.lt.hierarchies()
             checks = [self.lt.hierarchy_check(h["name"], limit=100) for h in hs if h.get("problems")]
         except Exception as e:
-            self.call_from_thread(self.say, f"issues: {e}", C.BAD)
+            self.post_error(self._list_read, "issues", str(e))
             return
+        self.post(self._list_read, "issues")
         parts: list = [Text.assemble(("Issues", f"bold {C.INK}"), ("   i shows the suggestions", C.DIM)), C.issues_table(issues)]
         if hs:
             parts += [Text(""), C.hierarchies_view(hs)]
@@ -1693,18 +1782,22 @@ class LatticeTUI(Switching):
             ds = list(reversed(C.split_rows(self.lt.decisions())))
             evs = self._latest_events(200)
         except Exception as e:
-            self.call_from_thread(self.say, f"history: {e}", C.BAD)
+            self.post_error(self._list_read, "history", str(e))
             return
+        self.post(self._list_read, "history")
         self.post(self._show_history, ds, evs)
 
     def _show_history(self, ds: list[dict], evs: list[dict]) -> None:
         t = self.query_one("#decs", DataTable)
         keep = t.cursor_row
-        self.decs = ds
-        t.clear()
-        self._decision_rows()
-        if ds:
-            t.move_cursor(row=min(keep, len(ds) - 1))
+        if ds != self.decs or not ds:             # else it is as it was, and so is where it was scrolled to
+            held = self.decs[keep]["id"] if 0 <= keep < len(self.decs) else None
+            self.decs = ds
+            self._decision_rows()
+            self.refresh_bindings()
+            ids = [d["id"] for d in ds]
+            if ds:                                # on the same decision wherever it is now, since z takes that one back
+                t.move_cursor(row=ids.index(held) if held in ids else min(keep, len(ds) - 1))
         parts: list = [Text.assemble(("Decisions", f"bold {C.INK}"), (f"   {len(ds)}", ACCENT),
                                      ("   newest first above; z takes the highlighted one back", C.DIM))]
         if not ds:
@@ -1714,13 +1807,15 @@ class LatticeTUI(Switching):
         self.query_one("#events-panel", Panel).show(Group(*parts))
 
     def _decision_rows(self) -> None:
+        rows = []
         for d in self.decs:
             fit = 14 if self.narrow else 34
             word, style, other = C.decision_words(d)
-            self._row("decs", [
+            rows.append((str(d["id"]), [
                 Text(str(d["id"]), style=C.DIM), Text(word, style=style),
                 Text(C._fit(d["a"], fit), style=C.INK), Text(C._fit(other, fit), style=C.INK), Text(d.get("by") or ""),
-                Text(C._fit(d.get("why") or "", 30), style=C.DIM), Text(C._when(d.get("at")), style=C.DIM)], key=str(d["id"]))
+                Text(C._fit(d.get("why") or "", 30), style=C.DIM), Text(C._when(d.get("at")), style=C.DIM)]))
+        self._fill("decs", rows)
 
     def action_undecide(self) -> None:
         t = self.query_one("#decs", DataTable)

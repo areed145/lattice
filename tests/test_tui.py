@@ -1,11 +1,12 @@
 """The console, driven by keys through Textual's test pilot against an in-process Lattice."""
 import asyncio
+import threading
 
 import pytest
 
 pytest.importorskip("textual")
 
-from lattice import client  # noqa: E402
+from lattice import client, console as C  # noqa: E402
 from lattice.tui import (  # noqa: E402
     FOCUS,
     TABS,
@@ -69,6 +70,74 @@ def test_home_and_splash(loaded):
             assert "crm" in home and "open to anyone" in home and "Latest events" in home
             assert app.namespaces == ["crm"]
     asyncio.run(go())
+
+
+def test_home_says_what_needs_a_look_and_opens_it(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    lt.put_relations("hr", [{"type": "works_at", "from": "crm:P-1", "to": "crm:missing"}])
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+            for says, main in (("1 issue in crm", "issues-scroll"), ("1 suggestion to settle in crm", "qtable")):
+                app.filters = {"kind": "nothing"}
+                await pilot.press("1")
+                assert f"{len(app.needs)} things to look at" in text(app, "#status")
+                lines = ["".join(s.text for s in strip) for strip in app.screen._compositor.render_strips()]
+                row = next(i for i, line in enumerate(lines) if says in line)
+                assert row < 10                        # the news is at the top, with no banner over it
+                await pilot.click(offset=(lines[row].index(says) + 1, row))
+                await settle(app, pilot)
+                assert app.query_one("#tabs").active == "review" and app.focused.id == main
+            assert main != "qtable" or (app.items and not app.filters)      # the filter that hid the pair is gone
+            keys = {b.binding.description for b in app.screen.active_bindings.values() if b.binding.show}
+            assert {"same", "skip", "keys"} <= keys and not {"undo", "review", "palette"} & keys
+            await pilot.press("left_square_bracket")
+            assert app.query_one("#tabs").active == "tree"
+    asyncio.run(go())
+
+
+def test_the_status_line_keeps_saying_that_nothing_can_be_read(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+
+            def away():
+                raise OSError("no answer")
+
+            monkeypatch.setattr(lt, "service", away)
+            await pilot.press("1", "r")
+            await settle(app, pilot)
+            await pilot.press("5")
+            await settle(app, pilot)
+            assert "no answer" in text(app, "#status")
+            monkeypatch.undo()
+            await pilot.press("1", "r")
+            await settle(app, pilot)
+            assert "to look at" in text(app, "#status")
+
+            monkeypatch.setattr(lt, "queue", lambda **kw: away())   # one list alone: Home is read all the same
+            await pilot.press("r")
+            await settle(app, pilot)
+            await pilot.press("4", "1")
+            assert "queue: no answer" in text(app, "#status")
+            monkeypatch.undo()
+            await pilot.press("r")
+            await settle(app, pilot)
+            assert "to look at" in text(app, "#status")
+    asyncio.run(go())
+
+
+def test_a_source_that_only_sends_changes_is_not_late():
+    day = 86400
+    src = [{"source": "full", "last_sync": day, "last_update": day}, {"source": "both", "last_sync": day, "last_update": 9.5 * day},
+           {"source": "changes", "last_sync": None, "last_update": 9.5 * day}]
+    [(_, says)] = C.attention([{"name": "crm", "sources": src}], "crm", now=10 * day)
+    assert "source full" in says.plain
 
 
 def test_review_with_single_keys(loaded):
@@ -348,6 +417,157 @@ def test_joins_whose_sources_disagree(loaded):
             await pilot.press("c")
             await settle(app, pilot)
             assert not app.conflicts_only and "Solo" in {e["name"] for e in app.ents}
+    asyncio.run(go())
+
+
+def test_an_error_from_the_namespace_before_is_dropped(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+    client.Lattice("http://testserver", "other").put_records("x", [{"key": "1", "name": "Only one"}])
+    asked, answers = threading.Event(), threading.Event()
+
+    async def go():
+        app = LatticeTUI(lt, by="tester", refresh=0, splash=False, namespaces=["crm", "other"])
+        async with app.run_test(size=(140, 44)) as pilot:
+            await settle(app, pilot)
+            service, queue = lt.service, lt.queue
+
+            def slow(real):
+                def ask(**kw):
+                    if lt.ns == "crm":                         # asked before the switch, and fails after it
+                        asked.set()
+                        answers.wait(10)
+                        raise OSError("too late")
+                    return real(**kw)
+                return ask
+
+            monkeypatch.setattr(lt, "service", slow(service))
+            monkeypatch.setattr(lt, "queue", slow(queue))
+            await pilot.press("r")
+            while not asked.is_set():
+                await pilot.pause(0.05)
+            await pilot.press("N")
+            await pilot.pause(0.3)
+            answers.set()
+            await settle(app, pilot)
+            assert lt.ns == "other" and "too late" not in text(app, "#status")
+    asyncio.run(go())
+
+
+def test_a_server_that_hangs_is_said_though_a_refresh_replaced_the_read(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+    asks, gives_up, over = [], threading.Event(), threading.Event()
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+
+            def hangs():
+                asks.append(1)
+                (gives_up if len(asks) == 1 else over).wait(10)     # the second is still hanging when the first gives up
+                raise OSError("timed out")
+
+            monkeypatch.setattr(lt, "service", hangs)
+            app.load_home()
+            await pilot.pause(0.2)
+            app.load_home()                                    # the next refresh, before the first gave up
+            await pilot.pause(0.2)
+            gives_up.set()
+            await pilot.pause(0.5)
+            said = text(app, "#status")
+            over.set()
+            await settle(app, pilot)
+            assert len(asks) == 2 and "timed out" in said
+    asyncio.run(go())
+
+
+def test_a_late_error_doesnt_hide_a_newer_answer(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+    asks, gives_up = [], threading.Event()
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+            queue = lt.queue
+
+            def slow_once(**kw):
+                asks.append(1)
+                if len(asks) == 1:
+                    gives_up.wait(10)
+                    raise OSError("timed out")
+                return queue(**kw)
+
+            monkeypatch.setattr(lt, "queue", slow_once)
+            app.load_queue()
+            await pilot.pause(0.2)
+            app.load_queue()
+            await pilot.pause(0.5)
+            gives_up.set()
+            await settle(app, pilot)
+            assert len(asks) == 2 and not app.failed and "timed out" not in text(app, "#status")
+    asyncio.run(go())
+
+
+def test_home_reads_again_by_itself(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = LatticeTUI(lt, by="tester", refresh=0.5, splash=False, namespaces=["crm"])
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause(0.3)
+            was = [says.plain for _, says in app.needs]
+            lt.put_relations("hr", [{"type": "works_at", "from": "crm:P-1", "to": "crm:missing"}])
+            for _ in range(60):
+                await pilot.pause(0.1)
+                if [says.plain for _, says in app.needs] != was:
+                    break
+            assert "1 issue in crm" in [says.plain for _, says in app.needs]
+    asyncio.run(go())
+
+
+def test_history_stays_on_its_decision_when_a_new_one_comes(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+    lt.put_records("yard", [{"key": str(i), "name": f"Shed {i}"} for i in range(4)])
+    lt.decide("yard:0", "yard:1", False, by="ada")
+    lt.decide("yard:0", "yard:2", False, by="ada")
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("6", "down")
+            await settle(app, pilot)
+            table = app.query_one("#decs")
+            was = app.decs[table.cursor_row]["id"]
+            lt.decide("yard:0", "yard:3", False, by="ben")
+            app._refresh_quietly()
+            await settle(app, pilot)
+            assert len(app.decs) == 3 and app.decs[table.cursor_row]["id"] == was and table.cursor_row == 2
+    asyncio.run(go())
+
+
+def test_a_refresh_lets_a_slow_read_finish(loaded, monkeypatch):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await settle(app, pilot)
+            service, answers, asks = lt.service, threading.Event(), []
+
+            def slow():
+                asks.append(1)
+                answers.wait(10)
+                return service()
+
+            monkeypatch.setattr(lt, "service", slow)
+            for _ in range(3):
+                app._refresh_quietly()
+                await pilot.pause(0.1)
+            answers.set()
+            await settle(app, pilot)
+            assert len(asks) == 1
     asyncio.run(go())
 
 

@@ -39,6 +39,7 @@ Each open page is one process on the server, at most `console.limit` of them. Th
 | Key | Anywhere |
 |---|---|
 | `1` to `6` | Home, Things, Tree, Review, Ontology, History |
+| `[` `]` | The tab before, the tab after |
 | `↑` `↓` `PgUp` `PgDn` | Move in the list |
 | `enter` | Jump to the detail pane (`tab` or `esc` to come back) |
 | `g` | Go to any thing: an id, `source:key` or `scheme=value` |
@@ -51,12 +52,15 @@ Each open page is one process on the server, at most `console.limit` of them. Th
 
 ## Home
 
-The service at a glance: its version and address, whether writes need a token, each namespace's entities,
+What **needs a look** comes first: sources that haven't synced for a day, issues, and suggestions to settle. A click or tap on
+one in the open namespace opens it.
+
+Below is the service at a glance: its version and address, whether writes need a token, each namespace's entities,
 records, relations, suggestions and issues, then each source of the open namespace with its records and relations,
 when it last synced and what that sync changed. A source that hasn't synced for a day is marked **stale**, the sign
 of a connector that stopped. The latest events follow.
 
-![The console's Home tab: the banner, the namespace's counts and its sources](../assets/cli/console-home.svg)
+![The console's Home tab: what needs a look, the namespace's counts and its sources](../assets/cli/console-home.svg)
 
 ## Things
 
