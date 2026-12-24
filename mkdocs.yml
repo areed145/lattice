@@ -123,6 +123,8 @@ nav:
       - Principle and scope: explanation/scope.md
       - The ontology: explanation/ontology.md
       - The three workflows: explanation/workflows.md
+      - Decisions:
+          - 1. A split is one decision: explanation/decisions/0001-a-split-is-one-decision.md
   - Project:
       - project/index.md
       - Plan: project/plan.md

@@ -95,6 +95,13 @@ def step(rnd, stores, n):
                "identifiers": row["identifiers"], "attributes": row["attributes"], "observed_at": row["observed_at"]}
         for S in stores:
             S.put_records("t", [rec], source=src)
+    elif op < .63:
+        ref = rnd.choice(refs)
+        for S in stores:
+            e = S.entity("t", S.resolve_one("t", ref))
+            if len(e["members"]) > 1:
+                out = S.split("t", e["id"], ref)
+                assert out["entity"] not in out["rest"]
     elif op < .70:
         a, b = rnd.sample(refs, 2)
         same = rnd.random() < .5

@@ -195,7 +195,8 @@ and nothing leaves Lattice. The console's Ontology tab (or `GET /api/ns/<ns>/sco
 !!! warning "auto_join is a decision"
     With `auto_join`, every suggestion at or above it is joined, as a "same" decision by `lattice (auto_join)` with
     the probability and the weights in its `why`. It shows in the decisions list like anyone's. Undoing one records
-    "different" in its place, so the next resolve doesn't join the pair again. Leave it off until review shows the
+    "different" in its place, so the next resolve doesn't join the pair again. A join that would bring together what someone decided is different
+    isn't made: the pair waits in the queue. Leave it off until review shows the
     scores at the top are always right.
 
 ## Changing it

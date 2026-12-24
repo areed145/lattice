@@ -94,8 +94,9 @@ parent, however many sources put it there; `GET /api/ns/<ns>/relations` has each
 | `GET /api/ns/<ns>/scoring` | | With probabilistic scoring, the fitted prior and each identifier's weights. |
 | `POST /api/ns/<ns>/decisions` | `{a, b, same, by, why}` | Records a decision and resolves again. With `same: true`, `entity` is the result. |
 | `POST /api/ns/<ns>/decisions` | `{decisions: [{a, b, same, by, why}], by, why}` | Several decisions, then one resolve: `{ids, resolve}`. If one is wrong, none is recorded. |
-| `GET /api/ns/<ns>/decisions` | | Every decision, with the entity each side is in now. |
-| `DELETE /api/ns/<ns>/decisions/<id>` | | Undoes one. |
+| `POST /api/ns/<ns>/entities/<id>/split` | `{record, by, why}` | Splits one record off the entity, apart from each of its others: `{id, record, entity, rest, resolve}`. `entity` is the record's now, and `rest` lists the others' (more than one when only that record held them together). |
+| `GET /api/ns/<ns>/decisions` | | Every decision, with the entity each side is in now. A split is one decision for each other record; they share the `split` id, which is `null` on the rest. |
+| `DELETE /api/ns/<ns>/decisions/<id>` | | Undoes one: `{removed, resolve}`. Any decision of a split takes the whole split back, with its id in `split`. |
 | `GET /api/ns/<ns>/issues` | | Refused joins (with the reason), relation ends that name no entity and broken hierarchy rules. `?type=refused,dangling,hierarchy` keeps some. |
 | `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. Each has the entity's `kind` and `name`, the `records` behind it (up to five, with `record_count`), and its `cause`: a sync, a source's records, a decision, an override, the ontology. `?type=merge,split` keeps those types; `?entity=<ref>` only one entity's history (a former id or a record works too). The same events go out on Relay when `relay.url` is set ([Events on Relay](configuration.md#events-on-relay)). |
 | `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk. |
@@ -121,7 +122,7 @@ It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_
 `record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `impact`, `relations`, `graph`, `hierarchies`,
 `hierarchy_check`, `tree`, `path`, `suggestions`, `queue`, `queue_changes`, `decisions`,
 `scoring`, `issues`, `events` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
-`delete_relation`, `sync`, `resolve`, `decide`, `decide_many`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The
+`delete_relation`, `sync`, `resolve`, `decide`, `decide_many`, `split`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The
 [command line](cli.md) is built on it.
 
 An error from Lattice raises `LatticeError`, with `.status`.

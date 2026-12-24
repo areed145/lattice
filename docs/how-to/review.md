@@ -121,8 +121,8 @@ the winner.
 ## Wrong joins
 
 When a record has joined an entity it doesn't belong to, open the record on the entity page and choose **Not this
-thing: split it off**. That records a "different" decision between it and the rest, and the entity splits. The
-larger side keeps the id. If the same kind of wrong join keeps happening, the identifier behind it should be
+thing: split it off**. That record leaves and is kept apart from each of the others, and one **Undo** takes it back.
+The larger side keeps the id. If the same kind of wrong join keeps happening, the identifier behind it should be
 `suggest`, not `exact`.
 
 In the console, `c` on the Things tab lists every joined entity whose sources disagree, most disagreements first,

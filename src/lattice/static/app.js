@@ -232,8 +232,10 @@ async function entityPage(main, id) {
       h("dt", {}, "Observed"), h("dd", {}, r.observed_at || ""),
       ...Object.entries(r.attributes).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, fmt(v))])),
     e.members.length > 1 ? h("div", { class: "form" }, h("button", { class: "b danger", onclick: async () => {
-      const other = e.members.find((m) => m.ref !== r.ref);
-      if (await act("/decisions", { a: r.ref, b: other.ref, same: false, why: "split in the UI" }, "POST", "Split off")) render();
+      const res = await act(`/entities/${e.id}/split`, { record: r.ref, why: "split in the UI" }, "POST");
+      if (!res) return;
+      toast(res.rest.length > 1 ? `Split off. Only it held the rest together: they are now ${res.rest.length} things` : "Split off");
+      render();
     } }, "Not this thing: split it off")) : null));
 
   const rels = e.relations.map((r) => {
@@ -305,13 +307,24 @@ async function suggestionsPage(main) {
     await decisionsCard());
 }
 
+// a split is stored as one decision for each record it is about: one row, which one Undo takes back
+function splitRows(ds) {
+  const splits = {};
+  return ds.filter((d) => {
+    if (d.split == null) return true;
+    if (splits[d.split]) { splits[d.split].more += 1; return false; }
+    splits[d.split] = Object.assign(d, { id: d.split, more: 0 });
+    return true;
+  });
+}
+
 async function decisionsCard() {
-  const { decisions } = await api(nsp("/decisions"));
+  const decisions = splitRows((await api(nsp("/decisions"))).decisions);
   if (!decisions.length) return h("span");
   return h("div", { class: "card" }, h("h3", {}, `Decisions (${decisions.length})`),
     h("table", { class: "ents" }, h("tbody", {}, decisions.slice().reverse().map((d) => h("tr", {},
-      h("td", {}, d.same ? "Same" : "Different"), h("td", {}, h("code", {}, d.a), " ", d.a_entity ? entLink(d.a_entity, "open") : ""),
-      h("td", {}, h("code", {}, d.b), " ", d.b_entity ? entLink(d.b_entity, "open") : ""),
+      h("td", {}, d.split != null ? "Split off" : d.same ? "Same" : "Different"), h("td", {}, h("code", {}, d.a), " ", d.a_entity ? entLink(d.a_entity, "open") : ""),
+      h("td", {}, h("code", {}, d.b), " ", d.b_entity ? entLink(d.b_entity, "open") : "", d.more ? ` and ${d.more} more` : ""),
       h("td", { class: "muted" }, [d.by, d.why, when(d.at)].filter(Boolean).join(" · ")),
       h("td", {}, h("button", { class: "link", onclick: async () => { if (await act(`/decisions/${d.id}`, null, "DELETE", "Decision undone")) render(); } }, "Undo")))))));
 }

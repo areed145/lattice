@@ -301,6 +301,10 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
             return S.decide(known(ns), b.get("a"), b.get("b"), b["same"], by=str(b.get("by") or ""), why=str(b.get("why") or ""))
         return {"decisions": S.decisions(known(ns))}
 
+    def split(request, ns):
+        b = _body(request)
+        return S.split(known(ns), request.path_params["id"], b.get("record"), by=str(b.get("by") or ""), why=str(b.get("why") or ""))
+
     def decision(request, ns):
         return S.undecide(known(ns), int(request.path_params["id"]))
 
@@ -376,6 +380,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         Route(N + "/entities", h(entities)),
         Route(N + "/entities/{id}", h(entity)),
         Route(N + "/entities/{id}/overrides", h(overrides), methods=["PUT", "PATCH"]),
+        Route(N + "/entities/{id}/split", h(split), methods=["POST"]),
         Route(N + "/entities/{id}/neighbors", h(neighbors)),
         Route(N + "/entities/{id}/impact", h(impact)),
         Route(N + "/entities/{id}/tree", h(tree)),

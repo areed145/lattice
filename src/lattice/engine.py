@@ -10,6 +10,7 @@ Order of work:
   2. Records that share an identifier of an ``exact`` scheme join, when their clusters' kinds agree (or one names
      none yet): the check is on each whole cluster, so a record with no kind can't bridge two kinds.
      A join is refused when a "different" decision or a ``unique`` scheme forbids it; refusals are issues.
+     When it is a split that refuses (one record against the rest of its thing), the rest go on to each other.
   3. Each cluster keeps the id most of its records already had (on a tie, the id of the record that came first).
      Ids are never reused: a merged id points at the one that won (merged_into), a cluster that lost every earlier
      id gets a new one.
@@ -54,7 +55,7 @@ def new_id() -> str:
 class Groups:
     """Union-find over record refs that refuses a join a "different" pair or a unique scheme forbids."""
 
-    def __init__(self, refs, forbid=(), unique=None, kinds=None):
+    def __init__(self, refs, forbid=(), unique=None, kinds=None, splits=()):
         self.parent = {r: r for r in refs}
         self.members = {r: {r} for r in refs}
         self.kinds = {r: {k} for r, k in (kinds or {}).items() if k}      # root -> the kinds its records name
@@ -64,6 +65,10 @@ class Groups:
             if a in self.parent and b in self.parent:
                 self.apart.setdefault(a, set()).add(b)
                 self.apart.setdefault(b, set()).add(a)
+        self.left: dict[str, list[set]] = {}                                # ref -> what each split left it out of
+        for ref, rest in splits:
+            self.left.setdefault(ref, []).append(set(rest))
+        self.limits = {r: len(self.apart.get(r, ())) for r in refs}         # root -> how many pairs hold it apart
 
     def find(self, x):
         while self.parent[x] != x:
@@ -71,20 +76,36 @@ class Groups:
             x = self.parent[x]
         return x
 
+    def apart_pair(self, a, b) -> tuple[str, str] | None:
+        """the two records, one on each side, that a decision keeps apart. Of several, always the same ones"""
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return None
+        small = ra if len(self.members[ra]) <= len(self.members[rb]) else rb
+        few, many = (ra, rb) if self.limits[ra] <= self.limits[rb] else (rb, ra)      # the shorter list to read
+        pairs = ((x, y) for x in self.members[few] for y in self.apart.get(x, ()) if self.find(y) == many) if self.limits[few] else ()
+        return min(((x, y) if few == small else (y, x) for x, y in pairs), default=None)
+
     def why_not(self, a, b) -> str | None:
         ra, rb = self.find(a), self.find(b)
         if ra == rb:
             return None
-        small, other = (ra, rb) if len(self.members[ra]) <= len(self.members[rb]) else (rb, ra)
-        for x in self.members[small]:
-            for y in self.apart.get(x, ()):
-                if self.find(y) == other:
-                    return f"decided different: {x} and {y}"
+        decided = self.apart_pair(a, b)
+        if decided:
+            return f"decided different: {decided[0]} and {decided[1]}"
         ua, ub = self.unique.get(ra, {}), self.unique.get(rb, {})
         for s, v in ua.items():
             if s in ub and not v & ub[s]:
                 return f"two {s} values: {', '.join(sorted(v))} and {', '.join(sorted(ub[s]))}"
         return None
+
+    def rest(self, a, b) -> list[set]:
+        """a and b were refused: the records b's side was left with, for each split that took a record on a's side off
+        it (none when no split says so, or when it is b's side that left)"""
+        if not self.left:
+            return []
+        mine = self.members[self.find(b)]
+        return [rest for x in self.members[self.find(a)] for rest in self.left.get(x, ()) if not rest.isdisjoint(mine)]
 
     def union(self, a, b, force=False) -> str | None:
         """-> None when joined (or already one), else why not"""
@@ -99,6 +120,7 @@ class Groups:
             ra, rb = rb, ra
         self.parent[rb] = ra
         self.members[ra] |= self.members.pop(rb)
+        self.limits[ra] += self.limits.pop(rb)
         if rb in self.kinds:
             self.kinds.setdefault(ra, set()).update(self.kinds.pop(rb))
         merged = self.unique.pop(rb, {})
@@ -178,10 +200,12 @@ def golden(members: list[Record], onto: Ontology, overrides: dict | None = None)
 
 
 def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict | None = None,
-            history: dict | None = None, overrides: dict | None = None, mint=new_id, live_ids=()) -> dict:
+            history: dict | None = None, overrides: dict | None = None, mint=new_id, live_ids=(), splits=()) -> dict:
     """
     records:   every record in the namespace
     decisions: [(ref, ref, same: bool)]
+    splits:    [(ref, refs it was split off)]: each pair is in decisions too, as different. These only say who
+               stays together, so a record that may not join the one split off tries the others it was with
     previous:  {record ref: entity id} from the last run
     history:   {entity id: merged_into or None} for every id ever minted (never reused)
     overrides: {entity id: {field: value}} set by people or clients on an entity
@@ -196,7 +220,7 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
             if onto.scheme(s).get("unique"):
                 unique.setdefault(r.ref, {}).setdefault(s, set()).add(onto.normalize(s, v))
     forbid = [(a, b) for a, b, same in decisions if not same]
-    G = Groups(by_ref, forbid, unique, kinds={r.ref: r.kind for r in records})
+    G = Groups(by_ref, forbid, unique, kinds={r.ref: r.kind for r in records}, splits=splits)
     issues = []
 
     for a, b, same in decisions:
@@ -217,17 +241,26 @@ def resolve(records: list[Record], onto: Ontology, decisions=(), previous: dict 
         across = onto.scheme(s).get("across_kinds")
         for i, r in enumerate(rs):
             bridged = None                 # an earlier record whose own kind agrees, in a cluster whose kinds don't
+            tried: list[list[set]] = []    # refused by splits: only records it was left with each time are tried next
             for q in rs[:i]:
+                if not all(any(q.ref in rest for rest in left) for left in tried):
+                    continue
                 if across or G.kinds_agree(q.ref, r.ref):
                     why = G.union(q.ref, r.ref)
                     if why:
-                        issues.append({"type": "refused", "a": q.ref, "b": r.ref, "identifier": [s, nv], "why": why,
-                                       "decided": why.startswith("decided different")})
+                        decided = why.startswith("decided different")
+                        if not tried or not decided:
+                            issues.append({"type": "refused", "a": q.ref, "b": r.ref, "identifier": [s, nv], "why": why,
+                                           "decided": decided})
+                        left = G.rest(q.ref, r.ref) if decided else []
+                        if left:
+                            tried.append(left)
+                            continue
                     break
                 if bridged is None and kinds_agree(q.kind, r.kind) and G.find(q.ref) != G.find(r.ref):
                     bridged = q
             else:
-                if bridged is not None:
+                if bridged is not None and not tried:
                     mine = sorted(G.kinds.get(G.find(r.ref), set())) or ["no kind"]
                     theirs = sorted(G.kinds.get(G.find(bridged.ref), set())) or ["no kind"]
                     issues.append({"type": "refused", "a": bridged.ref, "b": r.ref, "identifier": [s, nv],
