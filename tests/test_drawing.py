@@ -390,6 +390,49 @@ def test_the_keys_act_on_the_thing_last_shown(lt, drawn):
     drive(lt, (140, 40), go)
 
 
+def test_a_refresh_keeps_what_the_keys_act_on(lt):
+    """the lists behind the open tab fill again too, and used to take the keys with them"""
+    async def go(app, pilot, press):
+        app.load_neighbors(lt.lookup("net:host"))
+        await press("3")
+        ents = app.query_one("#ents")
+        for row in range(len(app.ents)):
+            ents.move_cursor(row=row)
+            await settle(app, pilot)
+            eid = app.ents[row]["id"]
+            await press("r")
+            assert app.selected == eid == app.ents[ents.cursor_row]["id"]
+            await press("e")
+            assert eid in app.screen.prompt
+            await press("escape")
+    drive(lt, (140, 40), go)
+
+
+@pytest.mark.parametrize("drawn", [False, True])
+def test_the_keys_act_on_the_open_tab_s_own_pick(lt, drawn):
+    """coming back to a tab, they act on the thing it shows, not on the one last shown elsewhere"""
+    ids = {n: lt.lookup(f"net:{n}") for n in ("modem", "host")}
+
+    async def go(app, pilot, press):
+        app.load_neighbors(ids["host"])
+        await settle(app, pilot)
+        if drawn:
+            await press("4", "v", "5", "v")
+        await press("3")
+        row = next(i for i, e in enumerate(app.ents) if e["id"] not in ids.values())
+        app.query_one("#ents").move_cursor(row=row)
+        await settle(app, pilot)
+        other = app.ents[row]["id"]
+        for tab, own in (("4", ids["modem"]), ("5", ids["host"]), ("3", other)):
+            await press(tab)
+            assert app.selected == own
+            await press("r")
+            assert app.selected == own
+            await press("8")                                        # a tab with no things of its own changes nothing
+            assert app.selected == own
+    drive(lt, (140, 40), go)
+
+
 def test_a_pick_that_is_no_longer_drawn_goes_back_to_the_middle(lt):
     hub = chain(client.Lattice("http://testserver", "hub"), [(f"d{i:02}", "hub") for i in range(20)])
 

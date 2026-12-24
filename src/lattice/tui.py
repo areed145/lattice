@@ -55,6 +55,7 @@ from textual.widgets import DataTable, Footer, Header, Input, Static, TabbedCont
 
 from . import console as C
 from . import drawing as D
+from .client import LatticeError
 from .console import ACCENT, ACCENT_SOFT, CANVAS, LINE, PANEL
 from .switcher import Switching
 
@@ -627,7 +628,8 @@ class LatticeTUI(Switching):
         self.mapping = False                      # the Tree tab shows the map, not the list
         self.drawn = False                        # the Neighbors tab shows the drawing, not the list
         self.tops: list[str] = []                 # the hierarchy's tops, for the map's next one
-        self.selected: str | None = None          # the entity last shown anywhere: what n, e and x act on
+        self.selected: str | None = None          # what n, e, x and j act on: the open tab's pick, else the last one
+        self.picks: dict[str, str] = {}           # each list's and drawing's own pick, open or not
         self.focus_id: str | None = None          # the neighbors screen's root
 
     # ------------------------------------------------------------------ layout
@@ -751,6 +753,7 @@ class LatticeTUI(Switching):
 
     def action_tab(self, name: str) -> None:
         self.query_one("#tabs", TabbedContent).active = name
+        self._own_pick()                          # now: the next key can come before the tab says it opened
         self.query_one(self.main_of(name)).focus()
 
     def main_of(self, tab: str | None) -> str:
@@ -763,10 +766,18 @@ class LatticeTUI(Switching):
         """what the open tab's keys go to"""
         return self.main_of(self.query_one("#tabs", TabbedContent).active)
 
-    def _listed(self, eid: str) -> None:
-        """a list highlighted a thing: n, e and x act on it, unless a drawing is open and the list only filled behind it"""
-        if self.shown() not in ("#map", "#around"):
-            self.selected = eid
+    def _picked(self, where: str, eid: str | None) -> None:
+        """a list or a drawing shows a thing (None: nothing). The keys act on it only while that one is open, because
+        the others fill behind it"""
+        if eid:
+            self.picks[where] = eid
+        else:
+            self.picks.pop(where, None)
+        self._own_pick()
+
+    def _own_pick(self) -> None:
+        """the keys act on what the open tab shows; a tab with nothing picked leaves them on the last thing"""
+        self.selected = self.picks.get(self.shown(), self.selected)
 
     def action_detail(self) -> None:
         tab = self.query_one("#tabs", TabbedContent).active
@@ -781,6 +792,7 @@ class LatticeTUI(Switching):
         target = self.main_of(pane) if pane in FOCUS else None
         if self.is_web and pane:
             self.open_url(f"#{pane}", new_tab=False)       # the page puts it in its address (static/terminal.html)
+        self._own_pick()
         if target in ("#map", "#around"):         # it may have been hidden while the window changed size
             self.query_one(target, DrawingView).draw()
         if target and not (self.focused and ev.pane in self.focused.ancestors):
@@ -810,7 +822,7 @@ class LatticeTUI(Switching):
         if self.lt.ns == "-":                     # no namespace yet: Home says how to make one
             return
         self.load_queue()
-        self.load_entities()
+        self.load_entities(self.picks.get("#ents"))
         self.load_hierarchies()
         self.load_ontology()
         self.load_issues()
@@ -827,6 +839,7 @@ class LatticeTUI(Switching):
         self.sub_title = self.where
         self.filters, self.search, self.skipped, self.undo_stack = {}, {}, set(), []
         self.selected = self.focus_id = None
+        self.picks.clear()
         self.query_one(MapView).show(None, None, {})
         self.query_one("#map-head", Static).update("")
         self.query_one("#map-caption", Static).update("")
@@ -904,11 +917,13 @@ class LatticeTUI(Switching):
         t.clear()
         self._queue_rows()
         if not self.items:
+            self._picked("#qtable", None)
             self.query_one("#pairview", Panel).show(Text("Nothing waiting here. " + (
                 "Clear the filter with / and an empty line." if self.filters else "Every suggestion is settled."), style=C.DIM))
             return
         row = min(keep or 0, len(self.items) - 1)
         t.move_cursor(row=row)
+        self._picked("#qtable", self.items[row]["a"])
         self.show_pair(self.items[row])
 
     def _queue_rows(self) -> None:
@@ -925,6 +940,7 @@ class LatticeTUI(Switching):
     @on(DataTable.RowHighlighted, "#qtable")
     def _highlight(self, ev: DataTable.RowHighlighted) -> None:
         if 0 <= ev.cursor_row < len(self.items):
+            self._picked("#qtable", self.items[ev.cursor_row]["a"])
             self.show_pair(self.items[ev.cursor_row])
 
     @bg(exclusive=True, group="pair")
@@ -936,7 +952,6 @@ class LatticeTUI(Switching):
             return
         pos = f"{self.items.index(s) + 1 if s in self.items else '?'} of {len(self.items)}"
         self.post(self.query_one("#pairview", Panel).show, C.pair_view(s, a, b, pos))
-        self._listed(s["a"])
 
     def _current(self) -> tuple[int, dict | None]:
         t = self.query_one("#qtable", DataTable)
@@ -962,9 +977,14 @@ class LatticeTUI(Switching):
         self.call_from_thread(self.say, f"decision {res['id']}: {s.get('a_name')} and {s.get('b_name')} {word}. u undoes it.{tail}",
                               C.GOOD if same else ACCENT)
         if same and res.get("entity"):
-            self.selected = res["entity"]
+            self.call_from_thread(self._joined, res["entity"])
         self.call_from_thread(self.load_queue, row)
         self.call_from_thread(self.load_history)
+
+    def _joined(self, eid: str) -> None:
+        """the Entities tab goes to the joined thing, where e picks its values; so do the keys when no pair is left"""
+        self._picked("#qtable", eid)              # until the queue fills again, with the next pair or none
+        self.load_entities(eid)
 
     def action_skip(self) -> None:
         i, s = self._current()
@@ -986,6 +1006,7 @@ class LatticeTUI(Switching):
             return
         self.call_from_thread(self.say, f"undid decision {last['decision']}")
         self.call_from_thread(self.load_queue, 0)
+        self.call_from_thread(self.load_entities, self.picks.get("#ents"))
         self.call_from_thread(self.load_history)
 
     def action_filter(self) -> None:
@@ -1015,6 +1036,10 @@ class LatticeTUI(Switching):
     # ------------------------------------------------------------------ entities
     @bg(exclusive=True, group="ents")
     def load_entities(self, keep: str | None = None) -> None:
+        """fill the Entities tab, on the thing to ``keep``: it is listed first when the search or the limit leaves it out"""
+        was = self.picks.get("#ents")
+        res: dict[str, Any]
+        extra: dict | None = None
         try:
             if self.conflicts_only:
                 es = [e for e in self.lt.entities(kind=self.search.get("kind"), source=self.search.get("source"),
@@ -1025,13 +1050,24 @@ class LatticeTUI(Switching):
             else:
                 res = self.lt.entities(kind=self.search.get("kind"), source=self.search.get("source"),
                                        q=self.search.get("q"), limit=500)
+            if keep and keep not in {e["id"] for e in res["entities"]}:
+                try:
+                    extra = self.lt.entity(keep)
+                    keep = extra["id"]            # another one, when it was joined into that
+                except LatticeError:              # it is gone: the list starts at the top
+                    keep = None
         except Exception as e:
             self.call_from_thread(self.say, f"entities: {e}", C.BAD)
             return
-        self.post(self._show_entities, res, keep)
+        self.post(self._show_entities, res, keep, was, extra)
 
-    def _show_entities(self, res: dict, keep: str | None) -> None:
+    def _show_entities(self, res: dict, keep: str | None, was: str | None, extra: dict | None) -> None:
         self.ents = res["entities"]
+        now = self.picks.get("#ents")
+        if keep and now != was and now in {e["id"] for e in self.ents}:
+            keep = now                            # highlighted while this was read: it stays
+        elif extra and keep not in {e["id"] for e in self.ents}:
+            self.ents = [extra, *self.ents]
         what = "Joins whose sources disagree" if self.conflicts_only else "Entities"
         filt = " ".join(f"{k}={v}" if k != "q" else v for k, v in self.search.items())
         self.query_one("#ehead", Static).update(Text.assemble(
@@ -1042,10 +1078,12 @@ class LatticeTUI(Switching):
         t.clear()
         self._entity_rows()
         if not self.ents:
+            self._picked("#ents", None)
             self.query_one("#entview", Panel).show(Text("Nothing matches. / and an empty line clears the search.", style=C.DIM))
             return
         ids = [e["id"] for e in self.ents]
         t.move_cursor(row=ids.index(keep) if keep in ids else 0)
+        self._picked("#ents", self.ents[t.cursor_row]["id"])
         self.show_entity(self.ents[t.cursor_row]["id"], "#entview")
 
     def _entity_rows(self) -> None:
@@ -1060,7 +1098,7 @@ class LatticeTUI(Switching):
     def _ent_highlight(self, ev: DataTable.RowHighlighted) -> None:
         if 0 <= ev.cursor_row < len(self.ents):
             eid = self.ents[ev.cursor_row]["id"]
-            self._listed(eid)
+            self._picked("#ents", eid)
             self.show_entity(eid, "#entview")
 
     def action_search(self) -> None:
@@ -1159,6 +1197,8 @@ class LatticeTUI(Switching):
         word = f"joined, now {res.get('entity')}" if same else "kept apart"
         self.call_from_thread(self.say, f"decision {res['id']}: {eid} and {ref} {word}. z on the History tab undoes it.",
                               C.GOOD if same else ACCENT)
+        if same and res.get("entity") and self.picks.get("#ents") == eid:
+            self.call_from_thread(self._picked, "#ents", res["entity"])         # its id can be the other one's now
         self.call_from_thread(self.action_refresh)
 
     # ------------------------------------------------------------------ the tree
@@ -1176,6 +1216,7 @@ class LatticeTUI(Switching):
     def _tree_roots(self) -> None:
         tree = self.query_one("#htree", Tree)
         tree.clear()
+        self._picked("#htree", None)
         side = self.query_one("#treeside", Panel)
         if self.mapping and self.hiers:
             self.load_map(self.query_one(MapView).chosen)
@@ -1202,12 +1243,8 @@ class LatticeTUI(Switching):
             self.say("no hierarchy to draw: the ontology declares none", C.WARN)
             return
         self.set_mapping(not self.mapping)
-        node = self.query_one("#htree", Tree).cursor_node
-        eid = ((node.data or {}) if node else {}).get("id")
         if self.mapping:
-            self.load_map(eid)
-        elif eid:                                 # the list's own again: what n, e and x act on
-            self.selected = eid
+            self.load_map(self.picks.get("#htree"))
 
     def set_mapping(self, on: bool) -> None:
         """show the map or the list, and keep the focus when it was on the other"""
@@ -1215,6 +1252,7 @@ class LatticeTUI(Switching):
         self.mapping = on
         self.query_one("#listing").display = not on
         self.query_one("#mapping").display = on
+        self._own_pick()
         if had:
             self.query_one(self.main_of("tree")).focus()
 
@@ -1229,7 +1267,7 @@ class LatticeTUI(Switching):
     def map_picked(self, eid: str) -> None:
         """a thing was selected on the map"""
         m = self.query_one(MapView)
-        self.selected = eid
+        self._picked("#map", eid)
         self._map_words()
         n = D.index(m.top)[eid] if m.top else {}
         if n.get("children_total") and not n.get("children"):
@@ -1277,8 +1315,7 @@ class LatticeTUI(Switching):
         if top and m.chosen != was and m.chosen in D.index(top):
             chosen = m.chosen                     # picked while this was read: it stays picked
         m.show(top, chosen, info)
-        if chosen and self.shown() == "#map":
-            self.selected = chosen
+        self._picked("#map", chosen)
         self._map_words()
 
     def _map_words(self) -> None:
@@ -1320,6 +1357,7 @@ class LatticeTUI(Switching):
         node.data = {**(node.data or {}), "loaded": True}
         if node.is_root and node.children:
             self.query_one("#htree", Tree).move_cursor(node.children[0])
+            self._picked("#htree", kids[0]["id"])
 
     @on(Tree.NodeExpanded, "#htree")
     def _tree_open(self, ev: Tree.NodeExpanded) -> None:
@@ -1332,8 +1370,7 @@ class LatticeTUI(Switching):
     def _tree_pick(self, ev: Tree.NodeHighlighted) -> None:
         d = ev.node.data or {}
         if d.get("id"):
-            if not self.mapping:                  # the map has its own
-                self._listed(d["id"])
+            self._picked("#htree", d["id"])
             self.show_entity(d["id"], "#treeside")
 
     @bg(exclusive=True, group="side")
@@ -1392,7 +1429,6 @@ class LatticeTUI(Switching):
         if len(hits) != 1:
             self.call_from_thread(self.say, f"{ref} names {'no entity' if not hits else f'{len(hits)} entities'}", C.WARN)
             return
-        self.selected = hits[0]
         self.call_from_thread(self.load_neighbors, hits[0])
         self.call_from_thread(self.action_tab, "neighbors")
 
@@ -1417,10 +1453,6 @@ class LatticeTUI(Switching):
         self.set_drawn(not self.drawn)
         if self.drawn:
             self.query_one(AroundView).draw()
-            self.selected = self.query_one(AroundView).chosen or self.selected
-        else:                                     # the list's own again: what n, e and x act on
-            node = self.query_one("#nbrs", Tree).cursor_node
-            self.selected = ((node.data or {}) if node else {}).get("id") or self.selected
 
     def set_drawn(self, on: bool) -> None:
         """show the drawing or the list, and keep the focus when it was on the other"""
@@ -1428,6 +1460,7 @@ class LatticeTUI(Switching):
         self.drawn = on
         self.query_one("#nbr-listing").display = not on
         self.query_one("#drawn").display = on
+        self._own_pick()
         if had:
             self.query_one(self.main_of("neighbors")).focus()
 
@@ -1438,13 +1471,12 @@ class LatticeTUI(Switching):
         if keep and a.drawing and a.drawing.spot(keep):       # still drawn: it can be gone, or among "… N more" now
             a.chosen = keep
             a.draw()
-        if self.shown() == "#around":
-            self.selected = a.chosen
+        self._picked("#around", a.chosen)
         self._around_words()
 
     def around_picked(self, eid: str) -> None:
         """a thing was selected on the drawing"""
-        self.selected = eid
+        self._picked("#around", eid)
         self._around_words()
 
     def _around_words(self) -> None:
@@ -1468,6 +1500,7 @@ class LatticeTUI(Switching):
         top = tree.root.add(C.node_label(root, info, show_id=False), data={"id": root["id"], "loaded": True}, expand=True)
         self._add_hops(top, res, root["id"], set())
         tree.move_cursor(top)
+        self._picked("#nbrs", root["id"])
 
     def _add_hops(self, node, res: dict, eid: str, skip: set) -> None:
         info = res.get("kind_info") or {}
@@ -1508,8 +1541,7 @@ class LatticeTUI(Switching):
     def _nbr_pick(self, ev: Tree.NodeHighlighted) -> None:
         d = ev.node.data or {}
         if d.get("id"):
-            if not self.drawn:                    # as on the map
-                self._listed(d["id"])
+            self._picked("#nbrs", d["id"])
             self.show_entity(d["id"], "#nbrside")
 
     # ------------------------------------------------------------------ the ontology
