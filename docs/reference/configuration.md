@@ -1,7 +1,8 @@
 # Configuration
 
-Lattice reads a YAML file from `$LATTICE_CONFIG` (default `/etc/lattice/config.yaml`). Every key is optional, and
-without the file Lattice runs from the environment alone. Secrets never go in it: each token is read from the
+Lattice reads a YAML file from `--config`, else `$LATTICE_CONFIG`, else `/etc/lattice/config.yaml`. Every key is
+optional. A file that `--config` or `$LATTICE_CONFIG` names has to be there, or Lattice doesn't start. With neither set
+and no file at the default path, Lattice runs from the environment alone. Secrets never go in it: each token is read from the
 environment variable its `token_env` names. A complete example is
 [`examples/config.yaml`](https://github.com/areed145/lattice/blob/HEAD/examples/config.yaml).
 
@@ -83,7 +84,7 @@ In the page, **Use a token** in the header keeps a token in that browser; **Forg
 `OPS_OS_LINKS` in the environment says where a person opens each piece of Ops OS, such as `conn=:8110,relay=:8096`, for the
 console's [`0` key](https://areed145.github.io/relay/reference/console/#going-to-another-piece). Give every piece the same value.
 
-When the file doesn't exist, Lattice reads `LATTICE_DATA_DIR`, `PORT` and `LATTICE_TOKEN` from the environment and
+When no file is named and there is none at `/etc/lattice/config.yaml`, Lattice reads `LATTICE_DATA_DIR`, `PORT` and `LATTICE_TOKEN` from the environment and
 uses the defaults for the rest.
 
 ## Events on Relay

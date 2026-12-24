@@ -72,8 +72,10 @@ def free_port() -> int:
 
 def start(data_dir: str) -> tuple[subprocess.Popen, str]:
     port = free_port()
+    config = os.path.join(data_dir, "config.yaml")
+    open(config, "w").close()                     # an empty one, so this machine's own isn't read
     env = dict(os.environ, LATTICE_DATA_DIR=data_dir, PORT=str(port), LATTICE_HOST="127.0.0.1",
-               LATTICE_CONFIG=os.path.join(data_dir, "none.yaml"))
+               LATTICE_CONFIG=config)
     env.pop("LATTICE_TOKEN", None)
     proc = subprocess.Popen([sys.executable, "-m", "lattice", "serve"], env=env, stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
