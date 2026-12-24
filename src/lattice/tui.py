@@ -69,6 +69,7 @@ SORTS = ["score", "uncertain", "impact", "oldest"]
 FILTER_KEYS = {"kind": "kind", "source": "source", "identifier": "identifier", "id": "identifier", "band": "band",
                "match": "match", "min": "min_score", "max": "max_score", "sort": "sort"}
 TABS = ["home", "queue", "entities", "tree", "neighbors", "ontology", "issues", "history"]
+PANES = {"#ents": "#entview", "#htree": "#treeside", "#nbrs": "#nbrside"}      # the lists with a pane that numbers a thing's records
 FOCUS = {"home": "#home-scroll", "queue": "#qtable", "entities": "#ents", "tree": "#htree", "neighbors": "#nbrs",
          "ontology": "#onto-scroll", "issues": "#issues-scroll", "history": "#decs"}
 
@@ -209,8 +210,6 @@ def split_off(lt, e: dict, ref: str, by: str, why: str) -> dict:
     """split one record off an entity: a "different" decision between it and another of the entity's records,
     which (like the page's "Not this thing") keeps it apart from the whole entity"""
     members = [m["ref"] for m in e.get("members") or []]
-    if ref.isdigit() and 1 <= int(ref) <= len(members):
-        ref = members[int(ref) - 1]
     if ref not in members:
         raise ValueError(f"{ref} isn't one of {e['id']}'s records: {', '.join(members)}")
     if len(members) < 2:
@@ -629,6 +628,7 @@ class LatticeTUI(Switching):
         self.drawn = False                        # the Neighbors tab shows the drawing, not the list
         self.tops: list[str] = []                 # the hierarchy's tops, for the map's next one
         self.selected: str | None = None          # what n, e, x and j act on: the open tab's pick, else the last one
+        self.records: dict[str, tuple[str, list[str]]] = {}      # each pane's thing and its records, as numbered there
         self.picks: dict[str, str] = {}           # each list's and drawing's own pick, open or not
         self.focus_id: str | None = None          # the neighbors screen's root
 
@@ -1149,7 +1149,14 @@ class LatticeTUI(Switching):
             return
         self.call_from_thread(self.say, f"{eid}: " + ", ".join(f"{k} = {v}" if v is not None else f"{k} cleared" for k, v in fields.items()),
                               C.GOOD)
-        self.call_from_thread(self.load_entities, eid)
+        self.call_from_thread(self._changed, eid)
+
+    def _changed(self, eid: str) -> None:
+        """a thing's values or records changed: the panes that show it read it again"""
+        self.load_entities(eid)                   # and its own pane
+        for tab, pane in PANES.items():
+            if tab != "#ents" and self.picks.get(tab) == eid:
+                self.show_entity(eid, pane)
 
     def action_split(self) -> None:
         eid = self.selected
@@ -1157,7 +1164,22 @@ class LatticeTUI(Switching):
             self.say("select a thing first", C.WARN)
             return
 
+        # a number is the record beside it on screen: when the list changes behind the dialog, nobody can say which one
+        pane = PANES.get(self.shown(), "")
+        on, numbered = seen = self.records.get(pane, ("", []))
+
         def done(ref: str | None) -> None:
+            if ref and ref.isdecimal():
+                if self.records.get(pane, ("", [])) != seen:
+                    self.say(f"not split: the records of {eid} changed meanwhile. Look again, then press x", C.WARN)
+                    return
+                if on != eid:
+                    self.say(f"no numbered records of {eid} on this tab: give the record as source:key", C.WARN)
+                    return
+                if not 1 <= int(ref) <= len(numbered):
+                    self.say(f"not split: {eid} has no record number {ref}", C.WARN)
+                    return
+                ref = numbered[int(ref) - 1]
             if ref:
                 self.split(eid, ref)
         self.push_screen(Ask(f"Split a record off {eid}: it becomes its own thing, kept apart from the rest for good",
@@ -1172,7 +1194,7 @@ class LatticeTUI(Switching):
             return
         self.call_from_thread(self.say, f"decision {res['id']}: {res['record']} split off {eid}" +
                               (f", now {res['entity']}" if res.get("entity") else "") + ". z on the History tab undoes it.", C.WARN)
-        self.call_from_thread(self.load_entities, eid)
+        self.call_from_thread(self._changed, eid)
         self.call_from_thread(self.load_history)
 
     def action_pair(self, what: str) -> None:
@@ -1382,6 +1404,10 @@ class LatticeTUI(Switching):
     def clear_pane(self, where: str, view: Any) -> None:
         """a pane with no thing in it: details still on their way must not land over it"""
         self.workers.cancel_group(self, where)
+        self._show_pane(where, view)
+
+    def _show_pane(self, where: str, view: Any, eid: str = "", records: list[str] | None = None) -> None:
+        self.records[where] = (eid, records or [])
         self.query_one(where, Panel).show(view)
 
     def _read_entity(self, eid: str, where: str, ns: str) -> None:
@@ -1395,7 +1421,7 @@ class LatticeTUI(Switching):
                     paths.append((h["label"], p))
         except Exception as ex:
             self.call_from_thread(self.say, f"{ex}", C.WARN)
-            self.post(self.query_one(where, Panel).show, Text(f"{eid}: couldn't read it. {ex}", style=C.WARN))
+            self.post(self._show_pane, where, Text(f"{eid}: couldn't read it. {ex}", style=C.WARN))
             return
         parts: list = []
         for label, p in paths:
@@ -1406,7 +1432,7 @@ class LatticeTUI(Switching):
         if where == "#entview" and len(e.get("members") or []) > 1 and not self.narrow:
             parts.append(C.join_view(e))      # side by side; the view below says the same in less width
         parts.append(C.entity_view(e))
-        self.post(self.query_one(where, Panel).show, Group(*parts))
+        self.post(self._show_pane, where, Group(*parts), eid, [m["ref"] for m in e.get("members") or []])
 
     # ------------------------------------------------------------------ neighbors
     def _nbrs_hint(self) -> None:

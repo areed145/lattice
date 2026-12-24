@@ -462,6 +462,57 @@ def test_a_refresh_leaves_every_pane_on_its_own_tab_s_thing(lt, monkeypatch):
     drive(lt, (140, 60), go)
 
 
+@pytest.mark.parametrize("tab", ["3", "4", "5"])
+def test_a_split_by_number_takes_the_record_shown_beside_it(loaded, monkeypatch, tab):
+    lt = client.Lattice("http://testserver", "many")
+    lt.put_ontology({"identifiers": {"sn": {"match": "exact", "unique": False}}, "hierarchies": {"places": {"relations": ["in"]}}})
+    for source in "abcde":
+        lt.put_records(source, [{"key": "1", "kind": "k", "name": "Pump", "identifiers": {"sn": "7"}}])
+    lt.put_records("a", [{"key": "1", "kind": "k", "name": "Pump", "identifiers": {"sn": "7"}},
+                         {"key": "2", "kind": "k", "name": "Valve"}])
+    lt.put_relations("a", [{"type": "in", "from": "a:2", "to": "a:1"}])
+    pump = lt.lookup("a:1")
+    assert lt.entity(pump)["records"] == 5
+    pane = {"3": "#entview", "4": "#treeside", "5": "#nbrside"}[tab]
+
+    async def go(app, pilot, press):
+        app.load_neighbors(pump)
+        await press(tab)
+        if tab == "3":
+            app.query_one("#ents").move_cursor(row=[e["id"] for e in app.ents].index(pump))
+            await settle(app, pilot)
+        for _ in range(2):
+            refs = [m["ref"] for m in lt.entity(pump)["members"]]
+            assert app.records[pane] == (pump, refs)
+            shown = app.query_one(pane).plain
+            assert all(r in shown for r in refs) and lt.lookup("a:1") == pump
+            await press("x", "2", "enter")
+            assert [m["ref"] for m in lt.entity(pump)["members"]] == refs[:1] + refs[2:]
+        await press("e", *"note=new", "enter")
+        assert "new" in app.query_one(pane).plain
+        # a change made elsewhere: the number still means the record on screen, which isn't there any more
+        refs = [m["ref"] for m in lt.entity(pump)["members"]]
+        lt.decide(refs[1], refs[0], same=False)
+        await press("x", "2", "enter")
+        assert "not split" in text(app, "#status") and [m["ref"] for m in lt.entity(pump)["members"]] == [refs[0], *refs[2:]]
+        await press("1", "x", "1", "enter")
+        assert "source:key" in text(app, "#status")
+    drive(lt, (140, 60), go)
+
+
+def test_a_number_is_refused_when_the_records_change_behind_the_dialog(lt):
+    async def go(app, pilot, press):
+        await press("4")
+        eid = app.selected
+        await press("x")
+        app._show_pane("#treeside", "", eid, ["net:other", "net:modem"])       # a read that was on its way
+        await press("1", "enter")
+        assert "changed meanwhile" in text(app, "#status") and not lt.decisions()
+        await press("x", "²", "enter")                      # a digit, but not a number
+        assert "not split" in text(app, "#status")
+    drive(lt, (140, 60), go)
+
+
 def test_a_pane_says_so_when_its_thing_cannot_be_read(lt, monkeypatch):
     async def go(app, pilot, press):
         await press("3")

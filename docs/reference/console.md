@@ -103,7 +103,7 @@ for.
 | Key | Does |
 |---|---|
 | `e` | Set values by hand: `field=value ...`, quoted when the value has spaces (`name="Main pump"`); `field=` clears one, so the sources' value is back. |
-| `x` | Split a record off: its number in the Records list, or `source:key`. |
+| `x` | Split a record off: its number in the Records list the open tab shows, or `source:key`. |
 | `j` | Join it with another thing, by reference: a decision that they're one. |
 | `a` | Keep it apart from another thing, for good: a refused join between things that really are different, say. |
 

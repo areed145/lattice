@@ -7,6 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- In the terminal console, `x` with a number splits off the record the open tab shows beside that number. On Tree and Neighbors the list wasn't read again after a split, so a second split by number could take another record. A split or a set value now updates every pane that shows the thing (#85).
 - The terminal console's detail panes on Entities, Tree and Neighbors each show their own tab's thing after a refresh or a join. One tab's details could stop another's from loading, which left a blank pane, or the thing as it was before. A thing that can't be read says so in its pane (#81).
 - In the terminal console, `n`, `e`, `x` and `j` act on what the open tab shows. A refresh on Entities could point them at another thing, and on coming back to a tab they acted on the thing last shown elsewhere. A refresh, and a join, now keep the Entities tab on the same thing, and a join in the queue puts it on the joined one, listed first when a search leaves it out (#72).
 - Lattice doesn't start when `--config` or `LATTICE_CONFIG` names a file that isn't there. It used to ignore the path without a warning, which could leave it open to anyone. With no file named, it still runs from the environment alone. The systemd unit names `/etc/lattice/config.yaml`, so an install without that file needs one, even empty, before it is upgraded. The Docker image no longer sets `LATTICE_CONFIG`, so it runs without a file too, and still reads one mounted at `/etc/lattice/config.yaml` (#74).
