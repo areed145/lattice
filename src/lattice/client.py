@@ -148,8 +148,10 @@ class Lattice:
     def entity(self, entity: str):
         return self._call("GET", f"/entities/{entity}")
 
-    def entities(self, kind: str | None = None, q: str | None = None, limit: int = 100, offset: int = 0, source: str | None = None):
-        params = {k: v for k, v in {"kind": kind, "q": q, "source": source, "limit": limit, "offset": offset}.items() if v is not None}
+    def entities(self, kind: str | None = None, q: str | None = None, limit: int = 100, offset: int = 0, source: str | None = None,
+                 cls: str | None = None):
+        """live entities; ``cls`` is a class the ontology gives kinds: place, equipment, reading or group"""
+        params = {k: v for k, v in {"kind": kind, "class": cls, "q": q, "source": source, "limit": limit, "offset": offset}.items() if v is not None}
         return self._call("GET", "/entities", params=params)
 
     def neighbors(self, entity: str, depth: int = 1, type: str | None = None, direction: str = "both", at: str | None = None):

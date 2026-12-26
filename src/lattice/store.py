@@ -28,7 +28,7 @@ from .edits import HAND, Edits
 from .edits import SCHEMA as EDIT_SCHEMA
 from .engine import Record
 from .errors import Invalid, NotFound
-from .ontology import Ontology
+from .ontology import CLASSES, Ontology
 
 NS = re.compile(r"^[a-z][a-z0-9_-]{0,63}$")
 SOURCE = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
@@ -1320,15 +1320,21 @@ class Store:
 
     # ------------------------------------------------------------------ entities
     def _entity_row(self, r) -> dict:
-        return {"id": r["id"], "kind": r["kind"], "name": r["name"], "attributes": json.loads(r["attributes"] or "{}"),
+        return {"id": r["id"], "kind": r["kind"], "class": self.ontology(r["ns"]).class_of(r["kind"]), "name": r["name"], "attributes": json.loads(r["attributes"] or "{}"),
                 "sources": json.loads(r["sources"] or "[]"), "records": r["members"],
                 "conflicts": sorted(json.loads(r["conflicts"] or "{}"))}
 
-    def entities(self, ns: str, kind=None, q=None, source=None, limit=100, offset=0) -> dict:
+    def entities(self, ns: str, kind=None, q=None, source=None, limit=100, offset=0, cls=None) -> dict:
         where, args = ["ns=?", "merged_into IS NULL", "retired=0"], [ns]
         if kind is not None:
             where.append("kind=?")
             args.append(kind)
+        if cls is not None:
+            if cls not in CLASSES:
+                raise Invalid(f"class: one of {', '.join(CLASSES)}")
+            kinds = self.ontology(ns).kinds_of(cls)
+            where.append(f"kind IN ({','.join('?' * len(kinds))})")
+            args += kinds
         for word in list(dict.fromkeys((q or "").split()))[:50]:  # each somewhere, in any order: "kitchen lights" is light.kitchen_lights too
             where.append("(name LIKE ? OR id = ? OR attributes LIKE ? OR id IN (SELECT entity FROM record WHERE ns=? AND (key LIKE ? OR name LIKE ? OR identifiers LIKE ?)))")
             like = f"%{word}%"
@@ -2286,7 +2292,7 @@ class Store:
 
     def _kind_info(self, ns: str) -> dict:
         """each declared kind's label and color, for a view to draw with"""
-        return {k: {"label": v.get("label") or k, "color": v.get("color")} for k, v in self.ontology(ns).kinds.items()}
+        return {k: {"label": v.get("label") or k, "color": v.get("color"), "class": v.get("class")} for k, v in self.ontology(ns).kinds.items()}
 
     def hierarchies(self, ns: str) -> list[dict]:
         """each declared hierarchy with its size and how many problems it has"""
