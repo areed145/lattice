@@ -605,7 +605,7 @@ class Store:
                 if src == HAND:
                     raise Invalid(f"{HAND} is what people added here: a load can't replace it")
                 sent = self._parse_records(ns, b["records"], src, True)
-                rows = [r for r in sent if not self.edits.held_as(ns, src, r[1], r[7])] if self.edits.any_aside(ns) else sent
+                rows = [r for r in sent if not self.edits.held_as(ns, src, r[1], r[7], {x[1] for x in sent})] if self.edits.any_aside(ns) else sent
                 c = {"added": 0, "updated": 0, "unchanged": 0, "removed": 0}
                 keep = set()
                 for _, key, kind, name, ids, attrs, obs, prev in rows:

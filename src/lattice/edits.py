@@ -155,7 +155,8 @@ class Edits:
                 if self._now(ns, s) != s["now"]:
                     raise Invalid(f"edit {eid} can't be taken back: {self._about(s)} was changed again since{self._since(ns, eid, s)}")
                 self._put(ns, s)
-            self.repoint(ns)                              # a record that a relation named can be gone, with its thing still there
+            self.repoint(ns)                              # a record that a relation named can be gone, with its thing still there,
+            self.follow_renames(ns)                       # or have another key
             S.db.execute("UPDATE edit SET undone=?, undone_by=? WHERE id=?", (time.time(), by, eid))
             res = (S.resolve(ns, cause={"what": "edit undone", "edit": eid, "by": by})
                    if S.q("SELECT 1 FROM pending WHERE ns=? LIMIT 1", ns) else {})
@@ -199,6 +200,8 @@ class Edits:
                 self._unused(ns, f"{a}:{b}")
                 S.delete_record(ns, a, b, resolve=False)
         elif s["what"] == "aside":
+            if S.q("SELECT 1 FROM record WHERE ns=? AND source=? AND key=?", ns, a, b):
+                raise Invalid(f"{a} calls another thing {b} now, so this one can't come back under that key")
             row = S.q("SELECT data, seq FROM record_aside WHERE ns=? AND source=? AND key=?", ns, a, b)[0]
             S.db.execute("DELETE FROM record_aside WHERE ns=? AND source=? AND key=?", (ns, a, b))
             S.put_records(ns, [{"key": b, **json.loads(row["data"])}], source=a, resolve=False)
@@ -213,7 +216,7 @@ class Edits:
                 self._write_relation(ns, (a, b, was["type"], ends[0]["a"], ends[0]["b"], was["attributes"], was["valid_from"],
                                           was["valid_to"], None), was["by"])
         else:
-            self._write_correction(ns, a, b, was)
+            self._write_correction(ns, a, b, was, s.get("ends"))
         self._moved(ns)
 
     def _moved(self, ns: str) -> None:
@@ -330,8 +333,10 @@ class Edits:
 
     def _retire(self, ns: str, c: dict, run: Run) -> dict:
         S, ref = self.S, c.get("thing")
-        if ref and not S.lookup(ns, ref) and (gone := self.retired_names(ns)(ref)):       # with what it was a part of, or before
-            return {**self._label(ns, gone), "already": True}
+        if ref and not S.lookup(ns, ref):
+            run.retired = run.retired or self.retired_names(ns)
+            if gone := run.retired(ref):                  # with what it was a part of, or before
+                return {**self._label(ns, gone), "already": True}
         first = self._thing(ns, ref)
         if not S.q("SELECT 1 FROM record WHERE ns=? AND entity=? LIMIT 1", ns, first):
             return {**self._label(ns, first), "already": True}        # a part of what this edit retired just before
@@ -348,6 +353,8 @@ class Edits:
             for r in S.q("SELECT rowid, * FROM record WHERE ns=? AND entity=? ORDER BY rowid", ns, eid):
                 out["records"].append(f"{r['source']}:{r['key']}")
                 self._step(ns, run, "aside", [r["source"], r["key"]], partial(self._set_aside, ns, r, run.id))
+                if run.retired:
+                    run.retired.add(r["source"], r["key"], eid, json.loads(r["identifiers"]))
         run.unresolved = "retire"
         return out
 
@@ -368,7 +375,7 @@ class Edits:
     def _set_aside(self, ns: str, r: Any, edit: int) -> None:
         data = {"kind": r["kind"], "name": r["name"], "identifiers": json.loads(r["identifiers"]),
                 "attributes": json.loads(r["attributes"]), "observed_at": r["observed_at"]}
-        self.S.db.execute("INSERT INTO record_aside (ns, source, key, entity, edit, data, seq, sent) VALUES (?,?,?,?,?,?,?,?)",
+        self.S.db.execute("INSERT OR REPLACE INTO record_aside (ns, source, key, entity, edit, data, seq, sent) VALUES (?,?,?,?,?,?,?,?)",
                           (ns, r["source"], r["key"], r["entity"], edit, _j(data), r["rowid"], int(r["source"] != HAND)))
         self.S.delete_record(ns, r["source"], r["key"], resolve=False)
 
@@ -379,14 +386,17 @@ class Edits:
         """the key, of these, that a person set aside"""
         return next((k for k in keys if self.S.q("SELECT 1 FROM record_aside WHERE ns=? AND source=? AND key=?", ns, source, k)), None)
 
-    def held_as(self, ns: str, source: str, key: str, prev: list[str]) -> str | None:
-        """the key a source's record is set aside under: its own, or the one it had before, unless that names a thing that is
-        here"""
-        if own := self.held(ns, source, [key]):
-            return own
-        if any(self.S.q("SELECT 1 FROM record WHERE ns=? AND source=? AND key=?", ns, source, k) for k in [key, *prev]):
+    def held_as(self, ns: str, source: str, key: str, prev: list[str], sent: set[str] | None) -> str | None:
+        """The key a source's record is set aside under: its own, or one it had before. None for a record that is here, and for
+        one that was here under a key it had before. sent: every key the source sends, when that is known"""
+        def here(k: str) -> bool:
+            return bool(self.S.q("SELECT 1 FROM record WHERE ns=? AND source=? AND key=?", ns, source, k))
+        if here(key):
             return None
-        return self.held(ns, source, prev)
+        own = self.held(ns, source, [key])
+        if any(here(p) and (not own or sent is not None and p not in sent) for p in prev):
+            return None                                   # another record, which has the retired one's key now
+        return own or self.held(ns, source, prev)
 
     def hold_back(self, ns: str, rows: list[tuple], full: str | None) -> list[tuple]:
         """From a source's records -> the ones to take. One whose thing a person retired stays set aside, with what its source
@@ -394,11 +404,13 @@ class Edits:
         if not self.any_aside(ns):
             return rows
         db, take = self.S.db, []
+        moved: dict[tuple[str, str], str] = {}
+        sent = {r[1] for r in rows} if full else None
         if full:
             db.execute("UPDATE record_aside SET sent=0 WHERE ns=? AND source=?", (ns, full))
         for row in rows:
             src, key, kind, name, ids, attrs, obs, prev = row
-            was = self.held_as(ns, src, key, prev)
+            was = self.held_as(ns, src, key, prev, sent)
             if was is None:
                 take.append(row)
                 continue
@@ -412,16 +424,20 @@ class Edits:
                 db.execute("DELETE FROM record_gone WHERE ns=? AND source=? AND key=?", (ns, src, key))
                 db.execute("UPDATE record_gone SET key=? WHERE ns=? AND source=? AND key=?", (key, ns, src, was))
                 db.execute("DELETE FROM record_alias WHERE ns=? AND source=? AND old_key=?", (ns, src, key))
-                self._renamed(ns, "aside", src, was, key)
-            self.S._follow_rename(ns, src, key, prev)
+                moved[src, was] = key
+                self.S._follow_rename(ns, src, key, prev)
+        self._renamed(ns, "aside", moved)
         return take
 
-    def _renamed(self, ns: str, what: str, source: str, old: str, new: str) -> None:
-        """a source gave a record that is set aside, or a relation that was corrected, another key: the edits' undos follow it"""
+    def _renamed(self, ns: str, what: str, moved: dict[tuple[str, str], str]) -> None:
+        """sources gave records that are set aside, or relations that were corrected, another key: the edits' undos follow them.
+        moved: {(source, key): the new key}"""
         S = self.S
-        for x in S.q("SELECT id, steps FROM edit WHERE ns=? AND undone IS NULL AND instr(steps, ?) > 0", ns, _j([source, old])):
-            steps = [{**s, "key": [source, new]} if s["what"] == what and s["key"] == [source, old] else s for s in json.loads(x["steps"])]
-            S.db.execute("UPDATE edit SET steps=? WHERE id=?", (_j(steps), x["id"]))
+        for x in S.q("SELECT id, steps FROM edit WHERE ns=? AND undone IS NULL AND instr(steps, ?) > 0", ns, f'"what":"{what}"') if moved else ():
+            was = json.loads(x["steps"])
+            steps = [{**s, "key": [s["key"][0], moved.get(tuple(s["key"]), s["key"][1])]} if s["what"] == what else s for s in was]
+            if steps != was:
+                S.db.execute("UPDATE edit SET steps=? WHERE id=?", (_j(steps), x["id"]))
 
     def dropped(self, ns: str, source: str, key: str) -> bool:
         """note that a source took back a record that is set aside -> whether there is one"""
@@ -460,26 +476,12 @@ class Edits:
             return next((str(end) for end, eid in ((r["a"], r["from_entity"]), (r["b"], r["to_entity"])) if not eid and not gone(end)), None)
         return one
 
-    def retired_names(self, ns: str) -> Callable[[Any], str | None]:
-        """a function from a reference -> the thing a person retired that it names, if any. Reads what is set aside once"""
-        S, names = self.S, {}
-        rows = S.q("SELECT source, key, entity, data FROM record_aside WHERE ns=?", ns)
-        if not rows:
-            return lambda ref: None
-        onto = S.ontology(ns)
-        for r in rows:
-            names[r["entity"]] = names[f"{r['source']}:{r['key']}"] = r["entity"]
-            names.update({f"{s}={onto.normalize(s, v)}": r["entity"] for s, v in json.loads(r["data"])["identifiers"]})
-
-        def one(ref: Any) -> str | None:
-            ref = str(ref)
-            if ref in names:
-                return names[ref]
-            src, colon, key = ref.partition(":")
-            if colon and (hit := names.get(f"{src}:{S._canon_key(ns, src, key)}")):
-                return hit
-            return names.get(S._ref_key(onto, ref) or "") or names.get(S._merged_to(ns, ref) or "")
-        return one
+    def retired_names(self, ns: str) -> RetiredNames:
+        """what names the things people retired. Reads what is set aside once"""
+        names = RetiredNames(self.S, ns)
+        for r in self.S.q("SELECT source, key, entity, data FROM record_aside WHERE ns=?", ns):
+            names.add(r["source"], r["key"], r["entity"], json.loads(r["data"])["identifiers"])
+        return names
 
     # ------------------------------------------------------------------ relations
     def _relate(self, ns: str, c: dict, run: Run) -> dict:
@@ -595,6 +597,7 @@ class Edits:
         if not fix:
             raise NotFound(f"nothing was corrected on the relation {src}:{key}")
         self._step(ns, run, "correction", [src, key], lambda: self._write_correction(ns, src, key, None))
+        run.steps[-1]["ends"] = fix["ends"]
         return self._ends(ns, self._relation(ns, ref)) if fix["said"] else {"source": src, "key": key}
 
     def _write_relation(self, ns: str, row: tuple, by: str) -> None:
@@ -636,6 +639,7 @@ class Edits:
         """A relation without a key of its own is known by its type and ends, so it has another key once a source renames the
         record at one of them. What a person said of it holds for the one its source sends now"""
         S, fixes = self.S, self.corrections(ns)
+        moved: dict[tuple[str, str], str] = {}
         if not fixes:
             return
         current = S._current(ns)
@@ -648,12 +652,13 @@ class Edits:
                 if new != old and r and (src, new) not in fixes:
                     S.db.execute("DELETE FROM relation WHERE ns=? AND source=? AND rkey=?", (ns, src, old))
                     S.db.execute("UPDATE correction SET rkey=? WHERE ns=? AND source=? AND rkey=?", (new, ns, src, old))
-                    self._renamed(ns, "correction", src, old, new)
+                    moved[src, old] = new
                     self.said(ns, src, new, tuple(r[0]))
                     break
+        self._renamed(ns, "correction", moved)
 
-    def _write_correction(self, ns: str, source: str, key: str, row: dict | None) -> None:
-        """store, change or drop a correction, and make the relation what it says"""
+    def _write_correction(self, ns: str, source: str, key: str, row: dict | None, named: list | None = None) -> None:
+        """store, change or drop a correction, and make the relation what it says. named: its ends, for one that may not be sent"""
         S = self.S
         fix = self.corrections(ns, source, key).get((source, key))
         if fix:
@@ -661,7 +666,7 @@ class Edits:
         else:
             r = S.q(f"SELECT {', '.join(RELATION_COLUMNS)} FROM relation WHERE ns=? AND source=? AND rkey=?", ns, source, key)
             said = list(r[0]) if r else None
-        ends = said[:3] if said else fix["ends"] if fix else None
+        ends = said[:3] if said else fix["ends"] if fix else named
         S.db.execute("INSERT OR REPLACE INTO correction (ns, source, rkey, taken_away, fields, said, ends, by, at) VALUES (?,?,?,?,?,?,?,?,?)",
                      (ns, source, key, *((row["taken_away"], row["fields"]) if row else (0, "{}")), json.dumps(said) if said else None, _j(ends),
                       *((row["by"], row["at"]) if row else ("", 0))))
@@ -770,6 +775,28 @@ class Edits:
             self._apply(ns, c["source"], c["key"])
 
 
+class RetiredNames:
+    """a reference -> the thing a person retired that it names, if any"""
+
+    def __init__(self, store: Store, ns: str):
+        self.S, self.ns = store, ns
+        self.names: dict[str, str] = {}
+
+    def add(self, source: str, key: str, eid: str, identifiers: list) -> None:
+        onto = self.S.ontology(self.ns)
+        self.names[eid] = self.names[f"{source}:{key}"] = eid
+        self.names.update({f"{s}={onto.normalize(s, v)}": eid for s, v in identifiers})
+
+    def __call__(self, ref: Any) -> str | None:
+        S, ns, names, ref = self.S, self.ns, self.names, str(ref)
+        if not names or ref in names:
+            return names.get(ref)
+        src, colon, key = ref.partition(":")
+        if colon and (hit := names.get(f"{src}:{S._canon_key(ns, src, key)}")):
+            return hit
+        return names.get(S._ref_key(S.ontology(ns), ref) or "") or names.get(S._merged_to(ns, ref) or "")
+
+
 class Run:
     """an edit while it is being made"""
 
@@ -778,4 +805,5 @@ class Run:
         self.id = 0
         self.steps: list[dict] = []
         self.warnings: list[str] = []
+        self.retired: RetiredNames | None = None      # what is retired, once a change asked
         self.unresolved = ""                  # what was done since the last resolve that needs one: add or retire

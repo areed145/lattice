@@ -336,6 +336,60 @@ def test_a_record_that_is_here_is_not_held_back_for_a_key_it_had(home):
     assert home.entity("h", home.resolve_one("h", "ha:device/eave"))["name"] == "Eave lamps"
 
 
+@pytest.mark.parametrize("same_load", [True, False])
+@pytest.mark.parametrize("first", ["the new one", "the retired one"])
+def test_a_retired_records_key_names_another_thing(home, first, same_load):
+    """its source renames it, and gives its old key to a thing that is here"""
+    ping, eave = home.resolve_one("h", "ha:entity/ping"), home.resolve_one("h", "ha:device/eave")
+    home.put_records("h", [{"key": "lamp", "kind": "device", "name": "Eave"}], source="more")
+    out = home.edits.make("h", [{"do": "retire", "thing": ping}])
+    retired = renamed("entity/ping", "entity/rtt", house())
+    if not same_load:
+        home.sync("h", retired)
+    both = json.loads(json.dumps(retired).replace("device/eave", "entity/ping"))
+    recs = both[0]["records"]
+    recs[3]["previous_keys"] = ["device/eave"]
+    if first == "the retired one":
+        recs.reverse()
+    for n in range(3):
+        plan = home.sync("h", both, dry_run=True)
+        assert plan["events"] == {} and plan["sources"]["ha"]["records"] == home.sync("h", both)["sources"]["ha"]["records"]
+        if n == 0:
+            assert home.resolve_one("h", "ha:entity/ping") == eave
+            eave = home.decide("h", "ha:entity/ping", "more:lamp", True)["entity"]        # either id can be the one that stays
+        assert home.resolve_one("h", "ha:entity/ping") == eave == home.resolve_one("h", "more:lamp")
+        assert [g["records"] for g in home.edits.retired("h")] == [["ha:entity/rtt"]]
+    home.edits.undo("h", out["id"])
+    assert home.resolve_one("h", "ha:entity/rtt") == ping and home.resolve_one("h", "ha:entity/ping") == eave
+
+
+def test_a_retired_thing_whose_key_was_given_away_cannot_come_back(home):
+    eave = home.resolve_one("h", "ha:device/eave")
+    out = home.edits.make("h", [{"do": "retire", "thing": "ha:entity/ping"}])
+    ha, svc = json.loads(json.dumps(house()).replace("device/eave", "entity/eave"))
+    ha["records"] = [r for r in ha["records"] if r["key"] != "entity/ping"]
+    ha["records"][3].update(key="entity/ping", previous_keys=["device/eave"])
+    ha["relations"].pop()
+    for _ in range(2):
+        home.sync("h", [ha, svc])
+        assert home.resolve_one("h", "ha:entity/ping") == eave
+    before = seen(home)
+    with pytest.raises(Invalid, match="another thing entity/ping now"):
+        home.edits.undo("h", out["id"])
+    assert seen(home) == before
+
+
+def test_undoing_a_restore_after_a_rename(home):
+    home.edits.make("h", [{"do": "unrelate", "relation": rel(home, "svc:beacon", "located_in")["id"]}])
+    out = home.edits.make("h", [{"do": "restore", "relation": {"source": "ha", "key": "located_in|ha:device/beacon|ha:area/guest"}}])
+    home.sync("h", renamed("device/beacon", "device/b1", house()))
+    home.edits.undo("h", out["id"])
+    e = home.entity("h", home.resolve_one("h", "svc:beacon"))
+    assert "located_in" not in {r["type"] for r in e["relations"]} and len(e["taken_away"]) == 1
+    home.edits.undo("h", home.edits.listed("h")["edits"][1]["id"])
+    assert rel(home, "svc:beacon", "located_in")
+
+
 def test_retiring_a_thing_and_its_part_in_any_order(home):
     for refs in (["svc:beacon", "ha:entity/light"], ["ha:entity/light", f"mac={BEACON}", "ha:device/beacon"]):
         out = home.edits.make("h", [{"do": "retire", "thing": r} for r in refs])
