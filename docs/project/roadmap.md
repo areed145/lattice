@@ -10,7 +10,8 @@ has the order of every phase.
 Version 0.2, used on real data in three tested use cases. Shipped beyond the core: probabilistic match scoring,
 import and export (CSV, JSON Lines, GraphML, Neo4j), the pull event feed with `lattice events --follow`, per-source
 value mapping, batch decisions and `lattice accept` rules, a prioritized review queue, containment trees with
-validation rules, and the terminal console.
+validation rules, the terminal console with maps of a hierarchy and of one thing's connections, and events on Relay. Lattice is
+on at the lake house, where it knows both houses' devices.
 
 ## Lattice's phases
 
@@ -25,8 +26,11 @@ Phase 1 is the critical path: #14 unblocks most of phases 2 and 3.
 
 ## Lattice in Ops OS
 
-1. **Publish on Relay** ([relay#9](https://github.com/areed145/relay/issues/9), phase 2): mint, merge, split and
-   retirement events as `lattice.<namespace>.entity.*`, and review items as `lattice.<namespace>.review.added`.
-2. **An MCP server** ([relay#26](https://github.com/areed145/relay/issues/26), phase 6), so Seer and other agents
-   can look entities up while they reason.
-3. **Sigint's asset hierarchy from Lattice**, instead of PI AF or a CSV.
+Built: mints, merges, splits and retirements on Relay ([relay#9](https://github.com/areed145/relay/issues/9)), Sigint's assets from Lattice ([relay#78](https://github.com/areed145/relay/issues/78)), and
+what a failure reaches ([relay#72](https://github.com/areed145/relay/issues/72)).
+
+Next:
+
+1. **Take over from the home's entity service** ([relay#213](https://github.com/areed145/relay/issues/213)), so there is one place where the home's things are kept.
+2. **An MCP server** ([relay#26](https://github.com/areed145/relay/issues/26)), so Seer and other agents can look entities up while they reason.
+3. **Interfaces** ([relay#76](https://github.com/areed145/relay/issues/76)) and **functional locations** ([relay#77](https://github.com/areed145/relay/issues/77)) in ontologies.
