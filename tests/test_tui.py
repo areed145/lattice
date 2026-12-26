@@ -13,7 +13,7 @@ from lattice.tui import (  # noqa: E402
     LatticeTUI,
     parse_filter,
     parse_search,
-    parse_values,
+    parse_value,
 )
 
 
@@ -31,10 +31,7 @@ def test_parse_search_and_values():
     assert parse_search("") == {}
     with pytest.raises(ValueError):
         parse_search("colour=red")
-    assert parse_values("title=Lead rank=3 tags=[1,2] notes=") == {"title": "Lead", "rank": 3, "tags": [1, 2], "notes": None}
-    assert parse_values('name="Main pump" site=north') == {"name": "Main pump", "site": "north"}
-    with pytest.raises(ValueError):
-        parse_values("title")
+    assert [parse_value(v) for v in ("Lead", "3", "[1,2]", '"3"', "true")] == ["Lead", 3, [1, 2], '"3"', True]
 
 
 async def settle(app, pilot):
@@ -42,7 +39,8 @@ async def settle(app, pilot):
     quiet = 0
     for _ in range(200):
         await pilot.pause(0.05)
-        quiet = 0 if any(not w.is_finished for w in app.workers) else quiet + 1
+        # a job that asks a person something waits as long as they do
+        quiet = 0 if app.up.calls or any(not w.is_finished and w.group != "job" for w in app.workers) else quiet + 1
         if quiet >= 4:
             return
 
@@ -358,13 +356,25 @@ def test_entities_search_set_and_split(loaded):
             await pilot.press("slash", *"trujillo", "enter")      # search by name
             await settle(app, pilot)
             assert [e["id"] for e in app.ents] == [ana] and app.selected == ana
-            await pilot.press("e", *"title=Lead rank=3", "enter")  # set values by hand
-            await settle(app, pilot)
+            for field, v in (("title", "Lead"), ("rank", "3")):    # set values by hand, on the thing's own screen
+                await pilot.press("e")
+                await settle(app, pilot)
+                app.screen.query_one("#edit-rows").highlighted = next(i for i, r in enumerate(app.screen.rows) if r.what == "new value" or r[:2] == ("value", field))
+                await pilot.press("enter")
+                await settle(app, pilot)
+                if field == "rank":
+                    await pilot.press(*field, "enter")
+                    await settle(app, pilot)
+                await pilot.press(*v, "enter")
+                await settle(app, pilot)
+                await pilot.press("escape")
+                await settle(app, pilot)
             e = lt.entity(ana)
             assert e["attributes"]["title"] == "Lead" and e["attributes"]["rank"] == 3
             assert e["overrides"]["title"]["by"] == "tester"
-            await pilot.press("e", *"title= rank=", "enter")       # and clear them
-            await settle(app, pilot)
+            for _ in range(2):                                     # and take both back
+                await pilot.press("u")
+                await settle(app, pilot)
             assert lt.entity(ana)["overrides"] == {}
             await pilot.press("x", *"9", "enter")                  # not one of its records: nothing happens
             await settle(app, pilot)
@@ -388,7 +398,8 @@ def test_entities_search_set_and_split(loaded):
 
             await pilot.press("6")                                 # History: take the split back
             await settle(app, pilot)
-            assert app.decs[0]["id"] == d["id"]
+            await pilot.press("up", "up")                          # the highlight stayed where it was, two changes down
+            assert app.decs[0]["id"] == d["id"] and [x["undone_by"] for x in app.decs[1:]] == ["tester", "tester"]
             await pilot.press("z", "n")                            # asked, and no
             await settle(app, pilot)
             assert lt.decisions()

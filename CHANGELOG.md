@@ -7,6 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The terminal console changes things by hand. `e` opens a thing: each value with the source it comes from and what the others say, its relations, and what was taken away. From there you set a value, relate it, move it, take a relation away or retire it, and `u` takes the last change back. On Things, `+` adds a thing, `space` and `m` mark things to change together, and `w` lists what was retired and which sources still send it. History shows edits beside decisions. `e` used to take a line of `field=value` (#99).
 - Edits by hand that hold through every load: set values on a thing, add a thing no source knows, relate two things, correct a relation or take it away, and retire a thing that is gone, with its parts. Changes made together are one edit, with who and why, a dry run first and one undo. They are at `/api/ns/<ns>/edits`, in the Python client, and as `lattice edit`, which also takes a CSV file for hundreds at once. An entity's `values` says which source each value comes from and what the others say. A relation type can say `part: true`. The source name `hand` is Lattice's own now: a full load under that name is refused (#98).
 
 ### Changed
@@ -26,6 +27,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Moving a thing in one edit, with an end date on the old relation, no longer warns that it has two places (#99).
 - A thing that a source leaves out of one load, and has again in a later one, comes back with its id and the values set by hand. It used to
   come back as a new thing. The event is a mint with `returned: true`. Lattice remembers this from the upgrade on: a thing that went missing before it comes back as
   a new one (#97).

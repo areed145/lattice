@@ -515,3 +515,11 @@ def test_what_a_form_offers(home):
     assert home.edits.fields("h", kind="device") == [{"field": "model", "used": 2, "values": ["Beacon", "Max 7"]},
                                                      {"field": "room", "used": 1, "values": ["Hall"]}]
     assert home.edits.fields("h", rtype="located_in") == [{"field": "shelf", "used": 1, "values": ["low"]}]
+
+
+def test_a_move_in_one_edit_is_not_two_places(home):
+    beacon, attic = home.resolve_one("h", "svc:beacon"), home.resolve_one("h", "ha:area/attic")
+    old = next(r for r in home.entity("h", beacon)["relations"] if r["type"] == "located_in")
+    there = {"do": "relate", "type": "located_in", "from": beacon, "to": attic}
+    assert "2 places" in home.edits.make("h", [there], dry_run=True)["warnings"][0]
+    assert home.edits.make("h", [there, {"do": "correct", "relation": old["id"], "valid_to": "2026-12-01"}])["warnings"] == []

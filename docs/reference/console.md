@@ -11,7 +11,7 @@ lattice -n plant --by alice              # one namespace, deciding as alice
 
 The console talks to Lattice over its [HTTP API](api.md), so it runs against your laptop or a server,
 in any terminal and over SSH. Every call runs in the background, so the screen never waits on a resolve. It writes
-only what a person decides: decisions and undoing them, values set by hand, and records split off. Sources,
+only what a person decides: decisions, [edits by hand](#changing-a-thing), records split off, and undoing them. Sources,
 ontologies and syncs come from the [scripting commands](cli.md#scripting-commands) or the API.
 
 ## In the browser
@@ -43,7 +43,7 @@ Each open page is one process on the server, at most `console.limit` of them. Th
 | `↑` `↓` `PgUp` `PgDn` | Move in the list |
 | `enter` | Jump to the detail pane (`tab` or `esc` to come back) |
 | `g` | Go to any thing: an id, `source:key` or `scheme=value` |
-| `e` `x` `j` `a` | Set values on, split, join or keep apart the selected thing (see [Things](#things)) |
+| `e` `x` `j` `a` | [Change](#changing-a-thing), split, join or keep apart the selected thing (see [Things](#things)) |
 | `n` | The selected thing's [neighbors](#neighbors); `esc` goes back |
 | `N` | The next namespace |
 | `r` | Refresh now (Home, the issues and History also refresh every `--refresh` seconds) |
@@ -73,6 +73,10 @@ its records and its relations, and where it sits in each hierarchy.
 | `/` | Search: words in the name, `kind=equipment`, `source=erp`. |
 | `n` | What the highlighted thing is connected to: its [neighbors](#neighbors). |
 | `c` | Only joins whose sources disagree, most disagreements first (and back). |
+| `space` `m` | Mark the highlighted thing, or everything the search found (and unmark), to [change them together](#many-at-once). |
+| `+` | Add a thing no source knows. |
+| `w` | What was retired by hand, and which sources still send it. |
+| `u` | Take back the last change you made by hand in this session. |
 
 These act on the selected thing: the one the open tab shows, such as the highlighted entity here. On a tab that shows
 nothing of its own, such as Home, History or an empty list, it is the last thing shown. The dialog says which thing it is
@@ -80,7 +84,7 @@ for.
 
 | Key | Does |
 |---|---|
-| `e` | Set values by hand: `field=value ...`, quoted when the value has spaces (`name="Main pump"`); `field=` clears one, so the sources' value is back. |
+| `e` | [Change it](#changing-a-thing): its values, its relations, or retire it. With things marked, change them all. |
 | `x` | Split a record off: its number in the Records list the open tab shows, or `source:key`. |
 | `j` | Join it with another thing, by reference: a decision that they're one. |
 | `a` | Keep it apart from another thing, for good: a refused join between things that really are different, say. |
@@ -92,12 +96,44 @@ its records numbered, with the values they disagree on:
 
 A split keeps that record apart from every other record of the entity, the same as **Not this thing** on the page, so it
 holds through every later sync. If only that record held the others together, they come apart too, and the console says
-so. A value set by hand wins over every source and carries over when
-the entity merges. Numbers, `true`/`false` and JSON lists are kept as such.
+so. 
 
 !!! tip "Most conflicts are harmless"
     Two sources spelling a name differently is a conflict too. Use `/` to narrow the list, `e` to settle a value
     for good, and `conflicts: false` on a field in the ontology to stop counting it as a conflict at all.
+
+### Changing a thing
+
+`e` opens the selected thing: each value with the source it comes from and what the other sources say, then its
+relations, then what was taken away from it. `enter` or a tap on a line changes it.
+
+![A thing opened with e: its values with their sources, and its relations](../assets/cli/maintain-thing.svg)
+
+| Key | Does |
+|---|---|
+| `enter` | Change the highlighted line. A value offers what the sources say and what other things of its kind have, or takes what you type. A relation takes a start or end date and details. A line that was taken away is put back. |
+| `+` | Relate it to another thing: the relation, from the types the ontology allows for its kind, then the thing, found as you type. |
+| `m` | Move the highlighted relation to another thing. |
+| `d` | Take the highlighted relation away, or give a value set by hand back to the sources. |
+| `t` | Retire the thing and its parts, after a look at everything that goes with it. |
+| `u` | Take back your last change. |
+| `esc` | Back. |
+
+When a thing already has a place in a hierarchy that allows one, the console asks what became of the old one: it
+**moved today** (the old relation gets an end date, so history keeps it), the old one **was never so** (it is taken away),
+or **keep both**.
+
+A value set by hand wins over every source, holds through every load and carries over when the entity merges. Numbers,
+`true`/`false` and JSON lists are kept as such. [Keep it up to date](../how-to/maintain.md) goes through each job, with the
+same as commands. On a phone, tap a line and swipe the row of keys:
+
+![A thing opened on a phone](../assets/cli/maintain-phone.svg){ width="320" }
+
+### Many at once
+
+Search, mark with `space` or all found with `m`, and press `e`: set one value on all of them, relate or move all of them to
+one thing, or retire them. The console shows what would change first, and one `u` takes all of it back. Marks stay through
+other searches, so a set can be gathered from several; `esc` in that list leaves them, and **Clear the marks** drops them.
 
 ### Neighbors
 
@@ -160,7 +196,7 @@ Each answer is a decision, stored with your name (`--by`) and the reason `lattic
 of each piece of evidence, and `o` to `uncertain` puts the hard cases first.
 
 When two things you join disagree on a value (a name, a manufacturer), the joined entity keeps the value the
-ontology's source priorities chose. To settle it for good, open it on the Things tab and press `e`.
+ontology's source priorities chose. To settle it for good, press `e` on it on the Things tab and pick the value.
 
 On a big first load, many suggestions have the same answer: [`lattice accept`](cli.md#many-answers-by-rule) answers
 them by rule, and leaves the rest here.
@@ -186,8 +222,9 @@ YAML (`lattice ontology show`), try it with `lattice ontology check FILE` and ap
 
 ## History
 
-Every decision, newest first, with who made it, why and when, and the latest events below. `z` takes the
-highlighted decision back, after a confirmation. A split is one row, and `z` takes all of it back. Taking back an automatic join records the pair as different, or the
+Every decision and every [edit by hand](#changing-a-thing), newest first, with who made it, why and when, and the latest
+events below. An edit's number starts with `e`. `z` takes the highlighted one back, after a confirmation that shows what it
+did. A split is one row, and `z` takes all of it back. Taking back an automatic join records the pair as different, or the
 next resolve would join it again.
 
 ![The console's History tab: one decision and the events it caused](../assets/cli/console-history.svg)

@@ -256,12 +256,13 @@ to do for them.
 ### Curate
 
 Some things no source says. `e` stores a value on the entity itself, over every source, and
-keeps it through every sync. `g` and `manual:lake/pve2` selects it; then `e` and
-`name="lake/pve2 (media)" role=media`:
+keeps it through every sync. `g` and `manual:lake/pve2` selects it, and `e` opens it. `enter` on **name** takes
+`lake/pve2 (media)`, and `enter` on **role**, or on **+ another value** when it has none, takes `media`:
 
 ![The console: lake/pve2 with its values set by hand](../../assets/cli/homelab-set.svg)
 
-`e` with `role=` gives the field back to the sources.
+`d` on a value set by hand gives it back to the sources, and `u` takes back your last change.
+[Keep it up to date](../../how-to/maintain.md) has the rest: relations, new things and retiring what is gone.
 
 ### The record of it
 

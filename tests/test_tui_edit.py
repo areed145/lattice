@@ -1,0 +1,229 @@
+"""The console's screens for changing things by hand, driven by keys and clicks."""
+import asyncio
+
+import pytest
+
+pytest.importorskip("textual")
+
+from test_edits import HOME, house
+from test_tui import console, settle, text
+
+from lattice import client
+
+
+@pytest.fixture
+def home(loaded):
+    lt = client.Lattice("http://testserver", "home")
+    lt.put_ontology({**HOME, "strict": True})
+    lt.sync(house())
+    return lt
+
+
+def drive(lt, script, size=(120, 40)):
+    async def go():
+        app = console(lt, tab="things")
+        async with app.run_test(size=size) as pilot:
+            await settle(app, pilot)
+
+            async def press(*keys):
+                for k in keys:                            # a word is typed at once, a key on its own
+                    await pilot.press(*(k if k not in KEYS else [k]))
+                    await settle(app, pilot)
+            await script(app, pilot, press)
+    asyncio.run(go())
+
+
+KEYS = {"enter", "escape", "down", "up", "plus", "space", "slash"}
+
+
+async def open_thing(app, press, name):
+    await press("slash", name, "enter", "e")
+    assert app.screen.__class__.__name__ == "EditScreen"
+
+
+def at(app, what, start=""):
+    """put the highlight on a line"""
+    rows = app.screen.rows
+    app.screen.query_one("#edit-rows").highlighted = next(
+        i for i, r in enumerate(rows) if r.what == what and start in r.text.plain)
+
+
+def lines(app):
+    return [r.text.plain for r in app.screen.rows]
+
+
+def choices(app):
+    return [c.row().plain for c in app.screen.shown]
+
+
+def status(app):
+    return str(app.screen.query_one("#edit-status").render())
+
+
+def test_a_value_is_changed_and_goes_back(home):
+    async def go(app, pilot, press):
+        await open_thing(app, press, "beacon")
+        assert any(line.startswith("name") and "eero Beacon" in line and "svc says Beacon" in line for line in lines(app))
+        at(app, "value", "model")
+        await press("enter", "enter")                     # what is there now, and nothing typed: nothing changes
+        assert home.edits()["total"] == 0
+        await press("enter", "Beacon 1", "enter")
+        assert "model" in status(app) and any("model" in line and "by hand, tester" in line and "ha says Beacon" in line for line in lines(app))
+        await press("enter")
+        assert choices(app)[0].startswith("back to what the sources say")
+        await press("down", "enter")
+        assert home.entity(home.lookup("svc:beacon"))["attributes"]["model"] == "Beacon"
+        await press("u")
+        assert home.entity(home.lookup("svc:beacon"))["attributes"]["model"] == "Beacon 1"
+        at(app, "value", "model")
+        await press("d")                                  # the same, with one key
+        assert home.entity(home.lookup("svc:beacon"))["overrides"] == {}
+        await press("d")
+        assert "can't be taken away" in status(app)
+    drive(home, go)
+
+
+def test_a_thing_is_moved(home):
+    async def go(app, pilot, press):
+        await open_thing(app, press, "beacon")
+        at(app, "relation", "located_in")
+        await press("m")
+        assert [c.split()[0] for c in choices(app)] == ["Attic"]          # not where it is, and only what the ontology allows
+        await press("attic", "enter")
+        assert choices(app)[0].startswith("It moved today") and len(choices(app)) == 2
+        await press("enter")
+        rels = [r for r in home.entity(home.lookup("svc:beacon"))["relations"] if r["type"] == "located_in"]
+        assert {r["to_name"]: (bool(r["valid_from"]), bool(r["valid_to"])) for r in rels} == {"Attic": (True, False), "Guest bedroom": (False, True)}
+        paths = home.path(home.lookup("svc:beacon"), hierarchy="place")["paths"]
+        assert [p[0]["name"] for p in paths] == ["Attic"]
+        await press("u")
+        at(app, "new relation")                           # the long way: the console asks what becomes of the old place
+        await press("enter")
+        assert not any("part_of" in c and c.startswith("→") for c in choices(app))
+        await press("located", "enter", "attic", "enter")
+        assert len(choices(app)) == 3
+        await press("down", "enter")                      # the old one was never so
+        assert any("Guest bedroom" in line and "taken away by tester" in line for line in lines(app))
+        at(app, "away")
+        await press("enter")
+        assert any(line.startswith("→ located_in") and "Guest bedroom" in line for line in lines(app))
+    drive(home, go)
+
+
+def test_a_relation_gets_a_date_and_a_detail(home):
+    async def go(app, pilot, press):
+        await open_thing(app, press, "beacon")
+        at(app, "relation", "located_in")
+        await press("enter", "enter", "2026-11-02", "enter")
+        at(app, "relation", "located_in")
+        await press("enter", "down", "down", "enter", "high", "enter")
+        r = next(r for r in home.entity(home.lookup("svc:beacon"))["relations"] if r["type"] == "located_in")
+        assert (r["valid_from"], r["attributes"]) == ("2026-11-02", {"shelf": "high"}) and r["corrected"]["by"] == "tester"
+        assert any("since 2026-11-02" in line and "ha, corrected by tester" in line for line in lines(app))
+        await press("enter", "enter", "yesterday", "enter")                # refused: said, and nothing changed
+        assert "a date, such as" in status(app)
+        await press("d")
+        assert len(home.entity(home.lookup("svc:beacon"))["taken_away"]) == 1
+    drive(home, go)
+
+
+def test_the_beacon_is_retired_and_brought_back(home):
+    beacon = home.lookup("svc:beacon")
+
+    async def go(app, pilot, press):
+        await open_thing(app, press, "beacon")
+        await press("t")
+        plan = str(app.screen.query_one("#plan").render()) if hasattr(app.screen.query_one("#plan").render(), "plain") else ""
+        assert app.screen.__class__.__name__ == "Review" and ("2 parts" in plan or not plan)
+        await press("escape")
+        assert home.edits()["total"] == 0
+        await press("t", "gone from eero", "enter")
+        assert len(app.screen_stack) == 1 and "3 other things had a relation with it" in text(app, "#status")
+        assert home.lookup("svc:beacon") is None and home.retired()[0]["why"] == "gone from eero"
+        home.sync(house())
+        await press("w")
+        assert any("eero Beacon" in c and "gone from eero" in c and "ha, svc still send it" in c for c in choices(app))
+        i = next(i for i, c in enumerate(choices(app)) if c.startswith("eero Beacon"))
+        await press(*["down"] * i, "enter")
+        assert choices(app)[0].startswith("Bring it back") and any("Guest bedroom" in c for c in choices(app))
+        await press("escape", "escape", "slash", "kind=device eave", "enter", "e")      # what was connected to it says so
+        assert any("mac=aa:01" in line and "not there now" in line for line in lines(app)), lines(app)
+        await press("escape", "w", *["down"] * i, "enter", "enter")
+        assert home.lookup("svc:beacon") == beacon and home.retired() == []
+        await press("6")
+        assert app.decs[0]["undone"] and "taken back" in str(app.query_one("#decs").get_row_at(0)[1])
+    drive(home, go)
+
+
+def test_history_takes_an_edit_back(home):
+    home.edit([{"do": "set", "thing": "svc:eero", "fields": {"room": "Hall"}}], by="ana", why="moved")
+
+    async def go(app, pilot, press):
+        await press("6")
+        row = [str(c) for c in app.query_one("#decs").get_row_at(0)]
+        assert row[:3] == ["e1", "edit", "eero Max 7: room nothing → Hall"] and "ana" in row
+        await press("z", "n")
+        assert home.edits()["edits"][0]["undone"] is None
+        await press("z", "y")
+        assert home.edits()["edits"][0]["undone_by"] == "tester"
+        await press("z")
+        assert len(app.screen_stack) == 1 and "taken back already" in text(app, "#status")
+    drive(home, go)
+
+
+def test_many_things_at_once(home):
+    async def go(app, pilot, press):
+        await press("slash", "kind=device", "enter", "m")
+        assert len(app.marks) == 3 and "3 marked" in text(app, "#ehead")
+        await press("m")
+        assert not app.marks
+        await press("space", "space", "e", "enter", "room", "enter", "Hall", "enter")
+        assert app.screen.__class__.__name__ == "Review"
+        await press("enter")
+        assert sum(e["attributes"].get("room") == "Hall" for e in home.entities(kind="device")["entities"]) == 2
+        await press("e", "down", "enter", "located", "enter", "attic", "enter")
+        assert "1 of them is located_in Guest bedroom now" in str(app.screen.says)
+        await press("enter", "enter")
+        assert "places" not in text(app, "#status")
+        attic = home.lookup("ha:area/attic")
+        assert len(home.relations(entity=attic)["relations"]) == 2
+        await press("e", "down", "down", "enter", "enter")
+        assert not app.marks and home.entities(kind="device")["total"] == 1
+        for _ in range(3):
+            await press("u")
+        assert home.entities(kind="device")["total"] == 3 and home.relations(entity=attic)["relations"] == []
+    drive(home, go)
+
+
+def test_a_new_thing_and_one_that_is_there_already(home):
+    async def go(app, pilot, press):
+        await press("plus", "device", "enter", "eave")
+        assert choices(app)[0].startswith("add eave") and any(c.startswith("Eave lights") for c in choices(app))
+        await press("down", "enter")                      # that one was meant
+        assert app.screen.eid == home.lookup("ha:device/eave")
+        await press("escape", "plus", "device", "enter", "Switch 1", "enter", "mac", "enter", "aa:09", "enter")
+        assert home.lookup("mac=AA:09") == app.screen.eid and home.entity(app.screen.eid)["name"] == "Switch 1"
+        await press("u")
+        assert home.lookup("mac=aa:09") is None and "retired" in status(app)
+    drive(home, go)
+
+
+def test_a_phone_does_it_with_taps(home):
+    async def go(app, pilot, press):
+        await press("slash", "beacon kind=device", "enter")
+        key = next(k for k in app.screen.query("FooterKey") if k.action == "app.edit")
+        await pilot.click(key)
+        await settle(app, pilot)
+        ol = app.screen.query_one("#edit-rows")
+        assert ol.max_scroll_x == 0
+        row = next(i for i, r in enumerate(app.screen.rows) if r.what == "value" and r.key == "model")
+        await pilot.click("#edit-rows", offset=(4, 1 + sum(len(ol.get_option_at_index(i).prompt.wrap(app.console, 42)) for i in range(row))))
+        await settle(app, pilot)
+        assert app.screen.__class__.__name__ == "Pick" and "model" in str(app.screen.says)
+        await press("Beacon 1")
+        await pilot.click("Pick OptionList", offset=(4, 0))
+        await settle(app, pilot)
+        assert home.entity(home.lookup("svc:beacon"))["attributes"]["model"] == "Beacon 1"
+        key = next(k for k in app.screen.query("FooterKey") if k.action == "undo")
+        assert key.region.width
+    drive(home, go, size=(48, 40))

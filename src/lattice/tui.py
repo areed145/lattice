@@ -8,15 +8,16 @@ It opens on a splash of the ``lattice`` banner (any key skips it), then six tabs
 * **Home**: what needs a look, the service and each namespace at a glance (entities, records, suggestions, issues), its
   sources and when each last synced, and the latest events.
 * **Things**: search by name, kind or source (``/``); the highlighted thing is shown below. ``c`` lists joined
-  things whose sources disagree, ``e`` sets values by hand, ``x`` splits a record off, and ``j`` / ``a`` join it
-  with, or keep it apart from, any other thing.
+  things whose sources disagree, ``x`` splits a record off, and ``j`` / ``a`` join it with, or keep it apart from, any
+  other thing. ``e`` opens a thing's own screen, to change its values and relations or retire it (:mod:`lattice.tui_edit`);
+  ``space`` marks things, so that ``e`` changes them all; ``+`` adds one and ``w`` lists the retired.
 * **Tree**: a hierarchy, opened a level at a time; the selected thing and where it sits on the right. ``h`` the
   next hierarchy, ``v`` draws it as a map: what the selected thing is under and what is under it.
 * **Review**: the suggestions to answer, filtered and sorted; the highlighted pair's two sides are shown below. ``s``
   same thing, ``d`` different, ``k`` skip, ``u`` undo, ``/`` filter, ``o`` change the order. ``i`` shows the issues
   instead: refused joins, relations that point at nothing, and each hierarchy's broken rules.
 * **Ontology**: the ontology drawn, the schema as trees, and the probabilistic model's weights.
-* **History**: every decision, newest first (``z`` takes the highlighted one back, after a confirmation), and the
+* **History**: every decision and every edit by hand, newest first (``z`` takes the highlighted one back, after a confirmation), and the
   latest events.
 
 ``n`` shows what the selected thing is connected to, on any tab: its neighbors, grouped by relation, opened a hop at a
@@ -29,8 +30,7 @@ views (:mod:`lattice.console`), so the console and the commands always agree. La
 threads, so the screen never waits on a resolve. Built on `Textual <https://textual.textualize.io>`_; it runs in
 any terminal and over SSH.
 
-The console writes only what a person decides: decisions (and undoing them), values set by hand, and records split
-off. Sources, ontologies and syncs come from the scripting commands or the API.
+The console writes only what a person decides: decisions and edits by hand (and undoing them), and records split off. Sources, ontologies and syncs come from the scripting commands or the API.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ import getpass
 import io
 import itertools
 import json
-import shlex
+from collections.abc import Iterable
 from typing import Any, ClassVar
 
 from rich.console import Console, Group
@@ -60,6 +60,8 @@ from . import drawing as D
 from .client import LatticeError
 from .console import ACCENT, ACCENT_SOFT, CANVAS, LINE, PANEL
 from .switcher import Switching
+from .tui_edit import Upkeep, undo_view
+from .edit_views import change_words
 
 # The shared areed145 dark tokens as a Textual theme, so Textual's own parts (the footer's keys, the tab underline,
 # inputs and scrollbars) match the rest of the screen.
@@ -91,9 +93,14 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b {ACCENT}]Things[/]
   [b]/[/]            search: words in the name, kind=tag source=erp
   [b]c[/]            only joins whose sources disagree (and back)
+  [b]+[/]            a new thing, one that no source knows
+  [b]space[/]        mark it; [b]e[/] then changes every marked thing at once
+  [b]m[/]            mark all that the search finds (and none again)
+  [b]w[/]            what was retired by hand, and the way back
 
   [b {ACCENT}]The selected thing[/] (on any tab)
-  [b]e[/]            set values by hand: field=value; field= clears one
+  [b]e[/]            change it: its values, its relations, or retire it
+  [b]u[/]            undo the last change made that way
   [b]x[/]            split a record off (its number or source:key)
   [b]j[/] / [b]a[/]        join with / keep apart from another thing, for good
 
@@ -113,13 +120,15 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b]i[/]            the issues, and the suggestions again
 
   [b {ACCENT}]History[/]
-  [b]z[/]            take the highlighted decision back (asks first)
+  [b]z[/]            take the highlighted decision or edit back (asks
+               first)
 
   [b]?[/] this help    [b]q[/] quit
 
 [dim]press any key[/]"""
 
 
+MARKS_MAX = 20000               # things marked at once: what one edit can change
 MAP_CHILDREN, MAP_THINGS = 100, 1500      # how much of a hierarchy a map reads: children of one thing, and in all
 NARROW = 70                     # columns: a phone's screen has about 48
 
@@ -127,7 +136,7 @@ NARROW = 70                     # columns: a phone's screen has about 48
 COLUMNS = {
     "qtable": (("#", "score", "one side", "kind", "the other", "kind ", "evidence"), ("score", "one side", "the other")),
     "ents": (("id", "kind", "name", "sources", "records", "disagree on"), ("name", "kind", "records")),
-    "decs": (("id", "decision", "a", "b", "by", "why", "when"), ("id", "decision", "a", "b")),
+    "decs": (("id", "decision", "what", "with", "by", "why", "when"), ("id", "decision", "what", "with")),
 }
 
 
@@ -196,22 +205,6 @@ def parse_value(v: str):
     except ValueError:
         return v
     return x if not isinstance(x, str) else v
-
-
-def parse_values(text: str) -> dict:
-    """'location=Lake rack=3 notes=' -> overrides; an empty value clears that field's override. A value with spaces
-    is quoted: name="Main pump"."""
-    try:
-        toks = shlex.split(text)
-    except ValueError as e:                     # an unclosed quote
-        raise ValueError(f"{e}: quote a value with spaces, name=\"Main pump\"")
-    out = {}
-    for tok in toks:
-        k, eq, v = tok.partition("=")
-        if not eq or not k:
-            raise ValueError(f"{tok}: use field=value (field= clears it)")
-        out[k] = parse_value(v) if v else None
-    return out
 
 
 def split_off(lt, e: dict, ref: str, by: str, why: str) -> dict:
@@ -304,12 +297,15 @@ class ConfirmScreen(ModalScreen[bool]):
     ConfirmScreen > Static {{ width: 70; max-width: 96%; padding: 1 3; background: {PANEL}; border: round {C.BAD}; }}
     """
 
-    def __init__(self, question: str):
+    def __init__(self, question: str, view: Any = None):
         super().__init__()
-        self.question = question
+        self.question, self.view = question, view
 
     def compose(self) -> ComposeResult:
-        yield Static(Text.assemble(self.question, "\n\n", ("y yes, any other key no", "dim")))
+        if self.view:
+            yield Static(Group(Text(self.question), Text(""), self.view, Text("\ny yes, any other key no", style="dim")))
+        else:
+            yield Static(Text.assemble(self.question, ("\n\ny yes, any other key no", "dim")))
 
     def on_key(self, event) -> None:
         event.stop()
@@ -365,15 +361,19 @@ class IssuesPage(VerticalScroll):
 class EntityTable(DataTable):
     BINDINGS = [
         Binding("slash", "app.search", "search"),
+        Binding("e", "app.edit", "change"),
+        Binding("plus", "app.new_thing", "new"),
+        Binding("space", "app.mark", "mark"),
+        Binding("m", "app.mark_all", "mark all"),
         Binding("n", "app.neighbors", "neighbors"),
         Binding("c", "app.conflicts", "disagree"),
-        Binding("e", "app.set_values", "set values"),
         Binding("x", "app.split", "split off"),
+        Binding("w", "app.retired", "retired"),
     ]
 
 
 class DecisionTable(DataTable):
-    BINDINGS = [Binding("z", "app.undecide", "undo decision")]
+    BINDINGS = [Binding("z", "app.undecide", "take back")]
 
 
 class OpenTree(Tree):
@@ -592,7 +592,7 @@ class LatticeTUI(Switching):
     #mapping, #nbr-listing, #drawn, #issues-scroll {{ display: none; }}
     .-narrow TabPane > Horizontal {{ layout: vertical; }}
     .-narrow #htree, .-narrow #nbrs {{ width: 100%; height: 45%; }}
-    #status {{ height: 1; padding: 0 1; background: {PANEL}; color: {C.DIM}; }}
+    #status {{ height: auto; max-height: 3; padding: 0 1; background: {PANEL}; color: {C.DIM}; }}
     """
     HORIZONTAL_BREAKPOINTS: ClassVar = [(0, "-narrow"), (NARROW, "-wide")]
     BINDINGS = [
@@ -610,7 +610,8 @@ class LatticeTUI(Switching):
         Binding("n", "neighbors", "neighbors", show=False),
         Binding("N", "next_namespace", "namespace", show=False),
         Binding("r", "refresh", "refresh"),
-        Binding("e", "set_values", "set values", show=False),       # these act on the selected thing, on any tab
+        Binding("e", "edit", "change", show=False),       # these act on the selected thing, on any tab
+        Binding("u", "undo_edit", "undo", show=False),              # on Review, u undoes the last answer
         Binding("x", "split", "split off", show=False),
         Binding("j", "pair('same')", "join with", show=False),
         Binding("a", "pair('different')", "keep apart", show=False),
@@ -646,7 +647,10 @@ class LatticeTUI(Switching):
         self.search: dict = {}
         self.conflicts_only = False
         self.ents: list[dict] = []
-        self.decs: list[dict] = []
+        self.found = 0                            # how many things there are to list
+        self.decs: list[dict] = []                # what people decided and edited, newest first
+        self.up = Upkeep(self)                    # what they change by hand
+        self.marks: dict[str, dict] = {}          # the things marked on the Things tab, by id
         self.hiers: list[dict] = []
         self.hier: str | None = None
         self.mapping = False                      # the Tree tab shows the map, not the list
@@ -772,6 +776,10 @@ class LatticeTUI(Switching):
                 self.answered[worker.group] = getattr(worker, "_lattice_n", 0)
                 fn(*args)
         self.call_from_thread(go)
+
+    def show_in(self, panel: str, view: Any) -> None:
+        """for post: finds the panel when it shows the view, as a worker that outlives the screen would find none"""
+        self.query_one(panel, Panel).show(view)
 
     def post_error(self, fn, *args) -> None:
         """From a worker whose read failed: run fn(*args) unless the namespace changed since, or a later read of the same was
@@ -941,6 +949,8 @@ class LatticeTUI(Switching):
         self.failed.clear()                       # those were the other namespace's lists
         self.selected = self.focus_id = None
         self.picks.clear()
+        self.marks.clear()
+        self.up.made.clear()
         self.hiers = []                           # the other namespace's: this one has no paths in them
         self.query_one(MapView).show(None, None, {})
         self.query_one("#map-head", Static).update("")
@@ -988,7 +998,7 @@ class LatticeTUI(Switching):
             elif len(self.namespaces) > 1:
                 parts += [Text(""), Text(f"Showing {self.lt.ns}: N for the next namespace.", style=C.DIM)]
             return Group(*parts)
-        self.post(self.query_one("#home-panel", Panel).show, view)
+        self.post(self.show_in, "#home-panel", view)
 
     def _home_read(self, needs: list, unread: str = "") -> None:
         said, self.unread = self.unread, unread
@@ -1079,7 +1089,7 @@ class LatticeTUI(Switching):
             self.call_from_thread(self.say, f"{e}", C.WARN)
             return
         pos = f"{self.items.index(s) + 1 if s in self.items else '?'} of {len(self.items)}"
-        self.post(self.query_one("#pairview", Panel).show, C.pair_view(s, a, b, pos))
+        self.post(self.show_in, "#pairview", C.pair_view(s, a, b, pos))
 
     def _current(self) -> tuple[int, dict | None]:
         t = self.query_one("#qtable", DataTable)
@@ -1197,12 +1207,8 @@ class LatticeTUI(Switching):
             keep = now                            # highlighted while this was read: it stays
         elif extra and keep not in {e["id"] for e in self.ents}:
             self.ents = [extra, *self.ents]
-        what = "Joins whose sources disagree" if self.conflicts_only else "Things"
-        filt = " ".join(f"{k}={v}" if k != "q" else v for k, v in self.search.items())
-        self.query_one("#ehead", Static).update(Text.assemble(
-            (what, f"bold {C.INK}"), (f"   {res.get('total', len(self.ents))}", ACCENT),
-            (f"   {filt}" if filt else "", C.DIM), (f"   showing {len(self.ents)}" if len(self.ents) < res.get("total", 0) else "", C.DIM),
-            ("   / search  c " + ("all things" if self.conflicts_only else "only disagreements"), C.DIM)))
+        self.found = res.get("total", len(self.ents))
+        self._entity_head()
         t = self.query_one("#ents", DataTable)
         self._entity_rows()
         if not self.ents:
@@ -1214,12 +1220,22 @@ class LatticeTUI(Switching):
         self._picked("#ents", self.ents[t.cursor_row]["id"])
         self.show_entity(self.ents[t.cursor_row]["id"], "#entview")
 
+    def _entity_head(self) -> None:
+        """what the list holds, and how many are marked"""
+        what = "Joins whose sources disagree" if self.conflicts_only else "Things"
+        filt = " ".join(f"{k}={v}" if k != "q" else v for k, v in self.search.items())
+        self.query_one("#ehead", Static).update(Text.assemble(
+            (what, f"bold {C.INK}"), (f"   {self.found}", ACCENT),
+            (f"   {filt}" if filt else "", C.DIM), (f"   {len(self.marks)} marked: e changes them all" if self.marks else "", C.WARN),
+            (f"   showing {len(self.ents)}" if len(self.ents) < self.found else "", C.DIM),
+            ("   / search  c " + ("all things" if self.conflicts_only else "only disagreements"), C.DIM)))
+
     def _entity_rows(self) -> None:
         rows = []
         for e in self.ents:
             rows.append((e["id"], [
                 Text(e["id"], style=ACCENT), Text(e.get("kind") or "—", style=C.DIM),
-                Text(C._fit(e.get("name") or e["id"], 24 if self.narrow else 36), style=C.INK),
+                Text.assemble(("● " if e["id"] in self.marks else "", C.WARN), (C._fit(e.get("name") or e["id"], 24 if self.narrow else 36), C.INK)),
                 Text(C._fit(", ".join(e.get("sources") or []), 30), style=C.DIM), str(e.get("records", "")),
                 Text(C._fit(", ".join(e.get("conflicts") or []), 30), style=C.WARN)]))
         self._fill("ents", rows)
@@ -1250,34 +1266,57 @@ class LatticeTUI(Switching):
         self.say("joined entities whose sources disagree, most disagreements first" if self.conflicts_only else "every entity")
         self.load_entities()
 
-    def action_set_values(self) -> None:
-        eid = self.selected
-        if not eid:
+    def action_edit(self) -> None:
+        """change the marked things together, or the selected one on its own screen"""
+        if self.marks and self.shown() == "#ents":
+            self.up.start(self.up.many(list(self.marks.values())))
+        elif self.selected:
+            self.up.open(self.selected)
+        else:
             self.say("select a thing first", C.WARN)
-            return
 
-        def done(text: str | None) -> None:
-            if not text:
-                return
-            try:
-                fields = parse_values(text)
-            except ValueError as e:
-                self.say(str(e), C.BAD)
-                return
-            self.set_values(eid, fields)
-        self.push_screen(Ask(f"Set values on {eid} by hand, overriding every source",
-                             "field=value ... (field= clears one, so the sources' value is back)"), done)
+    def action_undo_edit(self) -> None:
+        self.up.start(self.up.undo())
 
-    @bg(group="decide")
-    def set_values(self, eid: str, fields: dict) -> None:
-        try:
-            self.lt.set_overrides(eid, fields, by=self.by)
-        except Exception as e:
-            self.call_from_thread(self.say, f"not set: {e}", C.BAD)
-            return
-        self.call_from_thread(self.say, f"{eid}: " + ", ".join(f"{k} = {v}" if v is not None else f"{k} cleared" for k, v in fields.items()),
-                              C.GOOD)
-        self.call_from_thread(self._changed, eid)
+    def action_new_thing(self) -> None:
+        self.up.start(self.up.new_thing())
+
+    def action_retired(self) -> None:
+        self.up.start(self.up.retired())
+
+    def action_mark(self) -> None:
+        """mark the highlighted thing, or not any more, and go to the next"""
+        t = self.query_one("#ents", DataTable)
+        i = t.cursor_row
+        if 0 <= i < len(self.ents):
+            e = self.ents[i]
+            if self.marks.pop(e["id"], None) is None:
+                self.marks[e["id"]] = e
+            self._marked(i + 1)
+
+    def unmark(self, ids: Iterable[str] | None = None) -> None:
+        """clear the marks on these things, or every one"""
+        for eid in list(self.marks if ids is None else ids):
+            self.marks.pop(eid, None)
+        self._marked(self.query_one("#ents", DataTable).cursor_row)
+
+    def _marked(self, row: int) -> None:
+        self._entity_rows()
+        self.query_one("#ents", DataTable).move_cursor(row=min(row, max(0, len(self.ents) - 1)))
+        self._entity_head()
+
+    def action_mark_all(self) -> None:
+        """mark everything the search finds, on screen or not; when it all is, nothing"""
+        self.up.start(self._mark_all())
+
+    async def _mark_all(self) -> None:
+        found = self.ents if self.conflicts_only else (await self.up.call(
+            self.lt.entities, kind=self.search.get("kind"), source=self.search.get("source"), q=self.search.get("q"), limit=MARKS_MAX))["entities"]
+        if all(e["id"] in self.marks for e in found):
+            self.unmark()
+        else:
+            self.marks.update({e["id"]: e for e in found})
+            self._marked(self.query_one("#ents", DataTable).cursor_row)
 
     def _changed(self, eid: str) -> None:
         """a thing's values or records changed: the panes that show it read it again"""
@@ -1551,7 +1590,8 @@ class LatticeTUI(Switching):
                 if any(len(x) > 1 for x in p["paths"]):
                     paths.append((h["label"], p))
         except Exception as ex:
-            self.call_from_thread(self.say, f"{ex}", C.WARN)
+            if getattr(ex, "status", 0) != 404:       # one that was retired meanwhile: the pane says so
+                self.call_from_thread(self.say, f"{ex}", C.WARN)
             self.post(self._show_pane, where, Text(f"{eid}: couldn't read it. {ex}", style=C.WARN))
             return
         parts: list = []
@@ -1735,7 +1775,7 @@ class LatticeTUI(Switching):
         ns = self.lt.ns
         view = Group(C.ontology_view(rep["ontology"], rep, ns), Text(""), C.schema_tree(rep["ontology"], rep, ns),
                      Text(""), C.scoring_view(model, ns))
-        self.post(self.query_one("#onto", Panel).show, view)
+        self.post(self.show_in, "#onto", view)
 
     # ------------------------------------------------------------------ issues
     @bg(exclusive=True, group="issues")
@@ -1779,7 +1819,7 @@ class LatticeTUI(Switching):
     @bg(exclusive=True, group="history")
     def load_history(self) -> None:
         try:
-            ds = list(reversed(C.split_rows(self.lt.decisions())))
+            ds = history_rows(self.lt.decisions(), self.lt.edits(limit=1000)["edits"])
             evs = self._latest_events(200)
         except Exception as e:
             self.post_error(self._list_read, "history", str(e))
@@ -1791,17 +1831,17 @@ class LatticeTUI(Switching):
         t = self.query_one("#decs", DataTable)
         keep = t.cursor_row
         if ds != self.decs or not ds:             # else it is as it was, and so is where it was scrolled to
-            held = self.decs[keep]["id"] if 0 <= keep < len(self.decs) else None
+            held = _row_id(self.decs[keep]) if 0 <= keep < len(self.decs) else None
             self.decs = ds
             self._decision_rows()
             self.refresh_bindings()
-            ids = [d["id"] for d in ds]
+            ids = [_row_id(d) for d in ds]
             if ds:                                # on the same decision wherever it is now, since z takes that one back
                 t.move_cursor(row=ids.index(held) if held in ids else min(keep, len(ds) - 1))
-        parts: list = [Text.assemble(("Decisions", f"bold {C.INK}"), (f"   {len(ds)}", ACCENT),
+        parts: list = [Text.assemble(("Decisions and edits", f"bold {C.INK}"), (f"   {len(ds)}", ACCENT),
                                      ("   newest first above; z takes the highlighted one back", C.DIM))]
         if not ds:
-            parts.append(Text("No decisions yet: answer pairs on the Review tab.", style=C.DIM))
+            parts.append(Text("Nothing yet: answer pairs on the Review tab, or press e on a thing to change it.", style=C.DIM))
         parts += [Text(""), Text.assemble(("Latest events", f"bold {C.INK}"), ("   newest last; `lattice events -f` follows them", C.DIM))]
         parts += [C.event_line(ev) for ev in evs] or [Text("No events yet.", style=C.DIM)]
         self.query_one("#events-panel", Panel).show(Group(*parts))
@@ -1810,8 +1850,16 @@ class LatticeTUI(Switching):
         rows = []
         for d in self.decs:
             fit = 14 if self.narrow else 34
+            if "changes" in d:
+                gone, first, n = d["undone"], d["changes"][0], len(d["changes"])
+                rows.append((_row_id(d), [
+                    Text(f"e{d['id']}", style=C.DIM), Text("taken back" if gone else "edit", style=C.DIM if gone else ACCENT),
+                    Text(C._fit(change_words(first), 30 if self.narrow else 60), style=C.DIM if gone else C.INK),
+                    Text(f"and {n - 1} more" if n > 1 else "", style=C.DIM), Text(d["by"]),
+                    Text(C._fit(d["why"], 30), style=C.DIM), Text(C._when(d["at"]), style=C.DIM)]))
+                continue
             word, style, other = C.decision_words(d)
-            rows.append((str(d["id"]), [
+            rows.append((_row_id(d), [
                 Text(str(d["id"]), style=C.DIM), Text(word, style=style),
                 Text(C._fit(d["a"], fit), style=C.INK), Text(C._fit(other, fit), style=C.INK), Text(d.get("by") or ""),
                 Text(C._fit(d.get("why") or "", 30), style=C.DIM), Text(C._when(d.get("at")), style=C.DIM)]))
@@ -1823,6 +1871,9 @@ class LatticeTUI(Switching):
         if not 0 <= i < len(self.decs):
             return
         d = self.decs[i]
+        if "changes" in d:
+            self.up.start(self._take_back(d))
+            return
         what = (f"{d['a']} was split off {C.decision_words(d)[2]}. All of it is taken back" if d.get("rest") else
                 f"{d['a']} and {d['b']} are {'one thing' if d['same'] else 'different things'}")
 
@@ -1831,6 +1882,17 @@ class LatticeTUI(Switching):
                 self.undecide(d)
         self.push_screen(ConfirmScreen(f"Take back decision {d['id']}?\n\n{what}"
                                        f" ({d.get('by') or 'someone'}, {C._when(d.get('at'))})."), done)
+
+    async def _take_back(self, e: dict) -> None:
+        """an edit's undo, after a look at what it did"""
+        if e["undone"]:
+            self.say(f"edit {e['id']} was taken back already, by {e['undone_by'] or 'someone'}", C.WARN)
+            return
+        if await self.push_screen_wait(ConfirmScreen(f"Take back edit {e['id']}?", undo_view(e))):
+            await self.up.call(self.lt.undo_edit, e["id"], by=self.by)
+            self.up.made = [m for m in self.up.made if m != e["id"]]
+            self.say(f"edit {e['id']} taken back", C.WARN)
+            self.action_refresh()
 
     @bg(group="decide")
     def undecide(self, d: dict) -> None:
@@ -1843,6 +1905,16 @@ class LatticeTUI(Switching):
                  if res.get("replaced_by") else "")
         self.call_from_thread(self.say, f"decision {d['id']} taken back.{extra}", C.WARN)
         self.call_from_thread(self.action_refresh)
+
+
+def _row_id(d: dict) -> str:
+    """a row of the History tab: an edit's number and a decision's can be the same"""
+    return f"e{d['id']}" if "changes" in d else str(d["id"])
+
+
+def history_rows(decisions: list[dict], edits: list[dict]) -> list[dict]:
+    """what people decided and what they changed by hand, newest first"""
+    return sorted([*C.split_rows(decisions), *(e for e in edits if e["changes"])], key=lambda d: (d.get("at") or 0, d["id"]), reverse=True)
 
 
 def _user() -> str:

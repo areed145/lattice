@@ -105,6 +105,7 @@ class Edits:
                     raise kind("; ".join(says for _, says in errors[:20]) + (f"; and {len(errors) - 20} more" if len(errors) > 20 else ""))
                 resolved = self._resolve(ns, run)
                 self._finish(ns, done, run)
+                self._crowded(ns, run)
                 out = {"id": run.id, "changes": done, "warnings": run.warnings, "resolve": resolved}
                 if not run.steps:                                 # everything was so already
                     S.db.execute("DELETE FROM edit WHERE id=?", (run.id,))
@@ -569,7 +570,7 @@ class Edits:
             key = f"{base}#{n}"
         self._step(ns, run, "relation", [HAND, key], lambda: self._write_relation(ns, (HAND, key, *row[2:]), run.by))
         out["key"] = key
-        self._crowded(ns, rtype, ends, run)
+        run.related[rtype, ends[0], ends[1]] = None
         return out
 
     def _allowed(self, ns: str, rtype: str, a: str, b: str) -> str:
@@ -580,17 +581,20 @@ class Edits:
             raise Invalid(f"{rtype} goes from {says}, not from {ka['kind'] or 'no kind'} ({ka['name']}) to {kb['kind'] or 'no kind'} ({kb['name']})")
         return rtype
 
-    def _crowded(self, ns: str, rtype: str, ends: list[str], run: Run) -> None:
-        """warn when a thing now has two places in a hierarchy that allows one"""
+    def _crowded(self, ns: str, run: Run) -> None:
+        """warn when a thing the edit related has two places in a hierarchy that allows one, once all of the edit is made:
+        a move ends the old place too"""
         for spec in self.S.ontology(ns).hierarchies.values():
-            if rtype not in spec["relations"] or not spec["single_parent"]:
+            if not spec["single_parent"]:
                 continue
             up = spec["direction"] == "up"
-            child, side = (ends[0], "to") if up else (ends[1], "from")
-            over = {r[f"{side}_entity"]: r[f"{side}_name"] for r in
-                    self.S._touching(ns, [child], "out" if up else "in", spec["relations"]) if not r["valid_to"]}
-            if len(over) > 1:
-                run.warnings.append(f"{self._label(ns, child)['name']} now has {len(over)} places in {spec['label']}: {', '.join(sorted(over.values()))}")
+            side = "to" if up else "from"
+            for child in dict.fromkeys(a if up else b for rtype, a, b in run.related if rtype in spec["relations"]):
+                over = {r[f"{side}_entity"]: r[f"{side}_name"] for r in
+                        self.S._touching(ns, [child], "out" if up else "in", spec["relations"]) if not r["valid_to"]}
+                if len(over) > 1:
+                    run.warnings.append(f"{self._label(ns, child)['name']} now has {len(over)} places in {spec['label']}: "
+                                        f"{', '.join(sorted(over.values()))}")
 
     def _relation(self, ns: str, ref: Any) -> Any:
         """a relation by its id or {source, key} -> its row"""
@@ -869,5 +873,6 @@ class Run:
         self.id = 0
         self.steps: list[dict] = []
         self.warnings: list[str] = []
+        self.related: dict[tuple[str, str, str], None] = {}       # the relations it added, by type and ends
         self.retired: RetiredNames | None = None      # what is retired, once a change asked
         self.unresolved = ""                  # what was done since the last resolve that needs one: add or retire
