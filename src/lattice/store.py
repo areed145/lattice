@@ -394,11 +394,12 @@ class Store:
                             carried_ents.add(carried)
                             touched.add(f"{src}:{p}")
                             self.db.execute("DELETE FROM record WHERE ns=? AND source=? AND key=?", (ns, src, p))
-                    if carried is None:
-                        carried = self._came_back(ns, src, [key, *prev])
-                        carried_ents.add(carried)
+                    for p in prev if carried is None else ():      # gone and renamed: it may come back under this key
+                        self.db.execute("UPDATE OR IGNORE record_gone SET key=? WHERE ns=? AND source=? AND key=?", (key, ns, src, p))
                     self.db.execute("INSERT INTO record (ns, source, key, kind, name, identifiers, attributes, observed_at, updated, entity) VALUES (?,?,?,?,?,?,?,?,?,?)",
                                     (ns, src, key, *vals, now, carried))
+                    if carried is not None:
+                        self.db.execute("DELETE FROM record_gone WHERE ns=? AND source=? AND key=?", (ns, src, key))
                     # a key used again names this record now, not the one it was renamed to
                     self.db.execute("DELETE FROM record_alias WHERE ns=? AND source=? AND old_key=?", (ns, src, key))
                 for p in prev:
@@ -433,18 +434,19 @@ class Store:
         if entity:
             self.db.execute("INSERT OR REPLACE INTO record_gone (ns, source, key, entity) VALUES (?,?,?,?)", (ns, source, key, entity))
 
-    def _came_back(self, ns: str, source: str, keys: list[str]) -> str | None:
-        """the entity a record that is there again had, by its key or an old one, unless other records are that entity
-        now: then its identifiers say what it is, as for any record"""
-        for key in keys:
-            r = self.q("SELECT entity FROM record_gone WHERE ns=? AND source=? AND key=?", ns, source, key)
-            if not r:
-                continue
-            self.db.execute("DELETE FROM record_gone WHERE ns=? AND source=? AND key=?", (ns, source, key))
-            eid = self._merged_to(ns, r[0]["entity"])
+    def _bring_back(self, ns: str) -> None:
+        """Records that are there again after a load without them are the entity they were, unless other records are that
+        entity now: then their identifiers say what they are, as for any record. Done as a resolve starts, when every
+        source has sent what it has and removed what it hasn't."""
+        rows = self.q("SELECT r.source, r.key, r.entity, g.entity was FROM record_gone g JOIN record r ON r.ns=g.ns AND "
+                      "r.source=g.source AND r.key=g.key WHERE g.ns=? ORDER BY r.rowid", ns)
+        back = []
+        for r in rows:
+            eid = None if r["entity"] else self._merged_to(ns, r["was"])
             if eid and not self.q("SELECT 1 FROM record WHERE ns=? AND entity=? LIMIT 1", ns, eid):
-                return eid
-        return None
+                back.append((eid, ns, r["source"], r["key"]))
+        self.db.executemany("UPDATE record SET entity=? WHERE ns=? AND source=? AND key=?", back)
+        self.db.executemany("DELETE FROM record_gone WHERE ns=? AND source=? AND key=?", [(ns, r["source"], r["key"]) for r in rows])
 
     def _synced(self, ns: str, sources: list, what: str, counts: dict, at: float) -> None:
         """remember when each source last sent its records or relations, and what changed"""
@@ -581,15 +583,14 @@ class Store:
                     for r in self.q("SELECT source, key, entity FROM record WHERE ns=? AND entity IS NOT NULL", ns)}
         seq = max((r.seq for r in recs.values()), default=0)
         per: dict[str, dict] = {}
-        gone = {(r["source"], r["key"]): self._merged_to(ns, r["entity"])
-                for r in self.q("SELECT source, key, entity FROM record_gone WHERE ns=?", ns)}
+        gone = {(r["source"], r["key"]): r["entity"] for r in self.q("SELECT source, key, entity FROM record_gone WHERE ns=?", ns)}
+        back: list[tuple[str, str]] = []             # records that are there again, and what they were: as _bring_back does
         for b in batches:
             src, one = b["source"], {}
             if "records" in b:
                 rows = self._parse_records(ns, b["records"], src, True)
                 c = {"added": 0, "updated": 0, "unchanged": 0, "removed": 0}
                 keep = set()
-                held = {previous[x] for x in recs if x in previous}
                 for _, key, kind, name, ids, attrs, obs, prev in rows:
                     ref = f"{src}:{key}"
                     keep.add(ref)
@@ -604,11 +605,8 @@ class Store:
                                 recs.pop(f"{src}:{p}")
                                 if f"{src}:{p}" in previous:
                                     previous[ref] = previous.pop(f"{src}:{p}")
-                        for p in [key, *prev]:           # as _came_back, without forgetting it
-                            was = gone.get((src, p))
-                            if was and ref not in previous and was not in held:
-                                previous[ref] = was
-                                held.add(was)
+                        if ref not in previous and (was := next((gone[src, p] for p in [key, *prev] if (src, p) in gone), None)):
+                            back.append((ref, was))
                     seq += 1
                     recs[ref] = Record(source=src, key=key, kind=kind, name=name, identifiers=[tuple(x) for x in ids],
                                        attributes=attrs, observed_at=obs or _now_iso(), seq=old.seq if old else seq)
@@ -620,6 +618,11 @@ class Store:
                 rows = self._parse_relations(ns, b["relations"], src)
                 one["relations"] = self._relation_counts(ns, rows, src, True)[0]
             per[src] = one
+        held = {previous[x] for x in recs if x in previous}
+        for ref, was in back:
+            eid = self._merged_to(ns, was)
+            if ref in recs and eid and eid not in held:
+                previous[ref] = eid
         history = {r["id"]: r["merged_into"] for r in self.q("SELECT id, merged_into FROM entity WHERE ns=?", ns)}
         overrides: dict = {}
         for r in self.q("SELECT entity, field, value FROM override WHERE ns=?", ns):
@@ -1138,6 +1141,7 @@ class Store:
         with self._tx():
             self.ensure_ns(ns)
             dirty, gone_ents = self._pending(ns)
+            self._bring_back(ns)
             onto = self.ontology(ns)
             now = time.time()
             decisions = self._decisions(ns)

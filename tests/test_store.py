@@ -325,3 +325,37 @@ def test_a_restored_export_still_knows_what_came_back(store):
     assert store.entities("copy")["total"] == 1
     store.put_records("copy", [{"key": "1"}, {"key": "2"}], source="ha", replace=True)
     assert store.resolve_one("copy", "ha:2") == eid
+
+
+@pytest.mark.parametrize("order", [("ha", "eero"), ("eero", "ha")])
+def test_a_record_comes_back_as_another_one_leaves_in_the_same_sync(store, order):
+    store.set_ontology("h", {"identifiers": {"mac": {}}})
+    lamp = [{"key": "1", "identifiers": {"mac": "aa"}}]
+    store.sync("h", [{"source": "ha", "records": lamp}, {"source": "eero", "records": lamp}])
+    eid = store.resolve_one("h", "ha:1")
+    store.sync("h", [{"source": "ha", "records": []}], force=True)
+    now = {"ha": lamp, "eero": []}
+    batches = [{"source": s, "records": now[s]} for s in order]
+    assert store.sync("h", batches, dry_run=True)["events"] == {}
+    store.sync("h", batches, force=True)
+    assert store.resolve_one("h", "ha:1") == eid and [e["type"] for e in store.events("h")] == ["mint"]
+
+
+def test_a_key_used_again_after_a_rename_is_a_new_thing(store):
+    store.put_records("h", [{"key": "K"}], source="a")
+    store.delete_record("h", "a", "K")
+    store.put_records("h", [{"key": "P"}], source="a")
+    was_p = store.resolve_one("h", "a:P")
+    store.put_records("h", [{"key": "K", "previous_keys": ["P"]}], source="a")
+    store.put_records("h", [{"key": "K2", "previous_keys": ["K"]}], source="a")
+    assert store.resolve_one("h", "a:K2") == was_p
+    store.put_records("h", [{"key": "K"}], source="a")
+    assert store.events("h")[-1]["type"] == "mint" and not store.events("h")[-1].get("returned")
+
+
+def test_a_thing_gone_and_renamed_comes_back_under_its_new_key(store):
+    store.put_records("h", [{"key": "old"}], source="a")
+    eid = store.resolve_one("h", "a:old")
+    store.delete_record("h", "a", "old")
+    store.put_records("h", [{"key": "new", "previous_keys": ["old"]}], source="a")
+    assert store.resolve_one("h", "a:new") == eid
