@@ -359,8 +359,12 @@ def test_a_retired_records_key_names_another_thing(home, first, same_load):
             eave = home.decide("h", "ha:entity/ping", "more:lamp", True)["entity"]        # either id can be the one that stays
         assert home.resolve_one("h", "ha:entity/ping") == eave == home.resolve_one("h", "more:lamp")
         assert [g["records"] for g in home.edits.retired("h")] == [["ha:entity/rtt"]]
+    both[0]["records"] = [r for r in recs if r["key"] != "entity/ping"]        # that thing goes: the retired one isn't it
+    for _ in range(2):
+        home.sync("h", both)
+        assert not home.lookup("h", "ha:entity/rtt") and [g["records"] for g in home.edits.retired("h")] == [["ha:entity/rtt"]]
     home.edits.undo("h", out["id"])
-    assert home.resolve_one("h", "ha:entity/rtt") == ping and home.resolve_one("h", "ha:entity/ping") == eave
+    assert home.resolve_one("h", "ha:entity/rtt") == ping and home.resolve_one("h", "more:lamp") == eave
 
 
 def test_a_retired_thing_whose_key_was_given_away_cannot_come_back(home):
@@ -377,6 +381,16 @@ def test_a_retired_thing_whose_key_was_given_away_cannot_come_back(home):
     with pytest.raises(Invalid, match="another thing entity/ping now"):
         home.edits.undo("h", out["id"])
     assert seen(home) == before
+
+
+def test_a_retired_record_renamed_twice_in_one_load(home):
+    ping = home.resolve_one("h", "ha:entity/ping")
+    out = home.edits.make("h", [{"do": "retire", "thing": ping}])
+    home.put_records("h", [{"key": f"p{n}", "previous_keys": [was], "kind": "entity", "name": "Beacon ping"}
+                           for n, was in ((1, "entity/ping"), (2, "p1"))], source="ha")
+    assert home.edits.retired("h")[0]["records"] == ["ha:p2"]
+    home.edits.undo("h", out["id"])
+    assert home.resolve_one("h", "ha:p2") == ping
 
 
 def test_undoing_a_restore_after_a_rename(home):

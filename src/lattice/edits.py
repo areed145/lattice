@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS edit (id INTEGER PRIMARY KEY AUTOINCREMENT, ns TEXT, 
   steps TEXT, undone REAL, undone_by TEXT);
 CREATE INDEX IF NOT EXISTS edit_ns ON edit (ns, id);
 CREATE TABLE IF NOT EXISTS record_aside (ns TEXT, source TEXT, key TEXT, entity TEXT, edit INTEGER, data TEXT,
-  seq INTEGER, sent INTEGER DEFAULT 1, PRIMARY KEY (ns, source, key));
+  seq INTEGER, sent INTEGER DEFAULT 1, former TEXT, PRIMARY KEY (ns, source, key));
 CREATE TABLE IF NOT EXISTS correction (ns TEXT, source TEXT, rkey TEXT, taken_away INTEGER DEFAULT 0, fields TEXT, said TEXT,
   ends TEXT, by TEXT, at REAL, PRIMARY KEY (ns, source, rkey));
 """
@@ -375,8 +375,9 @@ class Edits:
     def _set_aside(self, ns: str, r: Any, edit: int) -> None:
         data = {"kind": r["kind"], "name": r["name"], "identifiers": json.loads(r["identifiers"]),
                 "attributes": json.loads(r["attributes"]), "observed_at": r["observed_at"]}
-        self.S.db.execute("INSERT OR REPLACE INTO record_aside (ns, source, key, entity, edit, data, seq, sent) VALUES (?,?,?,?,?,?,?,?)",
-                          (ns, r["source"], r["key"], r["entity"], edit, _j(data), r["rowid"], int(r["source"] != HAND)))
+        self.S.db.execute("INSERT OR REPLACE INTO record_aside (ns, source, key, entity, edit, data, seq, sent, former) VALUES (?,?,?,?,?,?,?,?,?)",
+                          (ns, r["source"], r["key"], r["entity"], edit, _j(data), r["rowid"], int(r["source"] != HAND), _j(
+                              [x["old_key"] for x in self.S.q("SELECT old_key FROM record_alias WHERE ns=? AND source=? AND key=?", ns, r["source"], r["key"])])))
         self.S.delete_record(ns, r["source"], r["key"], resolve=False)
 
     def any_aside(self, ns: str) -> bool:
@@ -394,9 +395,16 @@ class Edits:
         if here(key):
             return None
         own = self.held(ns, source, [key])
+        if own and prev:                                  # a key it had can name another thing now
+            prev = [p for p in prev if p not in self._former(ns, source, key)]
         if any(here(p) and (not own or sent is not None and p not in sent) for p in prev):
             return None                                   # another record, which has the retired one's key now
         return own or self.held(ns, source, prev)
+
+    def _former(self, ns: str, source: str, key: str) -> list[str]:
+        """the keys a record that is set aside had before"""
+        r = self.S.q("SELECT former FROM record_aside WHERE ns=? AND source=? AND key=?", ns, source, key)
+        return json.loads(r[0]["former"] or "[]") if r else []
 
     def hold_back(self, ns: str, rows: list[tuple], full: str | None) -> list[tuple]:
         """From a source's records -> the ones to take. One whose thing a person retired stays set aside, with what its source
@@ -419,12 +427,14 @@ class Edits:
             if {**json.loads(_j(data)), "observed_at": ""} == {**old, "observed_at": ""}:       # as it was: seen when it was
                 data = old
             data["observed_at"] = data["observed_at"] or _now_iso()
-            db.execute("UPDATE record_aside SET key=?, data=?, sent=1 WHERE ns=? AND source=? AND key=?", (key, _j(data), ns, src, was))
+            former = sorted({*self._former(ns, src, was), *prev, was} - {key})
+            db.execute("UPDATE record_aside SET key=?, data=?, sent=1, former=? WHERE ns=? AND source=? AND key=?",
+                       (key, _j(data), _j(former), ns, src, was))
             if was != key:                                # its id, the decisions about it and the edit's undo follow it
                 db.execute("DELETE FROM record_gone WHERE ns=? AND source=? AND key=?", (ns, src, key))
                 db.execute("UPDATE record_gone SET key=? WHERE ns=? AND source=? AND key=?", (key, ns, src, was))
                 db.execute("DELETE FROM record_alias WHERE ns=? AND source=? AND old_key=?", (ns, src, key))
-                moved[src, was] = key
+                moved[next((k for k, v in moved.items() if k[0] == src and v == was), (src, was))] = key      # it can move twice
                 self.S._follow_rename(ns, src, key, prev)
         self._renamed(ns, "aside", moved)
         return take
@@ -747,7 +757,7 @@ class Edits:
         q = self.S.q
         return {"edits": [{k: json.loads(r[k] or "[]") if k in ("changes", "steps") else r[k] for k in
                            ("id", "at", "by", "why", "changes", "steps", "undone", "undone_by")} for r in q("SELECT * FROM edit WHERE ns=? ORDER BY id", ns)],
-                "set_aside": [{**{k: r[k] for k in ("source", "key", "entity", "edit", "sent")}, **json.loads(r["data"])}
+                "set_aside": [{**{k: r[k] for k in ("source", "key", "entity", "edit", "sent")}, "former": json.loads(r["former"] or "[]"), **json.loads(r["data"])}
                               for r in q("SELECT * FROM record_aside WHERE ns=?", ns)],
                 "retired": [{"id": r["id"], "kind": r["kind"], "name": r["name"], "attributes": json.loads(r["attributes"] or "{}")} for r in
                             q("SELECT * FROM entity WHERE ns=? AND id IN (SELECT entity FROM record_aside WHERE ns=?)", ns, ns)],
@@ -765,8 +775,8 @@ class Edits:
             steps = [{**s, "was": ids.get(s["was"]), "now": ids.get(s["now"])} if s["what"] == "aside" else s for s in e.get("steps") or []]
             db.execute("UPDATE edit SET changes=?, steps=? WHERE id=?", (_j(e.get("changes") or []), _j(steps), ids[e["id"]]))
         for r in doc.get("set_aside") or []:
-            db.execute("INSERT OR REPLACE INTO record_aside (ns, source, key, entity, edit, data, sent) VALUES (?,?,?,?,?,?,?)",
-                       (ns, r["source"], r["key"], r["entity"], ids.get(r["edit"]), _j({k: r[k] for k in RECORD_COLUMNS}), int(r["sent"])))
+            db.execute("INSERT OR REPLACE INTO record_aside (ns, source, key, entity, edit, data, sent, former) VALUES (?,?,?,?,?,?,?,?)",
+                       (ns, r["source"], r["key"], r["entity"], ids.get(r["edit"]), _j({k: r[k] for k in RECORD_COLUMNS}), int(r["sent"]), _j(r["former"])))
         for e in doc.get("retired") or []:                # what each was called: the resolve has no records to say it
             db.execute("UPDATE entity SET kind=?, name=?, attributes=? WHERE ns=? AND id=?", (e["kind"], e["name"], _j(e["attributes"]), ns, e["id"]))
         for c in doc.get("corrections") or []:
