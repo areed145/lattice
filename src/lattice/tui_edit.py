@@ -41,6 +41,7 @@ class Choice(NamedTuple):
     value: Any
     label: str | Text
     note: str = ""
+    names: tuple[str, ...] = ()        # what it is called, where a new name can be typed instead
 
     def row(self) -> Text:
         out = Text(self.label, style=INK) if isinstance(self.label, str) else self.label.copy()
@@ -54,7 +55,7 @@ class Pick(ModalScreen[Any]):
     """Choose one of a list, or type. Gives the choice's value, or None.
 
     choices narrow as you type; find looks things up instead; typed makes a choice of what was typed. It is listed first, or
-    with new after the choices that start with it, and not at all when one is just that."""
+    with new after the choices whose name starts with it. A choice of just that name takes its place, at the top."""
 
     BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "dismiss(None)", "cancel")]
     DEFAULT_CSS = f"""
@@ -119,10 +120,10 @@ class Pick(ModalScreen[Any]):
         found = [c for c in self.choices if all(w in c.row().plain.lower() for w in words)]
         if self.new and own:
             low = new.lower()
-            like = [c for c in found if any(w.startswith(low.split()[0]) for w in c.row().plain.lower().split())]
-            if any(low in (str(c.label).lstrip("→← ").lower(), c.note.lower()) for c in found):
-                own = []
-            self._list(like + own + [c for c in found if c not in like])
+            just = [c for c in found if low in (n.lower() for n in c.names)]
+            like = [c for c in found if c not in just and any(w.startswith(low) for n in c.names for w in (n.lower(), *n.lower().split()))]
+            own = just or own
+            self._list((own + like if just else like + own) + [c for c in found if c not in just and c not in like])
         else:
             self._list(own + found)
 
@@ -484,7 +485,10 @@ class Upkeep:
     def no_answer(self, what: str, e: Exception) -> None:
         """the server took a change and gave no answer, which doesn't say that nothing happened"""
         note = f"No answer from Lattice, so this may have been {what} or not: History (6) says. {e}"
-        self.refresh(note)
+        if self.screen:
+            self.refresh(note)
+        else:
+            note += ". r reads the list again"            # not by itself: when that fails too, all it says is that
         self.say(note, BAD)
 
     def refresh(self, note: str = "") -> None:
@@ -583,7 +587,7 @@ class Upkeep:
     async def _field(self, title: str, have: Iterable[str], used: list[dict]) -> str | None:
         have = set(have)
         got: str | None = await self.ask(Pick(
-            title, [Choice(f["field"], f["field"], f"on {f['used']}") for f in used if f["field"] not in have],
+            title, [Choice(f["field"], f["field"], f"on {f['used']}", (f["field"],)) for f in used if f["field"] not in have],
             hint="a name for the value, such as room", new=True, typed=lambda s: Choice(s, Text.assemble(("a new one: ", DIM), (s, f"bold {INK}")))))
         return got
 
@@ -679,7 +683,7 @@ class Upkeep:
                 spec = spec or {}
                 if not spec.get(near) or kinds <= set(spec[near]):
                     others = ", ".join(spec.get(far) or ["anything"])
-                    choices.append(Choice((name, side), Text.assemble((f"{arrow} ", ACCENT), (name, INK)), ("to " if side == "out" else "from ") + others))
+                    choices.append(Choice((name, side), Text.assemble((f"{arrow} ", ACCENT), (name, INK)), ("to " if side == "out" else "from ") + others, (name,)))
         free = not onto.get("strict")
         got: tuple[str, str] | None = await self.ask(Pick(
             f"How {'is' if one else 'are'} {us} related?", choices, hint="a relation" if choices else "a word for the relation, such as part_of",
@@ -722,7 +726,7 @@ class Upkeep:
         """a thing no source knows, unless it turns out to be there already"""
         onto = await self.call(self.lt.ontology)
         free = not onto.get("strict")
-        kinds = [Choice((k,), (s or {}).get("label") or k, k if (s or {}).get("label") else "") for k, s in (onto.get("kinds") or {}).items()]
+        kinds = [Choice((k,), (s or {}).get("label") or k, k if (s or {}).get("label") else "", (k, (s or {}).get("label") or k)) for k, s in (onto.get("kinds") or {}).items()]
         kind = await self.ask(Pick("A new thing: what is it?", kinds, hint="a kind", new=True, typed=(lambda s: Choice((s,), s, "a new kind")) if free else None))
         if not kind:
             return

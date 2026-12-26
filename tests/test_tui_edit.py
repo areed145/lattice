@@ -297,6 +297,12 @@ def test_a_server_that_is_away_is_said(home, monkeypatch):
             assert "may have been saved or not" in status(app) and app.up.made == []
         await press("d")
         assert len(app.up.made) == 1
+        await press("escape", "space", "e", "enter", "room", "enter", "Hall", "enter")
+        with monkeypatch.context() as m:
+            for name in ("edit", "entity", "entities"):
+                m.setattr(home, name, away)
+            await press("enter")
+            assert "may have been saved or not" in text(app, "#status")
     drive(home, go)
 
 
@@ -379,6 +385,8 @@ def test_marks_gather_from_searches_and_a_gone_thing_loses_its_mark(home):
 def test_a_new_word_comes_after_what_is_there(home):
     home.put_ontology({**HOME, "kinds": {**HOME["kinds"], "site": {"label": "House"}, "hx": {"label": "Heat exchanger"}}})      # not strict
 
+    home.edit([{"do": "set", "thing": "svc:eero", "fields": {"room_id": 1, "room": "Hall"}}, {"do": "set", "thing": "svc:beacon", "fields": {"room_id": 2}}])
+
     async def go(app, pilot, press):
         await open_thing(app, press, "eave")
         await press("plus", "locat")
@@ -386,6 +394,14 @@ def test_a_new_word_comes_after_what_is_there(home):
         await press("escape")
         await press("plus", "feeds", "enter", "attic", "enter")
         assert any(line.startswith("→ feeds") for line in lines(app))
+        for typed, first in (("room", "room  on 1"), ("roo", "room_id  on 2"), ("on", "a new one: on"), ("o", "a new one: o")):
+            at(app, "new value")                          # a name typed in full is that one, and "on 2" isn't a name
+            await press("enter", typed)
+            assert choices(app)[0] == first
+            await press("escape")
+        await press("plus", "device")
+        assert choices(app)[0] == "→ device  a new type"
+        await press("escape")
         await press("escape")
         for typed, first, n in (("sit", "House  site", 2), ("site", "House  site", 1), ("exch", "Heat exchanger  hx", 2), ("pump", "pump  a new kind", 1)):
             await press("plus", typed)
