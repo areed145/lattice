@@ -139,7 +139,7 @@ What a person changes is kept beside what the sources say, never written over it
 | Retires a thing | Its records, set aside | They stay aside, so it doesn't come back. |
 
 Changes made together are one **edit**, with who made it and why, and one undo. An undo gives back what the sources say
-now, not what they said on the day of the edit. No source can call itself `hand`. How to do each is in
+now, not what they said on the day of the edit. The name `hand` is Lattice's: a full load can't use it. How to do each is in
 [Keep it up to date](../how-to/maintain.md), and why it works this way is in the
 [decision](decisions/0002-edits-sit-over-what-sources-say.md).
 

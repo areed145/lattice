@@ -41,7 +41,7 @@ CREATE INDEX IF NOT EXISTS edit_ns ON edit (ns, id);
 CREATE TABLE IF NOT EXISTS record_aside (ns TEXT, source TEXT, key TEXT, entity TEXT, edit INTEGER, data TEXT,
   seq INTEGER, sent INTEGER DEFAULT 1, PRIMARY KEY (ns, source, key));
 CREATE TABLE IF NOT EXISTS correction (ns TEXT, source TEXT, rkey TEXT, taken_away INTEGER DEFAULT 0, fields TEXT, said TEXT,
-  by TEXT, at REAL, PRIMARY KEY (ns, source, rkey));
+  ends TEXT, by TEXT, at REAL, PRIMARY KEY (ns, source, rkey));
 """
 RECORD_COLUMNS = ("kind", "name", "identifiers", "attributes", "observed_at")
 RELATION_COLUMNS = ("type", "a", "b", "attributes", "valid_from", "valid_to", "confidence")
@@ -155,6 +155,7 @@ class Edits:
                 if self._now(ns, s) != s["now"]:
                     raise Invalid(f"edit {eid} can't be taken back: {self._about(s)} was changed again since{self._since(ns, eid, s)}")
                 self._put(ns, s)
+            self.repoint(ns)                              # a record that a relation named can be gone, with its thing still there
             S.db.execute("UPDATE edit SET undone=?, undone_by=? WHERE id=?", (time.time(), by, eid))
             res = (S.resolve(ns, cause={"what": "edit undone", "edit": eid, "by": by})
                    if S.q("SELECT 1 FROM pending WHERE ns=? LIMIT 1", ns) else {})
@@ -328,8 +329,10 @@ class Edits:
         return key
 
     def _retire(self, ns: str, c: dict, run: Run) -> dict:
-        S = self.S
-        first = self._thing(ns, c.get("thing"))
+        S, ref = self.S, c.get("thing")
+        if ref and not S.lookup(ns, ref) and (gone := self.retired_names(ns)(ref)):       # with what it was a part of, or before
+            return {**self._label(ns, gone), "already": True}
+        first = self._thing(ns, ref)
         if not S.q("SELECT 1 FROM record WHERE ns=? AND entity=? LIMIT 1", ns, first):
             return {**self._label(ns, first), "already": True}        # a part of what this edit retired just before
         going = self._with_parts(ns, first) if c.get("parts", True) else [first]
@@ -376,6 +379,15 @@ class Edits:
         """the key, of these, that a person set aside"""
         return next((k for k in keys if self.S.q("SELECT 1 FROM record_aside WHERE ns=? AND source=? AND key=?", ns, source, k)), None)
 
+    def held_as(self, ns: str, source: str, key: str, prev: list[str]) -> str | None:
+        """the key a source's record is set aside under: its own, or the one it had before, unless that names a thing that is
+        here"""
+        if own := self.held(ns, source, [key]):
+            return own
+        if any(self.S.q("SELECT 1 FROM record WHERE ns=? AND source=? AND key=?", ns, source, k) for k in [key, *prev]):
+            return None
+        return self.held(ns, source, prev)
+
     def hold_back(self, ns: str, rows: list[tuple], full: str | None) -> list[tuple]:
         """From a source's records -> the ones to take. One whose thing a person retired stays set aside, with what its source
         says now. full: these are all that source has, so what isn't among them it no longer sends"""
@@ -386,7 +398,7 @@ class Edits:
             db.execute("UPDATE record_aside SET sent=0 WHERE ns=? AND source=?", (ns, full))
         for row in rows:
             src, key, kind, name, ids, attrs, obs, prev = row
-            was = self.held(ns, src, [key, *prev])
+            was = self.held_as(ns, src, key, prev)
             if was is None:
                 take.append(row)
                 continue
@@ -396,17 +408,19 @@ class Edits:
                 data = old
             data["observed_at"] = data["observed_at"] or _now_iso()
             db.execute("UPDATE record_aside SET key=?, data=?, sent=1 WHERE ns=? AND source=? AND key=?", (key, _j(data), ns, src, was))
-            if was != key:
-                self._renamed(ns, src, was, key)
+            if was != key:                                # its id, the decisions about it and the edit's undo follow it
+                db.execute("DELETE FROM record_gone WHERE ns=? AND source=? AND key=?", (ns, src, key))
+                db.execute("UPDATE record_gone SET key=? WHERE ns=? AND source=? AND key=?", (key, ns, src, was))
+                db.execute("DELETE FROM record_alias WHERE ns=? AND source=? AND old_key=?", (ns, src, key))
+                self._renamed(ns, "aside", src, was, key)
+            self.S._follow_rename(ns, src, key, prev)
         return take
 
-    def _renamed(self, ns: str, source: str, old: str, new: str) -> None:
-        """a source gave a record that is set aside another key: the edit's undo follows it"""
+    def _renamed(self, ns: str, what: str, source: str, old: str, new: str) -> None:
+        """a source gave a record that is set aside, or a relation that was corrected, another key: the edits' undos follow it"""
         S = self.S
-        r = S.q("SELECT id, steps FROM edit WHERE ns=? AND id=(SELECT edit FROM record_aside WHERE ns=? AND source=? AND key=?)",
-                ns, ns, source, new)
-        for x in r:
-            steps = [{**s, "key": [source, new]} if s["what"] == "aside" and s["key"] == [source, old] else s for s in json.loads(x["steps"] or "[]")]
+        for x in S.q("SELECT id, steps FROM edit WHERE ns=? AND undone IS NULL AND instr(steps, ?) > 0", ns, _j([source, old])):
+            steps = [{**s, "key": [source, new]} if s["what"] == what and s["key"] == [source, old] else s for s in json.loads(x["steps"])]
             S.db.execute("UPDATE edit SET steps=? WHERE id=?", (_j(steps), x["id"]))
 
     def dropped(self, ns: str, source: str, key: str) -> bool:
@@ -438,26 +452,34 @@ class Edits:
         day = time.strftime("%Y-%m-%d", time.localtime(r[0]["at"]))
         return f"{' by ' + r[0]['by'] if r[0]['by'] else ''} on {day} (edit {r[0]['id']})" + (f": {r[0]['why']}" if r[0]["why"] else "")
 
-    def unexplained(self, ns: str, r: Any) -> str | None:
-        """a relation with an end that names nothing -> that end, unless it names a thing a person retired"""
-        for end, eid in ((r["a"], r["from_entity"]), (r["b"], r["to_entity"])):
-            if not eid and not self._names_retired(ns, end):
-                return str(end)
-        return None
+    def unexplained(self, ns: str) -> Callable[[Any], str | None]:
+        """a function from a relation with an end that names nothing -> that end, unless it names a thing a person retired"""
+        gone = self.retired_names(ns)
 
-    def _names_retired(self, ns: str, ref: str) -> bool:
-        S = self.S
-        if not self.any_aside(ns):
-            return False
-        src, colon, key = ref.partition(":")
-        if colon and self.held(ns, src, [key, S._canon_key(ns, src, key)]):
-            return True
-        if S.q("SELECT 1 FROM record_aside WHERE ns=? AND entity=? LIMIT 1", ns, S._merged_to(ns, ref) or ref):
-            return True
-        want = S._ref_key(S.ontology(ns), ref)
-        return want is not None and any(
-            f"{s}={S.ontology(ns).normalize(s, v)}" == want
-            for r in S.q("SELECT data FROM record_aside WHERE ns=?", ns) for s, v in json.loads(r["data"])["identifiers"])
+        def one(r: Any) -> str | None:
+            return next((str(end) for end, eid in ((r["a"], r["from_entity"]), (r["b"], r["to_entity"])) if not eid and not gone(end)), None)
+        return one
+
+    def retired_names(self, ns: str) -> Callable[[Any], str | None]:
+        """a function from a reference -> the thing a person retired that it names, if any. Reads what is set aside once"""
+        S, names = self.S, {}
+        rows = S.q("SELECT source, key, entity, data FROM record_aside WHERE ns=?", ns)
+        if not rows:
+            return lambda ref: None
+        onto = S.ontology(ns)
+        for r in rows:
+            names[r["entity"]] = names[f"{r['source']}:{r['key']}"] = r["entity"]
+            names.update({f"{s}={onto.normalize(s, v)}": r["entity"] for s, v in json.loads(r["data"])["identifiers"]})
+
+        def one(ref: Any) -> str | None:
+            ref = str(ref)
+            if ref in names:
+                return names[ref]
+            src, colon, key = ref.partition(":")
+            if colon and (hit := names.get(f"{src}:{S._canon_key(ns, src, key)}")):
+                return hit
+            return names.get(S._ref_key(onto, ref) or "") or names.get(S._merged_to(ns, ref) or "")
+        return one
 
     # ------------------------------------------------------------------ relations
     def _relate(self, ns: str, c: dict, run: Run) -> dict:
@@ -588,7 +610,8 @@ class Edits:
         for r in S.q("SELECT id, a, b, from_entity, to_entity FROM relation WHERE ns=? AND source=? AND (from_entity IS NULL OR "
                      "to_entity IS NULL)", ns, HAND):
             for end, ref, eid in (("a", r["a"], r["from_entity"]), ("b", r["b"], r["to_entity"])):
-                was = [] if eid else S.q("SELECT entity FROM record_gone WHERE ns=? AND source=? AND key=?", ns, *ref.split(":", 1))
+                src, colon, key = ref.partition(":")      # an identifier or an id says by itself what it names
+                was = S.q("SELECT entity FROM record_gone WHERE ns=? AND source=? AND key=?", ns, src, key) if colon and not eid else []
                 live = S.follow(ns, was[0]["entity"]) if was else None
                 if live:
                     S.db.execute(f"UPDATE relation SET {end}=? WHERE id=?", (S._record_ref_for(ns, live), r["id"]))
@@ -596,17 +619,38 @@ class Edits:
 
     # ------------------------------------------------------------------ corrections: what a person says over a source's relation
     def corrections(self, ns: str, source: str | None = None, key: str | None = None) -> dict[tuple[str, str], dict]:
-        """{(source, key): {taken_away, fields, said, by, at}}: every one, or one relation's. said is the source's row, or None
-        while it doesn't send it"""
+        """{(source, key): {taken_away, fields, said, ends, by, at}}: every one, or one relation's. said is the source's row, or
+        None while it doesn't send it; ends its type and the two things, as the source named them last"""
         one = " AND source=? AND rkey=?" if source is not None else ""
-        return {(r["source"], r["rkey"]): {**dict(r), "said": json.loads(r["said"]) if r["said"] else None}
+        return {(r["source"], r["rkey"]): {**dict(r), "said": json.loads(r["said"]) if r["said"] else None,
+                                             "ends": json.loads(r["ends"] or "null")}
                 for r in self.S.q(f"SELECT * FROM correction WHERE ns=?{one}", ns, *((source, key) if one else ()))}
 
     def said(self, ns: str, source: str, key: str, row: tuple | None) -> None:
         """a source sent another version of a relation a person corrected, or None: it doesn't send it any more"""
-        self.S.db.execute("UPDATE correction SET said=? WHERE ns=? AND source=? AND rkey=?",
-                          (json.dumps(row) if row else None, ns, source, key))
+        self.S.db.execute("UPDATE correction SET said=?, ends=coalesce(?, ends) WHERE ns=? AND source=? AND rkey=?",
+                          (json.dumps(row) if row else None, _j(row[:3]) if row else None, ns, source, key))
         self._apply(ns, source, key)
+
+    def follow_renames(self, ns: str) -> None:
+        """A relation without a key of its own is known by its type and ends, so it has another key once a source renames the
+        record at one of them. What a person said of it holds for the one its source sends now"""
+        S, fixes = self.S, self.corrections(ns)
+        if not fixes:
+            return
+        current = S._current(ns)
+        for (src, old), fix in fixes.items():
+            if not fix["ends"] or old != "|".join(fix["ends"]):
+                continue
+            rtype, a, b = fix["ends"]
+            for new in dict.fromkeys(f"{rtype}|{x}|{y}" for x in (current(a), a) for y in (current(b), b)):
+                r = S.q(f"SELECT {', '.join(RELATION_COLUMNS)} FROM relation WHERE ns=? AND source=? AND rkey=?", ns, src, new)
+                if new != old and r and (src, new) not in fixes:
+                    S.db.execute("DELETE FROM relation WHERE ns=? AND source=? AND rkey=?", (ns, src, old))
+                    S.db.execute("UPDATE correction SET rkey=? WHERE ns=? AND source=? AND rkey=?", (new, ns, src, old))
+                    self._renamed(ns, "correction", src, old, new)
+                    self.said(ns, src, new, tuple(r[0]))
+                    break
 
     def _write_correction(self, ns: str, source: str, key: str, row: dict | None) -> None:
         """store, change or drop a correction, and make the relation what it says"""
@@ -617,8 +661,9 @@ class Edits:
         else:
             r = S.q(f"SELECT {', '.join(RELATION_COLUMNS)} FROM relation WHERE ns=? AND source=? AND rkey=?", ns, source, key)
             said = list(r[0]) if r else None
-        S.db.execute("INSERT OR REPLACE INTO correction (ns, source, rkey, taken_away, fields, said, by, at) VALUES (?,?,?,?,?,?,?,?)",
-                     (ns, source, key, *((row["taken_away"], row["fields"]) if row else (0, "{}")), json.dumps(said) if said else None,
+        ends = said[:3] if said else fix["ends"] if fix else None
+        S.db.execute("INSERT OR REPLACE INTO correction (ns, source, rkey, taken_away, fields, said, ends, by, at) VALUES (?,?,?,?,?,?,?,?,?)",
+                     (ns, source, key, *((row["taken_away"], row["fields"]) if row else (0, "{}")), json.dumps(said) if said else None, _j(ends),
                       *((row["by"], row["at"]) if row else ("", 0))))
         self._apply(ns, source, key)
         if row is None:
@@ -699,7 +744,9 @@ class Edits:
                            ("id", "at", "by", "why", "changes", "steps", "undone", "undone_by")} for r in q("SELECT * FROM edit WHERE ns=? ORDER BY id", ns)],
                 "set_aside": [{**{k: r[k] for k in ("source", "key", "entity", "edit", "sent")}, **json.loads(r["data"])}
                               for r in q("SELECT * FROM record_aside WHERE ns=?", ns)],
-                "corrections": [{"source": src, "key": key, "taken_away": bool(f["taken_away"]), "fields": json.loads(f["fields"]),
+                "retired": [{"id": r["id"], "kind": r["kind"], "name": r["name"], "attributes": json.loads(r["attributes"] or "{}")} for r in
+                            q("SELECT * FROM entity WHERE ns=? AND id IN (SELECT entity FROM record_aside WHERE ns=?)", ns, ns)],
+                "corrections": [{"source": src, "key": key, "ends": f["ends"], "taken_away": bool(f["taken_away"]), "fields": json.loads(f["fields"]),
                                  "said": f["said"], "by": f["by"], "at": f["at"]} for (src, key), f in self.corrections(ns).items()]}
 
     def import_(self, ns: str, doc: dict) -> None:
@@ -715,9 +762,11 @@ class Edits:
         for r in doc.get("set_aside") or []:
             db.execute("INSERT OR REPLACE INTO record_aside (ns, source, key, entity, edit, data, sent) VALUES (?,?,?,?,?,?,?)",
                        (ns, r["source"], r["key"], r["entity"], ids.get(r["edit"]), _j({k: r[k] for k in RECORD_COLUMNS}), int(r["sent"])))
+        for e in doc.get("retired") or []:                # what each was called: the resolve has no records to say it
+            db.execute("UPDATE entity SET kind=?, name=?, attributes=? WHERE ns=? AND id=?", (e["kind"], e["name"], _j(e["attributes"]), ns, e["id"]))
         for c in doc.get("corrections") or []:
-            db.execute("INSERT OR REPLACE INTO correction (ns, source, rkey, taken_away, fields, said, by, at) VALUES (?,?,?,?,?,?,?,?)",
-                       (ns, c["source"], c["key"], int(c["taken_away"]), _j(c["fields"]), json.dumps(c["said"]) if c["said"] else None, c["by"], c["at"]))
+            db.execute("INSERT OR REPLACE INTO correction (ns, source, rkey, taken_away, fields, said, ends, by, at) VALUES (?,?,?,?,?,?,?,?,?)",
+                       (ns, c["source"], c["key"], int(c["taken_away"]), _j(c["fields"]), json.dumps(c["said"]) if c["said"] else None, _j(c["ends"]), c["by"], c["at"]))
             self._apply(ns, c["source"], c["key"])
 
 

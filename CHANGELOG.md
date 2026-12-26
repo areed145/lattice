@@ -7,7 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Edits by hand that hold through every load: set values on a thing, add a thing no source knows, relate two things, correct a relation or take it away, and retire a thing that is gone, with its parts. Changes made together are one edit, with who and why, a dry run first and one undo. They are at `/api/ns/<ns>/edits`, in the Python client, and as `lattice edit`, which also takes a CSV file for hundreds at once. An entity's `values` says which source each value comes from and what the others say. A relation type can say `part: true`. The source name `hand` is Lattice's own now: a load that uses it is refused (#98).
+- Edits by hand that hold through every load: set values on a thing, add a thing no source knows, relate two things, correct a relation or take it away, and retire a thing that is gone, with its parts. Changes made together are one edit, with who and why, a dry run first and one undo. They are at `/api/ns/<ns>/edits`, in the Python client, and as `lattice edit`, which also takes a CSV file for hundreds at once. An entity's `values` says which source each value comes from and what the others say. A relation type can say `part: true`. The source name `hand` is Lattice's own now: a full load under that name is refused (#98).
 
 ### Changed
 

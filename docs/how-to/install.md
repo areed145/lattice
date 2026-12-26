@@ -143,7 +143,7 @@ create an empty one before you restart, or take `LATTICE_CONFIG` out of the unit
     `tui` and the rest) are tabs and keys in the console now; see [Command line](../reference/cli.md).
 
 !!! warning "`hand` is Lattice's own source"
-    What people add by hand is kept as records and relations of the source `hand`, and a load that calls itself that is
+    What people add by hand is kept as records and relations of the source `hand`, and a full load under that name is
     refused. If one of yours does, rename it before you upgrade.
 
 !!! warning "From 0.1"

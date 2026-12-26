@@ -237,6 +237,7 @@ def test_an_undo_waits_for_the_later_edit_of_the_same_value(home):
 
 def test_an_export_carries_every_edit(home):
     home.edits.make("h", [{"do": "retire", "thing": "svc:beacon"}], by="ana", why="gone")
+    home.edits.make("h", [{"do": "set", "thing": "svc:eero", "fields": {"room": "Hall"}}], by="ana")
     home.edits.make("h", [{"do": "add", "kind": "device", "name": "Switch"},
                           {"do": "relate", "type": "located_in", "from": "hand:switch", "to": "ha:area/attic"}], by="ana")
     r = rel(home, "hand:switch", "located_in")
@@ -246,15 +247,120 @@ def test_an_export_carries_every_edit(home):
     other = Store(":memory:")
     other.import_("h", json.loads(json.dumps(home.export("h"))))
     after = seen(other)
-    for s in (before, after):                             # when it was loaded, and what a retired thing was called, isn't in a copy
+    for s in (before, after):                             # when it was loaded isn't in a copy, and an edit has another number
         for e in s["entities"].values():
             e.pop("created"), [x.pop("at") for x in e["taken_away"]]
         for g in s["retired"]:
-            g.pop("name"), g.pop("kind"), g.pop("attributes"), g.pop("edit")
+            g.pop("edit")
     assert after["entities"] == before["entities"] and after["retired"] == before["retired"] and r["by"] == "ana"
     for e in other.edits.listed("h")["edits"]:
         other.edits.undo("h", e["id"])
     assert other.resolve_one("h", "svc:beacon") and other.lookup("h", "hand:switch") == []
+
+
+def renamed(old: str, new: str, batches: list[dict]) -> list[dict]:
+    """what the sources send once ha calls a record by another key"""
+    out = json.loads(json.dumps(batches).replace(f'"ha:{old}"', f'"ha:{new}"'))
+    for r in out[0]["records"]:
+        if r["key"] == old:
+            r.update(key=new, previous_keys=[old])
+    return out
+
+
+@pytest.mark.parametrize("how", ["sync", "svc first", "one at a time", "records later", "not all"])
+def test_a_correction_holds_when_a_record_at_its_end_is_renamed(home, how):
+    """a relation without a key of its own gets another one then"""
+    out = home.edits.make("h", [
+        {"do": "unrelate", "relation": rel(home, "ha:entity/light", "part_of")["id"]},
+        {"do": "correct", "relation": rel(home, "svc:beacon", "located_in")["id"], "attributes": {"shelf": "HIGH"}},
+        {"do": "unrelate", "relation": next(r["id"] for r in home.relations("h")["relations"] if r["from"] == "ha:device/eave")}], by="ana")
+    ha, svc = renamed("device/eave", "device/e1", renamed("device/beacon", "device/b1", house()))
+    for _ in range(2):
+        if how in ("sync", "svc first"):
+            home.sync("h", [ha, svc] if how == "sync" else [svc, ha])
+        elif how == "records later":
+            for b in (svc, ha):
+                home.put_relations("h", b["relations"], source=b["source"], replace=True)
+            home.put_records("h", ha["records"], source="ha", replace=True)
+        else:
+            for b in (ha, svc):
+                home.put_records("h", b["records"], source=b["source"], replace=how != "not all")
+                home.put_relations("h", b["relations"], source=b["source"], replace=how != "not all")
+        light, beacon = (home.entity("h", home.resolve_one("h", r)) for r in ("ha:entity/light", "ha:device/b1"))
+        assert light["relations"] == [] and [t["to"]["thing"] for t in light["taken_away"]] == [beacon["id"]]
+        assert [r["attributes"] for r in beacon["relations"] if r["type"] == "located_in"] == [{"shelf": "HIGH"}]
+        assert not [r for r in beacon["relations"] if r["from_name"] == "Eave lights"]
+    home.edits.undo("h", out["id"])
+    plain = Store(":memory:")
+    plain.set_ontology("h", HOME)
+    plain.sync("h", [ha, svc])
+
+    def rels(s):
+        return {(r["source"], r["key"], json.dumps(r["attributes"])) for r in s.relations("h")["relations"]}
+    left = {k for k in rels(home) if "entity/ping|ha:device/beacon" in k[1]} if how == "not all" else set()       # no load says it is gone
+    assert rels(home) - left == rels(plain)
+
+
+def test_one_of_two_relations_between_the_same_things_is_not_the_other(home):
+    two = [{"type": "connects_to", "key": k, "from": "ha:device/eave", "to": "svc:eero"} for k in ("port1", "port2")]
+    home.put_relations("h", two, source="lan", replace=True)
+    home.edits.make("h", [{"do": "unrelate", "relation": home.q("SELECT id FROM relation WHERE rkey='port1'")[0]["id"]}])
+    home.sync("h", renamed("device/eave", "device/e1", house()))
+    home.put_relations("h", [{**two[1], "from": "ha:device/e1"}], source="lan", replace=True)
+    assert [r["key"] for r in home.relations("h")["relations"] if r["source"] == "lan"] == ["port2"]
+
+
+def test_a_retired_thing_its_source_renames_comes_back_as_itself(home):
+    eave = home.resolve_one("h", "ha:device/eave")
+    home.edits.make("h", [{"do": "set", "thing": eave, "fields": {"room": "Porch"}},
+                          {"do": "relate", "type": "located_in", "from": eave, "to": "ha:area/attic"}])
+    home.put_records("h", [{"key": "lamp", "kind": "device", "name": "Eave"}], source="svc")
+    home.decide("h", "ha:device/eave", "svc:lamp", True)
+    _, svc = now = renamed("device/eave", "device/e2", house())
+    svc["records"].append({"key": "lamp", "kind": "device", "name": "Eave"})
+    out = home.edits.make("h", [{"do": "retire", "thing": eave}])
+    for _ in range(2):
+        home.sync("h", now)
+        assert home.lookup("h", "ha:device/e2") == []
+    home.edits.undo("h", out["id"])
+    e = home.entity("h", eave)
+    assert {m["ref"] for m in e["members"]} == {"ha:device/e2", "svc:lamp"} and e["attributes"]["room"] == "Porch"
+    assert {r["type"] for r in e["relations"]} == {"located_in", "connects_to"} and home.issues("h") == []
+
+
+def test_a_record_that_is_here_is_not_held_back_for_a_key_it_had(home):
+    home.edits.make("h", [{"do": "retire", "thing": "ha:entity/ping"}])
+    now = house()
+    now[0]["records"][3].update(name="Eave lamps", previous_keys=["entity/ping"])
+    assert home.sync("h", now, dry_run=True)["sources"]["ha"]["records"] == home.sync("h", now)["sources"]["ha"]["records"]
+    assert home.entity("h", home.resolve_one("h", "ha:device/eave"))["name"] == "Eave lamps"
+
+
+def test_retiring_a_thing_and_its_part_in_any_order(home):
+    for refs in (["svc:beacon", "ha:entity/light"], ["ha:entity/light", f"mac={BEACON}", "ha:device/beacon"]):
+        out = home.edits.make("h", [{"do": "retire", "thing": r} for r in refs])
+        assert len(home.edits.retired("h")) == 3
+        assert home.edits.make("h", [{"do": "retire", "thing": "svc:beacon"}])["id"] is None      # so already
+        home.edits.undo("h", out["id"])
+        assert home.edits.retired("h") == []
+
+
+def test_a_relation_that_names_an_identifier_or_an_id_does_not_stop_a_load(home):
+    eave = home.resolve_one("h", "ha:device/eave")
+    home.put_relations("h", [{"type": "connects_to", "from": "svc:eero", "to": "serial=SN9"},
+                             {"type": "connects_to", "from": "svc:eero", "to": eave}], source="hand")
+    home.edits.make("h", [{"do": "retire", "thing": eave}])
+    home.sync("h", house())
+    assert [i["ref"] for i in home.issues("h")] == ["serial=SN9"]
+
+
+def test_undoing_an_unrelate_after_the_record_it_named_is_gone(home):
+    home.edits.make("h", [{"do": "relate", "type": "connects_to", "from": "svc:beacon", "to": "ha:device/eave"}])
+    out = home.edits.make("h", [{"do": "unrelate", "relation": next(r["id"] for r in home.relations("h")["relations"] if r["source"] == "hand")}])
+    ha, svc = house()
+    home.sync("h", [ha, {**svc, "records": svc["records"][1:], "relations": svc["relations"][1:]}])
+    home.edits.undo("h", out["id"])
+    assert any(r["source"] == "hand" for r in home.entity("h", home.resolve_one("h", "ha:device/beacon"))["relations"])
 
 
 @pytest.mark.parametrize("seed", range(12))
