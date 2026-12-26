@@ -434,12 +434,18 @@ class Store:
         if entity:
             self.db.execute("INSERT OR REPLACE INTO record_gone (ns, source, key, entity) VALUES (?,?,?,?)", (ns, source, key, entity))
 
-    def _bring_back(self, ns: str) -> None:
+    def _bring_back(self, ns: str, refs: set[str] | None) -> None:
         """Records that are there again after a load without them are the entity they were, unless other records are that
         entity now: then their identifiers say what they are, as for any record. Done as a resolve starts, when every
-        source has sent what it has and removed what it hasn't."""
-        rows = self.q("SELECT r.source, r.key, r.entity, g.entity was FROM record_gone g JOIN record r ON r.ns=g.ns AND "
-                      "r.source=g.source AND r.key=g.key WHERE g.ns=? ORDER BY r.rowid", ns)
+        source has sent what it has and removed what it hasn't. refs: the records written since the last one, or None
+        to look at every one."""
+        sql = ("SELECT r.rowid, r.source, r.key, r.entity, g.entity was FROM record_gone g JOIN record r ON r.ns=g.ns AND "
+               "r.source=g.source AND r.key=g.key WHERE g.ns=?")
+        if refs is None:
+            rows = self.q(sql, ns)
+        else:
+            rows = [r for ref in refs for r in self.q(f"{sql} AND g.source=? AND g.key=?", ns, *ref.split(":", 1))]
+        rows.sort(key=lambda r: r["rowid"])
         back = []
         for r in rows:
             eid = None if r["entity"] else self._merged_to(ns, r["was"])
@@ -893,7 +899,8 @@ class Store:
                        observed_at=r["observed_at"] or "", seq=r["rowid"]) for r in rows]
         previous = {f"{r['source']}:{r['key']}": r["entity"] for r in rows if r["entity"]}
         history = self._history_for(ns, set(previous.values()) | ents)
-        live_ids = [i for i, into in history.items() if into is None and i in (set(previous.values()) | ents)]
+        ours = set(previous.values()) | ents
+        live_ids = [i for i, into in history.items() if into is None and i in ours]
         live_ids = [r["id"] for r in self._in("SELECT id FROM entity WHERE ns=? AND retired=0 AND merged_into IS NULL AND id IN ({})", ns, live_ids)]
         overrides: dict = {}
         for r in self._in("SELECT entity, field, value FROM override WHERE ns=? AND entity IN ({})", ns, history):
@@ -1141,7 +1148,7 @@ class Store:
         with self._tx():
             self.ensure_ns(ns)
             dirty, gone_ents = self._pending(ns)
-            self._bring_back(ns)
+            self._bring_back(ns, None if dirty is None else dirty["refs"])
             onto = self.ontology(ns)
             now = time.time()
             decisions = self._decisions(ns)

@@ -359,3 +359,14 @@ def test_a_thing_gone_and_renamed_comes_back_under_its_new_key(store):
     store.delete_record("h", "a", "old")
     store.put_records("h", [{"key": "new", "previous_keys": ["old"]}], source="a")
     assert store.resolve_one("h", "a:new") == eid
+
+
+def test_a_record_that_comes_back_as_part_of_another_thing_merges_its_old_id_into_that(store):
+    store.set_ontology("h", {"identifiers": {"mac": {}}})
+    store.put_records("h", [{"key": "1", "name": "Plug"}], source="ha")
+    was = store.resolve_one("h", "ha:1")
+    store.delete_record("h", "ha", "1")
+    store.put_records("h", [{"key": "9", "identifiers": {"mac": "aa"}}], source="eero")
+    now = store.resolve_one("h", "eero:9")
+    store.put_records("h", [{"key": "1", "name": "Plug", "identifiers": {"mac": "aa"}}], source="ha")
+    assert store.follow("h", was) == now == store.resolve_one("h", "ha:1")
