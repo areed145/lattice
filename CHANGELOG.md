@@ -7,6 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The project pages, the README and the docs home say that events are published on Relay and Sigint reads its assets here (areed145/relay#290).
 - The terminal console's Home starts with what needs a look, without the banner: sources that haven't synced for a day, issues and
   suggestions. A click or tap on a line opens it. The status line says how many there are, or why Lattice can't be read. The footer leaves
   out the tabs' numbers and keys with nothing to act on, `[` and `]` go to the tab before and after, and a column with nothing in it isn't

@@ -31,9 +31,9 @@ relay repo). Name classes, fields, subjects and screens from it, and add a row i
 a new word.
 
 Every other piece points at Lattice ids. Relay carries them in every envelope, Dispatch cases, Helm command targets
-and Seer lessons name the entities they are about, Sigint is to read its asset hierarchy from Lattice, and Conn shows
+and Seer lessons name the entities they are about, Sigint reads its assets from Lattice, and Conn shows
 them. Lattice reads none of the others. Its mint, merge, split and retirement events are served at `GET
-/api/ns/<ns>/events`; publishing them on Relay is planned, not built yet.
+/api/ns/<ns>/events`, and published on Relay as `lattice.<site>.entity.*` when `relay.url` is set.
 
 Keep the "Part of Ops OS" section in `README.md` and `docs/index.md` the same in all seven repos, apart from which row
 is this one.
