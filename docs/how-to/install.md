@@ -142,6 +142,10 @@ create an empty one before you restart, or take `LATTICE_CONFIG` out of the unit
     Docker image already do. The one-shot review and browsing commands (`status`, `find`, `show`, `review`,
     `tui` and the rest) are tabs and keys in the console now; see [Command line](../reference/cli.md).
 
+!!! warning "`hand` is Lattice's own source"
+    What people add by hand is kept as records and relations of the source `hand`, and a load that calls itself that is
+    refused. If one of yours does, rename it before you upgrade.
+
 !!! warning "From 0.1"
     0.1 read its sources itself and kept a `model.yaml`. 0.2 reads nothing: clients push. Its data doesn't carry
     over; a client's connector rebuilds it with its first sync. See [Clients](clients/index.md).

@@ -146,11 +146,49 @@ def _ts(s: str) -> float:
         return 0.0
 
 
-def _pick(values, priority):
-    """values: [(source, observed_at, seq, value)] -> the winning value. Listed sources first, in order; then the
-    newest observation; then the earliest arrival."""
+def _order(priority):
+    """how to sort [(source, observed_at, seq, value)] with the winner first: listed sources, in order; then the
+    newest observation; then the earliest arrival"""
     rank = {s: i for i, s in enumerate(priority)}
-    return min(values, key=lambda v: (rank.get(v[0], len(rank)), -_ts(v[1]), v[2]))[3]
+    return lambda v: (rank.get(v[0], len(rank)), -_ts(v[1]), v[2])
+
+
+def _pick(values, priority):
+    """[(source, observed_at, seq, value)] -> the winning value"""
+    return min(values, key=_order(priority))[3]
+
+
+def _gather(members: list[Record], onto: Ontology, get, fill: bool) -> dict[str, list]:
+    """what the records say of each field: {field: [(source, observed_at, seq, value)]}. An identity_only source counts
+    only where no other says anything, and only when ``fill`` or it is the entity's only kind of source"""
+    alone = all(onto.identity_only(r.source) for r in members)
+    full: dict[str, list] = {}
+    backup: dict[str, list] = {}
+    for r in members:
+        for k, v in get(r):
+            if v is None or v == "":
+                continue
+            v = onto.map_value(r.source, k, v)
+            (backup if onto.identity_only(r.source) else full).setdefault(k, []).append((r.source, r.observed_at, r.seq, v))
+    for k, vs in backup.items():
+        if fill or alone:
+            full.setdefault(k, vs)      # a name or kind no other source gives; attributes only when it's alone
+    return full
+
+
+def _core(r: Record):
+    return ("kind", r.kind), ("name", r.name)
+
+
+def _attributes(r: Record):
+    return (r.attributes or {}).items()
+
+
+def statements(members: list[Record], onto: Ontology) -> dict[str, list[dict]]:
+    """what each source says of each field, the one the entity takes first: {field: [{source, observed_at, value}]}"""
+    said = {**_gather(members, onto, _attributes, fill=False), **_gather(members, onto, _core, fill=True)}
+    return {k: [{"source": s, "observed_at": at, "value": v} for s, at, _, v in sorted(vs, key=_order(onto.priority(k)))]
+            for k, vs in said.items()}
 
 
 def golden(members: list[Record], onto: Ontology, overrides: dict | None = None) -> dict:
@@ -166,24 +204,9 @@ def golden(members: list[Record], onto: Ontology, overrides: dict | None = None)
             return overrides[fieldname]
         return _pick(values, onto.priority(fieldname)) if values else None
 
-    def gather(get, fill: bool) -> dict[str, list]:
-        full: dict[str, list] = {}
-        backup: dict[str, list] = {}
-        for r in members:
-            for k, v in get(r):
-                if v is None or v == "":
-                    continue
-                v = onto.map_value(r.source, k, v)
-                (backup if onto.identity_only(r.source) else full).setdefault(k, []).append((r.source, r.observed_at, r.seq, v))
-        for k, vs in backup.items():
-            if fill or alone:
-                full.setdefault(k, vs)      # a name or kind no other source gives; attributes only when it's alone
-        return full
-
-    alone = all(onto.identity_only(r.source) for r in members)
-    core = gather(lambda r: (("kind", r.kind), ("name", r.name)), fill=True)
+    core = _gather(members, onto, _core, fill=True)
     kinds, names = core.get("kind", []), core.get("name", [])
-    per_field = gather(lambda r: (r.attributes or {}).items(), fill=False)
+    per_field = _gather(members, onto, _attributes, fill=False)
     attrs = {k: choose(k, vs) for k, vs in sorted(per_field.items())}
     for k, v in overrides.items():
         if k not in ("name", "kind"):

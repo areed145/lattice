@@ -1,0 +1,310 @@
+"""Edits by hand: they hold through every load, say who made them, and an undo puts back what was there."""
+import json
+import random
+
+import pytest
+
+from lattice.store import Invalid, NotFound, Store
+
+HOME = {
+    "kinds": {"device": {}, "entity": {}, "area": {}, "site": {}},
+    "relations": {"part_of": {"from": ["entity"], "to": ["device"], "part": True}, "located_in": {"to": ["area", "site"]},
+                  "connects_to": {"from": ["device"], "to": ["device"]}},
+    "identifiers": {"mac": {"normalize": ["lower"]}, "ha_entity": {}},
+    "hierarchies": {"place": {"label": "Places", "relations": ["located_in"]}},
+}
+BEACON = "aa:01"
+
+
+def house() -> list[dict]:
+    """Home Assistant and the entity service, which both know an eero Beacon with two entities"""
+    ha = {"source": "ha", "records": [
+        {"key": "area/guest", "kind": "area", "name": "Guest bedroom"}, {"key": "area/attic", "kind": "area", "name": "Attic"},
+        {"key": "device/beacon", "kind": "device", "name": "eero Beacon", "identifiers": {"mac": BEACON}, "attributes": {"model": "Beacon"}},
+        {"key": "device/eave", "kind": "device", "name": "Eave lights"},
+        {"key": "entity/light", "kind": "entity", "name": "Beacon status light", "identifiers": {"ha_entity": "light.beacon"}},
+        {"key": "entity/ping", "kind": "entity", "name": "Beacon ping"}],
+        "relations": [
+        {"type": "located_in", "from": "ha:device/beacon", "to": "ha:area/guest", "attributes": {"shelf": "low"}},
+        {"type": "part_of", "from": "ha:entity/light", "to": "ha:device/beacon"},
+        {"type": "part_of", "from": "ha:entity/ping", "to": "ha:device/beacon"}]}
+    svc = {"source": "svc", "records": [{"key": "beacon", "kind": "device", "name": "Beacon", "identifiers": {"mac": BEACON.upper()}},
+                                        {"key": "eero", "kind": "device", "name": "eero Max 7"}],
+           "relations": [{"type": "connects_to", "from": "svc:beacon", "to": "svc:eero"},
+                         {"type": "connects_to", "from": "ha:device/eave", "to": f"mac={BEACON}"}]}
+    return [ha, svc]
+
+
+@pytest.fixture
+def home(store):
+    store.set_ontology("h", HOME)
+    store.sync("h", house())
+    return store
+
+
+def seen(S: Store) -> dict:
+    """what a client reads of the namespace, without the ids of relations and the edits themselves"""
+    ents = {e["id"]: S.entity("h", e["id"]) for e in S.entities("h", limit=1000)["entities"]}
+    for e in ents.values():
+        e.pop("updated"), e["members"].sort(key=lambda m: m["ref"])
+        for r in e["relations"]:
+            r.pop("id"), r.pop("at", None)
+        e["relations"].sort(key=lambda r: json.dumps(r, sort_keys=True))
+        e["values"] = {k: {**v, "said": sorted(v["said"], key=str)} for k, v in e["values"].items()}
+    return {"entities": ents, "issues": [{k: v for k, v in i.items() if k != "relation"} for i in S.issues("h")], "retired": S.edits.retired("h")}
+
+
+def test_retiring_the_beacon_for_good(home):
+    beacon, light, eave = (home.resolve_one("h", r) for r in ("svc:beacon", "ha:entity/light", "ha:device/eave"))
+    before = seen(home)
+    plan = home.edits.make("h", [{"do": "retire", "thing": beacon}], dry_run=True)
+    assert seen(home) == before and home.edits.listed("h")["total"] == 0
+    out = home.edits.make("h", [{"do": "retire", "thing": beacon}], by="adam", why="replaced by an eero Max 7")
+    (did,) = out["changes"]
+    assert plan["changes"] == out["changes"] and plan["id"] is None
+    assert sorted(p["name"] for p in did["parts"]) == ["Beacon ping", "Beacon status light"]
+    assert sorted((r["way"], r["type"], r["name"]) for r in did["relations"]) == [
+        ("in", "connects_to", "Eave lights"), ("out", "connects_to", "eero Max 7"), ("out", "located_in", "Guest bedroom")]
+    assert home.lookup("h", f"mac={BEACON}") == home.lookup("h", light) == []
+    assert home.issues("h") == []                         # what still points at it isn't a mistake to fix
+    # the next loads, whole ones too, don't bring it back, and Lattice says that its sources still send it
+    r = home.sync("h", house())
+    assert r["sources"]["ha"]["records"]["held_back"] == 3 and home.lookup("h", beacon) == []
+    assert home.sync("h", house(), dry_run=True)["events"] == {}
+    gone = {g["name"]: g for g in home.edits.retired("h")}
+    assert gone["eero Beacon"]["still_sent"] == ["ha:device/beacon", "svc:beacon"] and gone["eero Beacon"]["by"] == "adam"
+    assert gone["eero Beacon"]["attributes"] == {"model": "Beacon"} and len(gone["eero Beacon"]["relations"]) == 3
+    # its history stays
+    with pytest.raises(NotFound, match="by adam on .*replaced by an eero Max 7"):
+        home.entity("h", beacon)
+    assert [e["type"] for e in home.events("h", entity=beacon)] == ["mint", "retire"]
+    assert home.events("h", entity=beacon)[-1]["cause"]["why"] == "replaced by an eero Max 7"
+    assert not [r for r in home.entity("h", eave)["relations"] if r["to_entity"]]
+    # the source lets go of it, and then an undo brings all of it back, as the same things
+    ha, svc = house()
+    home.sync("h", [{**ha, "records": [x for x in ha["records"] if x["key"] != "entity/ping"]}, svc])
+    assert {g["name"]: bool(g["still_sent"]) for g in home.edits.retired("h")}["Beacon ping"] is False
+    home.edits.undo("h", out["id"], by="adam")
+    assert seen(home)["entities"].keys() == before["entities"].keys() and home.resolve_one("h", "ha:entity/light") == light
+    assert home.edits.retired("h") == [] and home.edits.listed("h")["edits"][0]["undone_by"] == "adam"
+
+
+def test_a_part_of_something_that_stays_is_not_retired(home):
+    home.put_relations("h", [{"type": "part_of", "from": "ha:entity/ping", "to": "ha:device/eave"}], source="more")
+    out = home.edits.make("h", [{"do": "retire", "thing": "svc:beacon"}])
+    assert [p["name"] for p in out["changes"][0]["parts"]] == ["Beacon status light"]
+    home.edits.undo("h", out["id"])
+    assert home.edits.make("h", [{"do": "retire", "thing": "svc:beacon", "parts": False}])["changes"][0]["parts"] == []
+    assert home.resolve_one("h", "ha:entity/light")
+
+
+def test_a_set_aside_record_its_source_renames_stays_away_and_comes_back(home):
+    out = home.edits.make("h", [{"do": "retire", "thing": "ha:entity/ping"}])
+    home.put_records("h", [{"key": "entity/rtt", "previous_keys": ["entity/ping"], "kind": "entity", "name": "Beacon round trip"}], source="ha")
+    assert home.lookup("h", "ha:entity/rtt") == []
+    home.edits.undo("h", out["id"])
+    assert home.entity("h", home.resolve_one("h", "ha:entity/rtt"))["name"] == "Beacon round trip"
+
+
+def test_a_value_says_where_it_comes_from(home):
+    eid = home.resolve_one("h", "svc:beacon")
+    assert home.entity("h", eid)["values"]["model"]["source"] == "ha"
+    out = home.edits.make("h", [{"do": "set", "thing": eid, "fields": {"model": "Beacon 1", "note": "by the window"}}], by="ana")
+    assert out["changes"][0]["fields"] == {"model": {"was": "Beacon", "now": "Beacon 1"}, "note": {"was": None, "now": "by the window"}}
+    home.sync("h", house())
+    v = home.entity("h", eid)["values"]
+    assert (v["model"]["source"], v["model"]["by"], v["model"]["value"]) == ("hand", "ana", "Beacon 1")
+    assert [(s["source"], s["value"]) for s in v["model"]["said"]] == [("ha", "Beacon")] and v["note"]["said"] == []
+    assert home.edits.make("h", [{"do": "set", "thing": eid, "fields": {"model": "Beacon 1"}}])["id"] is None      # so already
+    assert home.edits.make("h", [{"do": "set", "thing": eid, "fields": {"model": None}}])["changes"][0]["fields"]["model"]["now"] == "Beacon"
+
+
+def test_a_value_that_came_with_a_merge_shows_and_clears(store):
+    store.put_records("h", [{"key": "1", "name": "a"}, {"key": "2", "name": "b"}], source="x")
+    one, two = store.lookup("h", "x:1")[0], store.lookup("h", "x:2")[0]
+    store.set_overrides("h", one, {"room": "Attic"}, by="ana")
+    store.set_overrides("h", two, {"room": "Cellar"}, by="bo")
+    live = store.decide("h", one, two, True)["entity"]
+    assert store.entity("h", live)["overrides"]["room"]["value"] == store.entity("h", live)["attributes"]["room"]
+    e = store.set_overrides("h", live, {"room": None})
+    assert "room" not in e["attributes"] and e["overrides"] == {}
+    store.edits.undo("h", store.edits.listed("h")["edits"][0]["id"])
+    assert "room" in store.entity("h", live)["overrides"]
+
+
+def test_a_thing_and_its_relations_in_one_edit(home):
+    out = home.edits.make("h", [
+        {"do": "add", "kind": "device", "name": "Switch 1", "key": "sw", "attributes": {"ports": 8}},
+        {"do": "relate", "type": "located_in", "from": "hand:sw", "to": "ha:area/attic", "valid_from": "2026-12-01"},
+        {"do": "relate", "type": "connects_to", "from": "hand:sw", "to": "svc:eero"}], by="ana")
+    sw = out["changes"][0]["thing"]
+    home.sync("h", house())
+    e = home.entity("h", sw)
+    assert e["name"] == "Switch 1" and {(r["type"], r["to_name"], r["by"]) for r in e["relations"]} == {
+        ("located_in", "Attic", "ana"), ("connects_to", "eero Max 7", "ana")}
+    again = home.edits.make("h", [{"do": "relate", "type": "connects_to", "from": sw, "to": "svc:eero"}])
+    assert again["id"] is None and again["changes"][0]["already"]
+    like = home.edits.make("h", [{"do": "add", "kind": "device", "name": "switch 1"}], dry_run=True)
+    assert like["warnings"] == [f"there is already 1 called switch 1: {sw}"] and like["changes"][0]["ref"] == "hand:switch-1"
+    home.edits.undo("h", out["id"])
+    assert home.lookup("h", sw) == [] and home.issues("h") == []
+
+
+def test_undoing_a_thing_others_were_related_to_since_is_refused(home):
+    out = home.edits.make("h", [{"do": "add", "kind": "device", "name": "Switch"}])
+    home.edits.make("h", [{"do": "relate", "type": "connects_to", "from": "ha:device/eave", "to": "hand:switch"}])
+    with pytest.raises(Invalid, match="1 relation added by hand since"):
+        home.edits.undo("h", out["id"])
+    assert home.resolve_one("h", "hand:switch")
+
+
+def rel(S: Store, ref: str, rtype: str) -> dict:
+    return next(r for r in S.entity("h", S.resolve_one("h", ref))["relations"] if r["type"] == rtype)
+
+
+def test_a_corrected_relation_holds_and_goes_back_to_what_the_source_says_now(home):
+    r = rel(home, "svc:beacon", "located_in")
+    out = home.edits.make("h", [{"do": "correct", "relation": r["id"], "attributes": {"shelf": "high", "side": "left"}, "valid_to": "2026-12-26"}],
+                          by="ana")
+    assert out["changes"][0]["fields"]["shelf"] == {"was": "low", "now": "high"}
+    ha, svc = house()
+    ha["relations"][0]["attributes"] = {"shelf": "middle", "hook": 2}
+    assert home.sync("h", [ha, svc])["sources"]["ha"]["relations"]["updated"] == 1
+    assert home.sync("h", [ha, svc])["sources"]["ha"]["relations"]["unchanged"] == 3
+    r = rel(home, "svc:beacon", "located_in")
+    assert r["attributes"] == {"shelf": "high", "side": "left", "hook": 2} and r["valid_to"] == "2026-12-26"
+    assert r["corrected"]["by"] == "ana" and r["corrected"]["said"]["attributes"] == {"shelf": "middle", "hook": 2}
+    home.edits.make("h", [{"do": "restore", "relation": r["id"]}])
+    r = rel(home, "svc:beacon", "located_in")
+    assert r["attributes"] == {"shelf": "middle", "hook": 2} and not r["valid_to"] and "corrected" not in r
+
+
+def test_a_relation_taken_away_stays_away_until_it_is_put_back(home):
+    r = rel(home, "svc:beacon", "located_in")
+    out = home.edits.make("h", [{"do": "unrelate", "relation": r["id"]},
+                                {"do": "relate", "type": "located_in", "from": "svc:beacon", "to": "ha:area/attic"}], by="ana")
+    assert out["warnings"] == []                          # a move: it is in one place, not two
+    home.sync("h", house())
+    e = home.entity("h", home.resolve_one("h", "svc:beacon"))
+    assert [x["to_name"] for x in e["relations"] if x["type"] == "located_in"] == ["Attic"]
+    assert [(x["source"], x["to"]["name"], x["by"]) for x in e["taken_away"]] == [("ha", "Guest bedroom", "ana")]
+    home.sync("h", [{"source": "ha", "relations": []}, {"source": "svc", "relations": []}])
+    assert home.entity("h", e["id"])["taken_away"] == []
+    home.sync("h", house())
+    out = home.edits.make("h", [{"do": "restore", "relation": {"source": "ha", "key": r["key"]}}])
+    assert out["warnings"] == [] and len([x for x in home.entity("h", e["id"])["relations"] if x["type"] == "located_in"]) == 2
+
+
+def test_a_relation_added_by_hand_follows_its_thing_when_a_record_goes(home):
+    home.edits.make("h", [{"do": "relate", "type": "connects_to", "from": "svc:beacon", "to": "ha:device/eave"}])
+    beacon = home.resolve_one("h", "svc:beacon")
+    ha, svc = house()
+    for gone, stays in ((ha, svc), (svc, ha)):
+        home.sync("h", [{**gone, "records": [x for x in gone["records"] if "eacon" not in x["name"]]}, stays])
+        assert home.resolve_one("h", stays["source"] + (":beacon" if stays is svc else ":device/beacon")) == beacon
+        assert any(r["source"] == "hand" for r in home.entity("h", beacon)["relations"])
+
+
+def test_what_is_refused(home):
+    def no(change, says):
+        before = seen(home)
+        with pytest.raises((Invalid, NotFound), match=says):
+            home.edits.make("h", [{"do": "set", "thing": "svc:eero", "fields": {"x": 1}}, change])
+        assert seen(home) == before and home.edits.listed("h")["total"] == 0
+    no({"do": "relate", "type": "part_of", "from": "svc:beacon", "to": "ha:area/attic"}, "part_of goes from entity to device, not from device")
+    no({"do": "relate", "type": "connects_to", "from": "svc:beacon", "to": "ha:device/beacon"}, "two different things")
+    no({"do": "relate", "type": "located_in", "from": "svc:beacon", "to": "ha:area/attic", "valid_from": "yesterday"}, "a date")
+    no({"do": "correct", "relation": 1}, "nothing to correct")
+    no({"do": "correct", "relation": 999, "valid_to": "2026"}, "no relation 999")
+    no({"do": "set", "thing": "ha:nobody", "fields": {"x": 1}}, r"changes\[1\]: ha:nobody names no entity")
+    no({"do": "paint"}, "do: one of set")
+    with pytest.raises(Invalid, match="people added here"):
+        home.put_records("h", [], source="hand", replace=True)
+    with pytest.raises(Invalid, match="people added here"):
+        home.sync("h", [{"source": "hand", "records": []}], dry_run=True)
+
+
+def test_an_undo_waits_for_the_later_edit_of_the_same_value(home):
+    a, b = (home.edits.make("h", [{"do": "set", "thing": "svc:eero", "fields": {"room": r}}], by="ana")["id"] for r in ("Attic", "Hall"))
+    with pytest.raises(Invalid, match=f"room on lt-.* was changed again since. Take edit {b} back first"):
+        home.edits.undo("h", a)
+    home.edits.undo("h", b)
+    assert home.entity("h", home.resolve_one("h", "svc:eero"))["attributes"]["room"] == "Attic"
+    home.edits.undo("h", a)
+    with pytest.raises(Invalid, match="taken back already"):
+        home.edits.undo("h", a)
+
+
+def test_an_export_carries_every_edit(home):
+    home.edits.make("h", [{"do": "retire", "thing": "svc:beacon"}], by="ana", why="gone")
+    home.edits.make("h", [{"do": "add", "kind": "device", "name": "Switch"},
+                          {"do": "relate", "type": "located_in", "from": "hand:switch", "to": "ha:area/attic"}], by="ana")
+    r = rel(home, "hand:switch", "located_in")
+    home.put_relations("h", [{"type": "connects_to", "from": "ha:device/eave", "to": "svc:eero"}], source="more")
+    home.edits.make("h", [{"do": "unrelate", "relation": rel(home, "svc:eero", "connects_to")["id"]}])
+    before = seen(home)
+    other = Store(":memory:")
+    other.import_("h", json.loads(json.dumps(home.export("h"))))
+    after = seen(other)
+    for s in (before, after):                             # when it was loaded, and what a retired thing was called, isn't in a copy
+        for e in s["entities"].values():
+            e.pop("created"), [x.pop("at") for x in e["taken_away"]]
+        for g in s["retired"]:
+            g.pop("name"), g.pop("kind"), g.pop("attributes"), g.pop("edit")
+    assert after["entities"] == before["entities"] and after["retired"] == before["retired"] and r["by"] == "ana"
+    for e in other.edits.listed("h")["edits"]:
+        other.edits.undo("h", e["id"])
+    assert other.resolve_one("h", "svc:beacon") and other.lookup("h", "hand:switch") == []
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_undoing_every_edit_gives_back_what_the_sources_say(seed):
+    """random edits between random loads, then every one undone, newest first: as if nobody had edited anything"""
+    rnd = random.Random(seed)
+    S, plain = Store(":memory:"), Store(":memory:")
+    for s in (S, plain):
+        s.set_ontology("h", {**HOME, "source_priority": ["ha", "svc"], "relations": {k: {x: y for x, y in v.items() if x == "part"} for k, v in HOME["relations"].items()}})
+    for n in range(25):
+        if n == 0 or rnd.random() < .3:
+            now = house()
+            for b in now:
+                if n and rnd.random() < .6:
+                    b["records"] = [r for r in b["records"] if rnd.random() < .8]
+                    b["relations"] = [{**r, "attributes": {"n": rnd.randrange(3)}} for r in b["relations"] if rnd.random() < .8]
+            for s in (S, plain):
+                s.sync("h", now, force=True)
+            continue
+        ents = [e["id"] for e in S.entities("h")["entities"]]
+        rels = [r["id"] for r in S.relations("h")["relations"]]
+        if not ents:
+            continue
+        a, b = rnd.choice(ents), rnd.choice(ents)
+        change = rnd.choice([
+            {"do": "set", "thing": a, "fields": {rnd.choice(["name", "room"]): rnd.choice(["x", "y", None])}},
+            {"do": "add", "name": rnd.choice(["New", "Newer"]), "kind": "device"},
+            {"do": "relate", "type": "connects_to", "from": a, "to": b}, {"do": "retire", "thing": a},
+            *([{"do": "unrelate", "relation": rnd.choice(rels)},
+               {"do": "correct", "relation": rnd.choice(rels), "attributes": {"n": rnd.choice([7, None])}, "valid_from": "2026"}] if rels else [])])
+        try:
+            S.edits.make("h", [change], by="ana")
+        except Invalid as e:
+            assert "two different" in str(e)
+    for e in S.edits.listed("h", limit=1000)["edits"]:
+        S.edits.undo("h", e["id"])
+    S.sync("h", now, force=True)
+
+    def flat(s):
+        ref = {r["entity"]: r["ref"] for r in s.records("h")["records"]}
+        return ({r["ref"]: (r["kind"], r["name"]) for r in s.records("h")["records"]},
+                {(r["source"], r["key"], json.dumps(r["attributes"]), r["valid_from"], ref.get(r["from_entity"]), ref.get(r["to_entity"]))
+                 for r in s.relations("h")["relations"]},
+                {(e["name"], json.dumps(e["attributes"])) for e in s.entities("h")["entities"]},
+                len([i for i in s.issues("h") if i["type"] == "dangling"]))
+    assert flat(S) == flat(plain)
+
+
+def test_what_a_form_offers(home):
+    home.edits.make("h", [{"do": "set", "thing": "svc:eero", "fields": {"model": "Max 7", "room": "Hall"}}])
+    assert home.edits.fields("h", kind="device") == [{"field": "model", "used": 2, "values": ["Beacon", "Max 7"]},
+                                                     {"field": "room", "used": 1, "values": ["Hall"]}]
+    assert home.edits.fields("h", rtype="located_in") == [{"field": "shelf", "used": 1, "values": ["low"]}]

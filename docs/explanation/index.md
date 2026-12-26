@@ -95,7 +95,7 @@ them, and the History tab lists them.
 
 An entity's `name`, `kind` and each attribute come from its records:
 
-1. A value **set on the entity** (an override, from the UI or `PUT .../entities/<id>/overrides`) wins.
+1. A value **set by hand** on the entity (an override) wins.
 2. Else the first source in the field's `priority` (from the ontology's `fields`, else its `source_priority`).
 3. Else the newest `observed_at`, then the earliest record.
 
@@ -126,6 +126,22 @@ tree (a part in a system, a subsidiary under its parent), the ontology can decla
 [hierarchy](ontology.md#hierarchies) with rules, and the console's Tree tab and the API's `tree` and `path` walk it. `valid_from` and `valid_to` make a relation dated; `?at=`
 on a read keeps only those valid then. A relation's identity is its source and `key` (default: type, from and to),
 and a batch with `replace: true` is that source's full set, as for records.
+
+## Edits by hand
+
+What a person changes is kept beside what the sources say, never written over it:
+
+| A person | Lattice keeps | When the source is loaded again |
+|---|---|---|
+| Sets a value | The value on the entity | The value set by hand still wins; the entity page shows both. |
+| Adds a thing or a relation | A record or relation of the source `hand` | No source's load touches it. |
+| Corrects a relation, or takes it away | The correction, and what the source says | The correction holds, over whatever the source says now. |
+| Retires a thing | Its records, set aside | They stay aside, so it doesn't come back. |
+
+Changes made together are one **edit**, with who made it and why, and one undo. An undo gives back what the sources say
+now, not what they said on the day of the edit. No source can call itself `hand`. How to do each is in
+[Keep it up to date](../how-to/maintain.md), and why it works this way is in the
+[decision](decisions/0002-edits-sit-over-what-sources-say.md).
 
 ## Suggestions and decisions
 

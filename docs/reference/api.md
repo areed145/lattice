@@ -55,8 +55,8 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 | `GET /api/ns/<ns>/lookup?ref=<ref>` | `{ref, entities: [ids]}`. `?scheme=&value=` works too. An identifier several entities share returns them all. |
 | `POST /api/ns/<ns>/lookup` `{refs: [...]}` | `{entities: {ref: id, null, or [ids]}}`, for many at once. |
 | `GET /api/ns/<ns>/entities` | `{total, entities: [{id, kind, name, attributes, sources, records, conflicts}]}`. `?kind=`, `?q=` (names, keys, identifiers, attributes; every word somewhere, in any order), `?source=`, `?limit=` (100), `?offset=`. |
-| `GET /api/ns/<ns>/entities/<id>` | One entity with `members` (its records), `conflicts` (each source's value), `overrides`, `former_ids`, and its `relations`. A merged id returns the winner with `requested`. |
-| `PUT /api/ns/<ns>/entities/<id>/overrides` `{fields: {field: value}, by}` | Sets values on the entity that win over every source; `null` removes one. Returns the entity. |
+| `GET /api/ns/<ns>/entities/<id>` | One entity with `members` (its records), `conflicts` (each source's value), `overrides`, `former_ids`, and its `relations`. `values` says where each value comes from: `{field: {source, value, said}}`, with `source: hand` for one set by hand, and `said` for what every source says of it. `taken_away` lists the relations a source says and a person took away. A merged id returns the winner with `requested`. |
+| `PUT /api/ns/<ns>/entities/<id>/overrides` `{fields: {field: value}, by}` | Sets values on the entity that win over every source; `null` removes one. Returns the entity. The same as an [edit](#edits) with one `set`. |
 | `GET /api/ns/<ns>/entities/<id>/impact` | What a failure of the entity would reach, along the relations the ontology marks with [`impact`](../explanation/ontology.md#impact): `{root, direction, relation_types, entities, truncated}`, nearest first, each entity with its `depth` and the relation type it was reached `via`. `?direction=downstream` (the default) or `upstream` (whose failure would reach it), `?depth=` (1 to 12, default 6), `?at=<ISO date>`. |
 | `GET /api/ns/<ns>/entities/<id>/neighbors` | `{root, entities, relations, kind_info}` within `?depth=` (1 to 6) hops, `?type=`, `?direction=in|out|both`, `?at=<ISO date>`. |
 
@@ -80,9 +80,35 @@ parent, however many sources put it there; `GET /api/ns/<ns>/relations` has each
 | Method and path | Body | Returns |
 |---|---|---|
 | `POST /api/ns/<ns>/relations` | `{source, replace, relations: [{type, from, to, key, attributes, valid_from, valid_to, confidence}]}` | `{added, updated, unchanged, removed, written}`: a relation sent again as it was is `unchanged`. `written` counts the whole batch. |
-| `GET /api/ns/<ns>/relations` | | `{total, relations}` with each end's entity, kind and name. `?entity=`, `?type=`, `?at=<ISO date>`. |
-| `DELETE /api/ns/<ns>/relations/<id>` | | Removes one. |
+| `GET /api/ns/<ns>/relations` | | `{total, relations}` with each end's entity, kind and name. A relation a person corrected has `corrected`: `{by, at, said}`, where `said` is what its source says. `?entity=`, `?type=`, `?at=<ISO date>`. |
+| `DELETE /api/ns/<ns>/relations/<id>` | | Removes one, until its source sends it again. To take it away for good, make an [edit](#edits) with `unrelate`. |
 | `GET /api/ns/<ns>/graph` | | `{entities, relations}`: the whole namespace, `?kind=`, `?type=`, `?at=`. |
+
+## Edits
+
+An edit is what a person changes by hand: it holds over every source and through every load, and one call takes it
+back. See [Keep it up to date](../how-to/maintain.md).
+
+| Method and path | Body | Returns |
+|---|---|---|
+| `POST /api/ns/<ns>/edits` | `{changes: [...], by, why, dry_run}` | Makes every change, or none: `{id, changes, warnings, resolve}`, where `changes` says what each did. With `dry_run: true` it changes nothing and says what would happen. `id` is `null` when everything was so already. At most 20,000 changes. |
+| `GET /api/ns/<ns>/edits` | | `{total, edits: [{id, at, by, why, changes, undone, undone_by}]}`, newest first. `?limit=` (100), `?offset=`. |
+| `DELETE /api/ns/<ns>/edits/<id>?by=` | | Takes the whole edit back: `{undone, resolve}`. Refused when something it changed was changed again since; the message names the later edit. |
+| `GET /api/ns/<ns>/retired` | | `{retired: [{id, kind, name, at, by, why, edit, attributes, relations, records, still_sent}]}`: the things people retired. `still_sent` lists the records a source still has. |
+| `GET /api/ns/<ns>/fields?kind=<kind>` | | `{fields: [{field, used, values}]}`: the attributes in use on a kind, most used first, with their common values. `?relation=<type>` for a relation type's. |
+
+Each change is one of these. `thing`, `from` and `to` are any [reference](../explanation/index.md#relations), and
+`relation` is an id or `{source, key}`.
+
+| `do` | With | What it does |
+|---|---|---|
+| `set` | `thing`, `fields: {field: value}` | Values that win over every source. `null` gives the sources' value back. |
+| `add` | `kind`, `name`, `attributes`, `identifiers`, `key` | A thing no source knows. An identifier lets a source's record join it later. |
+| `relate` | `type`, `from`, `to`, `attributes`, `valid_from`, `valid_to` | A relation no source says. A type between kinds the ontology doesn't allow is refused. |
+| `correct` | `relation`, `attributes`, `valid_from`, `valid_to` | Other attributes or dates, over what the source says. |
+| `unrelate` | `relation` | Takes away a relation that isn't so. |
+| `restore` | `relation: {source, key}` | Gives a relation back as its source says it. |
+| `retire` | `thing`, `parts` (default `true`) | Retires a thing that is gone for good, with its [parts](../explanation/ontology.md#parts). |
 
 ## Review and history
 
@@ -98,8 +124,8 @@ parent, however many sources put it there; `GET /api/ns/<ns>/relations` has each
 | `GET /api/ns/<ns>/decisions` | | Every decision, with the entity each side is in now. A split is one decision for each other record; they share the `split` id, which is `null` on the rest. |
 | `DELETE /api/ns/<ns>/decisions/<id>` | | Undoes one: `{removed, resolve}`. Any decision of a split takes the whole split back, with its id in `split`. |
 | `GET /api/ns/<ns>/issues` | | Refused joins (with the reason), relation ends that name no entity and broken hierarchy rules. `?type=refused,dangling,hierarchy` keeps some. |
-| `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. Each has the entity's `kind` and `name`, the `records` behind it (up to five, with `record_count`), and its `cause`: a sync, a source's records, a decision, an override, the ontology. A mint with `returned: true` is a retired entity whose record came back. `?type=merge,split` keeps those types; `?entity=<ref>` only one entity's history (a former id or a record works too). The same events go out on Relay when `relay.url` is set ([Events on Relay](configuration.md#events-on-relay)). |
-| `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk, and which entity each removed record was (`gone`), for when it comes back. |
+| `GET /api/ns/<ns>/events?since=<seq>` | | Mints, merges, splits and retirements, oldest first, for a client to follow. Each has the entity's `kind` and `name`, the `records` behind it (up to five, with `record_count`), and its `cause`: a sync, a source's records, a decision, an edit, the ontology. A mint with `returned: true` is a retired entity whose record came back. `?type=merge,split` keeps those types; `?entity=<ref>` only one entity's history (a former id or a record works too). The same events go out on Relay when `relay.url` is set ([Events on Relay](configuration.md#events-on-relay)). |
+| `GET /api/ns/<ns>/export` | | The ontology, records, relations, decisions, overrides and crosswalk, and which entity each removed record was (`gone`), for when it comes back. What people changed by hand is under `edits`, `set_aside` and `corrections`. |
 | `GET /api/ns/<ns>/export?format=<f>` | | The namespace in another tool's format: `crosswalk.csv`, `entities.csv`, `entities.jsonl`, `relations.csv`, `graphml` or `neo4j` (a zip). See [Export and import](cli.md#export-and-import). |
 | `POST /api/ns/<ns>/import` | an export | Loads it into an empty namespace, keeping the entity ids. All or nothing: a failed import leaves the namespace empty. |
 
@@ -121,8 +147,8 @@ lt.decide("crm:0031x", "billing:C-2207", same=True, by="review")
 It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_report`, `sources`, `records`,
 `record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `impact`, `relations`, `graph`, `hierarchies`,
 `hierarchy_check`, `tree`, `path`, `suggestions`, `queue`, `queue_changes`, `decisions`,
-`scoring`, `issues`, `events` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
-`delete_relation`, `sync`, `resolve`, `decide`, `decide_many`, `split`, `undecide`, `set_overrides` and `import_` write; `service` reads `/api/`. The
+`scoring`, `issues`, `events`, `edits`, `retired`, `fields` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
+`delete_relation`, `sync`, `resolve`, `decide`, `decide_many`, `split`, `undecide`, `set_overrides`, `edit`, `undo_edit` and `import_` write; `service` reads `/api/`. The
 [command line](cli.md) is built on it.
 
 An error from Lattice raises `LatticeError`, with `.status`.

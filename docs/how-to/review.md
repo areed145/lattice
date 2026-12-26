@@ -116,7 +116,8 @@ the winner.
   entity at once.
 - If one entity needs a value no source has, set it on the entity: **Set name** in the page, or
   `PUT /entities/<id>/overrides` for any field, or `e` on the console's Things tab. Overrides win over every source and carry over when the entity
-  merges. Clearing one goes back to the sources' value.
+  merges. Clearing one goes back to the sources' value. [Keep it up to date](maintain.md) has the rest of what can be
+  changed by hand.
 
 ## Wrong joins
 

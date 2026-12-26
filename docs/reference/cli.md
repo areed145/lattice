@@ -197,6 +197,34 @@ a,b,same,why
 erp:EQ-1003,inventory:INV-5531,yes,old alias list
 ```
 
+## Edit by hand
+
+`lattice edit` changes things and relations by hand, one at a time or from a CSV file. What it changes holds over every
+source and through every load. [Keep it up to date](../how-to/maintain.md) walks through each job.
+
+```bash
+lattice edit set scada:W-104 route=R7                        # field=null gives the sources' value back
+lattice edit set --file routes.csv --dry-run                 # a thing column, then a column for each field
+lattice edit add pump "Spare transfer pump" status=spare --identifier serial=SN40123
+lattice edit relate located_in scada:W-104 pads:P-12
+lattice edit relate --file moves.csv                         # type, from, to, and optionally dates and attributes
+lattice edit correct 118 port=7 --valid-from 2026-12-01      # a relation, by its id
+lattice edit unrelate 118 119
+lattice edit retire lt-9b147690ac --why "taken off the network"
+lattice edit retired                                         # what people retired, and what a source still sends
+lattice edit list
+lattice edit undo 12
+```
+
+| Option | What it does |
+|---|---|
+| `--dry-run` | Changes nothing, and says what would change: for `retire`, the parts and relations that go too. |
+| `--why TEXT` | A note kept with the edit. |
+| `--by NAME` | Who is changing it (default: your user name). |
+| `--file FILE` | For `set`, `relate` and `retire`: a CSV file with one change a row, made as one edit. An empty cell leaves that value alone. If one row is wrong, nothing changes. |
+| `--no-parts` | For `retire`: leaves the thing's [parts](../explanation/ontology.md#parts). |
+| `--json` | The API's answer. |
+
 ## Export and import
 
 `lattice export` saves a namespace to standard output, or to `-o FILE`. The format comes from `-f`, or from the

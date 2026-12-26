@@ -111,7 +111,28 @@ class Lattice:
     def set_overrides(self, entity: str, fields: dict, by: str = ""):
         return self._call("PUT", f"/entities/{entity}/overrides", json={"fields": fields, "by": by})
 
+    def edit(self, changes: list, by: str = "", why: str = "", dry_run: bool = False):
+        """changes a person makes by hand, all or none, as one edit that undo_edit takes back. Each is {do: set, add, relate,
+        correct, unrelate, restore or retire, ...}: see lattice.edits. dry_run: say what each would do"""
+        return self._call("POST", "/edits", json={"changes": changes, "by": by, "why": why, "dry_run": dry_run})
+
+    def undo_edit(self, eid: int, by: str = ""):
+        return self._call("DELETE", f"/edits/{int(eid)}", params={"by": by} if by else None)
+
     # reads
+    def edits(self, limit: int = 100, offset: int = 0):
+        """{total, edits}: what people changed by hand, newest first"""
+        return self._call("GET", "/edits", params={"limit": limit, "offset": offset})
+
+    def retired(self):
+        """the things people retired, with why and what each was, and the records a source still sends"""
+        return self._call("GET", "/retired")["retired"]
+
+    def fields(self, kind: str | None = None, relation: str | None = None):
+        """the attributes in use on entities of a kind, or relations of a type, with their common values"""
+        params = {k: v for k, v in {"kind": kind, "relation": relation}.items() if v is not None}
+        return self._call("GET", "/fields", params=params)["fields"]
+
     def lookup(self, ref: str) -> str | None:
         """a reference -> the one entity it names, or None (none, or more than one)"""
         hits = self._call("GET", "/lookup", params={"ref": ref})["entities"]
