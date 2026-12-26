@@ -28,6 +28,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - Moving a thing in one edit, with an end date on the old relation, no longer warns that it has two places (#99).
+- Listing what was retired by hand is quick after a big edit too: with 2,000 things retired in one, it took 12 seconds and a gigabyte (#99).
 - A thing that a source leaves out of one load, and has again in a later one, comes back with its id and the values set by hand. It used to
   come back as a new thing. The event is a mint with `returned: true`. Lattice remembers this from the upgrade on: a thing that went missing before it comes back as
   a new one (#97).

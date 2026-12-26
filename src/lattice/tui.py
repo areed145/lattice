@@ -128,7 +128,7 @@ HELP = f"""[b {ACCENT}]Keys[/]
 [dim]press any key[/]"""
 
 
-MARKS_MAX = 20000               # things marked at once: what one edit can change
+MARKS_MAX = 10000               # things marked at once: a move takes two changes for each, and one edit takes 20,000
 MAP_CHILDREN, MAP_THINGS = 100, 1500      # how much of a hierarchy a map reads: children of one thing, and in all
 NARROW = 70                     # columns: a phone's screen has about 48
 
@@ -294,7 +294,9 @@ class ConfirmScreen(ModalScreen[bool]):
     """A yes/no question: ``y`` answers yes, any other key no."""
     DEFAULT_CSS = f"""
     ConfirmScreen {{ align: center middle; background: {CANVAS} 60%; }}
-    ConfirmScreen > Static {{ width: 70; max-width: 96%; padding: 1 3; background: {PANEL}; border: round {C.BAD}; }}
+    ConfirmScreen > VerticalScroll {{ width: 86; max-width: 98%; height: auto; padding: 1 3 0 3; background: {PANEL}; }}
+    ConfirmScreen > .answer {{ width: 86; max-width: 98%; height: 2; padding: 0 3; background: {PANEL}; }}
+    ConfirmScreen > .plain {{ width: 70; max-width: 96%; padding: 1 3; background: {PANEL}; border: round {C.BAD}; }}
     """
 
     def __init__(self, question: str, view: Any = None):
@@ -303,12 +305,24 @@ class ConfirmScreen(ModalScreen[bool]):
 
     def compose(self) -> ComposeResult:
         if self.view:
-            yield Static(Group(Text(self.question), Text(""), self.view, Text("\ny yes, any other key no", style="dim")))
+            yield VerticalScroll(Static(Group(Text(self.question), Text(""), self.view)), can_focus=False)
+            yield Static(Text("y yes, any other key no", style="dim"), classes="answer")
         else:
-            yield Static(Text.assemble(self.question, ("\n\ny yes, any other key no", "dim")))
+            yield Static(Text.assemble(self.question, ("\n\ny yes, any other key no", "dim")), classes="plain")
+
+    def on_mount(self) -> None:
+        self.on_resize()
+
+    def on_resize(self) -> None:
+        for v in self.query(VerticalScroll):                  # a long view scrolls, with the answers in sight
+            v.styles.max_height = max(3, self.size.height - 4)
 
     def on_key(self, event) -> None:
         event.stop()
+        by = {"up": -1, "down": 1, "pageup": -10, "pagedown": 10}.get(event.key)
+        if by and self.view:
+            self.query_one(VerticalScroll).scroll_relative(y=by, animate=False)
+            return
         self.dismiss(event.key == "y")
 
 
@@ -1310,12 +1324,17 @@ class LatticeTUI(Switching):
         self.up.start(self._mark_all())
 
     async def _mark_all(self) -> None:
-        found = self.ents if self.conflicts_only else (await self.up.call(
-            self.lt.entities, kind=self.search.get("kind"), source=self.search.get("source"), q=self.search.get("q"), limit=MARKS_MAX))["entities"]
-        if all(e["id"] in self.marks for e in found):
-            self.unmark()
+        got: dict[str, Any] = {"entities": self.ents, "total": len(self.ents)} if self.conflicts_only else await self.up.call(
+            self.lt.entities, kind=self.search.get("kind"), source=self.search.get("source"), q=self.search.get("q"), limit=MARKS_MAX)
+        found = got["entities"]
+        if not found:
+            self.say("nothing here to mark", C.WARN)
+        elif all(e["id"] in self.marks for e in found):
+            self.unmark(e["id"] for e in found)
+        elif len(new := {e["id"]: e for e in found} | self.marks) > MARKS_MAX or got["total"] > MARKS_MAX:
+            self.say(f"{max(len(new), got['total']):,} is more than the {MARKS_MAX:,} that can be marked at once: narrow the search with /", C.WARN)
         else:
-            self.marks.update({e["id"]: e for e in found})
+            self.marks.update(new)
             self._marked(self.query_one("#ents", DataTable).cursor_row)
 
     def _changed(self, eid: str) -> None:

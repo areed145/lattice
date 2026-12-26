@@ -512,14 +512,19 @@ class Edits:
         """the things people retired, newest first: what each was, who retired it and why, and which of its records a source
         still sends"""
         S, out = self.S, {}
-        for r in S.q("SELECT a.*, e.at, e.by, e.why, e.changes, n.kind, n.name, n.attributes FROM record_aside a "
+        lost: dict[int, dict[str, list[dict]]] = {}            # the relations each edit took, by thing
+        for r in S.q("SELECT a.*, e.at, e.by, e.why, n.kind, n.name, n.attributes FROM record_aside a "
                      "LEFT JOIN edit e ON e.id=a.edit LEFT JOIN entity n ON n.ns=a.ns AND n.id=a.entity WHERE a.ns=? "
                      "ORDER BY a.edit DESC, a.rowid", ns):
+            if r["edit"] not in lost:                          # what an edit did can be long: read once, not for each record
+                lost[r["edit"]] = {}
+                for e in S.q("SELECT changes FROM edit WHERE id=?", r["edit"]):
+                    for x in (x for c in json.loads(e["changes"] or "[]") for x in c.get("relations") or ()):
+                        lost[r["edit"]].setdefault(x.get("of"), []).append(x)
             if r["entity"] not in out:
-                rels = [x for c in json.loads(r["changes"] or "[]") for x in c.get("relations") or () if x.get("of") == r["entity"]]
                 out[r["entity"]] = {"id": r["entity"], "kind": r["kind"] or "", "name": r["name"] or "", "at": r["at"], "by": r["by"] or "",
                                     "why": r["why"] or "", "edit": r["edit"], "attributes": json.loads(r["attributes"] or "{}"),
-                                    "relations": rels, "records": [], "still_sent": []}
+                                    "relations": lost[r["edit"]].get(r["entity"], []), "records": [], "still_sent": []}
             ref = f"{r['source']}:{r['key']}"
             out[r["entity"]]["records"].append(ref)
             if r["sent"]:

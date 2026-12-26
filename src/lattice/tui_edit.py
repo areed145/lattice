@@ -9,6 +9,7 @@ job follow each other in :class:`Upkeep`, whose methods run as workers of the ap
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from collections.abc import Awaitable, Callable, Iterable
 from typing import TYPE_CHECKING, Any, ClassVar, NamedTuple
@@ -32,6 +33,7 @@ if TYPE_CHECKING:
     from .tui import LatticeTUI
 
 FOUND = 40                             # things a search lists
+KINDS_EACH = 8                         # kinds looked up one by one; for more, everything found is sorted out here
 HAND = "hand"
 
 
@@ -51,7 +53,8 @@ Find = Callable[[str], Awaitable[list[Choice]]]
 class Pick(ModalScreen[Any]):
     """Choose one of a list, or type. Gives the choice's value, or None.
 
-    choices narrow as you type; find looks things up instead; typed makes a choice of what was typed, listed first."""
+    choices narrow as you type; find looks things up instead; typed makes a choice of what was typed. It is listed first, or
+    with new after the choices that start with it, and not at all when one is just that."""
 
     BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "dismiss(None)", "cancel")]
     DEFAULT_CSS = f"""
@@ -66,10 +69,10 @@ class Pick(ModalScreen[Any]):
     """
 
     def __init__(self, title: str | Text, choices: Iterable[Choice] = (), find: Find | None = None,
-                 typed: Callable[[str], Choice | None] | None = None, hint: str = "", value: str = ""):
+                 typed: Callable[[str], Choice | None] | None = None, hint: str = "", value: str = "", new: bool = False):
         super().__init__()
         self.says = Text(title, style=f"bold {INK}") if isinstance(title, str) else title
-        self.choices, self.find, self.typed, self.hint, self.value = list(choices), find, typed, hint, value
+        self.choices, self.find, self.typed, self.hint, self.value, self.new = list(choices), find, typed, hint, value.strip(), new
         self.shown: list[Choice] = []
         self.looking = self.entered = False               # a search is under way, and enter was pressed during it
 
@@ -88,6 +91,14 @@ class Pick(ModalScreen[Any]):
     def on_mount(self) -> None:
         self.query_one(Input if self.types else OptionList).focus()
         self._narrow(self.value)
+        self._fit()
+
+    def on_resize(self) -> None:
+        self._fit()
+
+    def _fit(self) -> None:
+        """the list takes the lines that the rest leaves, so what is highlighted is always in sight"""
+        self.query_one(OptionList).styles.max_height = max(3, min(20, self.size.height - 13))
 
     @on(Input.Changed)
     def _typing(self, ev: Input.Changed) -> None:
@@ -103,27 +114,41 @@ class Pick(ModalScreen[Any]):
             self.run_worker(self._look(text, own), exclusive=True, group="look")
             return
         words = new.lower().split()
-        self._list(own + [c for c in self.choices if all(w in c.row().plain.lower() for w in words)])
+        found = [c for c in self.choices if all(w in c.row().plain.lower() for w in words)]
+        if self.new and own:
+            def name(c: Choice) -> str:
+                return str(c.label).lstrip("→← ").lower()
+            like = [c for c in found if name(c).startswith(new.lower())]
+            if any(name(c) == new.lower() for c in like):
+                own = []
+            self._list(like + own + [c for c in found if c not in like])
+        else:
+            self._list(own + found)
 
     async def _look(self, text: str, own: list[Choice]) -> None:
         assert self.find
         await asyncio.sleep(0.15 if text else 0)          # not at every letter
-        found = await self.find(text)
+        try:
+            found = await self.find(text)
+        except (LatticeError, OSError) as e:              # refused, or the server is away
+            self.looking = self.entered = False
+            self._list([], str(e))
+            return
         self.looking = False
         self._list(own + found)
         if self.entered:
             self._enter()
 
-    def _list(self, choices: list[Choice]) -> None:
-        if not self.is_attached:
+    def _list(self, choices: list[Choice], trouble: str = "") -> None:
+        if not self.is_attached or not self.query(OptionList):
             return
         self.shown = choices
         ol = self.query_one(OptionList)
         ol.clear_options()
         ol.add_options([Option(c.row()) for c in choices] or [
-            Option(Text("nothing matches" if not self.typed or self.choices else "type it above", style=DIM), disabled=True)])
-        # with nothing typed over the value there is now, nothing is picked yet, and enter leaves it as it is
-        ol.highlighted = 0 if choices and not (self.value and self.query_one(Input).value.strip() == self.value) else None
+            Option(Text(trouble or ("nothing matches" if not self.typed or self.choices else "type it above"), style=WARN if trouble else DIM), disabled=True)])
+        # with nothing typed over the value there is now, or only cleared, nothing is picked yet: enter must not take the first
+        ol.highlighted = 0 if choices and not (self.value and self.query_one(Input).value.strip() in ("", self.value)) else None
 
     def on_key(self, event: Any) -> None:
         """the arrows move in the list while the typing goes on"""
@@ -136,7 +161,7 @@ class Pick(ModalScreen[Any]):
     def _enter(self) -> None:
         """takes the highlighted choice: never one of a list that what was just typed is about to replace"""
         if self.looking:
-            self.entered = True
+            self.entered = bool(self.query_one(Input).value.strip())      # not one that was meant for the list before
             return
         i = self.query_one(OptionList).highlighted
         if i is not None and i < len(self.shown):
@@ -153,7 +178,9 @@ class Pick(ModalScreen[Any]):
 class Review(ModalScreen[str | None]):
     """What an edit would do, before it is made. Gives the note typed with it, or None."""
 
-    BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "dismiss(None)", "cancel")]
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding("escape", "dismiss(None)", "cancel"), Binding("up", "scroll_plan(-1)", show=False), Binding("down", "scroll_plan(1)", show=False),
+        Binding("pageup", "scroll_plan(-8)", show=False), Binding("pagedown", "scroll_plan(8)", show=False)]
     DEFAULT_CSS = f"""
     Review {{ align: center middle; background: {CANVAS} 60%; }}
     Review > Vertical {{ width: 86; max-width: 98%; height: auto; max-height: 96%; padding: 0 1; background: {PANEL};
@@ -171,7 +198,7 @@ class Review(ModalScreen[str | None]):
     def compose(self) -> ComposeResult:
         with Vertical():
             yield Static(Text(self.says, style=f"bold {INK}"), classes="title")
-            yield VerticalScroll(Static(self.view, id="plan"))
+            yield VerticalScroll(Static(self.view, id="plan"), can_focus=False)
             yield Input(placeholder="why (optional): kept with the edit")
             with Horizontal():
                 yield Button(self.does, id="yes", variant="error" if self.danger else "primary")
@@ -179,6 +206,14 @@ class Review(ModalScreen[str | None]):
 
     def on_mount(self) -> None:
         self.query_one(Input).focus()
+        self.on_resize()
+
+    def on_resize(self) -> None:
+        """a long plan scrolls, and the buttons stay in sight"""
+        self.query_one(VerticalScroll).styles.max_height = max(3, min(24, self.size.height - 14))
+
+    def action_scroll_plan(self, by: int) -> None:
+        self.query_one(VerticalScroll).scroll_relative(y=by, animate=False)
 
     @on(Input.Submitted)
     def _entered(self, ev: Input.Submitted) -> None:
@@ -242,7 +277,8 @@ class EditScreen(Screen[None]):
             self._show()
 
     def say(self, msg: str, style: str = DIM) -> None:
-        self.query_one("#edit-status", Static).update(Text(msg, style=style))
+        for w in self.query("#edit-status").results(Static):       # none when an answer comes after the screen was left
+            w.update(Text(msg, style=style))
 
     def reload(self) -> None:
         self.run_worker(self._read(), exclusive=True, group="read")
@@ -257,6 +293,8 @@ class EditScreen(Screen[None]):
         self._show()
 
     def _show(self) -> None:
+        if not self.query("#edit-rows") or not self.query("#edit-head"):
+            return
         e = self.e
         self.query_one("#edit-head", Static).update(Text.assemble(
             (e.get("name") or e["id"], f"bold {INK}"), ("  " + (e.get("kind") or "no kind"), INK), ("  " + e["id"], ACCENT),
@@ -400,6 +438,7 @@ class Upkeep:
         self.app = app
         self.made: list[int] = []                         # the edits made since the console was opened, for u
         self.calls = 0                                    # reads and writes that are on their way
+        self.job: Any = None                              # the one under way
         self.touched = False                              # something changed since the main screen was last read
 
     @property
@@ -411,7 +450,12 @@ class Upkeep:
         return self.app.screen if isinstance(self.app.screen, EditScreen) else None
 
     def start(self, job: Any) -> None:
-        self.app.run_worker(self._run(job), group="job", exclusive=True, exit_on_error=False)
+        """one job at a time: another key while an answer is on its way must not leave a change unseen, or undo the one before it"""
+        if self.job and not self.job.is_finished:
+            job.close()
+            self.say("still waiting for Lattice: press it again in a moment", WARN)
+            return
+        self.job = self.app.run_worker(self._run(job), group="job", exit_on_error=False)
 
     async def _run(self, job: Awaitable[None]) -> None:
         try:
@@ -462,7 +506,13 @@ class Upkeep:
             if why is None:
                 self.say("nothing changed")
                 return None
-        out = await self.call(self.lt.edit, changes, by=self.app.by, why=why)
+        self.say("saving…")
+        try:
+            out = await self.call(self.lt.edit, changes, by=self.app.by, why=why)
+        except OSError as e:                              # no answer, which doesn't say that nothing happened
+            self.refresh()
+            self.say(f"No answer from Lattice, so this may have been saved or not: History (6) says. {e}", BAD)
+            return None
         if out["id"] is None:
             self.say("it was so already: nothing changed")
             return out
@@ -472,12 +522,20 @@ class Upkeep:
         return out
 
     async def undo(self) -> None:
-        if not self.made:
+        while self.made:
+            last = self.made[-1]
+            try:
+                await self.call(self.lt.undo_edit, last, by=self.app.by)
+            except LatticeError as e:
+                if "taken back already" not in str(e):
+                    raise
+                self.made.pop()                           # by someone else, or on History: the one before it, then
+                continue
+            self.made.pop()
+            break
+        else:
             self.say("nothing to undo in this session: z on the History tab takes any edit back", WARN)
             return
-        last = self.made[-1]
-        await self.call(self.lt.undo_edit, last, by=self.app.by)
-        self.made.pop()
         self.refresh()
         self.say(f"edit {last} taken back", GOOD)
 
@@ -485,7 +543,7 @@ class Upkeep:
     async def ask_value(self, title: str, now: Any, choices: list[Choice], text: bool = False) -> Any:
         """a value: one of the choices, or what is typed. text: a name or a date stays as it is typed"""
         from .tui import parse_value
-        return await self.ask(Pick(title, choices, hint="type a value, or pick one", value="" if now is None else str(now),
+        return await self.ask(Pick(title, choices, hint="type a value, or pick one", value="" if now is None else now if isinstance(now, str) else value_text(now),
                                    typed=lambda s: Choice((s if text else parse_value(s),), Text.assemble(("set to ", DIM), (s, f"bold {INK}")))))
 
     async def change_value(self, e: dict, field: str) -> None:
@@ -516,7 +574,7 @@ class Upkeep:
         have = set(have)
         got: str | None = await self.ask(Pick(
             title, [Choice(f["field"], f["field"], f"on {f['used']}") for f in used if f["field"] not in have],
-            hint="a name for the value, such as room", typed=lambda s: Choice(s, Text.assemble(("a new one: ", DIM), (s, f"bold {INK}")))))
+            hint="a name for the value, such as room", new=True, typed=lambda s: Choice(s, Text.assemble(("a new one: ", DIM), (s, f"bold {INK}")))))
         return got
 
     async def new_value(self, e: dict) -> None:
@@ -588,9 +646,11 @@ class Upkeep:
             names = sorted({str(r.get(f"{far}_name") or r[far]) for r in before})
             moving = len({r[f"{'from' if side == 'out' else 'to'}_entity"] for r in before})
             who = us if len(things) == 1 else f"{moving} of them"
-            what = await self.ask(Pick(
-                f"{who} {'is' if moving == 1 else 'are'} {rtype} {names[0]}" + (f" and {len(names) - 1} more" if len(names) > 1 else "") + " now", [
-                    Choice("moved", f"{'It' if moving == 1 else 'They'} moved today", "the old relation ends, and history keeps it"),
+            there = names[0] + (f" and {len(names) - 1} more" if len(names) > 1 else "")
+            says = (f"{who} {'is' if moving == 1 else 'are'} {rtype} {there} now" if side == "out" else
+                    f"{there} {'is' if len(names) == 1 else 'are'} {rtype} {us if len(things) == 1 else 'some of them'} now")
+            what = await self.ask(Pick(says, [
+                    Choice("moved", "It changed today" if side == "in" else f"{'It' if moving == 1 else 'They'} moved today", "the old relation ends, and history keeps it"),
                     Choice("wrong", "The old one was never so", "it is taken away"),
                     *([] if old else [Choice("both", "Keep both")])]))
             if not what:
@@ -613,13 +673,15 @@ class Upkeep:
         free = not onto.get("strict")
         got: tuple[str, str] | None = await self.ask(Pick(
             f"How {'is' if one else 'are'} {us} related?", choices, hint="a relation" if choices else "a word for the relation, such as part_of",
-            typed=(lambda s: Choice((s.replace(" ", "_"), "out"), Text.assemble(("→ ", ACCENT), (s.replace(" ", "_"), INK)), "a new type")) if free else None))
+            new=True, typed=(lambda s: Choice((s.replace(" ", "_"), "out"), Text.assemble(("→ ", ACCENT), (s.replace(" ", "_"), INK)), "a new type")) if free else None))
         return got
 
     def _finder(self, kinds: list[str], leave_out: set[str]) -> Find:
         async def find(text: str) -> list[Choice]:
             out: list[dict] = []
-            for k in kinds or [""]:
+            if len(kinds) > KINDS_EACH:
+                out = [e for e in (await self.call(self.lt.entities, q=text or None, limit=1000))["entities"] if e["kind"] in kinds]
+            for k in (kinds or [""]) if len(kinds) <= KINDS_EACH else []:
                 out += (await self.call(self.lt.entities, kind=k or None, q=text or None, limit=FOUND))["entities"]
             out = [e for e in out if e["id"] not in leave_out]
             return [thing_choice(e) for e in sorted(out, key=lambda e: (not (e.get("name") or "").lower().startswith(text.lower()), e.get("name") or ""))[:FOUND]]
@@ -646,7 +708,7 @@ class Upkeep:
         onto = await self.call(self.lt.ontology)
         free = not onto.get("strict")
         kinds = [Choice((k,), (s or {}).get("label") or k, k if (s or {}).get("label") else "") for k, s in (onto.get("kinds") or {}).items()]
-        kind = await self.ask(Pick("A new thing: what is it?", kinds, hint="a kind", typed=(lambda s: Choice((s,), s, "a new kind")) if free else None))
+        kind = await self.ask(Pick("A new thing: what is it?", kinds, hint="a kind", new=True, typed=(lambda s: Choice((s,), s, "a new kind")) if free else None))
         if not kind:
             return
         got = await self.ask(Pick(Text.assemble((f"A new {kind[0]}: ", f"bold {INK}"), ("its name? What is there already is listed as you type", DIM)),
@@ -718,6 +780,18 @@ class Upkeep:
     # ------------------------------------------------------------------ many at once
     async def many(self, things: list[dict]) -> None:
         """one change on every marked thing"""
+        try:
+            await self._many(things)
+        except LatticeError as e:
+            gone = set(re.findall(r"changes\[\d+\]: (\S+) names no entity", str(e))) | set(re.findall(r"entity (\S+) was retired", str(e)))
+            gone &= {t["id"] for t in things}
+            if not gone:
+                raise
+            self.app.unmark(gone)
+            names = ", ".join(t.get("name") or t["id"] for t in things if t["id"] in gone)
+            self.say(f"Nothing changed: {names} {'is' if len(gone) == 1 else 'are'} not there any more. The rest is still marked: e tries again", WARN)
+
+    async def _many(self, things: list[dict]) -> None:
         kinds = {t.get("kind") or "" for t in things}
         what = await self.ask(Pick(f"{len(things)} things marked ({', '.join(sorted(k or 'no kind' for k in kinds))})", [
             Choice("set", "Set one value on all of them"), Choice("relate", "Relate all of them to one thing", "or move them there"),

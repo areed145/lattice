@@ -1,6 +1,7 @@
 """Edits in words and tables, the same for the command line and the console."""
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from rich import box
@@ -14,7 +15,8 @@ STYLE = {"set": INK, "add": GOOD, "relate": GOOD, "correct": INK, "unrelate": WA
 
 
 def value_text(v: Any) -> str:
-    return "nothing" if v in (None, "") else str(v)
+    """as it is typed: text as it is, and anything else as JSON"""
+    return "nothing" if v in (None, "") else v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
 
 
 def _relation(c: dict) -> str:

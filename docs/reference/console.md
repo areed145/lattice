@@ -133,7 +133,8 @@ same as commands. On a phone, tap a line and swipe the row of keys:
 
 Search, mark with `space` or all found with `m`, and press `e`: set one value on all of them, relate or move all of them to
 one thing, or retire them. The console shows what would change first, and one `u` takes all of it back. Marks stay through
-other searches, so a set can be gathered from several; `esc` in that list leaves them, and **Clear the marks** drops them.
+other searches, so a set of up to 10,000 can be gathered from several; `esc` in that list leaves them, and **Clear the marks**
+drops them.
 
 ### Neighbors
 

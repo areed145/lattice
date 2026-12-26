@@ -1,7 +1,9 @@
 """The console's screens for changing things by hand, driven by keys and clicks."""
 import asyncio
+import time
 
 import pytest
+import requests
 
 pytest.importorskip("textual")
 
@@ -33,7 +35,7 @@ def drive(lt, script, size=(120, 40)):
     asyncio.run(go())
 
 
-KEYS = {"enter", "escape", "down", "up", "plus", "space", "slash"}
+KEYS = {"enter", "backspace", "pagedown", "escape", "down", "up", "plus", "space", "slash"}
 
 
 async def open_thing(app, press, name):
@@ -227,3 +229,161 @@ def test_a_phone_does_it_with_taps(home):
         key = next(k for k in app.screen.query("FooterKey") if k.action == "undo")
         assert key.region.width
     drive(home, go, size=(48, 40))
+
+
+def slow(monkeypatch, lt, name, seconds):
+    """a call that takes a while, as over a network"""
+    real = getattr(lt, name)
+
+    def later(*a, **kw):
+        time.sleep(seconds)
+        return real(*a, **kw)
+    monkeypatch.setattr(lt, name, later)
+
+
+def test_a_key_during_a_save_waits_its_turn(home, monkeypatch):
+    fan = home.lookup("ha:device/eave")
+    home.edit([{"do": "set", "thing": fan, "fields": {"room": "Hall"}}])
+
+    async def go(app, pilot, press):
+        app.up.made.append(home.edits()["edits"][0]["id"])
+        await open_thing(app, press, "eave")
+        slow(monkeypatch, home, "edit", 0.6)
+        at(app, "new value")
+        await press("enter", "level", "enter")
+        await pilot.press("2", "enter")
+        await pilot.pause(0.1)
+        await pilot.press("u")                            # meant for the change that is on its way
+        await pilot.pause(0.1)
+        assert "still waiting" in status(app)
+        await settle(app, pilot)
+        assert home.entity(fan)["overrides"].keys() == {"room", "level"} and len(app.up.made) == 2
+        await press("u")
+        assert home.entity(fan)["overrides"].keys() == {"room"}
+        home.undo_edit(app.up.made[0])                    # taken back elsewhere: u goes past it
+        await press("u")
+        assert app.up.made == [] and "nothing to undo" in status(app)
+    drive(home, go)
+
+
+def test_a_server_that_is_away_is_said(home, monkeypatch):
+    def away(*a, **kw):
+        raise requests.ConnectionError("server away")
+
+    async def go(app, pilot, press):
+        await open_thing(app, press, "beacon")
+        at(app, "relation", "located_in")
+        with monkeypatch.context() as m:
+            m.setattr(home, "entities", away)
+            await press("m", "attic", "enter")
+            assert app.screen.__class__.__name__ == "Pick" and not app.screen.shown
+            assert "server away" in str(app.screen.query_one("OptionList").get_option_at_index(0).prompt)
+            await press("escape")
+            m.setattr(home, "edit", away)
+            await press("d")
+            assert "may have been saved or not" in status(app) and app.up.made == []
+        await press("d")
+        assert len(app.up.made) == 1
+    drive(home, go)
+
+
+def test_enter_never_takes_what_was_not_picked(home, monkeypatch):
+    beacon = home.lookup("svc:beacon")
+    home.edit([{"do": "set", "thing": "svc:eero", "fields": {"model": "Max7"}},
+               {"do": "set", "thing": beacon, "fields": {"tags": ["a", "b"], "lit": True, "room": "Hall "}}])
+
+    async def go(app, pilot, press):
+        await open_thing(app, press, "beacon")
+        at(app, "value", "model")
+        await press("enter", "backspace", "enter")        # cleared: not a wish for the first one listed
+        assert app.screen.__class__.__name__ == "Pick" and "Max7" in choices(app)[-1]
+        await press("escape")
+        at(app, "value", "room")
+        await press("enter", "enter")                     # nothing typed: nothing changes, not even a space
+        assert home.edits()["total"] == 1
+        for field, keys, now in (("tags", ("end", "left", *', "c"'), ["a", "b", "c"]), ("lit", tuple("false"), False)):
+            at(app, "value", field)
+            await press("enter")
+            await pilot.press(*(NAMES.get(k, k) for k in keys), "enter")
+            await settle(app, pilot)
+            assert home.entity(beacon)["attributes"][field] == now
+        slow(monkeypatch, home, "entities", 0.4)
+        at(app, "new relation")
+        await press("enter", "located")
+        await pilot.press("enter")
+        await pilot.pause(0.1)
+        await pilot.press("enter")                        # the list isn't there yet
+        await settle(app, pilot)
+        assert app.screen.__class__.__name__ == "Pick" and len(choices(app)) == 2
+    drive(home, go)
+
+
+NAMES = {",": "comma", " ": "space", '"': "quotation_mark"}
+
+
+def test_long_lists_and_plans_keep_the_buttons_in_sight(home):
+    home.put_records("many", [{"key": f"a{i:02}", "kind": "area", "name": f"Area {i:02}"} for i in range(60)] + [
+        {"key": f"e{i:02}", "kind": "entity", "name": f"Part {i:02}"} for i in range(60)])
+    home.put_relations("many", [{"type": "part_of", "from": f"many:e{i:02}", "to": "svc:eero"} for i in range(60)])
+
+    async def go(app, pilot, press):
+        def seen(w):
+            return app.screen.region.contains_region(w.region)
+        await open_thing(app, press, "eero max")
+        await press("plus", "located", "enter", *["down"] * 19)
+        ol = app.screen.query_one("OptionList")
+        assert seen(ol) and seen(app.screen.query_one(".foot"))
+        assert ol.scroll_offset.y <= ol.highlighted < ol.scroll_offset.y + ol.size.height
+        await press("escape", "t")
+        assert all(seen(app.screen.query_one(w)) for w in ("Input", "#yes", "#no"))
+        await press("pagedown")
+        assert app.screen.query_one("VerticalScroll").scroll_offset.y == 8
+        await pilot.click("#yes")
+        await settle(app, pilot)
+        assert home.lookup("svc:eero") is None
+        await press("6", "z")
+        assert seen(app.screen.query_one(".answer"))
+        await press("down", "y")
+        assert home.lookup("svc:eero")
+    drive(home, go, size=(48, 24))
+
+
+def test_marks_gather_from_searches_and_a_gone_thing_loses_its_mark(home):
+    async def go(app, pilot, press):
+        await press("slash", "kind=device eave", "enter", "m", "slash", "kind=area", "enter", "m")
+        assert len(app.marks) == 3
+        await press("m")                                  # only what this search found
+        assert len(app.marks) == 1
+        await press("slash", "nosuch", "enter", "m")
+        assert len(app.marks) == 1 and "nothing here to mark" in text(app, "#status")
+        await press("slash", "kind=device", "enter", "m")
+        home.edit([{"do": "retire", "thing": "svc:eero"}])
+        await press("e", "enter", "room", "enter", "Hall", "enter")
+        assert "eero Max 7 is not there any more" in text(app, "#status") and len(app.marks) == 2
+    drive(home, go)
+
+
+def test_a_new_word_comes_after_what_is_there(home):
+    home.put_ontology(HOME)                               # not strict: new kinds and relations are fine
+
+    async def go(app, pilot, press):
+        await open_thing(app, press, "eave")
+        await press("plus", "locat")
+        assert choices(app)[0].startswith("→ located_in") and "→ locat " in choices(app)[1]
+        await press("escape")
+        await press("plus", "feeds", "enter", "attic", "enter")
+        assert any(line.startswith("→ feeds") for line in lines(app))
+    drive(home, go)
+
+
+def test_an_answer_after_the_screen_was_left(home, monkeypatch):
+    async def go(app, pilot, press):
+        await open_thing(app, press, "beacon")
+        slow(monkeypatch, home, "entity", 0.3)
+        await press("t", "enter")                         # it closes while its own screen is being read again
+        assert len(app.screen_stack) == 1 and "retired eero Beacon" in text(app, "#status")
+        await press("slash", "eave", "enter", "e")
+        await pilot.press("r", "escape")
+        await settle(app, pilot)
+        assert len(app.screen_stack) == 1
+    drive(home, go)
