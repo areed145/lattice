@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from .tui import LatticeTUI
 
 FOUND = 40                             # things a search lists
-KINDS_EACH = 8                         # kinds looked up one by one; for more, everything found is sorted out here
+KINDS_EACH = 8                         # kinds looked up one by one; for more, what is found is sorted out here when it all fits
 HAND = "hand"
 
 
@@ -98,7 +98,9 @@ class Pick(ModalScreen[Any]):
 
     def _fit(self) -> None:
         """the list takes the lines that the rest leaves, so what is highlighted is always in sight"""
-        self.query_one(OptionList).styles.max_height = max(3, min(20, self.size.height - 13))
+        ol = self.query_one(OptionList)
+        ol.styles.max_height = max(3, min(20, self.size.height - 13))
+        self.call_after_refresh(ol.scroll_to_highlight)
 
     @on(Input.Changed)
     def _typing(self, ev: Input.Changed) -> None:
@@ -116,10 +118,9 @@ class Pick(ModalScreen[Any]):
         words = new.lower().split()
         found = [c for c in self.choices if all(w in c.row().plain.lower() for w in words)]
         if self.new and own:
-            def name(c: Choice) -> str:
-                return str(c.label).lstrip("→← ").lower()
-            like = [c for c in found if name(c).startswith(new.lower())]
-            if any(name(c) == new.lower() for c in like):
+            low = new.lower()
+            like = [c for c in found if any(w.startswith(low.split()[0]) for w in c.row().plain.lower().split())]
+            if any(low in (str(c.label).lstrip("→← ").lower(), c.note.lower()) for c in found):
                 own = []
             self._list(like + own + [c for c in found if c not in like])
         else:
@@ -280,14 +281,15 @@ class EditScreen(Screen[None]):
         for w in self.query("#edit-status").results(Static):       # none when an answer comes after the screen was left
             w.update(Text(msg, style=style))
 
-    def reload(self) -> None:
-        self.run_worker(self._read(), exclusive=True, group="read")
+    def reload(self, note: str = "") -> None:
+        """read the thing again. note: what to say when that fails too"""
+        self.run_worker(self._read(note), exclusive=True, group="read")
 
-    async def _read(self) -> None:
+    async def _read(self, note: str = "") -> None:
         try:
             self.e = await self.up.call(self.up.lt.entity, self.eid)
         except (LatticeError, OSError) as ex:                           # retired since, or the server is away
-            self.say(str(ex), WARN)
+            self.say(note or str(ex), WARN)
             return
         self.eid = self.e["id"]
         self._show()
@@ -479,11 +481,17 @@ class Upkeep:
         else:
             self.app.say(msg, style)
 
-    def refresh(self) -> None:
+    def no_answer(self, what: str, e: Exception) -> None:
+        """the server took a change and gave no answer, which doesn't say that nothing happened"""
+        note = f"No answer from Lattice, so this may have been {what} or not: History (6) says. {e}"
+        self.refresh(note)
+        self.say(note, BAD)
+
+    def refresh(self, note: str = "") -> None:
         """what is on screen again, from Lattice; the main screen's lists once it shows"""
         if self.screen:
             self.touched = True
-            self.screen.reload()
+            self.screen.reload(note)
         else:
             self.touched = False
             self.app.action_refresh()
@@ -509,9 +517,8 @@ class Upkeep:
         self.say("saving…")
         try:
             out = await self.call(self.lt.edit, changes, by=self.app.by, why=why)
-        except OSError as e:                              # no answer, which doesn't say that nothing happened
-            self.refresh()
-            self.say(f"No answer from Lattice, so this may have been saved or not: History (6) says. {e}", BAD)
+        except OSError as e:
+            self.no_answer("saved", e)
             return None
         if out["id"] is None:
             self.say("it was so already: nothing changed")
@@ -522,20 +529,23 @@ class Upkeep:
         return out
 
     async def undo(self) -> None:
-        while self.made:
-            last = self.made[-1]
-            try:
-                await self.call(self.lt.undo_edit, last, by=self.app.by)
-            except LatticeError as e:
-                if "taken back already" not in str(e):
-                    raise
-                self.made.pop()                           # by someone else, or on History: the one before it, then
-                continue
-            self.made.pop()
-            break
-        else:
+        if not self.made:
             self.say("nothing to undo in this session: z on the History tab takes any edit back", WARN)
             return
+        last = self.made[-1]
+        try:
+            await self.call(self.lt.undo_edit, last, by=self.app.by)
+        except OSError as e:
+            self.no_answer("taken back", e)
+            return
+        except LatticeError as e:
+            if "taken back already" not in str(e):
+                raise
+            self.made.pop()                               # and no further: the one before it takes another u
+            self.refresh()
+            self.say(f"edit {last} was taken back already", WARN)
+            return
+        self.made.pop()
         self.refresh()
         self.say(f"edit {last} taken back", GOOD)
 
@@ -677,14 +687,19 @@ class Upkeep:
         return got
 
     def _finder(self, kinds: list[str], leave_out: set[str]) -> Find:
+        def listed(out: list[dict], text: str) -> list[Choice]:
+            out = [e for e in out if e["id"] not in leave_out]
+            return [thing_choice(e) for e in sorted(out, key=lambda e: (not (e.get("name") or "").lower().startswith(text.lower()), e.get("name") or ""))[:FOUND]]
+
         async def find(text: str) -> list[Choice]:
             out: list[dict] = []
             if len(kinds) > KINDS_EACH:
-                out = [e for e in (await self.call(self.lt.entities, q=text or None, limit=1000))["entities"] if e["kind"] in kinds]
-            for k in (kinds or [""]) if len(kinds) <= KINDS_EACH else []:
+                got = await self.call(self.lt.entities, q=text or None, limit=1000)
+                if got["total"] <= len(got["entities"]):
+                    return listed([e for e in got["entities"] if e["kind"] in kinds], text)
+            for k in kinds or [""]:
                 out += (await self.call(self.lt.entities, kind=k or None, q=text or None, limit=FOUND))["entities"]
-            out = [e for e in out if e["id"] not in leave_out]
-            return [thing_choice(e) for e in sorted(out, key=lambda e: (not (e.get("name") or "").lower().startswith(text.lower()), e.get("name") or ""))[:FOUND]]
+            return listed(out, text)
         return find
 
     async def _places(self, onto: dict, rtype: str, side: str, ours: set[str], other: str) -> list[dict]:
@@ -809,7 +824,7 @@ class Upkeep:
             if not field:
                 return
             choices = [Choice((x,), value_text(x), "in use") for x in next((f["values"] for f in used if f["field"] == field), [])]
-            got = await self.ask_value(f"{field} of {len(things)} things", None, [*choices, Choice((None,), "back to what the sources say")])
+            got = await self.ask_value(f"{field} of {len(things)} things", None, [*choices, Choice((None,), "back to what the sources say")], text=field in ("name", "kind"))
             if got:
                 await self.save([{"do": "set", "thing": t["id"], "fields": {field: got[0]}} for t in things], title=f"Set {field} on {len(things)} things?")
 

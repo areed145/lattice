@@ -260,9 +260,21 @@ def test_a_key_during_a_save_waits_its_turn(home, monkeypatch):
         assert home.entity(fan)["overrides"].keys() == {"room", "level"} and len(app.up.made) == 2
         await press("u")
         assert home.entity(fan)["overrides"].keys() == {"room"}
-        home.undo_edit(app.up.made[0])                    # taken back elsewhere: u goes past it
-        await press("u")
-        assert app.up.made == [] and "nothing to undo" in status(app)
+
+        def lost(edit, by=""):                            # it is done, and the answer never comes
+            undo(edit, by=by)
+            raise requests.ReadTimeout("timed out")
+        at(app, "new value")
+        await press("enter", "wall", "enter", "3", "enter")
+        undo = home.undo_edit
+        with monkeypatch.context() as m:
+            m.setattr(home, "undo_edit", lost)
+            await press("u")
+        assert "may have been taken back or not" in status(app) and not any(line.startswith("wall") for line in lines(app))
+        await press("u")                                  # so a person presses it again: only that one, not the one before
+        assert "taken back already" in status(app) and home.entity(fan)["overrides"].keys() == {"room"}
+        await press("u", "u")
+        assert home.entity(fan)["overrides"] == {} and "nothing to undo" in status(app)
     drive(home, go)
 
 
@@ -280,6 +292,7 @@ def test_a_server_that_is_away_is_said(home, monkeypatch):
             assert "server away" in str(app.screen.query_one("OptionList").get_option_at_index(0).prompt)
             await press("escape")
             m.setattr(home, "edit", away)
+            m.setattr(home, "entity", away)
             await press("d")
             assert "may have been saved or not" in status(app) and app.up.made == []
         await press("d")
@@ -364,7 +377,7 @@ def test_marks_gather_from_searches_and_a_gone_thing_loses_its_mark(home):
 
 
 def test_a_new_word_comes_after_what_is_there(home):
-    home.put_ontology(HOME)                               # not strict: new kinds and relations are fine
+    home.put_ontology({**HOME, "kinds": {**HOME["kinds"], "site": {"label": "House"}, "hx": {"label": "Heat exchanger"}}})      # not strict
 
     async def go(app, pilot, press):
         await open_thing(app, press, "eave")
@@ -373,6 +386,11 @@ def test_a_new_word_comes_after_what_is_there(home):
         await press("escape")
         await press("plus", "feeds", "enter", "attic", "enter")
         assert any(line.startswith("→ feeds") for line in lines(app))
+        await press("escape")
+        for typed, first, n in (("sit", "House  site", 2), ("site", "House  site", 1), ("exch", "Heat exchanger  hx", 2), ("pump", "pump  a new kind", 1)):
+            await press("plus", typed)
+            assert choices(app)[0] == first and len(choices(app)) == n
+            await press("escape")
     drive(home, go)
 
 
@@ -387,3 +405,32 @@ def test_an_answer_after_the_screen_was_left(home, monkeypatch):
         await settle(app, pilot)
         assert len(app.screen_stack) == 1
     drive(home, go)
+
+
+def test_a_relation_to_many_kinds_finds_them_all(home):
+    kinds = [f"k{i}" for i in range(9)]
+    home.put_ontology({**HOME, "kinds": {**HOME["kinds"], **{k: {} for k in kinds}}, "relations": {**HOME["relations"], "near": {"to": kinds}}})
+    home.put_records("many", [{"key": str(i), "kind": "device", "name": f"Zone {i:04}"} for i in range(1200)] + [{"key": "t", "kind": "k8", "name": "Zone target"}])
+
+    async def go(app, pilot, press):
+        await open_thing(app, press, "eave")
+        await press("plus", "near", "enter")
+        assert choices(app) == ["Zone target  k8  many"]
+        await press("zone")
+        assert choices(app) == ["Zone target  k8  many"]
+        await press("escape", "escape", "slash", "kind=device eave", "enter", "m", "e", "enter", "name", "enter", "true", "enter", "enter")
+        assert home.entity(home.lookup("ha:device/eave"))["name"] == "true"
+    drive(home, go)
+
+
+def test_the_picked_line_stays_in_sight_when_a_keyboard_opens(home):
+    home.put_records("many", [{"key": f"a{i:02}", "kind": "area", "name": f"Area {i:02}"} for i in range(30)])
+
+    async def go(app, pilot, press):
+        await open_thing(app, press, "eave")
+        await press("plus", "located", "enter", *["down"] * 12)
+        await pilot.resize_terminal(48, 16)
+        await settle(app, pilot)
+        ol = app.screen.query_one("OptionList")
+        assert ol.highlighted == 12 and ol.scroll_offset.y <= 12 < ol.scroll_offset.y + ol.size.height
+    drive(home, go, size=(48, 40))
