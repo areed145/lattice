@@ -195,3 +195,28 @@ def test_decisions_import(loaded):
     assert code == 1 and "1 decision recorded, 2 failed" in out and "maybe" in out
     (d,) = api().decisions()
     assert d["same"] and d["by"] == "migration" and d["why"] == "alias list"
+
+
+def test_edits_from_the_command_line_and_a_file(loaded):
+    def edit(*argv):
+        code, out, err = loaded("edit", *argv, "--by", "ana")
+        assert code == 0, err
+        return " ".join(out.split())
+    assert "Ana Trujillo: title Buyer → Lead" in edit("set", "crm:P-1", "title=Lead", "--dry-run", "--why", "promoted")
+    assert "No edits yet" in edit("list")
+    assert "Edit 1." in edit("set", "crm:P-1", "title=Lead", "--why", "promoted")
+    assert "added Contoso (organization)" in edit("add", "organization", "Contoso", "region=West")
+    (loaded.tmp / "set.csv").write_text("thing,title,region\ncrm:P-1,null,East\nhand:contoso,,North\n")
+    assert "region nothing → East" in edit("set", "--file", loaded.tmp / "set.csv")
+    (loaded.tmp / "rel.csv").write_text("type,from,to,valid_from,desk\nworks_at,crm:P-1,hand:contoso,2026-01-01,12\n")
+    assert "Ana Trujillo works_at Contoso: added" in edit("relate", "--file", loaded.tmp / "rel.csv")
+    rid = 2                                               # after the one crm sent
+    assert "valid_to nothing → 2026-06-01" in edit("correct", rid, "--valid-to", "2026-06-01")
+    assert "taken away" in edit("unrelate", rid)
+    assert "retired Contoso" in edit("retire", "hand:contoso")
+    assert "Contoso" in edit("retired") and "promoted" in edit("list")
+    assert "Edit 1 can't" not in edit("undo", "7") and "Contoso" not in edit("retired")
+    code, _, err = loaded("edit", "undo", "1")
+    assert code == 2 and "Take edit 3 back first" in err
+    code, _, err = loaded("edit", "set", "crm:P-1")
+    assert code == 2 and "field=value" in err

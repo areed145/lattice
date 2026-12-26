@@ -10,6 +10,8 @@ it does, see [Explanation](../explanation/index.md).
 - [Automated discovery](automated-discovery.md): scheduled full syncs, and following the ids they join.
 - [Review](review.md): suggestions, the review queue, issues, conflicts and wrong joins.
 
+And between them, [Keep it up to date](maintain.md): correct a value, relate two things, retire what is gone.
+
 ## Clients
 
 - [Write a client](clients/index.md): how a connector feeds Lattice.

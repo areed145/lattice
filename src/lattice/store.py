@@ -24,7 +24,10 @@ from collections.abc import Callable, Iterable, Iterator
 from datetime import datetime, timezone
 
 from . import engine
+from .edits import HAND, Edits
+from .edits import SCHEMA as EDIT_SCHEMA
 from .engine import Record
+from .errors import Invalid, NotFound
 from .ontology import Ontology
 
 NS = re.compile(r"^[a-z][a-z0-9_-]{0,63}$")
@@ -81,14 +84,6 @@ CREATE INDEX IF NOT EXISTS relation_b ON relation (ns, b);
 CREATE INDEX IF NOT EXISTS relation_akey ON relation (ns, a_key);
 CREATE INDEX IF NOT EXISTS relation_bkey ON relation (ns, b_key);
 """
-
-
-class NotFound(LookupError):
-    pass
-
-
-class Invalid(ValueError):
-    pass
 
 
 def _now_iso() -> str:
@@ -161,7 +156,7 @@ class Store:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         had_pending = bool(self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pending'").fetchall())
-        self.db.executescript(SCHEMA)
+        self.db.executescript(SCHEMA + EDIT_SCHEMA)
         if not had_pending:                       # from before writes were noted: resolve each namespace whole, once
             self.db.execute("INSERT INTO pending (ns, what, value) SELECT name, 'whole', '' FROM namespace")
         cols = {r["name"] for r in self.q("PRAGMA table_info(relation)")}
@@ -173,12 +168,15 @@ class Store:
         if keyed:                                 # from before identifier ends were kept normalized
             self.db.execute("ALTER TABLE relation ADD COLUMN a_key TEXT")
             self.db.execute("ALTER TABLE relation ADD COLUMN b_key TEXT")
+        if "by" not in cols:                      # from before people added relations by hand
+            self.db.execute("ALTER TABLE relation ADD COLUMN by TEXT")
         cols = {r["name"] for r in self.q("PRAGMA table_info(decision)")}
         for col in ("split INTEGER", "replaced TEXT"):       # from before a split was one decision
             if col.split()[0] not in cols:
                 self.db.execute(f"ALTER TABLE decision ADD COLUMN {col}")
         self.db.executescript(INDEXES)
         self.lock = threading.RLock()
+        self.edits = Edits(self)                  # what people change by hand
         self._tx_depth = 0                        # how many Tx are open on this thread (see _tx)
         self._onto: dict[str, Ontology] = {}
         self._suggest: dict[str, list] = {}
@@ -366,13 +364,16 @@ class Store:
         the batch are deleted. -> counts and the resolve result."""
         if replace and not source:
             raise Invalid("replace needs a source: it removes that source's records that aren't in the batch")
+        if replace and source == HAND:
+            raise Invalid(f"{HAND} is what people added here: a load can't replace it")
         rows = self._parse_records(ns, records, source, replace)
         now = time.time()
         with self._tx():
             self.ensure_ns(ns)
             added = updated = unchanged = removed = 0
             touched, carried_ents = set(), set()
-            for src, key, kind, name, ids, attrs, obs, prev in rows:
+            take, then = self.edits.hold_back(ns, rows, source if replace else None)      # what a person retired stays away
+            for src, key, kind, name, ids, attrs, obs, prev in take:
                 old = self.q("SELECT kind, name, identifiers, attributes, observed_at FROM record WHERE ns=? AND source=? AND key=?", ns, src, key)
                 vals = (kind, name, _j(ids), _j(attrs), obs or _now_iso())
                 if old and (old[0]["kind"], old[0]["name"], old[0]["identifiers"], old[0]["attributes"]) == vals[:4]:
@@ -402,14 +403,8 @@ class Store:
                         self.db.execute("DELETE FROM record_gone WHERE ns=? AND source=? AND key=?", (ns, src, key))
                     # a key used again names this record now, not the one it was renamed to
                     self.db.execute("DELETE FROM record_alias WHERE ns=? AND source=? AND old_key=?", (ns, src, key))
-                for p in prev:
-                    if p != key:
-                        self.db.execute("INSERT OR REPLACE INTO record_alias (ns, source, old_key, key) VALUES (?,?,?,?)", (ns, src, p, key))
-                        # decisions are kept on record refs: move them to the new key, or a rename would undo them
-                        for col in ("a", "b"):
-                            self.db.execute(f"UPDATE decision SET {col}=? WHERE ns=? AND {col}=?", (f"{src}:{key}", ns, f"{src}:{p}"))
-                        now_named = {f"{src}:{p}": f"{src}:{key}"}
-                        self._set_aside(ns, functools.partial(_renamed, now_named))
+                self._follow_rename(ns, src, key, prev)
+            then()
             if replace:
                 keep = {k for s, k, *_ in rows}
                 for r in self.q("SELECT key, entity FROM record WHERE ns=? AND source=?", ns, source):
@@ -420,12 +415,24 @@ class Store:
             if touched:
                 self._touch(ns, refs=touched, ents=carried_ents, keys=self._reindex_refs(ns, touched))
         out = {"added": added, "updated": updated, "unchanged": unchanged, "removed": removed}
+        if len(take) < len(rows):
+            out["held_back"] = len(rows) - len(take)
         self._synced(ns, sorted({r[0] for r in rows} | ({source} if source else set())), "records", out, now)
         if added or updated or removed:
             self._changed(ns)
         if resolve and (added or updated or removed):
             out["resolve"] = self.resolve(ns, cause=cause or {"what": "records", "source": source or ", ".join(sorted({r[0] for r in rows}))})
         return out
+
+    def _follow_rename(self, ns: str, source: str, key: str, prev: list[str]) -> None:
+        """what named a record by a key it had before names it by the one it has now"""
+        for p in prev:
+            if p != key:
+                self.db.execute("INSERT OR REPLACE INTO record_alias (ns, source, old_key, key) VALUES (?,?,?,?)", (ns, source, p, key))
+                # decisions are kept on record refs: move them to the new key, or a rename would undo them
+                for col in ("a", "b"):
+                    self.db.execute(f"UPDATE decision SET {col}=? WHERE ns=? AND {col}=?", (f"{source}:{key}", ns, f"{source}:{p}"))
+                self._set_aside(ns, functools.partial(_renamed, {f"{source}:{p}": f"{source}:{key}"}))
 
     def _remove_record(self, ns: str, source: str, key: str, entity: str | None) -> None:
         """delete a record, and remember which entity it was, in case it comes back"""
@@ -463,6 +470,8 @@ class Store:
     def delete_record(self, ns: str, source: str, key: str, resolve=True) -> dict:
         with self.lock:
             old = self.q("SELECT entity FROM record WHERE ns=? AND source=? AND key=?", ns, source, key)
+            if not old and self.edits.dropped(ns, source, key):
+                return {"removed": 0, "held_back": 1}
             if not old:
                 raise NotFound(f"no record {source}:{key}")
             self._remove_record(ns, source, key, old[0]["entity"])
@@ -566,12 +575,12 @@ class Store:
     def _sync(self, ns: str, batches: list, out: dict) -> dict:
         with self._tx():                                   # every source or none
             for b in batches:
-                one = {}
+                one = out["sources"][b["source"]] = {}
                 if "records" in b:
                     one["records"] = self.put_records(ns, b["records"], source=b["source"], replace=True, resolve=False)
+            for b in batches:                              # then the relations, which can name any source's records by a new key
                 if "relations" in b:
-                    one["relations"] = self.put_relations(ns, b["relations"], source=b["source"], replace=True)
-                out["sources"][b["source"]] = one
+                    out["sources"][b["source"]]["relations"] = self.put_relations(ns, b["relations"], source=b["source"], replace=True)
             moved = any(sum(one.get("records", {}).get(k, 0) for k in ("added", "updated", "removed"))
                         for one in out["sources"].values())
             if moved or ns not in self._suggest:
@@ -594,7 +603,11 @@ class Store:
         for b in batches:
             src, one = b["source"], {}
             if "records" in b:
-                rows = self._parse_records(ns, b["records"], src, True)
+                if src == HAND:
+                    raise Invalid(f"{HAND} is what people added here: a load can't replace it")
+                sent = self._parse_records(ns, b["records"], src, True)
+                back_off = self.edits.held_as(ns, sent, True)
+                rows = [r for i, r in enumerate(sent) if i not in back_off]
                 c = {"added": 0, "updated": 0, "unchanged": 0, "removed": 0}
                 keep = set()
                 for _, key, kind, name, ids, attrs, obs, prev in rows:
@@ -619,6 +632,8 @@ class Store:
                 for ref in [r for r, x in recs.items() if x.source == src and r not in keep]:
                     recs.pop(ref)
                     c["removed"] += 1
+                if len(rows) < len(sent):
+                    c["held_back"] = len(sent) - len(rows)
                 one["records"] = c
             if "relations" in b:
                 rows = self._parse_relations(ns, b["relations"], src)
@@ -894,9 +909,7 @@ class Store:
         onto = self.ontology(ns)
         refs, ents = self._scope(ns, dirty, gone_ents, decisions)
         rows = self._records_at(ns, refs)
-        recs = [Record(source=r["source"], key=r["key"], kind=r["kind"] or "", name=r["name"] or "",
-                       identifiers=[tuple(x) for x in json.loads(r["identifiers"])], attributes=json.loads(r["attributes"]),
-                       observed_at=r["observed_at"] or "", seq=r["rowid"]) for r in rows]
+        recs = self._as_records(rows)
         previous = {f"{r['source']}:{r['key']}": r["entity"] for r in rows if r["entity"]}
         history = self._history_for(ns, set(previous.values()) | ents)
         ours = set(previous.values()) | ents
@@ -1091,11 +1104,14 @@ class Store:
         self._sync_queue(ns, new, info, entity_of, decisions, cause, now, scope=touched)
 
     # ------------------------------------------------------------------ resolution
-    def _load_records(self, ns) -> list[Record]:
+    @staticmethod
+    def _as_records(rows) -> list[Record]:
         return [Record(source=r["source"], key=r["key"], kind=r["kind"] or "", name=r["name"] or "",
                        identifiers=[tuple(x) for x in json.loads(r["identifiers"])], attributes=json.loads(r["attributes"]),
-                       observed_at=r["observed_at"] or "", seq=r["rowid"])
-                for r in self.q("SELECT rowid, * FROM record WHERE ns=?", ns)]
+                       observed_at=r["observed_at"] or "", seq=r["rowid"]) for r in rows]
+
+    def _load_records(self, ns) -> list[Record]:
+        return self._as_records(self.q("SELECT rowid, * FROM record WHERE ns=?", ns))
 
     def _decision_refs(self, ns: str, *refs) -> list[str]:
         """record refs as a decision holds them -> the refs they name now (following renamed keys)"""
@@ -1177,6 +1193,9 @@ class Store:
                 scope = None
             else:
                 res, changed, scope = self._resolve_scope(ns, dirty, gone_ents, decisions, cause, now)
+            self._refs.pop(ns, None)
+            self.edits.repoint(ns)
+            self.edits.follow_renames(ns)
             self._changed(ns)
         counts = {}
         for ev in res["events"]:
@@ -1326,38 +1345,31 @@ class Store:
         live = self.follow(ns, eid)
         if not live:
             r = self.q("SELECT retired FROM entity WHERE ns=? AND id=?", ns, eid)
-            raise NotFound(f"entity {eid} was retired: its records are gone" if r else f"no entity {eid}")
+            gone = self.edits.why_gone(ns, self._merged_to(ns, eid) or eid)
+            raise NotFound(f"entity {eid} was retired{gone or ': its records are gone'}" if r else f"no entity {eid}")
         r = self.q("SELECT * FROM entity WHERE ns=? AND id=?", ns, live)[0]
         e = self._entity_row(r)
         e["conflicts"] = json.loads(r["conflicts"] or "{}")
         if live != eid:
             e["requested"] = eid
         e["members"] = [self._record(x) for x in self.q("SELECT * FROM record WHERE ns=? AND entity=? ORDER BY rowid", ns, live)]
-        e["overrides"] = {x["field"]: {"value": json.loads(x["value"]), "by": x["by"], "at": x["at"]}
-                          for x in self.q("SELECT * FROM override WHERE ns=? AND entity=?", ns, live)}
+        e["overrides"] = self.edits.hand_set(ns, live)
+        said = engine.statements(self._as_records(self.q("SELECT rowid, * FROM record WHERE ns=? AND entity=? ORDER BY rowid", ns, live)),
+                                 self.ontology(ns))
+        e["values"] = {k: {**({"source": HAND, **e["overrides"][k]} if k in e["overrides"] else said[k][0]), "said": said.get(k, [])}
+                       for k in ["name", "kind", *sorted((set(said) | set(e["overrides"])) - {"name", "kind"})]
+                       if k in said or k in e["overrides"]}
+        e["taken_away"] = self.edits.taken_away(ns, live)
         e["former_ids"] = [x["id"] for x in self.q("SELECT id FROM entity WHERE ns=? AND merged_into=?", ns, live)]
         rels = self.relations(ns, entity=live, limit=relations_limit)
         e["relations"], e["relations_total"] = rels["relations"], rels["total"]
         e["created"], e["updated"] = r["created"], r["updated"]
         return e
 
-    def set_overrides(self, ns: str, eid: str, fields: dict, by="", resolve=True) -> dict:
-        live = self.follow(ns, eid)
-        if not live:
-            raise NotFound(f"no entity {eid}")
-        if not isinstance(fields, dict):
-            raise Invalid("overrides: a mapping of field to value (null removes one)")
-        with self.lock:
-            for k, v in fields.items():
-                if v is None:
-                    self.db.execute("DELETE FROM override WHERE ns=? AND entity=? AND field=?", (ns, live, k))
-                else:
-                    self.db.execute("INSERT OR REPLACE INTO override (ns, entity, field, value, by, at) VALUES (?,?,?,?,?,?)",
-                                    (ns, live, str(k), _j(v), by, time.time()))
-            self._touch(ns, ents=[live])
-            if resolve:
-                self.resolve(ns, cause={"what": "override", "entity": live, "fields": sorted(fields), "by": by})
-        return self.entity(ns, live)
+    def set_overrides(self, ns: str, eid: str, fields: dict, by: str = "") -> dict:
+        """values set by hand on one entity, kept as an edit like any other (None gives the sources' value back)"""
+        self.edits.make(ns, [{"do": "set", "thing": eid, "fields": fields}], by=by)
+        return self.entity(ns, eid)
 
     # ------------------------------------------------------------------ decisions and suggestions
     def decide(self, ns: str, a, b, same: bool, by="", why="", resolve=True) -> dict:
@@ -1718,10 +1730,11 @@ class Store:
             return [i for i in self.issues(ns, decided) if i.get("type") in types]
         out = [d for d in (json.loads(r["detail"]) for r in self.q("SELECT detail FROM issue WHERE ns=?", ns))
                if decided or not d.get("decided")]
-        dangling = self.q("SELECT id, type, a, b, from_entity FROM relation WHERE ns=? AND (from_entity IS NULL OR to_entity IS NULL) "
-                          "ORDER BY id LIMIT 500", ns)
-        out += [{"type": "dangling", "relation": r["id"], "rel_type": r["type"],
-                 "ref": r["a"] if not r["from_entity"] else r["b"]} for r in dangling]
+        dangling = self.q("SELECT id, type, a, b, from_entity, to_entity FROM relation WHERE ns=? AND (from_entity IS NULL OR to_entity IS NULL) "
+                          "ORDER BY id LIMIT ?", ns, -1 if self.edits.any_aside(ns) else 500)
+        unexplained = self.edits.unexplained(ns)
+        out += [{"type": "dangling", "relation": r["id"], "rel_type": r["type"], "ref": ref}
+                for r in dangling if (ref := unexplained(r))][:500]
         out += self.hierarchy_issues(ns)
         return out
 
@@ -1785,8 +1798,14 @@ class Store:
         return rows
 
     def _relation_counts(self, ns: str, rows: list[tuple], source: str | None, replace: bool) -> tuple[dict, list, list]:
-        """what writing these relations would change -> (counts, rows to write, ids to remove)"""
-        existing = {(r["source"], r["rkey"]): r for r in self.q("SELECT * FROM relation WHERE ns=?", ns)}
+        """what writing these relations would change -> (counts, rows to write, (source, key) of each to remove). Compared
+        with what the sources said last, whatever a person corrected since"""
+        existing = {(r["source"], r["rkey"]): tuple(r)[2:] for r in self.q(
+            "SELECT source, rkey, type, a, b, attributes, valid_from, valid_to, confidence FROM relation WHERE ns=?", ns)}
+        for key, fix in self.edits.corrections(ns).items():
+            existing.pop(key, None)
+            if fix["said"]:
+                existing[key] = tuple(fix["said"])
         added = updated = unchanged = 0
         write, seen = [], set()
         for row in rows:
@@ -1794,37 +1813,51 @@ class Store:
             old = existing.get((row[0], row[1]))
             if old is None:
                 added += 1
-            elif (old["type"], old["a"], old["b"], old["attributes"], old["valid_from"], old["valid_to"], old["confidence"]) == row[2:]:
+            elif old == row[2:]:
                 unchanged += 1
                 continue
             else:
                 updated += 1
             write.append(row)
-        gone = [r["id"] for (src, key), r in existing.items() if replace and src == source and (src, key) not in seen]
+        gone = [key for key in existing if replace and key[0] == source and key not in seen]
         return {"added": added, "updated": updated, "unchanged": unchanged, "removed": len(gone)}, write, gone
+
+    def _write_relation(self, ns: str, row: tuple, now: float, by: str | None = None) -> None:
+        self.db.execute("INSERT INTO relation (ns, source, rkey, type, a, b, attributes, valid_from, valid_to, confidence, updated, by) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (ns, source, rkey) DO UPDATE SET type=excluded.type, a=excluded.a, "
+                        "b=excluded.b, attributes=excluded.attributes, valid_from=excluded.valid_from, valid_to=excluded.valid_to, "
+                        "confidence=excluded.confidence, updated=excluded.updated, by=excluded.by", (ns, *row, now, by))
 
     def put_relations(self, ns: str, relations: list, source: str | None = None, replace=False) -> dict:
         """Upsert relations. replace=True (with source) makes this the full set for that source. -> what changed:
         added, updated, unchanged and removed (and written: every relation in the batch, for older clients)"""
         if replace and not source:
             raise Invalid("replace needs a source: it removes that source's relations that aren't in the batch")
+        if replace and source == HAND:
+            raise Invalid(f"{HAND} is what people added here: a load can't replace it")
         rows = self._parse_relations(ns, relations, source)
         now = time.time()
         with self._tx():
             self.ensure_ns(ns)
             counts, write, gone = self._relation_counts(ns, rows, source, replace)
+            fixes = self.edits.corrections(ns)
             for row in write:
-                self.db.execute("INSERT INTO relation (ns, source, rkey, type, a, b, attributes, valid_from, valid_to, confidence, updated) "
-                                "VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (ns, source, rkey) DO UPDATE SET type=excluded.type, a=excluded.a, "
-                                "b=excluded.b, attributes=excluded.attributes, valid_from=excluded.valid_from, valid_to=excluded.valid_to, "
-                                "confidence=excluded.confidence, updated=excluded.updated", (ns, *row, now))
-            for rid in gone:
-                self.db.execute("DELETE FROM relation WHERE id=?", (rid,))
+                fix = fixes.get((row[0], row[1]))
+                if fix is None:
+                    self._write_relation(ns, row, now)
+                else:                                     # a person corrected it: that holds, over what the source says now
+                    self.edits.said(ns, row[0], row[1], row[2:])
+            for src, key in gone:
+                self.db.execute("DELETE FROM relation WHERE ns=? AND source=? AND rkey=?", (ns, src, key))
+                if (src, key) in fixes:
+                    self.edits.said(ns, src, key, None)
             if len(write) > 2000:                         # a big batch: map every end at once
                 self.relink(ns)
             elif write:
                 self._link_rows(ns, [r["id"] for row in write for r in
                                      self.q("SELECT id FROM relation WHERE ns=? AND source=? AND rkey=?", ns, row[0], row[1])])
+            if fixes:
+                self.edits.follow_renames(ns)
             self._synced(ns, sorted({r[0] for r in rows} | ({source} if source else set())), "relations", counts, now)
         if write or gone:
             self._refs.pop(ns, None)
@@ -1832,8 +1865,12 @@ class Store:
         return {**counts, "written": len(rows)}
 
     def delete_relation(self, ns: str, rid: int) -> dict:
-        if not self.db.execute("DELETE FROM relation WHERE ns=? AND id=?", (ns, rid)).rowcount:
+        row = self.q("SELECT source, rkey FROM relation WHERE ns=? AND id=?", ns, rid)
+        if not row:
             raise NotFound(f"no relation {rid}")
+        with self._tx():
+            self.db.execute("DELETE FROM relation WHERE id=?", (rid,))
+            self.db.execute("UPDATE correction SET said=NULL WHERE ns=? AND source=? AND rkey=?", (ns, *tuple(row[0])))
         self._hier.pop(ns, None)
         return {"removed": 1}
 
@@ -1939,7 +1976,7 @@ class Store:
                 "from_entity": r["from_entity"], "to_entity": r["to_entity"], "from_kind": r["fk"] or "",
                 "to_kind": r["tk"] or "", "from_name": r["fn"] or "", "to_name": r["tn"] or "",
                 "attributes": json.loads(r["attributes"] or "{}"), "valid_from": r["valid_from"], "valid_to": r["valid_to"],
-                "confidence": r["confidence"]}
+                "confidence": r["confidence"], **({"by": r["by"], "at": r["updated"]} if r["source"] == HAND else {})}
 
     @staticmethod
     def _at(at: str | None, where: list, args: list, p: str = "r.") -> None:
@@ -1965,7 +2002,7 @@ class Store:
         if not limit:
             return {"total": total, "relations": []}
         rows = self.q(f"{self.REL_SELECT} WHERE {w} ORDER BY r.id LIMIT ? OFFSET ?", *args, limit, offset)
-        return {"total": total, "relations": [self._rel(r) for r in rows]}
+        return {"total": total, "relations": self.edits.mark(ns, [self._rel(r) for r in rows])}
 
     def _touching(self, ns: str, ids: list[str], direction: str, rtypes=None, at=None, cap=None) -> list[dict]:
         """the relations with a mapped end in ids, both ends mapped, through the index"""
@@ -1975,7 +2012,8 @@ class Store:
         for i in range(0, len(ids), 400):
             chunk = ids[i:i + 400]
             for side in sides:
-                where = [f"r.ns=?", f"r.{side} IN ({','.join('?' * len(chunk))})", "r.from_entity IS NOT NULL", "r.to_entity IS NOT NULL"]
+                other = "to_entity" if side == "from_entity" else "from_entity"      # + keeps SQLite on the index of side
+                where = ["r.ns=?", f"r.{side} IN ({','.join('?' * len(chunk))})", f"+r.{other} IS NOT NULL"]
                 args: list = [ns, *chunk]
                 if rtypes:
                     where.append(f"r.type IN ({','.join('?' * len(rtypes))})")
@@ -2386,16 +2424,21 @@ class Store:
         records and relations), with the crosswalk so ids survive a restore"""
         self.ensure_ns(ns, create=False)
         recs = self.records(ns, limit=10 ** 9)["records"]
+        fixes = self.edits.corrections(ns)
         return {"namespace": ns, "exported_at": _now_iso(), "ontology": self.ontology(ns).doc,
                 "records": [{k: r[k] for k in ("source", "key", "kind", "name", "identifiers", "attributes", "observed_at")} for r in recs],
                 "relations": [{"source": r["source"], "key": r["key"], "type": r["type"], "from": r["from"], "to": r["to"],
                                "attributes": r["attributes"], "valid_from": r["valid_from"], "valid_to": r["valid_to"],
-                               "confidence": r["confidence"]} for r in self.relations(ns, limit=10 ** 9)["relations"]],
+                               "confidence": r["confidence"], **({"by": r["by"]} if r.get("by") else {})}
+                              for r in self.relations(ns, limit=10 ** 9)["relations"] if (r["source"], r["key"]) not in fixes] +
+                             [{"source": src, "key": key, "type": s[0], "from": s[1], "to": s[2], "attributes": json.loads(s[3] or "{}"),
+                               "valid_from": s[4], "valid_to": s[5], "confidence": s[6]} for (src, key), f in fixes.items() if (s := f["said"])],
+                **self.edits.export(ns),
                 "decisions": [{**{k: d[k] for k in ("id", "a", "b", "by", "why")}, "same": bool(d["same"]),
                                **({"split": d["split"]} if d["split"] is not None else {}),
                                **({"replaced": json.loads(d["replaced"])} if d["replaced"] else {})}
                               for d in self.q("SELECT * FROM decision WHERE ns=? ORDER BY id", ns)],
-                "overrides": [{"entity": r["entity"], "field": r["field"], "value": json.loads(r["value"]), "by": r["by"]}
+                "overrides": [{"entity": r["entity"], "field": r["field"], "value": json.loads(r["value"]), "by": r["by"], "at": r["at"]}
                               for r in self.q("SELECT * FROM override WHERE ns=?", ns)],
                 "crosswalk": {r["ref"]: r["entity"] for r in recs if r["entity"]},
                 "gone": {f"{r['source']}:{r['key']}": r["entity"] for r in self.q("SELECT * FROM record_gone WHERE ns=?", ns)},
@@ -2462,6 +2505,10 @@ class Store:
             self.db.execute("UPDATE decision SET replaced=? WHERE id=?", (_j(rows), did))
         for o in doc.get("overrides") or []:
             self.db.execute("INSERT OR REPLACE INTO override (ns, entity, field, value, by, at) VALUES (?,?,?,?,?,?)",
-                            (ns, o["entity"], o["field"], _j(o["value"]), o.get("by") or "", now))
+                            (ns, o["entity"], o["field"], _j(o["value"]), o.get("by") or "", o.get("at") or now))
         self.put_relations(ns, doc.get("relations") or [])
+        for r in doc.get("relations") or []:
+            if r.get("by"):
+                self.db.execute("UPDATE relation SET by=? WHERE ns=? AND source=? AND rkey=?", (r["by"], ns, r["source"], r["key"]))
+        self.edits.import_(ns, doc)
         return self.resolve(ns, cause={"what": "import"})

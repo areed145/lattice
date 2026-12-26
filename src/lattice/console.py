@@ -491,6 +491,10 @@ def cause_text(c: dict | None) -> str:
         return f"decision {c.get('decision')} undone"
     if w == "override":
         return f"set {', '.join(c.get('fields') or [])}{by}"
+    if w == "edit":
+        return f"edit {c.get('edit')}{by}" + (f": {c['why']}" if c.get("why") else "")
+    if w == "edit undone":
+        return f"edit {c.get('edit')} taken back{by}"
     if w == "delete":
         return f"{c.get('record')} deleted"
     if w == "auto_join":

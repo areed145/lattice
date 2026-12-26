@@ -57,6 +57,9 @@ A relation type can say which way a failure travels along it: ``impact: upstream
 separator). Without ``impact`` a relation carries none. Lattice only serves the walk (``/entities/<id>/impact``); what
 a client makes of it (a knock-on alarm, a case's impact) is the client's.
 
+A relation type can say ``part: true``: the thing it points from is a part of the thing it points at (a light of a
+router), so when a person retires the whole, its parts are retired with it.
+
 A relation type can also say ``hierarchy: true``: a tree of that one type, named after it, with no rules but no
 cycles and one parent each. A hierarchy's rules are checked, not enforced: what breaks one (two parents, a missing
 or wrong parent, a cycle, too deep) is listed as an issue for the source that sent it to fix.
@@ -104,6 +107,8 @@ def validate(o) -> list[str]:
         for end in ("from", "to"):
             if spec.get(end) is not None and not isinstance(spec[end], list):
                 errs.append(f"relations.{name}.{end}: a list of kinds")
+        if spec.get("part") is not None and not isinstance(spec["part"], bool):
+            errs.append(f"relations.{name}.part: true or false (whether what it points from is a part of what it points at)")
         if spec.get("impact") is not None and spec["impact"] not in IMPACTS:
             errs.append(f"relations.{name}.impact: upstream or downstream (which side the thing it points at is on)")
     for name, spec in sections["identifiers"].items():
@@ -263,6 +268,10 @@ class Ontology:
     def impact_types(self) -> dict[str, str]:
         """the relation types a failure travels along, and which side the thing each points at is on"""
         return {k: v["impact"] for k, v in self.relations.items() if v.get("impact")}
+
+    def part_types(self) -> list[str]:
+        """the relation types that say one thing is a part of another, and goes when that goes"""
+        return [k for k, v in self.relations.items() if v.get("part")]
 
     def scheme(self, name: str) -> dict:
         return self.identifiers.get(name) or DEFAULT_SCHEME

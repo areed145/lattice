@@ -7,7 +7,7 @@ There are two ways to run Lattice, and a third for scripts:
   split a record off), browse hierarchies and neighbors, read the ontology, issues and history, undo a decision.
 * **Headless**: ``lattice serve`` runs the service: the HTTP API and the page.
 * **Scripting**: the few steps a pipeline or a cron job runs without a person: ``sync``, ``push``, ``resolve``,
-  ``ontology check|apply|show``, ``accept``, ``events``, ``export`` and ``import``. Anything else a program needs is
+  ``ontology check|apply|show``, ``accept``, ``edit``, ``events``, ``export`` and ``import``. Anything else a program needs is
   in the HTTP API or :class:`lattice.client.Lattice`.
 
     lattice                                        # the console, on $LATTICE_URL
@@ -33,6 +33,8 @@ import json
 import os
 import sys
 import time
+
+from . import cli_edits
 
 DEFAULT_URL = "http://localhost:8095"
 RECORD_FIELDS = {"key", "kind", "name", "source", "observed_at"}
@@ -698,6 +700,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", help="who is deciding (default: your user name)")
     p.add_argument("--why", help="a note stored with each decision (default: lattice accept)")
     p.set_defaults(fn=cmd_accept)
+
+    cli_edits.add_parser(add, conn, out, fmt)
 
     p = add("events", "the history for downstream systems: new, merged, split and retired ids, or review pairs opening and closing",
             (conn, out),

@@ -214,6 +214,25 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         b = _body(request)
         return S.set_overrides(known(ns), request.path_params["id"], b.get("fields", b), by=str(b.get("by") or ""))
 
+    def edits(request, ns):
+        if request.method == "POST":
+            b = _body(request)
+            if not isinstance(b, dict):
+                raise Invalid("a mapping: {changes: [...], by, why, dry_run}")
+            return S.edits.make(known(ns), b.get("changes"), by=str(b.get("by") or ""), why=str(b.get("why") or ""),
+                                dry_run=bool(b.get("dry_run")))
+        return S.edits.listed(known(ns), limit=_int(request, "limit", 100, hi=1000), offset=_int(request, "offset", 0))
+
+    def edit(request, ns):
+        return S.edits.undo(known(ns), int(request.path_params["id"]), by=request.query_params.get("by", ""))
+
+    def retired(request, ns):
+        return {"retired": S.edits.retired(known(ns))}
+
+    def fields(request, ns):
+        p = request.query_params
+        return {"fields": S.edits.fields(known(ns), kind=p.get("kind"), rtype=p.get("relation"))}
+
     def neighbors(request, ns):
         p = request.query_params
         return S.neighbors(known(ns), request.path_params["id"], depth=_int(request, "depth", 1, 1, 6), rtype=p.get("type"),
@@ -385,6 +404,10 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         Route(N + "/entities/{id}/impact", h(impact)),
         Route(N + "/entities/{id}/tree", h(tree)),
         Route(N + "/entities/{id}/path", h(path)),
+        Route(N + "/edits", h(edits), methods=["GET", "POST"]),
+        Route(N + "/edits/{id:int}", h(edit), methods=["DELETE"]),
+        Route(N + "/retired", h(retired)),
+        Route(N + "/fields", h(fields)),
         Route(N + "/hierarchies", h(hierarchies)),
         Route(N + "/hierarchies/{name}/check", h(hierarchy_check)),
         Route(N + "/hierarchies/{name}/tree", h(tree)),

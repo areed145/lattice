@@ -105,6 +105,7 @@ nav:
       - Onboard a source: how-to/onboard-a-source.md
       - Automated discovery: how-to/automated-discovery.md
       - Review: how-to/review.md
+      - Keep it up to date: how-to/maintain.md
       - Clients:
           - Write a client: how-to/clients/index.md
           - Homelab: how-to/clients/homelab.md
@@ -125,6 +126,7 @@ nav:
       - The three workflows: explanation/workflows.md
       - Decisions:
           - 1. A split is one decision: explanation/decisions/0001-a-split-is-one-decision.md
+          - 2. Edits sit over what sources say: explanation/decisions/0002-edits-sit-over-what-sources-say.md
   - Project:
       - project/index.md
       - Plan: project/plan.md
