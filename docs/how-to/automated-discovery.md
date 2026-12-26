@@ -34,6 +34,7 @@ Each `POST /records` with `replace: true` is the source's whole set. Lattice com
 | A changed record | Updates it, and resolves again if its identifiers or kind changed. |
 | The same record as before | Does nothing. Unchanged records cost nothing, so send everything every time. |
 | A key that's missing | Removes the record. An entity left with no records is retired. |
+| A key that was missing before | Adds the record. If its entity was retired, that one is back, with the same id and the values set by hand. |
 
 The reply counts each, which is worth logging:
 

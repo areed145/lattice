@@ -368,7 +368,7 @@ async function ontologyPage(main) {
 
 async function eventsPage(main) {
   const { events } = await api(nsp("/events?limit=1000"));
-  const what = (e) => e.type === "mint" ? "new entity" : e.type === "merge" ? h("span", {}, "merged into ", entLink(e.into, e.into))
+  const what = (e) => e.type === "mint" ? (e.returned ? "is back" : "new entity") : e.type === "merge" ? h("span", {}, "merged into ", entLink(e.into, e.into))
     : e.type === "split" ? `split off from ${(e.from || []).join(", ")}` : "retired: its records are gone";
   main.replaceChildren(events.length
     ? h("div", { class: "card" }, h("table", { class: "ents" }, h("tbody", {}, events.slice().reverse().slice(0, 500).map((e) => h("tr", {},

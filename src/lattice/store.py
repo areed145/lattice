@@ -67,6 +67,7 @@ CREATE INDEX IF NOT EXISTS record_ident_value ON record_ident (ns, scheme, value
 CREATE INDEX IF NOT EXISTS record_ident_record ON record_ident (ns, source, key);
 CREATE INDEX IF NOT EXISTS queue_b ON queue (ns, b);
 CREATE TABLE IF NOT EXISTS pending (ns TEXT, what TEXT, value TEXT);
+CREATE TABLE IF NOT EXISTS record_gone (ns TEXT, source TEXT, key TEXT, entity TEXT, PRIMARY KEY (ns, source, key));
 CREATE INDEX IF NOT EXISTS pending_ns ON pending (ns);
 """
 # made after the migration below, which adds the columns they index to an older database
@@ -393,8 +394,12 @@ class Store:
                             carried_ents.add(carried)
                             touched.add(f"{src}:{p}")
                             self.db.execute("DELETE FROM record WHERE ns=? AND source=? AND key=?", (ns, src, p))
+                    for p in prev if carried is None else ():      # gone and renamed: it may come back under this key
+                        self.db.execute("UPDATE OR IGNORE record_gone SET key=? WHERE ns=? AND source=? AND key=?", (key, ns, src, p))
                     self.db.execute("INSERT INTO record (ns, source, key, kind, name, identifiers, attributes, observed_at, updated, entity) VALUES (?,?,?,?,?,?,?,?,?,?)",
                                     (ns, src, key, *vals, now, carried))
+                    if carried is not None:
+                        self.db.execute("DELETE FROM record_gone WHERE ns=? AND source=? AND key=?", (ns, src, key))
                     # a key used again names this record now, not the one it was renamed to
                     self.db.execute("DELETE FROM record_alias WHERE ns=? AND source=? AND old_key=?", (ns, src, key))
                 for p in prev:
@@ -409,8 +414,7 @@ class Store:
                 keep = {k for s, k, *_ in rows}
                 for r in self.q("SELECT key, entity FROM record WHERE ns=? AND source=?", ns, source):
                     if r["key"] not in keep:
-                        self.db.execute("DELETE FROM record WHERE ns=? AND source=? AND key=?", (ns, source, r["key"]))
-                        self._note(ns, [("gone", _j([r["entity"], f"{source}:{r['key']}"]))])
+                        self._remove_record(ns, source, r["key"], r["entity"])
                         touched.add(f"{source}:{r['key']}")
                         removed += 1
             if touched:
@@ -423,6 +427,33 @@ class Store:
             out["resolve"] = self.resolve(ns, cause=cause or {"what": "records", "source": source or ", ".join(sorted({r[0] for r in rows}))})
         return out
 
+    def _remove_record(self, ns: str, source: str, key: str, entity: str | None) -> None:
+        """delete a record, and remember which entity it was, in case it comes back"""
+        self.db.execute("DELETE FROM record WHERE ns=? AND source=? AND key=?", (ns, source, key))
+        self._note(ns, [("gone", _j([entity, f"{source}:{key}"]))])
+        if entity:
+            self.db.execute("INSERT OR REPLACE INTO record_gone (ns, source, key, entity) VALUES (?,?,?,?)", (ns, source, key, entity))
+
+    def _bring_back(self, ns: str, refs: set[str] | None) -> None:
+        """Records that are there again after a load without them are the entity they were, unless other records are that
+        entity now: then their identifiers say what they are, as for any record. Done as a resolve starts, when every
+        source has sent what it has and removed what it hasn't. refs: the records written since the last one, or None
+        to look at every one."""
+        sql = ("SELECT r.rowid, r.source, r.key, r.entity, g.entity was FROM record_gone g JOIN record r ON r.ns=g.ns AND "
+               "r.source=g.source AND r.key=g.key WHERE g.ns=?")
+        if refs is None:
+            rows = self.q(sql, ns)
+        else:
+            rows = [r for ref in refs for r in self.q(f"{sql} AND g.source=? AND g.key=?", ns, *ref.split(":", 1))]
+        rows.sort(key=lambda r: r["rowid"])
+        back = []
+        for r in rows:
+            eid = None if r["entity"] else self._merged_to(ns, r["was"])
+            if eid and not self.q("SELECT 1 FROM record WHERE ns=? AND entity=? LIMIT 1", ns, eid):
+                back.append((eid, ns, r["source"], r["key"]))
+        self.db.executemany("UPDATE record SET entity=? WHERE ns=? AND source=? AND key=?", back)
+        self.db.executemany("DELETE FROM record_gone WHERE ns=? AND source=? AND key=?", [(ns, r["source"], r["key"]) for r in rows])
+
     def _synced(self, ns: str, sources: list, what: str, counts: dict, at: float) -> None:
         """remember when each source last sent its records or relations, and what changed"""
         for src in sources:
@@ -432,14 +463,12 @@ class Store:
     def delete_record(self, ns: str, source: str, key: str, resolve=True) -> dict:
         with self.lock:
             old = self.q("SELECT entity FROM record WHERE ns=? AND source=? AND key=?", ns, source, key)
-            n = self.db.execute("DELETE FROM record WHERE ns=? AND source=? AND key=?", (ns, source, key)).rowcount
-            if old:
-                self._note(ns, [("gone", _j([old[0]["entity"], f"{source}:{key}"]))])
-            if not n:
+            if not old:
                 raise NotFound(f"no record {source}:{key}")
+            self._remove_record(ns, source, key, old[0]["entity"])
             self._touch(ns, refs=[f"{source}:{key}"], keys=self._reindex_refs(ns, [f"{source}:{key}"]))
             self._changed(ns)
-            return {"removed": n, **({"resolve": self.resolve(ns, cause={"what": "delete", "record": f"{source}:{key}"})} if resolve else {})}
+            return {"removed": 1, **({"resolve": self.resolve(ns, cause={"what": "delete", "record": f"{source}:{key}"})} if resolve else {})}
 
     def _canon_key(self, ns, source, key):
         a = self.q("SELECT key FROM record_alias WHERE ns=? AND source=? AND old_key=?", ns, source, key)
@@ -560,6 +589,8 @@ class Store:
                     for r in self.q("SELECT source, key, entity FROM record WHERE ns=? AND entity IS NOT NULL", ns)}
         seq = max((r.seq for r in recs.values()), default=0)
         per: dict[str, dict] = {}
+        gone = {(r["source"], r["key"]): r["entity"] for r in self.q("SELECT source, key, entity FROM record_gone WHERE ns=?", ns)}
+        back: list[tuple[str, str]] = []             # records that are there again, and what they were: as _bring_back does
         for b in batches:
             src, one = b["source"], {}
             if "records" in b:
@@ -580,6 +611,8 @@ class Store:
                                 recs.pop(f"{src}:{p}")
                                 if f"{src}:{p}" in previous:
                                     previous[ref] = previous.pop(f"{src}:{p}")
+                        if ref not in previous and (was := next((gone[src, p] for p in [key, *prev] if (src, p) in gone), None)):
+                            back.append((ref, was))
                     seq += 1
                     recs[ref] = Record(source=src, key=key, kind=kind, name=name, identifiers=[tuple(x) for x in ids],
                                        attributes=attrs, observed_at=obs or _now_iso(), seq=old.seq if old else seq)
@@ -591,6 +624,11 @@ class Store:
                 rows = self._parse_relations(ns, b["relations"], src)
                 one["relations"] = self._relation_counts(ns, rows, src, True)[0]
             per[src] = one
+        held = {previous[x] for x in recs if x in previous}
+        for ref, was in back:
+            eid = self._merged_to(ns, was)
+            if ref in recs and eid and eid not in held:
+                previous[ref] = eid
         history = {r["id"]: r["merged_into"] for r in self.q("SELECT id, merged_into FROM entity WHERE ns=?", ns)}
         overrides: dict = {}
         for r in self.q("SELECT entity, field, value FROM override WHERE ns=?", ns):
@@ -600,6 +638,7 @@ class Store:
         res = engine.resolve(list(recs.values()), onto, self._decisions(ns), previous, history, overrides,
                              mint=lambda: f"new-{next(n)}", live_ids=live_ids, splits=self._splits(ns))
         existing = {r["id"]: r for r in self.q("SELECT * FROM entity WHERE ns=?", ns)}
+        self._returned(res, existing)
         gone_refs: dict[str, list] = {}
         for ref, eid in previous.items():
             if ref not in res["crosswalk"]:
@@ -615,18 +654,23 @@ class Store:
                 "refused": {"now": refused_now, "after": sum(1 for i in res["issues"] if not i.get("decided"))}}
 
     # ------------------------------------------------------------------ references
-    def follow(self, ns: str, eid: str) -> str | None:
+    def _merged_to(self, ns: str, eid: str) -> str | None:
+        """an entity id -> the one it was merged into, if any, live or retired; None for an id nobody has"""
         seen = set()
-        while eid and eid not in seen:
+        while eid not in seen:
             seen.add(eid)
-            r = self.q("SELECT merged_into, retired FROM entity WHERE ns=? AND id=?", ns, eid)
+            r = self.q("SELECT merged_into FROM entity WHERE ns=? AND id=?", ns, eid)
             if not r:
                 return None
-            if r[0]["merged_into"]:
-                eid = r[0]["merged_into"]
-                continue
-            return None if r[0]["retired"] else eid
+            if not r[0]["merged_into"]:
+                return eid
+            eid = r[0]["merged_into"]
         return None
+
+    def follow(self, ns: str, eid: str) -> str | None:
+        """an entity id -> the live one it is now, or None"""
+        last = self._merged_to(ns, eid)
+        return last if last and not self.q("SELECT 1 FROM entity WHERE ns=? AND id=? AND retired=1", ns, last) else None
 
     def lookup(self, ns: str, ref) -> list[str]:
         """a reference -> the live entity ids it names (several when an identifier is shared)"""
@@ -855,7 +899,8 @@ class Store:
                        observed_at=r["observed_at"] or "", seq=r["rowid"]) for r in rows]
         previous = {f"{r['source']}:{r['key']}": r["entity"] for r in rows if r["entity"]}
         history = self._history_for(ns, set(previous.values()) | ents)
-        live_ids = [i for i, into in history.items() if into is None and i in (set(previous.values()) | ents)]
+        ours = set(previous.values()) | ents
+        live_ids = [i for i, into in history.items() if into is None and i in ours]
         live_ids = [r["id"] for r in self._in("SELECT id FROM entity WHERE ns=? AND retired=0 AND merged_into IS NULL AND id IN ({})", ns, live_ids)]
         overrides: dict = {}
         for r in self._in("SELECT entity, field, value FROM override WHERE ns=? AND entity IN ({})", ns, history):
@@ -1103,6 +1148,7 @@ class Store:
         with self._tx():
             self.ensure_ns(ns)
             dirty, gone_ents = self._pending(ns)
+            self._bring_back(ns, None if dirty is None else dirty["refs"])
             onto = self.ontology(ns)
             now = time.time()
             decisions = self._decisions(ns)
@@ -1162,6 +1208,7 @@ class Store:
             self.db.executemany("UPDATE record SET entity=? WHERE ns=? AND source=? AND key=?", moved)
         ids = set(res["entities"]) | {ev["id"] for ev in res["events"]} | {ev["into"] for ev in res["events"] if ev.get("into")}
         existing = {r["id"]: r for r in self._entity_rows(ns, sorted(ids))}
+        self._returned(res, existing)
         changed = 0
         for eid, e in res["entities"].items():
             vals = (e["kind"], e["name"], _j(e["attributes"]), _j(e["conflicts"]), _j(e["sources"]), len(e["members"]))
@@ -1187,6 +1234,13 @@ class Store:
             self.db.execute("INSERT INTO event (ns, at, type, id, detail) VALUES (?,?,?,?,?)",
                             (ns, now, ev["type"], ev["id"], _j({k: v for k, v in ev.items() if k not in ("type", "id")})))
         return changed
+
+    @staticmethod
+    def _returned(res: dict, existing: dict) -> None:
+        """a retired entity whose records are back is minted again, under its own id: whoever follows the events was
+        told that it was gone"""
+        res["events"][:0] = [{"type": "mint", "id": eid, "returned": True} for eid in res["entities"]
+                             if eid in existing and existing[eid]["retired"]]
 
     @staticmethod
     def _describe(ev: dict, res: dict, existing: dict, gone_refs: dict, cause: dict | None) -> None:
@@ -2344,6 +2398,7 @@ class Store:
                 "overrides": [{"entity": r["entity"], "field": r["field"], "value": json.loads(r["value"]), "by": r["by"]}
                               for r in self.q("SELECT * FROM override WHERE ns=?", ns)],
                 "crosswalk": {r["ref"]: r["entity"] for r in recs if r["entity"]},
+                "gone": {f"{r['source']}:{r['key']}": r["entity"] for r in self.q("SELECT * FROM record_gone WHERE ns=?", ns)},
                 "merged": {r["id"]: r["merged_into"] for r in self.q("SELECT id, merged_into FROM entity WHERE ns=? AND merged_into IS NOT NULL", ns)}}
 
     def import_(self, ns: str, doc: dict) -> dict:
@@ -2378,6 +2433,12 @@ class Store:
             self.db.execute("UPDATE record SET entity=? WHERE ns=? AND source=? AND key=?", (eid, ns, src, key))
             self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, created, updated) "
                             "VALUES (?,?,?,?,?,?,?,?,?,?)", (ns, eid, "", "", "{}", "{}", "[]", 0, now, now))
+        for ref, eid in (doc.get("gone") or {}).items():      # records that may come back, and what they were
+            src, key = ref.split(":", 1)
+            self.db.execute("INSERT OR REPLACE INTO record_gone (ns, source, key, entity) VALUES (?,?,?,?)", (ns, src, key, eid))
+            if eid not in (doc.get("merged") or {}):
+                self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, retired, created, updated) "
+                                "VALUES (?,?,?,?,?,?,?,?,1,?,?)", (ns, eid, "", "", "{}", "{}", "[]", 0, now, now))
         for old, into in (doc.get("merged") or {}).items():
             self.db.execute("INSERT OR IGNORE INTO entity (ns, id, kind, name, attributes, conflicts, sources, members, merged_into, created, updated) "
                             "VALUES (?,?,?,?,?,?,?,?,?,?,?)", (ns, old, "", "", "{}", "{}", "[]", 0, into, now, now))

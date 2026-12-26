@@ -83,8 +83,10 @@ changing. On every resolve:
 - When two entities merge, the smaller one's id points at the winner (`merged_into`). Asking for it returns the
   winner, with `requested` saying which id was asked for. Overrides set on the merged id carry over at once.
 - When an entity splits, the bigger side keeps the id and the rest get new ones.
-- An entity whose records are all gone is **retired**.
-- Ids are never reused.
+- An entity whose records are all gone is **retired**. When one of its records comes back, under the same source and
+  key, so does the entity: with its id, and with the values set by hand. The event is a mint with `returned: true`.
+  When the record now belongs to another thing, the old id merges into that one, as in any merge.
+- An id is never given to another thing.
 
 Every mint, merge, split and retirement is an event: `GET /api/ns/<ns>/events?since=<seq>` lets a client follow
 them, and the History tab lists them.

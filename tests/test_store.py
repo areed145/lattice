@@ -285,3 +285,88 @@ def test_a_key_used_again_after_a_rename_names_the_new_record(store):
     assert store.get_record("crm", "s", "A")["identifiers"] == [["serial", "Y"]]
     store.decide("crm", "s:A", "s:A2", True)
     assert store.lookup("crm", "s:A") == store.lookup("crm", "s:A2")
+
+
+def test_a_thing_missing_from_one_load_comes_back_as_itself(store):
+    home = [{"key": "1", "kind": "device", "name": "Lamp"}, {"key": "2", "kind": "device", "name": "Plug"}]
+    store.put_records("h", home, source="ha", replace=True)
+    eid = store.resolve_one("h", "ha:2")
+    store.set_overrides("h", eid, {"name": "Desk plug"}, by="ana")
+    store.put_records("h", home[:1], source="ha", replace=True)
+    assert store.follow("h", eid) is None
+    plan = store.sync("h", [{"source": "ha", "records": home}], dry_run=True)
+    assert [(c["type"], c["id"], c["returned"]) for c in plan["changes"]] == [("mint", eid, True)]
+    store.sync("h", [{"source": "ha", "records": home}])
+    assert store.resolve_one("h", "ha:2") == eid and store.entity("h", eid)["name"] == "Desk plug"
+    assert [(e["type"], e.get("returned")) for e in store.events("h", entity=eid)] == [("mint", None), ("retire", None), ("mint", True)]
+
+
+def test_a_record_that_comes_back_does_not_take_the_id_other_records_have(store):
+    store.set_ontology("h", {"identifiers": {"mac": {}}})
+    for src in ("ha", "eero"):
+        store.put_records("h", [{"key": "1", "identifiers": {"mac": "aa"}}], source=src)
+    eid = store.resolve_one("h", "ha:1")
+    store.delete_record("h", "ha", "1")
+    store.put_records("h", [{"key": "1", "identifiers": {"mac": "bb"}}], source="ha")          # another thing now
+    assert store.resolve_one("h", "eero:1") == eid != store.resolve_one("h", "ha:1")
+    assert "split" not in {e["type"] for e in store.events("h")}
+    for src in ("ha", "eero"):                                                                 # after a merge: the id kept
+        store.delete_record("h", src, "1")
+    store.put_records("h", [{"key": "1", "identifiers": {"mac": "aa"}}], source="ha")
+    store.put_records("h", [{"key": "1", "identifiers": {"mac": "aa"}}], source="eero")
+    assert store.resolve_one("h", "ha:1") == store.resolve_one("h", "eero:1")
+
+
+def test_a_restored_export_still_knows_what_came_back(store):
+    store.put_records("h", [{"key": "1"}, {"key": "2"}], source="ha", replace=True)
+    eid = store.resolve_one("h", "ha:2")
+    store.put_records("h", [{"key": "1"}], source="ha", replace=True)
+    store.import_("copy", store.export("h"))
+    assert store.entities("copy")["total"] == 1
+    store.put_records("copy", [{"key": "1"}, {"key": "2"}], source="ha", replace=True)
+    assert store.resolve_one("copy", "ha:2") == eid
+
+
+@pytest.mark.parametrize("order", [("ha", "eero"), ("eero", "ha")])
+def test_a_record_comes_back_as_another_one_leaves_in_the_same_sync(store, order):
+    store.set_ontology("h", {"identifiers": {"mac": {}}})
+    lamp = [{"key": "1", "identifiers": {"mac": "aa"}}]
+    store.sync("h", [{"source": "ha", "records": lamp}, {"source": "eero", "records": lamp}])
+    eid = store.resolve_one("h", "ha:1")
+    store.sync("h", [{"source": "ha", "records": []}], force=True)
+    now = {"ha": lamp, "eero": []}
+    batches = [{"source": s, "records": now[s]} for s in order]
+    assert store.sync("h", batches, dry_run=True)["events"] == {}
+    store.sync("h", batches, force=True)
+    assert store.resolve_one("h", "ha:1") == eid and [e["type"] for e in store.events("h")] == ["mint"]
+
+
+def test_a_key_used_again_after_a_rename_is_a_new_thing(store):
+    store.put_records("h", [{"key": "K"}], source="a")
+    store.delete_record("h", "a", "K")
+    store.put_records("h", [{"key": "P"}], source="a")
+    was_p = store.resolve_one("h", "a:P")
+    store.put_records("h", [{"key": "K", "previous_keys": ["P"]}], source="a")
+    store.put_records("h", [{"key": "K2", "previous_keys": ["K"]}], source="a")
+    assert store.resolve_one("h", "a:K2") == was_p
+    store.put_records("h", [{"key": "K"}], source="a")
+    assert store.events("h")[-1]["type"] == "mint" and not store.events("h")[-1].get("returned")
+
+
+def test_a_thing_gone_and_renamed_comes_back_under_its_new_key(store):
+    store.put_records("h", [{"key": "old"}], source="a")
+    eid = store.resolve_one("h", "a:old")
+    store.delete_record("h", "a", "old")
+    store.put_records("h", [{"key": "new", "previous_keys": ["old"]}], source="a")
+    assert store.resolve_one("h", "a:new") == eid
+
+
+def test_a_record_that_comes_back_as_part_of_another_thing_merges_its_old_id_into_that(store):
+    store.set_ontology("h", {"identifiers": {"mac": {}}})
+    store.put_records("h", [{"key": "1", "name": "Plug"}], source="ha")
+    was = store.resolve_one("h", "ha:1")
+    store.delete_record("h", "ha", "1")
+    store.put_records("h", [{"key": "9", "identifiers": {"mac": "aa"}}], source="eero")
+    now = store.resolve_one("h", "eero:9")
+    store.put_records("h", [{"key": "1", "name": "Plug", "identifiers": {"mac": "aa"}}], source="ha")
+    assert store.follow("h", was) == now == store.resolve_one("h", "ha:1")
