@@ -367,20 +367,53 @@ def test_a_retired_records_key_names_another_thing(home, first, same_load):
     assert home.resolve_one("h", "ha:entity/rtt") == ping and home.resolve_one("h", "more:lamp") == eave
 
 
-def test_a_retired_thing_whose_key_was_given_away_cannot_come_back(home):
-    eave = home.resolve_one("h", "ha:device/eave")
-    out = home.edits.make("h", [{"do": "retire", "thing": "ha:entity/ping"}])
-    ha, svc = json.loads(json.dumps(house()).replace("device/eave", "entity/eave"))
-    ha["records"] = [r for r in ha["records"] if r["key"] != "entity/ping"]
-    ha["records"][3].update(key="entity/ping", previous_keys=["device/eave"])
-    ha["relations"].pop()
-    for _ in range(2):
-        home.sync("h", [ha, svc])
-        assert home.resolve_one("h", "ha:entity/ping") == eave
-    before = seen(home)
-    with pytest.raises(Invalid, match="another thing entity/ping now"):
-        home.edits.undo("h", out["id"])
-    assert seen(home) == before
+@pytest.mark.parametrize("seed", range(60))
+def test_random_renames_never_bring_a_retired_thing_back(seed):
+    """a source renames, drops, sends again and reuses keys, a few at once and in any order"""
+    rnd = random.Random(seed)
+    S = Store(":memory:")
+    S.set_ontology("h", {"identifiers": {"serial": {}}})
+    keys = {f"t{n}": f"k{n}" for n in range(5)}       # a thing -> the key its source has for it now
+    prev: dict[str, list] = {t: [] for t in keys}
+    out: set[str] = set()                             # what is retired
+    ids: dict[str, str] = {}
+
+    def load(first=None):
+        recs = [{"key": k, "name": t, "previous_keys": prev[t][-1:]} for t, k in keys.items()]
+        if first:                                     # of two that are here, the one that leaves the key comes first (#105)
+            recs.sort(key=lambda r: r["name"] != first)
+        else:
+            rnd.shuffle(recs)
+        plan = S.sync("h", [{"source": "s", "records": recs}], dry_run=True)
+        did = S.sync("h", [{"source": "s", "records": recs}], force=True)
+        assert plan["sources"]["s"]["records"].get("held_back") == did["sources"]["s"]["records"].get("held_back")
+    load()
+    for _ in range(12):
+        ids = {t: S.resolve_one("h", f"s:{k}") for t, k in keys.items() if t not in out}
+        first = None
+        what = rnd.choice(["retire", "rename", "rename", "shift", "new", "same"])
+        if what == "retire" and ids:
+            t = rnd.choice(sorted(ids))
+            S.edits.make("h", [{"do": "retire", "thing": ids[t]}])
+            out.add(t)
+        elif what == "rename":
+            t = rnd.choice(sorted(keys))
+            prev[t].append(keys[t])
+            keys[t] = f"n{rnd.random()}"
+        elif what == "shift":                         # one gets a new key, and another the one it had
+            a, b = rnd.sample(sorted(keys), 2)
+            prev[a].append(keys[a])
+            prev[b].append(keys[b])
+            keys[a], keys[b] = f"n{rnd.random()}", keys[a]
+            first = a if not {a, b} & out else None
+        elif what == "new":                           # on a key that is free again
+            t, free = f"t{len(prev)}", sorted({p for ps in prev.values() for p in ps} - set(keys.values()))
+            keys[t], prev[t] = rnd.choice(free or [f"n{rnd.random()}"]), []
+        load(first)
+        names = sorted(e["name"] for e in S.entities("h")["entities"])
+        assert names == sorted(set(keys) - out), what
+        assert sorted(g["name"] for g in S.edits.retired("h")) == sorted(out), what
+        assert {t: i for t, i in ids.items() if t not in out} == {t: S.resolve_one("h", f"s:{keys[t]}") for t in ids if t not in out}, what
 
 
 def test_a_retired_record_renamed_twice_in_one_load(home):

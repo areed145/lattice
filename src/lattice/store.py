@@ -372,7 +372,7 @@ class Store:
             self.ensure_ns(ns)
             added = updated = unchanged = removed = 0
             touched, carried_ents = set(), set()
-            take = self.edits.hold_back(ns, rows, source if replace else None)      # what a person retired stays away
+            take, then = self.edits.hold_back(ns, rows, source if replace else None)      # what a person retired stays away
             for src, key, kind, name, ids, attrs, obs, prev in take:
                 old = self.q("SELECT kind, name, identifiers, attributes, observed_at FROM record WHERE ns=? AND source=? AND key=?", ns, src, key)
                 vals = (kind, name, _j(ids), _j(attrs), obs or _now_iso())
@@ -404,6 +404,7 @@ class Store:
                     # a key used again names this record now, not the one it was renamed to
                     self.db.execute("DELETE FROM record_alias WHERE ns=? AND source=? AND old_key=?", (ns, src, key))
                 self._follow_rename(ns, src, key, prev)
+            then()
             if replace:
                 keep = {k for s, k, *_ in rows}
                 for r in self.q("SELECT key, entity FROM record WHERE ns=? AND source=?", ns, source):
@@ -605,8 +606,8 @@ class Store:
                 if src == HAND:
                     raise Invalid(f"{HAND} is what people added here: a load can't replace it")
                 sent = self._parse_records(ns, b["records"], src, True)
-                keys = {r[1] for r in sent}
-                rows = [r for r in sent if not self.edits.held_as(ns, src, r[1], r[7], keys)] if self.edits.any_aside(ns) else sent
+                back_off = self.edits.held_as(ns, sent, True)
+                rows = [r for i, r in enumerate(sent) if i not in back_off]
                 c = {"added": 0, "updated": 0, "unchanged": 0, "removed": 0}
                 keep = set()
                 for _, key, kind, name, ids, attrs, obs, prev in rows:

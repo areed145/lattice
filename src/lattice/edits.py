@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS edit (id INTEGER PRIMARY KEY AUTOINCREMENT, ns TEXT, 
   steps TEXT, undone REAL, undone_by TEXT);
 CREATE INDEX IF NOT EXISTS edit_ns ON edit (ns, id);
 CREATE TABLE IF NOT EXISTS record_aside (ns TEXT, source TEXT, key TEXT, entity TEXT, edit INTEGER, data TEXT,
-  seq INTEGER, sent INTEGER DEFAULT 1, former TEXT, PRIMARY KEY (ns, source, key));
+  seq INTEGER, sent INTEGER DEFAULT 1, PRIMARY KEY (ns, source, key));
 CREATE TABLE IF NOT EXISTS correction (ns TEXT, source TEXT, rkey TEXT, taken_away INTEGER DEFAULT 0, fields TEXT, said TEXT,
   ends TEXT, by TEXT, at REAL, PRIMARY KEY (ns, source, rkey));
 """
@@ -375,9 +375,8 @@ class Edits:
     def _set_aside(self, ns: str, r: Any, edit: int) -> None:
         data = {"kind": r["kind"], "name": r["name"], "identifiers": json.loads(r["identifiers"]),
                 "attributes": json.loads(r["attributes"]), "observed_at": r["observed_at"]}
-        self.S.db.execute("INSERT OR REPLACE INTO record_aside (ns, source, key, entity, edit, data, seq, sent, former) VALUES (?,?,?,?,?,?,?,?,?)",
-                          (ns, r["source"], r["key"], r["entity"], edit, _j(data), r["rowid"], int(r["source"] != HAND), _j(
-                              [x["old_key"] for x in self.S.q("SELECT old_key FROM record_alias WHERE ns=? AND source=? AND key=?", ns, r["source"], r["key"])])))
+        self.S.db.execute("INSERT OR REPLACE INTO record_aside (ns, source, key, entity, edit, data, seq, sent) VALUES (?,?,?,?,?,?,?,?)",
+                          (ns, r["source"], r["key"], r["entity"], edit, _j(data), r["rowid"], int(r["source"] != HAND)))
         self.S.delete_record(ns, r["source"], r["key"], resolve=False)
 
     def any_aside(self, ns: str) -> bool:
@@ -387,57 +386,112 @@ class Edits:
         """the key, of these, that a person set aside"""
         return next((k for k in keys if self.S.q("SELECT 1 FROM record_aside WHERE ns=? AND source=? AND key=?", ns, source, k)), None)
 
-    def held_as(self, ns: str, source: str, key: str, prev: list[str], sent: set[str] | None) -> str | None:
-        """The key a source's record is set aside under: its own, or one it had before. None for a record that is here, and for
-        one that was here under a key it had before. sent: every key the source sends, when that is known"""
-        def here(k: str) -> bool:
-            return bool(self.S.q("SELECT 1 FROM record WHERE ns=? AND source=? AND key=?", ns, source, k))
-        if here(key):
-            return None
-        own = self.held(ns, source, [key])
-        if own and prev:                                  # a key it had can name another thing now
-            prev = [p for p in prev if p not in self._former(ns, source, key)]
-        if any(here(p) and (not own or sent is not None and p not in sent) for p in prev):
-            return None                                   # another record, which has the retired one's key now
-        return own or self.held(ns, source, prev)
+    def held_as(self, ns: str, rows: list[tuple], full: bool) -> dict[int, str]:
+        """Which of a load's records a person set aside: {position in rows: the key it is set aside under}.
 
-    def _former(self, ns: str, source: str, key: str) -> list[str]:
-        """the keys a record that is set aside had before"""
-        r = self.S.q("SELECT former FROM record_aside WHERE ns=? AND source=? AND key=?", ns, source, key)
-        return json.loads(r[0]["former"] or "[]") if r else []
+        A key says which record it is, here or set aside, unless the load gives that key to another one: then the record it
+        was is the one whose keys before (previous_keys) name it. Every record is matched against what was here before the
+        load, so the order of the rows doesn't matter. full: a record that isn't among them is gone"""
+        S = self.S
+        out: dict[int, str] = {}
+        aside = {(r["source"], r["key"]) for r in S.q("SELECT source, key FROM record_aside WHERE ns=?", ns)}
+        about = [i for i, r in enumerate(rows) if (r[0], r[1]) in aside or any((r[0], p) in aside for p in r[7])] if aside else []
+        if not about:
+            return out
+        at = {(r[0], r[1]): i for i, r in enumerate(rows)}
+        claims: dict[tuple[str, str], list[int]] = {}
+        for i, r in enumerate(rows):
+            for p in r[7]:
+                if p != r[1]:
+                    claims.setdefault((r[0], p), []).append(i)
+        here: dict[tuple[str, str], bool] = {}
 
-    def hold_back(self, ns: str, rows: list[tuple], full: str | None) -> list[tuple]:
-        """From a source's records -> the ones to take. One whose thing a person retired stays set aside, with what its source
-        says now. full: these are all that source has, so what isn't among them it no longer sends"""
+        def there(ref: tuple[str, str]) -> bool:
+            """a record had this key before the load"""
+            if ref not in here:
+                here[ref] = ref in aside or bool(S.q("SELECT 1 FROM record WHERE ns=? AND source=? AND key=?", ns, *ref))
+            return here[ref]
+
+        def before(i: int, *but: tuple[str, str]) -> list[tuple[str, str]]:
+            """the keys a row had that name a record, other than its own"""
+            return [(rows[i][0], p) for p in rows[i][7] if p != rows[i][1] and (rows[i][0], p) not in but and there((rows[i][0], p))]
+
+        def left(ref: tuple[str, str]) -> bool:
+            """the record that had this key has another one in this load"""
+            if ref not in at:
+                return True
+            return any(not there((rows[i][0], rows[i][1])) and (before(at[ref]) or not [x for x in before(i, ref) if x not in at])
+                       for i in claims.get(ref, ()))
+
+        for i in about:
+            ref = (rows[i][0], rows[i][1])
+            if there(ref) and not left(ref):
+                if ref in aside:
+                    out[i] = ref[1]
+                continue
+            was = [x for x in before(i) if left(x)]
+            held = [x for x in was if x in aside]
+            if held and not (full and len(held) < len(was)):       # two in one now: it is the one that is here
+                out[i] = held[-1][1]
+        for i, r in enumerate(rows) if out else ():           # renamed again in the same load: it is that one still
+            if i not in out and not there((r[0], r[1])):
+                for p in r[7]:
+                    if at.get((r[0], p)) in out and not there((r[0], p)):
+                        out[i] = out[at[r[0], p]]
+                        break
+        return out
+
+    def hold_back(self, ns: str, rows: list[tuple], full: str | None) -> tuple[list[tuple], Callable[[], None]]:
+        """From a source's records -> the ones to take, and what to do once they are written. One whose thing a person retired
+        stays set aside, with what its source says now. full: these are all that source has, so what isn't among them it no
+        longer sends"""
+        db, S = self.S.db, self.S
         if not self.any_aside(ns):
-            return rows
-        db, take = self.S.db, []
-        moved: dict[tuple[str, str], str] = {}
-        sent = {r[1] for r in rows} if full else None
+            return rows, lambda: None
+        held = self.held_as(ns, rows, bool(full))
         if full:
             db.execute("UPDATE record_aside SET sent=0 WHERE ns=? AND source=?", (ns, full))
-        for row in rows:
+        take: list[tuple] = []
+        asides: dict[tuple[str, str], dict] = {}          # by the key each had
+        for i, row in enumerate(rows):
             src, key, kind, name, ids, attrs, obs, prev = row
-            was = self.held_as(ns, src, key, prev, sent)
+            was = held.get(i)
             if was is None:
                 take.append(row)
                 continue
+            if (src, was) not in asides:
+                r = S.q("SELECT * FROM record_aside WHERE ns=? AND source=? AND key=?", ns, src, was)[0]
+                asides[src, was] = {**dict(r), "names": []}
+            r = asides[src, was]
             data = {"kind": kind, "name": name, "identifiers": ids, "attributes": attrs, "observed_at": obs}
-            old = json.loads(self.S.q("SELECT data FROM record_aside WHERE ns=? AND source=? AND key=?", ns, src, was)[0]["data"])
+            old = json.loads(r["data"])
             if {**json.loads(_j(data)), "observed_at": ""} == {**old, "observed_at": ""}:       # as it was: seen when it was
                 data = old
             data["observed_at"] = data["observed_at"] or _now_iso()
-            former = sorted({*self._former(ns, src, was), *prev, was} - {key})
-            db.execute("UPDATE record_aside SET key=?, data=?, sent=1, former=? WHERE ns=? AND source=? AND key=?",
-                       (key, _j(data), _j(former), ns, src, was))
-            if was != key:                                # its id, the decisions about it and the edit's undo follow it
+            if r["key"] != key:
+                r["names"] += [r["key"], *prev]
+            r.update(key=key, data=_j(data), sent=1)
+        db.executemany("DELETE FROM record_aside WHERE ns=? AND source=? AND key=?", [(ns, *ref) for ref in asides])
+        db.executemany("INSERT INTO record_aside (ns, source, key, entity, edit, data, seq, sent) VALUES (?,?,?,?,?,?,?,?)",
+                       [tuple(r[k] for k in ("ns", "source", "key", "entity", "edit", "data", "seq", "sent")) for r in asides.values()])
+        moves = [(src, was, r["key"], list(dict.fromkeys(r["names"]))) for (src, was), r in asides.items() if was != r["key"]]
+        self._renamed(ns, "aside", {(src, was): key for src, was, key, _ in moves})
+
+        def follow(todo: list[tuple]) -> None:
+            """the ids, the decisions and the names of what moved: a key is left before another record gets it"""
+            while todo:
+                leaving = {(m[0], m[1]) for m in todo}
+                m = next((m for m in todo if (m[0], m[2]) not in leaving), todo[0])
+                todo.remove(m)
+                src, was, key, prev = m
                 db.execute("DELETE FROM record_gone WHERE ns=? AND source=? AND key=?", (ns, src, key))
                 db.execute("UPDATE record_gone SET key=? WHERE ns=? AND source=? AND key=?", (key, ns, src, was))
                 db.execute("DELETE FROM record_alias WHERE ns=? AND source=? AND old_key=?", (ns, src, key))
-                moved[next((k for k, v in moved.items() if k[0] == src and v == was), (src, was))] = key      # it can move twice
-                self.S._follow_rename(ns, src, key, prev)
-        self._renamed(ns, "aside", moved)
-        return take
+                S._follow_rename(ns, src, key, prev)
+
+        later = [m for m in moves if S.q("SELECT 1 FROM record WHERE ns=? AND source=? AND key=?", ns, m[0], m[2])]
+        follow([m for m in moves if m not in later])
+        return take, lambda: follow(later)                # these have the key of a record that is here, which goes first
 
     def _renamed(self, ns: str, what: str, moved: dict[tuple[str, str], str]) -> None:
         """sources gave records that are set aside, or relations that were corrected, another key: the edits' undos follow them.
@@ -757,7 +811,7 @@ class Edits:
         q = self.S.q
         return {"edits": [{k: json.loads(r[k] or "[]") if k in ("changes", "steps") else r[k] for k in
                            ("id", "at", "by", "why", "changes", "steps", "undone", "undone_by")} for r in q("SELECT * FROM edit WHERE ns=? ORDER BY id", ns)],
-                "set_aside": [{**{k: r[k] for k in ("source", "key", "entity", "edit", "sent")}, "former": json.loads(r["former"] or "[]"), **json.loads(r["data"])}
+                "set_aside": [{**{k: r[k] for k in ("source", "key", "entity", "edit", "sent")}, **json.loads(r["data"])}
                               for r in q("SELECT * FROM record_aside WHERE ns=?", ns)],
                 "retired": [{"id": r["id"], "kind": r["kind"], "name": r["name"], "attributes": json.loads(r["attributes"] or "{}")} for r in
                             q("SELECT * FROM entity WHERE ns=? AND id IN (SELECT entity FROM record_aside WHERE ns=?)", ns, ns)],
@@ -775,8 +829,8 @@ class Edits:
             steps = [{**s, "was": ids.get(s["was"]), "now": ids.get(s["now"])} if s["what"] == "aside" else s for s in e.get("steps") or []]
             db.execute("UPDATE edit SET changes=?, steps=? WHERE id=?", (_j(e.get("changes") or []), _j(steps), ids[e["id"]]))
         for r in doc.get("set_aside") or []:
-            db.execute("INSERT OR REPLACE INTO record_aside (ns, source, key, entity, edit, data, sent, former) VALUES (?,?,?,?,?,?,?,?)",
-                       (ns, r["source"], r["key"], r["entity"], ids.get(r["edit"]), _j({k: r[k] for k in RECORD_COLUMNS}), int(r["sent"]), _j(r["former"])))
+            db.execute("INSERT OR REPLACE INTO record_aside (ns, source, key, entity, edit, data, sent) VALUES (?,?,?,?,?,?,?)",
+                       (ns, r["source"], r["key"], r["entity"], ids.get(r["edit"]), _j({k: r[k] for k in RECORD_COLUMNS}), int(r["sent"])))
         for e in doc.get("retired") or []:                # what each was called: the resolve has no records to say it
             db.execute("UPDATE entity SET kind=?, name=?, attributes=? WHERE ns=? AND id=?", (e["kind"], e["name"], _j(e["attributes"]), ns, e["id"]))
         for c in doc.get("corrections") or []:
