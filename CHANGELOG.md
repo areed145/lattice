@@ -20,6 +20,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A thing that a source leaves out of one load, and has again in a later one, comes back with its id and the values set by hand. It used to
+  come back as a new thing. The event is a mint with `returned: true` (#97).
 - **Not this thing: split it off** on the page, and `x` in the console, split off the record you pick. They could leave it in place and split off another, because only one other record was kept apart from it. A split now keeps the record apart from every other one, shows as one row in History and is taken back by one undo, which also gives back a "same" decision the split set aside. Decisions made before are read as they were. `POST .../entities/<id>/split` and `Lattice.split` do the same. An automatic join no longer brings together what someone decided is different: the pair waits in the queue. Before going back to an earlier version, undo the splits made since: [Upgrading](docs/how-to/install.md#upgrading) has the steps, with a backup and a trial on a copy (#86).
 - In the terminal console, `x` with a number splits off the record the open tab shows beside that number. On Tree and Neighbors the list wasn't read again after a split, so a second split by number could take another record. A split or a set value now updates every pane that shows the thing (#85).
 - The terminal console's detail panes on Entities, Tree and Neighbors each show their own tab's thing after a refresh or a join. One tab's details could stop another's from loading, which left a blank pane, or the thing as it was before. A thing that can't be read says so in its pane (#81).

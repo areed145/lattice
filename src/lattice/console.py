@@ -524,6 +524,8 @@ def event_line(ev: dict, seq: bool = True) -> Text:
     elif t == "split" and ev.get("from"):
         f = ev["from"]
         out.append(" split from " + (", ".join(f) if isinstance(f, list) else str(f)))
+    elif t == "mint" and ev.get("returned"):
+        out.append(" is back", style=INK)
     c = cause_text(ev.get("cause"))
     if c:
         out.append(f" ← {c}", style=INK)
