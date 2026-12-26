@@ -106,7 +106,8 @@ def validate(o) -> list[str]:
                 errs.append(f"{section}.{name}: a name is letters, digits, _, . or -, starting with a letter")
             if spec is not None and not isinstance(spec, dict):
                 errs.append(f"{section}.{name}: settings are a mapping")
-    for name, spec in (o.get("kinds") if isinstance(o.get("kinds"), dict) else {}).items():
+    kinds = o.get("kinds")
+    for name, spec in kinds.items() if isinstance(kinds, dict) else ():
         if isinstance(spec, dict) and spec.get("class") is not None and spec["class"] not in CLASSES:
             errs.append(f"kinds.{name}.class: one of {', '.join(CLASSES)}")
     sections = {k: (o.get(k) if isinstance(o.get(k), dict) else {}) for k in ("relations", "identifiers", "fields")}
