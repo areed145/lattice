@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from lattice.edits import _ended
+from lattice.edits import has_ended
 from lattice.store import Invalid, NotFound, Store
 
 HOME = {
@@ -136,9 +136,9 @@ def test_a_part_stays_while_a_load_of_its_other_place_waits(home):
 def test_when_an_end_date_has_passed():
     now = datetime(2026, 12, 27, 0, 37, tzinfo=UTC)
     for over in ("2026-12-27", "2026-12-26T23:59", "2026-12-27T01:00+02:00", "2026-12-27T00:00:00Z", "2025", "2026-11"):
-        assert _ended(over, now), over
+        assert has_ended(over, now), over
     for not_yet in (None, "", " ", "2026-12-28", "2026-12-27 06:37", "2026-12-26T20:37:38-10:00", "12/31/2999", "2026", "2026-12"):
-        assert not _ended(not_yet, now), not_yet
+        assert not has_ended(not_yet, now), not_yet
 
 
 def test_a_set_aside_record_its_source_renames_stays_away_and_comes_back(home):

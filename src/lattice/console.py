@@ -174,7 +174,7 @@ def _change_counts(c: dict) -> str:
     """{"added": 2, "updated": 0, "unchanged": 95, "removed": 1} -> '+2 -1 (95 unchanged)'; '' when unknown"""
     if not c:
         return ""
-    moved = [f"+{c['added']}" if c.get("added") else "", f"~{c['updated']}" if c.get("updated") else "",
+    moved = [f"+{c['added']}" if c.get("added") else "", f"~{c['updated']}" if c.get("updated") else "", f"{c['ended']} ended" if c.get("ended") else "",
              f"-{c['removed']}" if c.get("removed") else ""]
     moved = " ".join(x for x in moved if x)
     return moved or "no change"

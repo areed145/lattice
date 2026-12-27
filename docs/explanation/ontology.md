@@ -37,7 +37,7 @@ source_priority: [sap, maximo, jde]
 | `strict` | bool | `true`: a record with an undeclared kind or identifier scheme, or a relation of an undeclared type, is refused. Default `false`: anything is accepted, and the undeclared are listed. |
 | `kinds` | `{kind: {label, description, color, class, implements}}` | What entities can be. The color is used on the graph. `class` says which of four classes the kind is; see [Classes](#classes). `implements` says which interfaces its things have; see [Interfaces](#interfaces). |
 | `interfaces` | `{name: {label, description, signals, verbs}}` | What a thing reports and can be told to do, whatever its kind. See [Interfaces](#interfaces). |
-| `relations` | `{type: {label, description, from, to, dated, hierarchy, impact, part}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. `hierarchy: true` makes the type a tree of its own; see [Hierarchies](#hierarchies). `impact: upstream` or `downstream` says which way a failure travels; see [Impact](#impact). `part: true` says the thing it points from is a part of the thing it points at, and `part: [entity]` that things of those kinds are; see [Parts](#parts). |
+| `relations` | `{type: {label, description, from, to, dated, hierarchy, impact, part, history}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. `hierarchy: true` makes the type a tree of its own; see [Hierarchies](#hierarchies). `impact: upstream` or `downstream` says which way a failure travels; see [Impact](#impact). `part: true` says the thing it points from is a part of the thing it points at, and `part: [entity]` that things of those kinds are; see [Parts](#parts). `history: true` keeps what a source no longer sends, with an end date; see [History](#history). |
 | `hierarchies` | `{name: {...}}` | Relation types that form trees, and the rules each tree keeps. See [Hierarchies](#hierarchies). |
 | `identifiers` | `{scheme: {...}}` | How records name what they describe. See below. |
 | `fields` | `{field: {priority: [sources], conflicts: false}}` | Which source wins for one attribute (and for `name` and `kind`). `conflicts: false`: sources may differ on this field without it being listed as a conflict. |
@@ -216,6 +216,29 @@ rooms. When one type holds both, list the kinds that are parts (a thing with no 
 relations:
   part_of: {label: Part of, from: [entity, area], to: [device, floor], part: [entity]}     # rooms stay when a floor goes
 ```
+
+## History
+
+Many sources send only what is so now. When a pump is swapped, the next full load has the new pump at the place and says
+nothing of the old one. `history: true` on a relation type keeps what was so before:
+
+```yaml
+relations:
+  installed_at: {label: Installed at, from: [equipment], to: [position], dated: true, history: true}
+```
+
+| A full load | Without `history` | With it |
+|---|---|---|
+| no longer has a relation | It is deleted. | It ends, and stays. The end is the day the one that took its place started, or today. |
+| has a new one with no start date | It has none, as if it had always been so. | It starts today if the source already had one of the type for the thing at either end. The first one known has no start, because nobody said. |
+| has one again that had ended | The old one is written over. | It gets a second period, beside the first. |
+
+Dates that a source sends win. A relation that started today and is gone again in a load of the same day is deleted, as a
+mistake. To take away one that was never true, make an [edit](../reference/api.md#edits) with `unrelate`. Only a full load
+(`replace: true`) ends anything. Its counts say how many `ended`, and so does a dry run's.
+
+To see a thing as it was, add `?at=<ISO date>` to its relations, neighbors, tree or path. See
+[Swap a machine and keep both histories](../how-to/swap-equipment.md).
 
 ## Identifiers
 

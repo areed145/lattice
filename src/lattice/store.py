@@ -21,10 +21,10 @@ import sqlite3
 import threading
 import time
 from collections.abc import Callable, Iterable, Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 
 from . import engine
-from .edits import HAND, Edits
+from .edits import HAND, Edits, has_ended
 from .edits import SCHEMA as EDIT_SCHEMA
 from .engine import Record
 from .errors import Invalid, NotFound
@@ -1879,20 +1879,30 @@ class Store:
             raise Invalid("; ".join(errs[:50]))
         return rows
 
-    def _relation_counts(self, ns: str, rows: list[tuple], source: str | None, replace: bool) -> tuple[dict, list, list]:
-        """what writing these relations would change -> (counts, rows to write, (source, key) of each to remove). Compared
-        with what the sources said last, whatever a person corrected since"""
+    def _relation_counts(self, ns: str, rows: list[tuple], source: str | None, replace: bool) -> tuple[dict, list, list, list]:
+        """what writing these relations would change -> (counts, rows to write, (source, key) of each to remove, (source, key,
+        end date) of each that ends and is kept). Compared with what the sources said last, whatever a person corrected since"""
         existing = {(r["source"], r["rkey"]): tuple(r)[2:] for r in self.q(
             "SELECT source, rkey, type, a, b, attributes, valid_from, valid_to, confidence FROM relation WHERE ns=?", ns)}
         for key, fix in self.edits.corrections(ns).items():
             existing.pop(key, None)
             if fix["said"]:
                 existing[key] = tuple(fix["said"])
+        kept, now = self._onto_or_empty(ns).history_types(), datetime.now(UTC)
+        today = now.date().isoformat()
+        had = {(key[0], r[0], end, r[end]) for key, r in existing.items() if r[0] in kept for end in (1, 2)}
         added = updated = unchanged = 0
-        write, seen = [], set()
+        write, seen, ended = [], set(), []
         for row in rows:
             seen.add((row[0], row[1]))
             old = existing.get((row[0], row[1]))
+            if row[2] in kept:
+                if old and has_ended(old[5], now) and not row[7] and (not row[6] or row[6] != old[4]):
+                    ended.append((row[0], row[1], old[5]))          # it's back: another period, beside the one that ended
+                    old = None
+                if not row[6]:                                      # no start said: the one it has, or today when it follows another
+                    start = old[4] if old else today if any((row[0], row[2], end, row[end + 2]) in had for end in (1, 2)) else None
+                    row = (*row[:6], start, *row[7:])
             if old is None:
                 added += 1
             elif old == row[2:]:
@@ -1902,7 +1912,38 @@ class Store:
                 updated += 1
             write.append(row)
         gone = [key for key in existing if replace and key[0] == source and key not in seen]
-        return {"added": added, "updated": updated, "unchanged": unchanged, "removed": len(gone)}, write, gone
+        starts: dict[tuple, list] = {}
+        for r in write:
+            if r[2] in kept and r[6]:
+                for i in (3, 4):
+                    starts.setdefault((r[0], r[2], i, r[i]), []).append(r[6])
+        removed = []
+        for key in gone:
+            rtype, a, b, _, start, end, _ = existing[key]
+            if rtype not in kept or (not has_ended(end, now) and (start or "") >= today):    # or it never held for a day
+                removed.append(key)
+            elif not has_ended(end, now):                           # it ended when the next one started
+                after = [d for i, ref in ((3, a), (4, b)) for d in starts.get((key[0], rtype, i, ref), ()) if (start or "") < d <= today]
+                ended.append((*key, min(after, default=today)))
+        gone = removed
+        counts = {"added": added, "updated": updated, "unchanged": unchanged, "removed": len(gone)}
+        if ended:
+            counts["ended"] = len(ended)
+        return counts, write, gone, ended
+
+    def _end_relation(self, ns: str, source: str, key: str, end: str, now: float) -> None:
+        """end a relation and keep it under a key of its own, so that its source can send the same one again"""
+        row = self.q("SELECT id, valid_to FROM relation WHERE ns=? AND source=? AND rkey=?", ns, source, key)
+        if not row:                                                 # a person took it away
+            return
+        new = base = f"{key}#{end}"
+        n = 1
+        while self.q("SELECT 1 FROM relation WHERE ns=? AND source=? AND rkey=?", ns, source, new):
+            n += 1
+            new = f"{base}#{n}"
+        if has_ended(row[0]["valid_to"], datetime.now(UTC)):   # as its source, or a person, said
+            end = row[0]["valid_to"]
+        self.db.execute("UPDATE relation SET rkey=?, valid_to=?, updated=? WHERE id=?", (new, end, now, row[0]["id"]))
 
     def _write_relation(self, ns: str, row: tuple, now: float, by: str | None = None) -> None:
         self.db.execute("INSERT INTO relation (ns, source, rkey, type, a, b, attributes, valid_from, valid_to, confidence, updated, by) "
@@ -1912,7 +1953,8 @@ class Store:
 
     def put_relations(self, ns: str, relations: list, source: str | None = None, replace=False) -> dict:
         """Upsert relations. replace=True (with source) makes this the full set for that source. -> what changed:
-        added, updated, unchanged and removed (and written: every relation in the batch, for older clients)"""
+        added, updated, unchanged and removed, and ended when a type that keeps its history lost any (and written: every
+        relation in the batch, for older clients)"""
         if replace and not source:
             raise Invalid("replace needs a source: it removes that source's relations that aren't in the batch")
         if replace and source == HAND:
@@ -1921,8 +1963,13 @@ class Store:
         now = time.time()
         with self._tx():
             self.ensure_ns(ns)
-            counts, write, gone = self._relation_counts(ns, rows, source, replace)
+            counts, write, gone, ended = self._relation_counts(ns, rows, source, replace)
             fixes = self.edits.corrections(ns)
+            sent = {(r[0], r[1]) for r in write}
+            for src, key, end in ended:
+                self._end_relation(ns, src, key, end, now)
+                if (src, key) in fixes and (src, key) not in sent:
+                    self.edits.said(ns, src, key, None)
             for row in write:
                 fix = fixes.get((row[0], row[1]))
                 if fix is None:
@@ -1941,7 +1988,7 @@ class Store:
             if fixes:
                 self.edits.follow_renames(ns)
             self._synced(ns, sorted({r[0] for r in rows} | ({source} if source else set())), "relations", counts, now)
-        if write or gone:
+        if write or gone or ended:
             self._refs.pop(ns, None)
             self._hier.pop(ns, None)
         return {**counts, "written": len(rows)}

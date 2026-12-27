@@ -26,6 +26,7 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
           unlock: {label: Unlock}
     relations:                          # how entities connect
       works_at: {label: Works at, from: [person], to: [organization], dated: true}
+      installed_at: {label: Installed at, dated: true, history: true}   # a load ends what it no longer has, and keeps it
       powered_by: {label: Powered by, impact: upstream}   # a failure of what it points at reaches this one
     identifiers:                        # how records name the thing they describe
       serial: {match: exact, normalize: [trim, upper], unique: true}
@@ -85,6 +86,10 @@ seen. Lattice names signals and verbs and finds the things; it holds no value an
 A relation type can say ``part: true``: the thing it points from is a part of the thing it points at (a light of a
 router), so when a person retires the whole, its parts are retired with it. ``part: [entity]`` says so only for things of
 those kinds, for a type that also holds more than parts (a room part_of a floor).
+
+A relation type can say ``history: true``, for a source that sends only what is so now. When its full load no longer has
+such a relation, the relation ends and stays, instead of being deleted. A new one with no start date, on a thing the source
+already had one for, starts that day. So a swapped pump and the place it was in both keep what was so when.
 
 A relation type can also say ``hierarchy: true``: a tree of that one type, named after it, with no rules but no
 cycles and one parent each. A hierarchy's rules are checked, not enforced: what breaks one (two parents, a missing
@@ -148,6 +153,8 @@ def validate(o) -> list[str]:
             errs.append(f"relations.{name}.part: true or false (whether what it points from is a part of what it points at), or the list of kinds that are")
         elif isinstance(part, list) and isinstance(spec.get("from"), list) and spec["from"] and (never := [k for k in part if k not in spec["from"]]):
             errs.append(f"relations.{name}.part: {', '.join(never)} can't be at its from end")
+        if spec.get("history") is not None and not isinstance(spec["history"], bool):
+            errs.append(f"relations.{name}.history: true or false (whether a load ends what it no longer has, instead of deleting it)")
         if spec.get("impact") is not None and spec["impact"] not in IMPACTS:
             errs.append(f"relations.{name}.impact: upstream or downstream (which side the thing it points at is on)")
     for name, spec in sections["identifiers"].items():
@@ -423,6 +430,10 @@ class Ontology:
     def part_types(self) -> dict[str, list[str] | None]:
         """the relation types that say one thing is a part of another, and goes when that goes -> the kinds that are, None for any"""
         return {k: v["part"] if isinstance(v["part"], list) else None for k, v in self.relations.items() if v.get("part")}
+
+    def history_types(self) -> set[str]:
+        """the relation types whose history is kept when a source sends only what is so now"""
+        return {k for k, v in self.relations.items() if v.get("history")}
 
     def scheme(self, name: str) -> dict:
         return self.identifiers.get(name) or DEFAULT_SCHEME

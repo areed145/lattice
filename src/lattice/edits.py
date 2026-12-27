@@ -60,7 +60,7 @@ def _date(name: str, v: Any) -> str | None:
     return str(v)
 
 
-def _ended(valid_to: str | None, now: datetime) -> bool:
+def has_ended(valid_to: str | None, now: datetime) -> bool:
     """an end date has passed. One that can't be read hasn't"""
     v = (valid_to or "").strip()
     if re.fullmatch(r"\d{4}(-\d\d)?", v):               # a year or a month ends when it is over
@@ -381,7 +381,7 @@ class Edits:
 
         def is_part(r: Any) -> bool:
             kinds = types[r["type"]]
-            return (kinds is None or r["from_kind"] in kinds) and not _ended(r["valid_to"], now)
+            return (kinds is None or r["from_kind"] in kinds) and not has_ended(r["valid_to"], now)
         found, todo = [eid], [eid]
         while todo and types:
             todo = list(dict.fromkeys(r["from_entity"] for r in self.S._touching(ns, todo, "in", list(types)) if r["from_entity"] not in found and is_part(r)))

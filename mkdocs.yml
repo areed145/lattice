@@ -110,6 +110,7 @@ nav:
           - Write a client: how-to/clients/index.md
           - Homelab: how-to/clients/homelab.md
           - Fuzer: how-to/clients/fuzer.md
+      - Swap a machine: how-to/swap-equipment.md
       - Install: how-to/install.md
       - Operate Lattice: how-to/operate.md
   - Reference:
@@ -128,6 +129,7 @@ nav:
           - 1. A split is one decision: explanation/decisions/0001-a-split-is-one-decision.md
           - 2. Edits sit over what sources say: explanation/decisions/0002-edits-sit-over-what-sources-say.md
           - 3. A kind implements an interface on its own terms: explanation/decisions/0003-a-kind-implements-an-interface.md
+          - 4. A load ends what it no longer has: explanation/decisions/0004-a-load-ends-what-it-no-longer-has.md
   - Project:
       - project/index.md
       - Plan: project/plan.md

@@ -27,10 +27,10 @@ Phase 1 is the critical path: #14 unblocks most of phases 2 and 3.
 ## Lattice in Ops OS
 
 Built: mints, merges, splits and retirements on Relay ([relay#9](https://github.com/areed145/relay/issues/9)), Sigint's assets from Lattice ([relay#78](https://github.com/areed145/relay/issues/78)), 
-what a failure reaches ([relay#72](https://github.com/areed145/relay/issues/72)), and interfaces in ontologies ([relay#76](https://github.com/areed145/relay/issues/76)).
+what a failure reaches ([relay#72](https://github.com/areed145/relay/issues/72)), interfaces in ontologies ([relay#76](https://github.com/areed145/relay/issues/76)), and positions with the equipment
+installed at them over time ([relay#77](https://github.com/areed145/relay/issues/77)).
 
 Next:
 
 1. **Take over from the home's entity service** ([relay#213](https://github.com/areed145/relay/issues/213)), so there is one place where the home's things are kept.
 2. **An MCP server** ([relay#26](https://github.com/areed145/relay/issues/26)), so Seer and other agents can look entities up while they reason.
-3. **Functional locations** ([relay#77](https://github.com/areed145/relay/issues/77)) in ontologies.
