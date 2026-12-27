@@ -36,6 +36,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A request and the thread that publishes to Relay no longer read the store at the same moment (#137). They share one database connection, so
+  a request could fail with a 500 or list a namespace with another's entity count, and a publishing pass could stop until the next one. The
+  same goes for threads that share a `Store` in Python. A read now takes the lock that writes and requests already take.
 - The automatic review of a pull request waits for the agents it starts, and no longer ends with nothing reviewed (areed145/relay#427).
 - Undoing a value set by hand works after its thing has merged into another (#125). Lattice listed the edit as taken back, and the value stayed.
 - Taking back an edit that retired many things is quick: 4,000 took 4.5 seconds to bring back, and 10,000 so long that the client gave up (#110).

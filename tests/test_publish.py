@@ -1,5 +1,13 @@
 """Lattice's events on Relay (Ops OS #9): the event and review tables are the outbox, sent in order through Relay."""
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+from starlette.testclient import TestClient
+
+from lattice.app import create_app
+from lattice.config import Config
 from lattice.publish import Publisher, RelayConfig, entity_message
+from lattice.store import Store
 
 CRM = {"kinds": {"person": {}}, "identifiers": {"email": {"normalize": ["lower"], "unique": True},
                                                  "name": {"match": "suggest", "normalize": ["lower", "alnum"]}}}
@@ -107,3 +115,26 @@ def test_the_lake_deployment_publishes_to_the_hub_on_its_network():
     assert compose["services"]["lattice"]["environment"]["LATTICE_TOKEN"].startswith("${LATTICE_TOKEN:?")
     env = (deploy / "lake.env.example").read_text()
     assert f"{cfg.token_env}=" in env and "RELAY_TOKEN=" in env
+
+
+def test_publishing_beside_requests_gives_each_its_own_answer(tmp_path, monkeypatch):
+    """#137: the publisher's thread reads the store while requests do. Neither may fail or get the other's rows"""
+    monkeypatch.setenv("RELAY_TOKEN", "t")
+    store = Store(str(tmp_path / "lattice.db"))
+    for i in range(4):
+        store.put_records(f"n{i}", [{"key": str(k), "name": f"{i}-{k}"} for k in range(i + 1)], source="crm")
+    pub, done = Publisher(store, RelayConfig(url="http://relay:8096"), session=FakeRelay()), threading.Event()
+
+    def publish():
+        while not done.is_set():
+            pub.publish_once()
+
+    web = TestClient(create_app(Config(), store))        # a request that fails raises here
+    with ThreadPoolExecutor(1) as pool:
+        beside = pool.submit(publish)
+        try:
+            for _ in range(400):
+                assert [n["entities"] for n in web.get("/api/").json()["namespaces"]] == [1, 2, 3, 4]
+        finally:
+            done.set()
+        beside.result()                                  # and a pass that fails, here

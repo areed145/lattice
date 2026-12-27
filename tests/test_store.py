@@ -5,9 +5,12 @@ billing system and a support desk, matched on email, suggested on similar names)
 style of Fuzer: tags from SAP and Maximo matched on a canonical tag key, equipment with unique serials). Lattice knows
 neither domain.
 """
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
-from lattice.store import Invalid, NotFound
+from lattice.store import Invalid, NotFound, Store
 
 CRM = {
     "kinds": {"person": {"label": "Person"}, "organization": {"label": "Organization"}, "account": {"label": "Account"}},
@@ -370,3 +373,29 @@ def test_a_record_that_comes_back_as_part_of_another_thing_merges_its_old_id_int
     now = store.resolve_one("h", "eero:9")
     store.put_records("h", [{"key": "1", "name": "Plug", "identifiers": {"mac": "aa"}}], source="ha")
     assert store.follow("h", was) == now == store.resolve_one("h", "ha:1")
+
+
+def test_reads_at_the_same_moment_each_get_their_own_answer(tmp_path):
+    """#137: threads running the same SQL share one prepared statement, so a read could fail or get another's rows"""
+    store, start = Store(str(tmp_path / "lattice.db")), threading.Barrier(4)
+
+    def read(k):
+        start.wait()
+        return [got for _ in range(3000) if (got := store.q("SELECT ? AS ns", k)[0]["ns"]) != k]
+
+    with ThreadPoolExecutor(4) as pool:                  # a read that fails raises here
+        assert list(pool.map(read, range(4))) == [[], [], [], []]
+
+
+def test_a_read_waits_for_another_threads_transaction(store):
+    """a read from another thread never sees half of a change, and one inside the transaction still works"""
+    store.ensure_ns("crm")
+    seen, reader = [], threading.Thread(target=lambda: seen.append([n["name"] for n in store.namespaces()]))
+    with store._tx():
+        store.ensure_ns("half")
+        reader.start()
+        reader.join(0.2)
+        assert not seen and [n["name"] for n in store.namespaces()] == ["crm", "half"]
+        store.db.execute("DELETE FROM namespace WHERE name='half'")
+    reader.join(5)
+    assert seen == [["crm"]]
