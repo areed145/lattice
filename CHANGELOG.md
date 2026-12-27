@@ -31,6 +31,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Taking back an edit that retired many things is quick: 4,000 took 4.5 seconds to bring back, and 10,000 so long that the client gave up (#110).
+- A part of two things goes when both are retired in one edit, whichever comes first. It used to be left behind. A relation that has ended no longer makes something a part, or keeps a part from going (#116).
 - Moving a thing in one edit, with an end date on the old relation, no longer warns that it has two places (#99).
 - Listing what was retired by hand is quick after a big edit too: with 2,000 things retired in one, it took 12 seconds and a gigabyte (#99).
 - A thing that a source leaves out of one load, and has again in a later one, comes back with its id and the values set by hand. It used to

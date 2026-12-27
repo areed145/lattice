@@ -526,8 +526,12 @@ def test_home_reads_again_by_itself(loaded):
     async def go():
         app = LatticeTUI(lt, by="tester", refresh=0.5, splash=False, namespaces=["crm"])
         async with app.run_test(size=(120, 40)) as pilot:
-            await pilot.pause(0.3)
+            for _ in range(100):        # not settle: Home reads every half second here, so it may never be quiet
+                await pilot.pause(0.05)
+                if app.needs:
+                    break
             was = [says.plain for _, says in app.needs]
+            assert was == ["1 suggestion to settle in crm"]
             lt.put_relations("hr", [{"type": "works_at", "from": "crm:P-1", "to": "crm:missing"}])
             for _ in range(60):
                 await pilot.pause(0.1)

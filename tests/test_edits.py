@@ -2,9 +2,11 @@
 import json
 import random
 import time
+from datetime import UTC, datetime
 
 import pytest
 
+from lattice.edits import _ended
 from lattice.store import Invalid, NotFound, Store
 
 HOME = {
@@ -97,6 +99,46 @@ def test_a_part_of_something_that_stays_is_not_retired(home):
     home.edits.undo("h", out["id"])
     assert home.edits.make("h", [{"do": "retire", "thing": "svc:beacon", "parts": False}])["changes"][0]["parts"] == []
     assert home.resolve_one("h", "ha:entity/light")
+
+
+def test_a_part_of_two_things_goes_when_both_do(home):
+    home.put_relations("h", [{"type": "part_of", "from": "ha:entity/ping", "to": "ha:device/eave"}], source="more")
+    both = [{"do": "retire", "thing": "svc:beacon"}, {"do": "retire", "thing": "ha:device/eave"}]
+    for changes in (both, both[::-1]):
+        out = home.edits.make("h", changes)["changes"]
+        assert "Beacon ping" not in [p["name"] for p in out[0]["parts"]]        # the other one still stays then
+        assert "Beacon ping" in [p["name"] for p in out[1]["parts"]]
+        assert home.lookup("h", "ha:entity/ping") == []
+        home.edits.undo("h", home.edits.listed("h")["edits"][0]["id"])
+
+
+def test_a_part_that_moved_goes_with_where_it_is_now(home):
+    def moved(end):
+        home.put_relations("h", [{"type": "part_of", "from": "ha:entity/ping", "to": "ha:device/eave", "valid_to": end}], source="more")
+
+    def goes(ref):
+        out = home.edits.make("h", [{"do": "retire", "thing": ref}], dry_run=True)["changes"][0]
+        return "Beacon ping" in [p["name"] for p in out["parts"]]
+    moved("2020-01-01")
+    assert goes("svc:beacon") and not goes("ha:device/eave")      # it left the eave lights long ago
+    moved("2999-01-01")
+    assert not goes("svc:beacon")                                 # and still is a part of them until then
+
+
+def test_a_part_stays_while_a_load_of_its_other_place_waits(home):
+    home.put_relations("h", [{"type": "part_of", "from": "ha:entity/ping", "to": "ha:device/eave"}], source="more")
+    home.delete_record("h", "ha", "device/eave", resolve=False)
+    home.put_records("h", [{"key": "device/eave", "kind": "device", "name": "Eave lights"}], source="ha", resolve=False)
+    out = home.edits.make("h", [{"do": "retire", "thing": "svc:beacon"}])["changes"][0]
+    assert [p["name"] for p in out["parts"]] == ["Beacon status light"]
+
+
+def test_when_an_end_date_has_passed():
+    now = datetime(2026, 12, 27, 0, 37, tzinfo=UTC)
+    for over in ("2026-12-27", "2026-12-26T23:59", "2026-12-27T01:00+02:00", "2026-12-27T00:00:00Z", "2025", "2026-11"):
+        assert _ended(over, now), over
+    for not_yet in (None, "", " ", "2026-12-28", "2026-12-27 06:37", "2026-12-26T20:37:38-10:00", "12/31/2999", "2026", "2026-12"):
+        assert not _ended(not_yet, now), not_yet
 
 
 def test_a_set_aside_record_its_source_renames_stays_away_and_comes_back(home):
@@ -554,3 +596,13 @@ def test_only_the_kinds_the_ontology_lists_are_parts(home):
     for wrong in ("entity", [1], ["device"]):
         with pytest.raises(ValueError, match="relations.part_of.part"):
             home.set_ontology("h", {**onto, "relations": {"part_of": {**onto["relations"]["part_of"], "part": wrong}}})
+
+
+def test_a_big_edit_is_quick_to_take_back(store):
+    """every record put back read all that is set aside: 10,000 things took 48 seconds"""
+    n = 6000
+    store.sync("h", [{"source": "a", "records": [{"key": str(i), "kind": "well", "name": f"W-{i}"} for i in range(n)]}])
+    out = store.edits.make("h", [{"do": "retire", "thing": store.resolve_one("h", f"a:{i}")} for i in range(n)])
+    start = time.perf_counter()
+    store.edits.undo("h", out["id"])
+    assert time.perf_counter() - start < 4 and store.edits.retired("h") == [] and store.lookup("h", f"a:{n - 1}")
