@@ -161,6 +161,7 @@ class Store:
         if path != ":memory:":
             os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         self.db_path = path
+        self.lock = threading.RLock()             # held for each use of the connection: its threads would mix up answers
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
@@ -184,7 +185,6 @@ class Store:
             if col.split()[0] not in cols:
                 self.db.execute(f"ALTER TABLE decision ADD COLUMN {col}")
         self.db.executescript(INDEXES)
-        self.lock = threading.RLock()
         self.edits = Edits(self)                  # what people change by hand
         self._tx_depth = 0                        # how many Tx are open on this thread (see _tx)
         self._onto: dict[str, Ontology] = {}
@@ -221,7 +221,10 @@ class Store:
             db.close()
 
     def q(self, sql, *args):
-        return self.db.execute(sql, args).fetchall()
+        """every row of one read. It holds the lock from the query to the last row: two threads that run the same SQL
+        share one prepared statement, so without it a read could fail or be given the other's rows"""
+        with self.lock:
+            return self.db.execute(sql, args).fetchall()
 
     def _tx(self):
         store = self
@@ -272,7 +275,8 @@ class Store:
             return
         if not create:
             raise NotFound(f"no namespace {ns}")
-        self.db.execute("INSERT OR IGNORE INTO namespace (name, ontology, created) VALUES (?, '{}', ?)", (ns, time.time()))
+        with self.lock:
+            self.db.execute("INSERT OR IGNORE INTO namespace (name, ontology, created) VALUES (?, '{}', ?)", (ns, time.time()))
 
     def ontology(self, ns: str) -> Ontology:
         if ns not in self._onto:
@@ -472,9 +476,10 @@ class Store:
 
     def _synced(self, ns: str, sources: list, what: str, counts: dict, at: float) -> None:
         """remember when each source last sent its records or relations, and what changed"""
-        for src in sources:
-            self.db.execute("INSERT OR REPLACE INTO source_sync (ns, source, what, at, counts) VALUES (?,?,?,?,?)",
-                            (ns, src, what, at, _j(counts if len(sources) == 1 else {})))
+        with self.lock:
+            for src in sources:
+                self.db.execute("INSERT OR REPLACE INTO source_sync (ns, source, what, at, counts) VALUES (?,?,?,?,?)",
+                                (ns, src, what, at, _j(counts if len(sources) == 1 else {})))
 
     def delete_record(self, ns: str, source: str, key: str, resolve=True) -> dict:
         with self.lock:
