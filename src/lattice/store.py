@@ -21,9 +21,9 @@ import sqlite3
 import threading
 import time
 from collections.abc import Callable, Iterable, Iterator
-from datetime import datetime, timezone
+from datetime import UTC, date, datetime, timezone
 
-from . import engine
+from . import engine, history
 from .edits import HAND, Edits
 from .edits import SCHEMA as EDIT_SCHEMA
 from .engine import Record
@@ -84,6 +84,15 @@ CREATE INDEX IF NOT EXISTS relation_b ON relation (ns, b);
 CREATE INDEX IF NOT EXISTS relation_akey ON relation (ns, a_key);
 CREATE INDEX IF NOT EXISTS relation_bkey ON relation (ns, b_key);
 """
+
+
+def _as_text(name: str, v) -> str | None:
+    """a date as a source sends it. A year can come as a number"""
+    if v is None or isinstance(v, str):
+        return v
+    if isinstance(v, bool) or not isinstance(v, (int, date)):
+        raise Invalid(f"{name}: a date as text, such as 2026-12-26")
+    return str(v) if isinstance(v, int) else v.isoformat()
 
 
 def _now_iso() -> str:
@@ -600,6 +609,7 @@ class Store:
         per: dict[str, dict] = {}
         gone = {(r["source"], r["key"]): r["entity"] for r in self.q("SELECT source, key, entity FROM record_gone WHERE ns=?", ns)}
         back: list[tuple[str, str]] = []             # records that are there again, and what they were: as _bring_back does
+        renamed: dict[str, str] = {}
         for b in batches:
             src, one = b["source"], {}
             if "records" in b:
@@ -620,6 +630,7 @@ class Store:
                     c["updated" if old else "added"] += 1
                     if not old:
                         for p in prev:
+                            renamed[f"{src}:{p}"] = ref
                             if f"{src}:{p}" in recs:
                                 recs.pop(f"{src}:{p}")
                                 if f"{src}:{p}" in previous:
@@ -637,7 +648,7 @@ class Store:
                 one["records"] = c
             if "relations" in b:
                 rows = self._parse_relations(ns, b["relations"], src)
-                one["relations"] = self._relation_counts(ns, rows, src, True)[0]
+                one["relations"] = self._relation_changes(ns, rows, src, True, renamed).counts
             per[src] = one
         held = {previous[x] for x in recs if x in previous}
         for ref, was in back:
@@ -1872,37 +1883,52 @@ class Store:
                 if conf is not None and not (isinstance(conf, (int, float)) and 0 <= conf <= 1):
                     raise Invalid("confidence: a number from 0 to 1")
                 rkey = str(r.get("key") or f"{rtype}|{a}|{b}")
-                rows.append((src, rkey, rtype, a, b, _j(attrs), r.get("valid_from"), r.get("valid_to"), conf))
+                rows.append((src, rkey, rtype, a, b, _j(attrs), _as_text("valid_from", r.get("valid_from")), _as_text("valid_to", r.get("valid_to")), conf))
             except Invalid as e:
                 errs.append(f"relations[{i}]: {e}")
         if errs:
             raise Invalid("; ".join(errs[:50]))
         return rows
 
-    def _relation_counts(self, ns: str, rows: list[tuple], source: str | None, replace: bool) -> tuple[dict, list, list]:
-        """what writing these relations would change -> (counts, rows to write, (source, key) of each to remove). Compared
-        with what the sources said last, whatever a person corrected since"""
+    def _relation_changes(self, ns: str, rows: list[tuple], source: str | None, replace: bool, renamed: dict[str, str] | None = None) -> history.Changes:
+        """what writing these relations would change, next to what the sources said last, whatever a person corrected since.
+        renamed: records that have another key in the same load, for a dry run, which doesn't store that"""
         existing = {(r["source"], r["rkey"]): tuple(r)[2:] for r in self.q(
             "SELECT source, rkey, type, a, b, attributes, valid_from, valid_to, confidence FROM relation WHERE ns=?", ns)}
         for key, fix in self.edits.corrections(ns).items():
             existing.pop(key, None)
             if fix["said"]:
                 existing[key] = tuple(fix["said"])
-        added = updated = unchanged = 0
-        write, seen = [], set()
-        for row in rows:
-            seen.add((row[0], row[1]))
-            old = existing.get((row[0], row[1]))
-            if old is None:
-                added += 1
-            elif old == row[2:]:
-                unchanged += 1
-                continue
-            else:
-                updated += 1
-            write.append(row)
-        gone = [key for key in existing if replace and key[0] == source and key not in seen]
-        return {"added": added, "updated": updated, "unchanged": unchanged, "removed": len(gone)}, write, gone
+        def now_named(ref: str) -> str:
+            return current((renamed or {}).get(ref, ref))
+        current = self._current(ns)
+        return history.changes(rows, existing, source, replace, self._onto_or_empty(ns).history_types(), now_named, datetime.now(UTC))
+
+    def _end_relation(self, ns: str, source: str, key: str, end: str, now: float) -> None:
+        """end a relation and keep it under a key of its own, so that its source can send the same one again. What a person
+        corrected on it goes with it"""
+        new = self._set_beside(ns, source, key, end)
+        fix = self.edits.corrections(ns, source, new).get((source, new))
+        if fix and fix["said"]:
+            self.edits.said(ns, source, new, (*fix["said"][:5], end, *fix["said"][6:]))
+        else:
+            self.db.execute("UPDATE relation SET valid_to=?, updated=? WHERE ns=? AND source=? AND rkey=?", (end, now, ns, source, new))
+
+    def _set_beside(self, ns: str, source: str, key: str, mark: str) -> str:
+        """free a relation's key for another -> the one it has now"""
+        new = base = f"{key}#{mark}"
+        n = 1
+        while any(self.q(f"SELECT 1 FROM {t} WHERE ns=? AND source=? AND rkey=?", ns, source, new) for t in ("relation", "correction")):
+            n += 1
+            new = f"{base}#{n}"
+        self._rekey_relation(ns, source, key, new)
+        return new
+
+    def _rekey_relation(self, ns: str, source: str, key: str, new: str) -> None:
+        """give a relation another key, and what a person said of it with it"""
+        for table in ("relation", "correction"):
+            self.db.execute(f"UPDATE {table} SET rkey=? WHERE ns=? AND source=? AND rkey=?", (new, ns, source, key))
+        self.edits.renamed(ns, "correction", {(source, key): new})
 
     def _write_relation(self, ns: str, row: tuple, now: float, by: str | None = None) -> None:
         self.db.execute("INSERT INTO relation (ns, source, rkey, type, a, b, attributes, valid_from, valid_to, confidence, updated, by) "
@@ -1912,7 +1938,8 @@ class Store:
 
     def put_relations(self, ns: str, relations: list, source: str | None = None, replace=False) -> dict:
         """Upsert relations. replace=True (with source) makes this the full set for that source. -> what changed:
-        added, updated, unchanged and removed (and written: every relation in the batch, for older clients)"""
+        added, updated, unchanged and removed, and ended when a type that keeps its history lost any (and written: every
+        relation in the batch, for older clients)"""
         if replace and not source:
             raise Invalid("replace needs a source: it removes that source's relations that aren't in the batch")
         if replace and source == HAND:
@@ -1921,7 +1948,15 @@ class Store:
         now = time.time()
         with self._tx():
             self.ensure_ns(ns)
-            counts, write, gone = self._relation_counts(ns, rows, source, replace)
+            todo = self._relation_changes(ns, rows, source, replace)
+            counts, write, gone = todo.counts, todo.write, todo.gone
+            for src, key, end in todo.ended:
+                self._end_relation(ns, src, key, end, now)
+            gone += [(src, self._set_beside(ns, src, key, "moved")) for src, key in todo.displaced]
+            for i, (src, key, _) in enumerate(todo.moved):       # by way of a key none has: rows can swap keys
+                self._rekey_relation(ns, src, key, f"\0{i}")
+            for i, (src, _, new) in enumerate(todo.moved):
+                self._rekey_relation(ns, src, f"\0{i}", new)
             fixes = self.edits.corrections(ns)
             for row in write:
                 fix = fixes.get((row[0], row[1]))
@@ -1941,7 +1976,7 @@ class Store:
             if fixes:
                 self.edits.follow_renames(ns)
             self._synced(ns, sorted({r[0] for r in rows} | ({source} if source else set())), "relations", counts, now)
-        if write or gone:
+        if write or gone or todo.ended:
             self._refs.pop(ns, None)
             self._hier.pop(ns, None)
         return {**counts, "written": len(rows)}

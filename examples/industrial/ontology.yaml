@@ -1,0 +1,72 @@
+# An ontology for an industrial site to start from: ISA-95's levels say where things are, and ISO 14224's say what equipment is
+# made of. Take out what you don't have, and change the labels to your own words before anything points at the kinds.
+#
+# A position is a place in the process, such as P-101 on the drawing. Equipment is what is installed there: a pump with a serial
+# number. They are two things, because a swapped pump leaves its position behind. Alarms, commands and readings are about the
+# position. Work done on the machine, and what was learned from it, can follow the equipment to where it goes next.
+label: Industrial site
+description: Where things are (ISA-95), the positions in the process, and the equipment installed at them (ISO 14224).
+strict: true
+
+kinds:
+  # ISA-95's levels
+  enterprise: {label: Enterprise, class: place, color: "#8e7cc3"}
+  site:       {label: Site, class: place, color: "#a99bd6"}
+  area:       {label: Area, class: place, color: "#c9b458"}
+  unit:       {label: Unit, description: "What ISA-95 calls a work center: a process unit or a production line", class: place, color: "#e0a35b"}
+  # the process
+  position:
+    label: Position
+    description: "A place in the process that equipment fills (a functional location), such as P-101"
+    class: equipment
+    color: "#5b8fe0"
+    implements:
+      startable:
+        where: {equipment_class: [pump, compressor, fan, electric motor]}
+        signals:
+          running: {relation: measures, where: {measures: [running]}}
+  tag:        {label: Reading, description: One measured series in the historian, class: reading, color: "#3fb6a8"}
+  # ISO 14224: an equipment unit, its subunits and its maintainable items
+  equipment:  {label: Equipment, description: A physical item with a serial number, class: equipment, color: "#e07b5b"}
+  subunit:    {label: Subunit, description: "A part of a machine that does one job, such as its lubrication", class: equipment, color: "#e0987b"}
+  component:  {label: Maintainable item, description: "What is repaired or replaced, such as a seal", class: equipment, color: "#e0b59b"}
+  storage:    {label: Store, description: Where spares are kept, class: place, color: "#9aa0a6"}
+
+interfaces:
+  startable:
+    label: Can be started and stopped
+    signals:
+      running: {label: Running}
+    verbs:
+      start: {label: Start}
+      stop:  {label: Stop}
+
+relations:
+  part_of:   {label: Part of, from: [site, area, unit, position, storage, subunit, component],
+              to: [enterprise, site, area, unit, position, equipment, subunit], part: [subunit, component]}
+  measures:  {label: Measures, from: [tag], to: [position, unit]}
+  flows_to:  {label: Flows to, from: [position, unit], to: [position, unit], impact: downstream}
+  # history: a load that no longer has an installation ends it, and keeps it. Most registers send only what is installed now.
+  installed_at: {label: Installed at, from: [equipment], to: [position], dated: true, history: true}
+  stored_at:    {label: Stored at, from: [equipment], to: [storage], dated: true, history: true}
+
+identifiers:
+  position: {match: exact, normalize: [upper, alnum], unique: true}      # P-101, p101 and P 101 are one. With several sites, put the site first
+  serial:   {match: exact, normalize: [trim, upper], unique: true}       # the maker's: put the maker first if two makers' can clash
+  asset:    {match: exact, unique: true}                                 # the maintenance system's own number for the machine
+  tag:      {match: exact, unique: true}                                 # the historian's name for the series
+  place:    {match: exact, unique: true}                                 # an enterprise, site, area, unit or store, by its path
+
+hierarchies:
+  location:
+    label: Location
+    description: Enterprise, site, area, unit and position (ISA-95)
+    relations: [part_of]
+    kinds:
+      site:     {parents: [enterprise]}
+      area:     {parents: [site], required: true}
+      unit:     {parents: [area], required: true}
+      position: {parents: [unit, position], required: true}
+      storage:  {parents: [site, area]}
+      subunit:   {parents: [equipment], required: true}
+      component: {parents: [equipment, subunit], required: true}

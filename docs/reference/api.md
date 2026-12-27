@@ -80,7 +80,7 @@ parent, however many sources put it there; `GET /api/ns/<ns>/relations` has each
 
 | Method and path | Body | Returns |
 |---|---|---|
-| `POST /api/ns/<ns>/relations` | `{source, replace, relations: [{type, from, to, key, attributes, valid_from, valid_to, confidence}]}` | `{added, updated, unchanged, removed, written}`: a relation sent again as it was is `unchanged`. `written` counts the whole batch. |
+| `POST /api/ns/<ns>/relations` | `{source, replace, relations: [{type, from, to, key, attributes, valid_from, valid_to, confidence}]}` | `{added, updated, unchanged, removed, written}`: a relation sent again as it was is `unchanged`. `written` counts the whole batch. `ended` counts those that a full load no longer has and that stay with an end date, for a type with [`history`](../explanation/ontology.md#history); it is left out when there are none. |
 | `GET /api/ns/<ns>/relations` | | `{total, relations}` with each end's entity, kind and name. A relation a person corrected has `corrected`: `{by, at, said}`, where `said` is what its source says. `?entity=`, `?type=`, `?at=<ISO date>`. |
 | `DELETE /api/ns/<ns>/relations/<id>` | | Removes one, until its source sends it again. To take it away for good, make an [edit](#edits) with `unrelate`. |
 | `GET /api/ns/<ns>/graph` | | `{entities, relations}`: the whole namespace, `?kind=`, `?type=`, `?at=`. |
