@@ -280,6 +280,8 @@ class Edits:
                 row = {"value": _j(v), "by": run.by, "at": run.at}
                 self._step(ns, run, "value", [eid, k], partial(self._write_value, ns, eid, k, row))
             out["fields"][k] = {"was": was, "now": v}
+            if k == "kind":
+                run.unresolved = "set"                        # what can be related to it, and whether it is a part, goes by its kind
         return out
 
     def _write_value(self, ns: str, eid: str, field: str, row: dict | None) -> None:

@@ -111,7 +111,7 @@ def validate(o) -> list[str]:
         part = spec.get("part")
         if part is not None and not isinstance(part, bool) and not (isinstance(part, list) and all(isinstance(k, str) for k in part)):
             errs.append(f"relations.{name}.part: true or false (whether what it points from is a part of what it points at), or the list of kinds that are")
-        elif isinstance(part, list) and isinstance(spec.get("from"), list) and (never := [k for k in part if k not in spec["from"]]):
+        elif isinstance(part, list) and isinstance(spec.get("from"), list) and spec["from"] and (never := [k for k in part if k not in spec["from"]]):
             errs.append(f"relations.{name}.part: {', '.join(never)} can't be at its from end")
         if spec.get("impact") is not None and spec["impact"] not in IMPACTS:
             errs.append(f"relations.{name}.impact: upstream or downstream (which side the thing it points at is on)")

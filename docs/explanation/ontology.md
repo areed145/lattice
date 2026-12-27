@@ -136,7 +136,7 @@ relations:
 also a part of something that stays is left alone.
 
 Mark only relations where this holds: if rooms point at floors with a `part: true` type, retiring a floor retires its
-rooms. When one type holds both, list the kinds that are parts:
+rooms. When one type holds both, list the kinds that are parts (a thing with no kind is then never one):
 
 ```yaml
 relations:

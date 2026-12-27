@@ -546,6 +546,11 @@ def test_only_the_kinds_the_ontology_lists_are_parts(home):
     out = home.edits.make("h", [{"do": "retire", "thing": "plan:house"}])["changes"][0]
     assert [p["name"] for p in out["parts"]] == ["Door"] and [(r["way"], r["name"]) for r in out["relations"]] == [("in", "Attic")]
     assert len(home.edits.make("h", [{"do": "retire", "thing": "svc:beacon"}])["changes"][0]["parts"]) == 2
+    home.edits.undo("h", 1)
+    out = home.edits.make("h", [{"do": "set", "thing": "plan:door", "fields": {"kind": "area"}}, {"do": "set", "thing": "ha:area/attic", "fields": {"kind": "entity"}},
+                                {"do": "retire", "thing": "plan:house"}])          # a kind set in the same edit counts
+    assert [p["name"] for p in out["changes"][2]["parts"]] == ["Attic"]
+    home.set_ontology("h", {**onto, "relations": {"part_of": {"from": [], "part": ["entity"]}}})       # no kinds listed: any
     for wrong in ("entity", [1], ["device"]):
         with pytest.raises(ValueError, match="relations.part_of.part"):
             home.set_ontology("h", {**onto, "relations": {"part_of": {**onto["relations"]["part_of"], "part": wrong}}})

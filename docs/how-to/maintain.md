@@ -94,7 +94,7 @@ The dry run lists the parts that go with it, and the relations other things lose
 `enter` on one brings it back, or opens what it was related to: here, the fan that still needs to be connected to something
 else.
 
-What counts as a part is the ontology's to say, with [`part: true`](../explanation/ontology.md#parts). `--no-parts`
+What counts as a part is the ontology's to say, with [`part`](../explanation/ontology.md#parts). `--no-parts`
 leaves them.
 
 If the source only stops listing it, there is nothing to do: a full load retires it, and it comes back if the source
