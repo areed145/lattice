@@ -116,7 +116,7 @@ def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, r
             old = existing[was]
         elif old and keeps(key) and not never_held(old):
             start, end = moment(row[FROM]), moment(old[TO])
-            again = has_ended(old[TO], now) and (start >= end if start and end else not row[FROM] and not row[TO])
+            again = has_ended(old[TO], now) and (start >= end and row[FROM] != old[FROM] if start and end else not row[FROM] and not row[TO])
             if about(old) != about(row) or again:          # another thing under the same key, or the same one back again
                 ending.append(key)
                 old = None
