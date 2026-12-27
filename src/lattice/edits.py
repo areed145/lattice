@@ -416,7 +416,11 @@ class Edits:
         load, so the order of the rows doesn't matter. full: a record that isn't among them is gone"""
         S = self.S
         out: dict[int, str] = {}
-        aside = {(r["source"], r["key"]) for r in S.q("SELECT source, key FROM record_aside WHERE ns=?", ns)}
+        named = {(r[0], k) for r in rows for k in (r[1], *r[7])}
+        if len(named) < 100:            # an undo puts records back one by one: don't read all that is set aside for each
+            aside = {ref for ref in named if self.held(ns, ref[0], [ref[1]]) is not None}
+        else:
+            aside = {(r["source"], r["key"]) for r in S.q("SELECT source, key FROM record_aside WHERE ns=?", ns)} & named
         about = [i for i, r in enumerate(rows) if (r[0], r[1]) in aside or any((r[0], p) in aside for p in r[7])] if aside else []
         if not about:
             return out
