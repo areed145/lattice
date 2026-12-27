@@ -233,15 +233,24 @@ class Store:
             """one transaction; a Tx opened inside another joins it, so the outer one commits or rolls back all"""
             def __enter__(self):
                 store.lock.acquire()
-                store._tx_depth += 1
-                if store._tx_depth == 1:
-                    store.db.execute("BEGIN IMMEDIATE")
+                try:
+                    if store._tx_depth == 0:
+                        store.db.execute("BEGIN IMMEDIATE")
+                    store._tx_depth += 1
+                except BaseException:                # __exit__ won't run, so the lock is let go here
+                    store.lock.release()
+                    raise
 
             def __exit__(self, et, ev, tb):
                 try:
                     store._tx_depth -= 1
                     if store._tx_depth == 0:
-                        store.db.execute("ROLLBACK" if et else "COMMIT")
+                        try:
+                            if not et:
+                                store.db.execute("COMMIT")
+                        finally:                     # after an error, a failed COMMIT's too; SQLite may have done it itself
+                            if store.db.in_transaction:
+                                store.db.execute("ROLLBACK")
                 finally:
                     store.lock.release()
         return Tx()
