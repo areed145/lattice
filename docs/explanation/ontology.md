@@ -35,7 +35,8 @@ source_priority: [sap, maximo, jde]
 |---|---|---|
 | `label`, `description` | text | What the page calls the namespace. |
 | `strict` | bool | `true`: a record with an undeclared kind or identifier scheme, or a relation of an undeclared type, is refused. Default `false`: anything is accepted, and the undeclared are listed. |
-| `kinds` | `{kind: {label, description, color, class}}` | What entities can be. The color is used on the graph. `class` says which of four classes the kind is; see [Classes](#classes). |
+| `kinds` | `{kind: {label, description, color, class, implements}}` | What entities can be. The color is used on the graph. `class` says which of four classes the kind is; see [Classes](#classes). `implements` says which interfaces its things have; see [Interfaces](#interfaces). |
+| `interfaces` | `{name: {label, description, signals, verbs}}` | What a thing reports and can be told to do, whatever its kind. See [Interfaces](#interfaces). |
 | `relations` | `{type: {label, description, from, to, dated, hierarchy, impact, part}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. `hierarchy: true` makes the type a tree of its own; see [Hierarchies](#hierarchies). `impact: upstream` or `downstream` says which way a failure travels; see [Impact](#impact). `part: true` says the thing it points from is a part of the thing it points at, and `part: [entity]` that things of those kinds are; see [Parts](#parts). |
 | `hierarchies` | `{name: {...}}` | Relation types that form trees, and the rules each tree keeps. See [Hierarchies](#hierarchies). |
 | `identifiers` | `{scheme: {...}}` | How records name what they describe. See below. |
@@ -66,6 +67,56 @@ kinds:
 
 A kind that is none of these, such as a customer, has no class. Lattice refuses any other word, gives the class with each entity
 and each kind, and lists by it (`GET .../entities?class=place`). It draws no conclusion from it.
+
+## Interfaces
+
+A kind is one namespace's word for a thing. An interface says what a thing reports and can be told to do, so a client
+can work with a kind it has never seen:
+
+```yaml
+interfaces:
+  lockable:
+    label: Can be locked
+    signals:
+      locked: {label: Lock, values: {locked: Locked, unlocked: Unlocked}}
+    verbs:
+      lock:   {label: Lock}
+      unlock: {label: Unlock}
+  gas_lifted:
+    label: Gas lifted
+    signals:
+      tubing_pressure: {label: Tubing pressure, unit: psig}
+    verbs:
+      set_injection: {label: Set the injection rate}
+kinds:
+  entity:
+    implements:
+      lockable: {where: {domain: [lock]}}
+  well:
+    implements:
+      gas_lifted:
+        signals:
+          tubing_pressure: {relation: part_of, where: {attribute: [tubing_p]}}
+```
+
+| Key | What it is |
+|---|---|
+| `interfaces.<name>` | `label`, `description`, `signals` and `verbs`. |
+| `signals.<name>` | What a thing with the interface reports: `label`, `description`, `unit`, and `values`, the label for each value of a state. |
+| `verbs.<name>` | What it can be told to do: `label` and `description`. |
+| `kinds.<kind>.implements` | The interfaces things of the kind have: a list, or a mapping of each to its terms, `where` and `signals`. |
+| `implements.<name>.where` | `{attribute: [values]}`: only things whose attributes have one of the values have the interface. Without it, every thing of the kind does. A list or a mapping as an attribute's value never fits. |
+| `implements.<name>.signals` | Which related thing gives a signal: `relation` is the type that goes from that thing to this one, and `where` picks among them by attribute. A signal not listed is the thing's own value. |
+
+An entity carries the `interfaces` it has, wherever it is served, and `GET .../entities?interface=lockable` lists by one,
+across kinds. One entity in full also has `signals`: which thing gives each. `GET .../interfaces` lists what is declared,
+how many things have each, and which of those have nothing to give a signal, such as a well with no pressure tag. That is
+listed for someone to look at; nothing is refused for it.
+
+In YAML, `on`, `off`, `yes` and `no` mean true and false, so put quotes around them: `values: {"on": "On", "off": "Off"}`.
+
+Lattice names signals and verbs and finds the things. It holds no value and runs no verb: values are Sigint's, and
+commands are Helm's.
 
 ## Hierarchies
 

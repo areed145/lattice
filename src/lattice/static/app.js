@@ -255,6 +255,7 @@ async function entityPage(main, id) {
     h("div", { class: "card" },
       h("div", { class: "ehead" }, h("h2", {}, e.name || "(no name)"), kindChip(e.kind), h("span", { class: "id" }, e.id), out),
       e.requested ? h("p", { class: "muted" }, `${e.requested} was merged into this entity.`) : null,
+      e.interfaces.length ? h("p", { class: "muted" }, "Has ", e.interfaces.join(", ")) : null,
       e.former_ids.length ? h("p", { class: "muted" }, "Earlier ids: ", e.former_ids.join(", ")) : null,
       rename),
     h("div", { class: "cols" },

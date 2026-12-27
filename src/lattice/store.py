@@ -1320,11 +1320,13 @@ class Store:
 
     # ------------------------------------------------------------------ entities
     def _entity_row(self, r) -> dict:
-        return {"id": r["id"], "kind": r["kind"], "class": self.ontology(r["ns"]).class_of(r["kind"]), "name": r["name"], "attributes": json.loads(r["attributes"] or "{}"),
+        onto, attributes = self.ontology(r["ns"]), json.loads(r["attributes"] or "{}")
+        return {"id": r["id"], "kind": r["kind"], "class": onto.class_of(r["kind"]), "interfaces": onto.interfaces_of(r["kind"], attributes),
+                "name": r["name"], "attributes": attributes,
                 "sources": json.loads(r["sources"] or "[]"), "records": r["members"],
                 "conflicts": sorted(json.loads(r["conflicts"] or "{}"))}
 
-    def entities(self, ns: str, kind=None, q=None, source=None, limit=100, offset=0, cls=None) -> dict:
+    def entities(self, ns: str, kind=None, q=None, source=None, limit=100, offset=0, cls=None, interface=None) -> dict:
         where, args = ["ns=?", "merged_into IS NULL", "retired=0"], [ns]
         if kind is not None:
             where.append("kind=?")
@@ -1335,6 +1337,10 @@ class Store:
             kinds = self.ontology(ns).kinds_of(cls)
             where.append(f"kind IN ({','.join('?' * len(kinds))})")
             args += kinds
+        if interface is not None:
+            has, has_args = self._having(ns, interface)
+            where.append(has)
+            args += has_args
         for word in list(dict.fromkeys((q or "").split()))[:50]:  # each somewhere, in any order: "kitchen lights" is light.kitchen_lights too
             where.append("(name LIKE ? OR id = ? OR attributes LIKE ? OR id IN (SELECT entity FROM record WHERE ns=? AND (key LIKE ? OR name LIKE ? OR identifiers LIKE ?)))")
             like = f"%{word}%"
@@ -1369,8 +1375,78 @@ class Store:
         e["former_ids"] = [x["id"] for x in self.q("SELECT id FROM entity WHERE ns=? AND merged_into=?", ns, live)]
         rels = self.relations(ns, entity=live, limit=relations_limit)
         e["relations"], e["relations_total"] = rels["relations"], rels["total"]
+        e["signals"] = self._signals(ns, e)
         e["created"], e["updated"] = r["created"], r["updated"]
         return e
+
+    # ------------------------------------------------------------------ interfaces
+    @staticmethod
+    def _where(where: dict, p: str = "") -> tuple[str, list]:
+        """attributes that have one of the values named for each, as SQL and its arguments"""
+        sql, args = "", []
+        for attr, values in where.items():
+            path = f'$."{attr}"'
+            sql += (f" AND coalesce(json_type({p}attributes, ?), '') NOT IN ('array', 'object')"
+                    f" AND json_extract({p}attributes, ?) IN ({','.join('?' * len(values))})")
+            args += [path, path, *values]
+        return sql, args
+
+    def _having(self, ns: str, interface: str) -> tuple[str, list]:
+        """the entities that have an interface, as SQL and its arguments"""
+        onto = self.ontology(ns)
+        if interface not in onto.interfaces:
+            raise Invalid(f"no interface {interface}" + (f" (there are: {', '.join(onto.interfaces)})" if onto.interfaces else ": the ontology declares none"))
+        sql, args = [], []
+        for kind, terms in onto.implementers(interface).items():
+            also, also_args = self._where(terms["where"])
+            sql.append(f"(kind=?{also})")
+            args += [kind, *also_args]
+        return f"({' OR '.join(sql) or '0'})", args
+
+    def _given_by(self, ns: str, by: dict, more: str = "") -> tuple[str, list]:
+        """the live things (g) that give a signal now, each to what its relation (r) goes to, as FROM and WHERE and its arguments"""
+        where, args = ["r.ns=?", "r.type=?", "g.merged_into IS NULL", "g.retired=0"], [ns, by["relation"]]
+        self._at(_now_iso(), where, args)
+        also, also_args = self._where(by["where"], "g.")
+        return f"FROM relation r JOIN entity g ON g.ns=r.ns AND g.id=r.from_entity WHERE {' AND '.join(where)}{also}{more}", args + also_args
+
+    def _signals(self, ns: str, e: dict) -> dict:
+        """which things give each signal of each interface a thing has: {interface: {signal: [{id, kind, name}]}}. The
+        thing itself, unless its kind says a related one does; none when no thing fits."""
+        onto = self.ontology(ns)
+        out: dict[str, dict] = {}
+        for name in e["interfaces"]:
+            terms = onto.implements[e["kind"]][name]["signals"]
+            out[name] = {}
+            for signal in onto.interfaces[name]["signals"]:
+                if signal not in terms:
+                    out[name][signal] = [{"id": e["id"], "kind": e["kind"], "name": e["name"]}]
+                    continue
+                sql, args = self._given_by(ns, terms[signal], " AND r.to_entity=?")
+                out[name][signal] = [dict(r) for r in self.q(f"SELECT DISTINCT g.id id, g.kind kind, g.name name {sql} ORDER BY g.name, g.id", *args, e["id"])]
+        return out
+
+    def interfaces(self, ns: str, limit=500) -> list[dict]:
+        """each declared interface, with the kinds that implement it, how many things have it, and which of those have
+        nothing to give one of its signals"""
+        onto, out = self.ontology(ns), []
+        for name, spec in onto.interfaces.items():
+            has, has_args = self._having(ns, name)
+            live = f"ns=? AND merged_into IS NULL AND retired=0 AND {has}"
+            missing: list[dict] = []
+            total = 0
+            for kind, terms in onto.implementers(name).items():
+                for signal, by in terms["signals"].items():
+                    sql, args = self._given_by(ns, by, " AND r.to_entity IS NOT NULL")
+                    lacks = f"FROM entity WHERE {live} AND kind=? AND id NOT IN (SELECT r.to_entity {sql})"
+                    lacks_args = [ns, *has_args, kind, *args]
+                    total += self.q(f"SELECT count(*) c {lacks}", *lacks_args)[0]["c"]
+                    missing += [{"signal": signal, "entity": r["id"], "kind": kind, "name": r["name"]}
+                                for r in self.q(f"SELECT id, name {lacks} ORDER BY name, id LIMIT ?", *lacks_args, max(0, limit - len(missing)))]
+            out.append({"name": name, **spec, "kinds": onto.implementers(name),
+                        "entities": self.q(f"SELECT count(*) c FROM entity WHERE {live}", ns, *has_args)[0]["c"],
+                        "missing_total": total, "missing": missing})
+        return out
 
     def set_overrides(self, ns: str, eid: str, fields: dict, by: str = "") -> dict:
         """values set by hand on one entity, kept as an edit like any other (None gives the sources' value back)"""

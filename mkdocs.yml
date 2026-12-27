@@ -127,6 +127,7 @@ nav:
       - Decisions:
           - 1. A split is one decision: explanation/decisions/0001-a-split-is-one-decision.md
           - 2. Edits sit over what sources say: explanation/decisions/0002-edits-sit-over-what-sources-say.md
+          - 3. A kind implements an interface on its own terms: explanation/decisions/0003-a-kind-implements-an-interface.md
   - Project:
       - project/index.md
       - Plan: project/plan.md

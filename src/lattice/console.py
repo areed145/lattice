@@ -292,6 +292,8 @@ def entity_view(e: dict) -> Group:
     parts: list = [head]
     if e.get("requested") and e["requested"] != e["id"]:
         parts.append(Text(f"{e['requested']} merged into this entity", style=DIM))
+    if e.get("interfaces"):
+        parts.append(Text("has " + ", ".join(e["interfaces"]), style=DIM))
     attrs = dict(e.get("attributes") or {})
     conflicts = e.get("conflicts") or {}
     overrides = e.get("overrides") or {}
@@ -857,6 +859,19 @@ def ontology_view(doc: dict, report: dict | None = None, ns: str = "") -> Group:
                   Text(v.get("description") or ("records that don't say what they are" if not k else "" if ok else "not declared"),
                        style=DIM if ok else BAD))
     parts += [Text(""), t]
+    faces = doc.get("interfaces") or {}
+    if faces:
+        t = _table("interface", "signals", "verbs", "kinds that have it", title="Interfaces")
+        for name, face in faces.items():
+            by = []
+            for k, v in kinds.items():
+                has = (v or {}).get("implements") or {}
+                if name in has:
+                    where = ((has[name] if isinstance(has, dict) else None) or {}).get("where") or {}
+                    by.append(k + (" whose " + " and ".join(f"{a} is {' or '.join(map(str, vs))}" for a, vs in where.items()) if where else ""))
+            t.add_row(Text(name, style=f"bold {INK}"), ", ".join((face or {}).get("signals") or {}),
+                      Text(", ".join((face or {}).get("verbs") or {}), style=ACCENT), "; ".join(by) or Text("none", style=WARN))
+        parts += [Text(""), t]
     used_r = rep.get("relations") or {}
     t = _table("relation", "connects", "relations", "notes", title="Relations")
     hier = {r for h in (doc.get("hierarchies") or {}).values() for r in ((h or {}).get("relations") or [(h or {}).get("relation")]) if r}
