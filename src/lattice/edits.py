@@ -105,6 +105,7 @@ class Edits:
                     raise kind("; ".join(says for _, says in errors[:20]) + (f"; and {len(errors) - 20} more" if len(errors) > 20 else ""))
                 resolved = self._resolve(ns, run)
                 self._finish(ns, done, run)
+                self._crowded(ns, run)
                 out = {"id": run.id, "changes": done, "warnings": run.warnings, "resolve": resolved}
                 if not run.steps:                                 # everything was so already
                     S.db.execute("DELETE FROM edit WHERE id=?", (run.id,))
@@ -511,14 +512,19 @@ class Edits:
         """the things people retired, newest first: what each was, who retired it and why, and which of its records a source
         still sends"""
         S, out = self.S, {}
-        for r in S.q("SELECT a.*, e.at, e.by, e.why, e.changes, n.kind, n.name, n.attributes FROM record_aside a "
+        lost: dict[int, dict[str, list[dict]]] = {}            # the relations each edit took, by thing
+        for r in S.q("SELECT a.*, e.at, e.by, e.why, n.kind, n.name, n.attributes FROM record_aside a "
                      "LEFT JOIN edit e ON e.id=a.edit LEFT JOIN entity n ON n.ns=a.ns AND n.id=a.entity WHERE a.ns=? "
                      "ORDER BY a.edit DESC, a.rowid", ns):
+            if r["edit"] not in lost:                          # what an edit did can be long: read once, not for each record
+                lost[r["edit"]] = {}
+                for e in S.q("SELECT changes FROM edit WHERE id=?", r["edit"]):
+                    for x in (x for c in json.loads(e["changes"] or "[]") for x in c.get("relations") or ()):
+                        lost[r["edit"]].setdefault(x.get("of"), []).append(x)
             if r["entity"] not in out:
-                rels = [x for c in json.loads(r["changes"] or "[]") for x in c.get("relations") or () if x.get("of") == r["entity"]]
                 out[r["entity"]] = {"id": r["entity"], "kind": r["kind"] or "", "name": r["name"] or "", "at": r["at"], "by": r["by"] or "",
                                     "why": r["why"] or "", "edit": r["edit"], "attributes": json.loads(r["attributes"] or "{}"),
-                                    "relations": rels, "records": [], "still_sent": []}
+                                    "relations": lost[r["edit"]].get(r["entity"], []), "records": [], "still_sent": []}
             ref = f"{r['source']}:{r['key']}"
             out[r["entity"]]["records"].append(ref)
             if r["sent"]:
@@ -569,7 +575,7 @@ class Edits:
             key = f"{base}#{n}"
         self._step(ns, run, "relation", [HAND, key], lambda: self._write_relation(ns, (HAND, key, *row[2:]), run.by))
         out["key"] = key
-        self._crowded(ns, rtype, ends, run)
+        run.related[rtype, ends[0], ends[1]] = None
         return out
 
     def _allowed(self, ns: str, rtype: str, a: str, b: str) -> str:
@@ -580,17 +586,20 @@ class Edits:
             raise Invalid(f"{rtype} goes from {says}, not from {ka['kind'] or 'no kind'} ({ka['name']}) to {kb['kind'] or 'no kind'} ({kb['name']})")
         return rtype
 
-    def _crowded(self, ns: str, rtype: str, ends: list[str], run: Run) -> None:
-        """warn when a thing now has two places in a hierarchy that allows one"""
+    def _crowded(self, ns: str, run: Run) -> None:
+        """warn when a thing the edit related has two places in a hierarchy that allows one, once all of the edit is made:
+        a move ends the old place too"""
         for spec in self.S.ontology(ns).hierarchies.values():
-            if rtype not in spec["relations"] or not spec["single_parent"]:
+            if not spec["single_parent"]:
                 continue
             up = spec["direction"] == "up"
-            child, side = (ends[0], "to") if up else (ends[1], "from")
-            over = {r[f"{side}_entity"]: r[f"{side}_name"] for r in
-                    self.S._touching(ns, [child], "out" if up else "in", spec["relations"]) if not r["valid_to"]}
-            if len(over) > 1:
-                run.warnings.append(f"{self._label(ns, child)['name']} now has {len(over)} places in {spec['label']}: {', '.join(sorted(over.values()))}")
+            side = "to" if up else "from"
+            for child in dict.fromkeys(a if up else b for rtype, a, b in run.related if rtype in spec["relations"]):
+                over = {r[f"{side}_entity"]: r[f"{side}_name"] for r in
+                        self.S._touching(ns, [child], "out" if up else "in", spec["relations"]) if not r["valid_to"]}
+                if len(over) > 1:
+                    run.warnings.append(f"{self._label(ns, child)['name']} now has {len(over)} places in {spec['label']}: "
+                                        f"{', '.join(sorted(over.values()))}")
 
     def _relation(self, ns: str, ref: Any) -> Any:
         """a relation by its id or {source, key} -> its row"""
@@ -869,5 +878,6 @@ class Run:
         self.id = 0
         self.steps: list[dict] = []
         self.warnings: list[str] = []
+        self.related: dict[tuple[str, str, str], None] = {}       # the relations it added, by type and ends
         self.retired: RetiredNames | None = None      # what is retired, once a change asked
         self.unresolved = ""                  # what was done since the last resolve that needs one: add or retire

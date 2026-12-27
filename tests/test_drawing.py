@@ -403,7 +403,7 @@ def test_a_refresh_keeps_what_the_keys_act_on(lt):
             await press("r")
             assert app.selected == eid == app.ents[ents.cursor_row]["id"]
             await press("e")
-            assert eid in app.screen.prompt
+            assert eid == app.screen.eid
             await press("escape")
     drive(lt, (140, 40), go)
 
@@ -488,7 +488,13 @@ def test_a_split_by_number_takes_the_record_shown_beside_it(loaded, monkeypatch,
             assert all(r in shown for r in refs) and lt.lookup("a:1") == pump
             await press("x", "2", "enter")
             assert [m["ref"] for m in lt.entity(pump)["members"]] == refs[:1] + refs[2:]
-        await press("e", *"note=new", "enter")
+        await press("e", "down", "down", "enter")          # past its name and kind: another value
+        await settle(app, pilot)
+        await press(*"note", "enter")
+        await settle(app, pilot)
+        await press(*"new", "enter")
+        await settle(app, pilot)
+        await press("escape")
         assert "new" in app.query_one(pane).plain
         # a change made elsewhere: the number still means the record on screen, which isn't there any more
         refs = [m["ref"] for m in lt.entity(pump)["members"]]
