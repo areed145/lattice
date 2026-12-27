@@ -1,6 +1,7 @@
 """Edits by hand: they hold through every load, say who made them, and an undo puts back what was there."""
 import json
 import random
+import time
 
 import pytest
 
@@ -515,3 +516,22 @@ def test_what_a_form_offers(home):
     assert home.edits.fields("h", kind="device") == [{"field": "model", "used": 2, "values": ["Beacon", "Max 7"]},
                                                      {"field": "room", "used": 1, "values": ["Hall"]}]
     assert home.edits.fields("h", rtype="located_in") == [{"field": "shelf", "used": 1, "values": ["low"]}]
+
+
+def test_a_move_in_one_edit_is_not_two_places(home):
+    beacon, attic = home.resolve_one("h", "svc:beacon"), home.resolve_one("h", "ha:area/attic")
+    old = next(r for r in home.entity("h", beacon)["relations"] if r["type"] == "located_in")
+    there = {"do": "relate", "type": "located_in", "from": beacon, "to": attic}
+    assert "2 places" in home.edits.make("h", [there], dry_run=True)["warnings"][0]
+    assert home.edits.make("h", [there, {"do": "correct", "relation": old["id"], "valid_to": "2026-12-01"}])["warnings"] == []
+
+
+def test_what_is_retired_is_quick_to_list(store):
+    """what the edit did was read again for every record: 2,000 things took a gigabyte"""
+    n = 3000
+    store.sync("h", [{"source": "a", "records": [{"key": str(i), "kind": "well", "name": f"W-{i}"} for i in range(n)],
+                      "relations": [{"type": "next_to", "from": f"a:{i}", "to": f"a:{i + 1}"} for i in range(n - 1)]}])
+    store.edits.make("h", [{"do": "retire", "thing": store.resolve_one("h", f"a:{i}")} for i in range(1, n)])
+    start = time.perf_counter()
+    gone = store.edits.retired("h")
+    assert len(gone) == n - 1 and gone[0]["relations"] and time.perf_counter() - start < 2

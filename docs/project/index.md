@@ -34,7 +34,7 @@ mkdocs build --strict         # these docs; must pass
 ```
 
 - Use American English in code, docs and UI text.
-- Screenshots come from `tools/docs_screens.py` (the page) and `tools/docs_cli.py` (the guides' terminal captures).
+- Screenshots come from `tools/docs_screens.py` (the page) and `tools/docs_cli.py` (the guides' terminal captures) and `tools/docs_maintain.py` (the console in [Keep it up to date](../how-to/maintain.md)).
   Regenerate them rather than editing images by hand.
 - Keep the docs in the shared [Diátaxis](https://diataxis.fr/) order: Home, Tutorials, How-to guides, Reference,
   Explanation, Project. A page teaches (tutorial), gets a job done (how-to), states facts to look up (reference) or

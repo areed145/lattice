@@ -318,7 +318,8 @@ tab (`6`) lists it with the rest:
 ### Curate
 
 A reliability engineer sets the compressor's criticality and its ISO 14224 class, which no source holds: `g` and
-`maximo:LOC/OSB/21/K-2101A`, then `e` and `criticality=A iso14224_class="Compressors / Reciprocating"`.
+`maximo:LOC/OSB/21/K-2101A`, then `e` to open it, and `enter` on **+ another value** for `criticality` (`A`) and again for
+`iso14224_class` (`Compressors / Reciprocating`).
 
 ![The console: the compressor with its values set by hand](../../assets/cli/fuzer-set.svg)
 

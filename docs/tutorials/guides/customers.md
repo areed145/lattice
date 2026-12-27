@@ -251,7 +251,8 @@ History tab (`6`) lists every decision, and `z` takes one back:
 ### Curate
 
 Tier and account manager are decisions the business makes, not facts any source holds: `g` and
-`billing:CUST-C900002`, then `e` and `tier=strategic account_manager=jlee`.
+`billing:CUST-C900002`, then `e` to open the account, and `enter` on **+ another value** for `tier` (`strategic`) and again
+for `account_manager` (`jlee`).
 
 ![The console: the account with its values set by hand](../../assets/cli/customers-set.svg)
 
