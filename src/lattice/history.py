@@ -37,14 +37,26 @@ def moment(v: str | None) -> datetime | None:
     return d if d.tzinfo else d.replace(tzinfo=UTC)
 
 
-def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, replace: bool, kept: set[str], away: set[Key],
+def _a_key_each(rows: list[tuple], kept: set[str]) -> list[tuple]:
+    """A source that sends every period of the same two things without keys of its own gives them all one key. The latest
+    keeps it, and each earlier one has its start date added"""
+    latest: dict[Key, tuple] = {}
+    for r in rows:
+        if r[2] in kept:
+            begins = moment(r[2 + FROM]) or datetime.min.replace(tzinfo=UTC)
+            latest[r[0], r[1]] = max(latest.get((r[0], r[1]), (begins, r[2 + FROM])), (begins, r[2 + FROM]), key=lambda x: x[0])
+    return [(r[0], f"{r[1]}@{r[2 + FROM] or ''}", *r[2:]) if r[2] in kept and latest[r[0], r[1]][1] != r[2 + FROM] else r for r in rows]
+
+
+def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, replace: bool, kept: set[str],
             current: Callable[[str], str], now: datetime) -> Changes:
-    """What writing these relations would change. existing: what the sources said last. kept: the types that keep their history.
-    away: relations a person took away, so there is nothing to keep. current: a record's reference as it is after renames."""
+    """What writing these relations would change. existing: what the sources said last. kept: the types that keep their history. current: a
+    record's reference as it is after renames."""
+    rows = _a_key_each(rows, kept)
     today = now.date().isoformat()
 
     def keeps(key: Key) -> bool:
-        return existing[key][TYPE] in kept and key not in away
+        return existing[key][TYPE] in kept
 
     def about(r: tuple) -> tuple:
         return (r[TYPE], current(r[A]), current(r[B]))
@@ -53,21 +65,26 @@ def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, r
         start = moment(r[FROM])
         return start is not None and start.date() >= now.date()
 
-    sent = {(r[0], r[1]) for r in rows}
+    sent = {(r[0], r[1]): r[2:] for r in rows}
     beside = {(key[0], r[TYPE], end, current(r[end])) for key, r in existing.items() if keeps(key) for end in (A, B)}
-    others: dict[tuple, list[Key]] = {}                    # what this load doesn't name, by what it is about
+    others: dict[tuple, list[Key]] = {}                    # every relation that is kept, by what it is about
     for key, r in existing.items():
-        if key not in sent and keeps(key):
+        if keeps(key):
             others.setdefault((key[0], *about(r)), []).append(key)
     used: set[Key] = set()
 
+    def same_period(old: tuple, row: tuple) -> bool:
+        return about(old) == about(row) and (not row[FROM] or row[FROM] == old[FROM])
+
     def under_another_key(src: str, row: tuple) -> Key | None:
-        """the same period as this one, whose key changed (its record was renamed) or which ended when a load missed it"""
+        """the same period as this one, whose key changed (its record was renamed, or the source numbers its rows) or which
+        ended when a load missed it"""
         for key in others.get((src, *about(row)), ()):
-            was = existing[key]
-            over = has_ended(was[TO], now)
-            if key not in used and ((row[FROM] and row[FROM] == was[FROM] and (over or (replace and src == source))) or
-                                    (not row[FROM] and not over and replace and src == source)):
+            was, now_there = existing[key], sent.get(key)
+            if key in used or (now_there and same_period(was, now_there)):
+                continue
+            left_out = now_there is None and replace and src == source and not has_ended(was[TO], now)
+            if (row[FROM] == was[FROM] and (left_out or now_there or has_ended(was[TO], now))) if row[FROM] else left_out:
                 return key
         return None
 
@@ -76,21 +93,22 @@ def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, r
     for full in rows:
         key, row = (full[0], full[1]), full[2:]
         old = existing.get(key)
-        if old and keeps(key) and not never_held(old):
+        if row[TYPE] in kept and not (old and same_period(old, row)) and (was := under_another_key(key[0], row)):
+            if old and keeps(key):
+                ending.append(key)                         # what was under this key: ended, unless it too has another now
+            used.add(was)
+            out.moved.append((*was, key[1]))
+            old = existing[was]
+        elif old and keeps(key) and not never_held(old):
             start, end = moment(row[FROM]), moment(old[TO])
             again = has_ended(old[TO], now) and (start >= end if start and end else not row[FROM] and not row[TO])
             if about(old) != about(row) or again:          # another thing under the same key, or the same one back again
                 ending.append(key)
                 old = None
-        if row[TYPE] in kept and key not in away:
-            if old is None and (was := under_another_key(key[0], row)):
-                used.add(was)
-                out.moved.append((*was, key[1]))
-                old = existing[was]
-            if not row[FROM]:                              # no start said: the one it has, or today when it follows another
-                follows = any((key[0], row[TYPE], end, current(row[end])) in beside for end in (A, B))
-                row = (*row[:FROM], old[FROM] if old else today if follows else None, *row[FROM + 1:])
-        if old == row and key in existing:
+        if row[TYPE] in kept and not row[FROM]:            # no start said: the one it has, or today when it follows another
+            follows = any((key[0], row[TYPE], end, current(row[end])) in beside for end in (A, B))
+            row = (*row[:FROM], old[FROM] if old else today if follows else None, *row[FROM + 1:])
+        if old == row and existing.get(key) is old:
             out.counts["unchanged"] += 1
             continue
         out.counts["updated" if old else "added"] += 1
@@ -128,7 +146,7 @@ def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, r
             out.gone.append(key)
         elif not over:
             ending.append(key)
-    out.ended = [(*key, ends_on(key)) for key in ending]
+    out.ended = [(*key, ends_on(key)) for key in ending if key not in used]
     out.counts["removed"] = len(out.gone)
     if out.ended:
         out.counts["ended"] = len(out.ended)

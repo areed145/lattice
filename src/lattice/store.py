@@ -609,6 +609,7 @@ class Store:
         per: dict[str, dict] = {}
         gone = {(r["source"], r["key"]): r["entity"] for r in self.q("SELECT source, key, entity FROM record_gone WHERE ns=?", ns)}
         back: list[tuple[str, str]] = []             # records that are there again, and what they were: as _bring_back does
+        renamed: dict[str, str] = {}
         for b in batches:
             src, one = b["source"], {}
             if "records" in b:
@@ -629,6 +630,7 @@ class Store:
                     c["updated" if old else "added"] += 1
                     if not old:
                         for p in prev:
+                            renamed[f"{src}:{p}"] = ref
                             if f"{src}:{p}" in recs:
                                 recs.pop(f"{src}:{p}")
                                 if f"{src}:{p}" in previous:
@@ -646,7 +648,7 @@ class Store:
                 one["records"] = c
             if "relations" in b:
                 rows = self._parse_relations(ns, b["relations"], src)
-                one["relations"] = self._relation_changes(ns, rows, src, True).counts
+                one["relations"] = self._relation_changes(ns, rows, src, True, renamed).counts
             per[src] = one
         held = {previous[x] for x in recs if x in previous}
         for ref, was in back:
@@ -1888,25 +1890,26 @@ class Store:
             raise Invalid("; ".join(errs[:50]))
         return rows
 
-    def _relation_changes(self, ns: str, rows: list[tuple], source: str | None, replace: bool) -> history.Changes:
-        """what writing these relations would change, next to what the sources said last, whatever a person corrected since"""
+    def _relation_changes(self, ns: str, rows: list[tuple], source: str | None, replace: bool, renamed: dict[str, str] | None = None) -> history.Changes:
+        """what writing these relations would change, next to what the sources said last, whatever a person corrected since.
+        renamed: records that have another key in the same load, for a dry run, which doesn't store that"""
         existing = {(r["source"], r["rkey"]): tuple(r)[2:] for r in self.q(
             "SELECT source, rkey, type, a, b, attributes, valid_from, valid_to, confidence FROM relation WHERE ns=?", ns)}
-        away = set()
         for key, fix in self.edits.corrections(ns).items():
             existing.pop(key, None)
             if fix["said"]:
                 existing[key] = tuple(fix["said"])
-            if fix["taken_away"]:
-                away.add(key)
-        return history.changes(rows, existing, source, replace, self._onto_or_empty(ns).history_types(), away, self._current(ns), datetime.now(UTC))
+        def now_named(ref: str) -> str:
+            return current((renamed or {}).get(ref, ref))
+        current = self._current(ns)
+        return history.changes(rows, existing, source, replace, self._onto_or_empty(ns).history_types(), now_named, datetime.now(UTC))
 
     def _end_relation(self, ns: str, source: str, key: str, end: str, now: float) -> None:
         """end a relation and keep it under a key of its own, so that its source can send the same one again. What a person
         corrected on it goes with it"""
         new = base = f"{key}#{end}"
         n = 1
-        while self.q("SELECT 1 FROM relation WHERE ns=? AND source=? AND rkey=?", ns, source, new):
+        while any(self.q(f"SELECT 1 FROM {t} WHERE ns=? AND source=? AND rkey=?", ns, source, new) for t in ("relation", "correction")):
             n += 1
             new = f"{base}#{n}"
         self._rekey_relation(ns, source, key, new)
@@ -1944,8 +1947,10 @@ class Store:
             counts, write, gone = todo.counts, todo.write, todo.gone
             for src, key, end in todo.ended:
                 self._end_relation(ns, src, key, end, now)
-            for src, key, new in todo.moved:
-                self._rekey_relation(ns, src, key, new)
+            for i, (src, key, _) in enumerate(todo.moved):       # by way of a key none has: rows can swap keys
+                self._rekey_relation(ns, src, key, f"\0{i}")
+            for i, (src, _, new) in enumerate(todo.moved):
+                self._rekey_relation(ns, src, f"\0{i}", new)
             fixes = self.edits.corrections(ns)
             for row in write:
                 fix = fixes.get((row[0], row[1]))

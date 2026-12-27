@@ -234,7 +234,7 @@ relations:
 | has one again that had ended | The old one is written over. | It gets a second period, beside the first. If it says the same start date as before, the first one goes on: the load between had missed it. |
 | has another thing under the same key | The old one is written over. | The old one ends, and the new one starts. |
 
-Dates that a source sends win. A relation that started today and is gone again in a load of the same day is deleted, as a
+A source can also send every period itself, with or without keys of its own. Dates that a source sends win. A relation that started today and is gone again in a load of the same day is deleted, as a
 mistake. To take away one that was never true, make an [edit](../reference/api.md#edits) with `unrelate`. Only a full load
 (`replace: true`) ends what it leaves out. Its counts say how many `ended`, and so does a dry run's.
 

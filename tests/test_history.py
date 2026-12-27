@@ -35,6 +35,10 @@ def plant(store: Store) -> Store:
     return store
 
 
+def undo(s: Store) -> None:
+    s.edits.undo("p", s.edits.listed("p")["edits"][0]["id"], by="kim")
+
+
 def load(s: Store, *rels: dict) -> dict:
     return s.put_relations("p", list(rels), source="cmms", replace=True)
 
@@ -110,7 +114,7 @@ def test_a_persons_correction_stays_with_the_period_it_was_about(plant):
     assert "ended" not in load(plant, rel("SN2"))
     load(plant, rel("SN1"))                                         # it's back, and that period is its own
     assert at(plant, "serial=SN1") == [("P-101", "2024-03-01", TODAY), ("P-101", TODAY, None)]
-    plant.edits.undo("p", plant.edits.listed("p")["edits"][0]["id"], by="kim")
+    undo(plant)
     assert at(plant, "serial=SN1") == [("P-101", None, TODAY), ("P-101", TODAY, None)]
 
 
@@ -160,6 +164,48 @@ def test_what_a_person_took_away_isnt_history(plant):
     plant.edits.make("p", [{"do": "unrelate", "relation": one}], by="kim")
     load(plant, rel("SN2"))
     assert [x[0] for x in at(plant, "position=P-101")] == ["Pump 2"]
+    undo(plant)
+    assert [x[0] for x in at(plant, "position=P-101")] == ["Pump 1", "Pump 2"]
+
+
+@pytest.mark.parametrize("key", [{}, {"key": "slot"}])
+def test_taking_away_an_ended_one_can_be_undone_and_hides_no_other(plant, key):
+    load(plant, rel("SN1", **key))
+    one = plant.relations("p", rtype="installed_at")["relations"][0]["id"]
+    if key:                                                         # taken away while it stands, then swapped
+        plant.edits.make("p", [{"do": "unrelate", "relation": one}], by="kim")
+    load(plant, rel("SN2", **key))
+    if not key:                                                     # taken away once it has ended
+        ended = next(r["id"] for r in plant.relations("p", rtype="installed_at")["relations"] if r["valid_to"])
+        plant.edits.make("p", [{"do": "unrelate", "relation": ended}], by="kim")
+    for _ in range(2):
+        load(plant, rel("SN2", **key))
+        assert [x[0] for x in at(plant, "position=P-101")] == ["Pump 2"]
+    undo(plant)
+    assert [(x[0], x[2]) for x in at(plant, "position=P-101")] == [("Pump 1", TODAY), ("Pump 2", None)]
+
+
+def test_a_source_that_sends_every_period_itself(plant):
+    first, second = rel("SN1", valid_from="2024-01-01", valid_to="2024-06-01"), rel("SN1", valid_from="2025-01-01")
+    want = [("P-101", "2024-01-01", "2024-06-01"), ("P-101", "2025-01-01", None)]
+    load(plant, first)
+    for n in range(4):
+        got = load(plant, first, second)
+        assert at(plant, "serial=SN1") == want and (n == 0 or got["unchanged"] == 2)
+    third = rel("SN1", valid_from="2026-01-01")
+    for _ in range(3):
+        load(plant, first, {**second, "valid_to": "2025-06-01"}, third)
+        assert at(plant, "serial=SN1") == [want[0], ("P-101", "2025-01-01", "2025-06-01"), ("P-101", "2026-01-01", None)]
+
+
+def test_a_source_that_numbers_its_rows(plant):
+    one, two = rel("SN1", valid_from="2025-01-01"), rel("SN2", "P-102", valid_from="2025-02-01")
+    load(plant, {**one, "key": "1"}, {**two, "key": "2"})
+    got = load(plant, {**two, "key": "1"}, {**one, "key": "2"})
+    assert "ended" not in got and got["updated"] == 2
+    load(plant, rel("SN2", "P-101", valid_from="2024-01-01", valid_to="2024-02-01", key="1"), {**two, "key": "2"}, {**one, "key": "3"})
+    assert at(plant, "serial=SN1") == [("P-101", "2025-01-01", None)]
+    assert at(plant, "serial=SN2") == [("P-101", "2024-01-01", "2024-02-01"), ("P-102", "2025-02-01", None)]
 
 
 def test_a_dry_run_says_what_would_end(plant):
@@ -167,6 +213,19 @@ def test_a_dry_run_says_what_would_end(plant):
     got = plant.sync("p", [{"source": "cmms", "relations": [rel("SN2")]}], dry_run=True)
     assert got["sources"]["cmms"]["relations"] == {"added": 1, "updated": 0, "unchanged": 0, "removed": 0, "ended": 1}
     assert at(plant, "position=P-101") == [("Pump 1", None, None)]
+
+
+def test_a_dry_run_follows_a_rename_in_the_same_load(plant):
+    load(plant, rel("SN1"))
+    recs = [{"key": r["key"], "kind": r["kind"], "name": r["name"], "identifiers": r["identifiers"], "attributes": r["attributes"]}
+            for r in plant.records("p", source="cmms", limit=100)["records"]]
+    for r in recs:
+        if r["key"] == "P-101":
+            r.update(key="P-101A", previous_keys=["P-101"])
+    batch = [{"source": "cmms", "records": recs, "relations": [rel("SN1", "P-101A")]}]
+    dry = plant.sync("p", batch, dry_run=True)["sources"]["cmms"]["relations"]
+    real = plant.sync("p", batch)["sources"]["cmms"]["relations"]
+    assert dry == {k: v for k, v in real.items() if k != "written"} == {"added": 0, "updated": 1, "unchanged": 0, "removed": 0}
 
 
 def test_a_batch_that_isnt_the_whole_ends_nothing_and_other_types_are_deleted(plant):
