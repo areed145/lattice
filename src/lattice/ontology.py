@@ -7,6 +7,7 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
     strict: false                       # true: reject kinds, relation types and schemes that aren't declared
     kinds:                              # what entities can be
       person: {label: Person, description: ..., color: "#5b8fe0"}
+      pump:   {label: Pump, class: equipment}             # place, equipment, reading or group: the same in every namespace
     relations:                          # how entities connect
       works_at: {label: Works at, from: [person], to: [organization], dated: true}
       powered_by: {label: Powered by, impact: upstream}   # a failure of what it points at reaches this one
@@ -57,6 +58,9 @@ A relation type can say which way a failure travels along it: ``impact: upstream
 separator). Without ``impact`` a relation carries none. Lattice only serves the walk (``/entities/<id>/impact``); what
 a client makes of it (a knock-on alarm, a case's impact) is the client's.
 
+A kind can say which ``class`` it is: a place, equipment, a reading or a group. Clients that serve many namespaces go by
+the class, so they need not know any namespace's kinds. Lattice checks the word, serves it and lists by it, and nothing else.
+
 A relation type can say ``part: true``: the thing it points from is a part of the thing it points at (a light of a
 router), so when a person retires the whole, its parts are retired with it. ``part: [entity]`` says so only for things of
 those kinds, for a type that also holds more than parts (a room part_of a floor).
@@ -69,6 +73,7 @@ from __future__ import annotations
 
 import re
 
+CLASSES = ("place", "equipment", "reading", "group")
 MATCH_MODES = ("exact", "suggest", "similar", "lookup")
 NORMALIZERS = ("trim", "lower", "upper", "alnum", "collapse", "digits")
 NAME = re.compile(r"^[A-Za-z][\w.-]{0,63}$")
@@ -102,6 +107,10 @@ def validate(o) -> list[str]:
                 errs.append(f"{section}.{name}: a name is letters, digits, _, . or -, starting with a letter")
             if spec is not None and not isinstance(spec, dict):
                 errs.append(f"{section}.{name}: settings are a mapping")
+    kinds = o.get("kinds")
+    for name, spec in kinds.items() if isinstance(kinds, dict) else ():
+        if isinstance(spec, dict) and spec.get("class") is not None and spec["class"] not in CLASSES:
+            errs.append(f"kinds.{name}.class: one of {', '.join(CLASSES)}")
     sections = {k: (o.get(k) if isinstance(o.get(k), dict) else {}) for k in ("relations", "identifiers", "fields")}
     for name, spec in sections["relations"].items():
         spec = spec if isinstance(spec, dict) else {}
@@ -268,6 +277,14 @@ class Ontology:
             return next(iter(self.hierarchies.items()))
         raise KeyError("which hierarchy? " + (f"There are: {', '.join(self.hierarchies)}" if self.hierarchies else
                                                "The ontology declares none: add hierarchies (or name a relation type)"))
+
+    def class_of(self, kind: str | None) -> str | None:
+        """the class a kind declares, or None"""
+        return self.kinds.get(kind or "", {}).get("class")
+
+    def kinds_of(self, cls: str) -> list[str]:
+        """the kinds that declare a class"""
+        return [k for k, v in self.kinds.items() if v.get("class") == cls]
 
     def impact_types(self) -> dict[str, str]:
         """the relation types a failure travels along, and which side the thing each points at is on"""

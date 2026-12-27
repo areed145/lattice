@@ -204,7 +204,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     # ------------------------------------------------------------------ entities
     def entities(request, ns):
         p = request.query_params
-        return S.entities(known(ns), kind=p.get("kind"), q=p.get("q"), source=p.get("source"),
+        return S.entities(known(ns), kind=p.get("kind"), cls=p.get("class"), q=p.get("q"), source=p.get("source"),
                           limit=_int(request, "limit", 100, hi=100000), offset=_int(request, "offset", 0))
 
     def entity(request, ns):

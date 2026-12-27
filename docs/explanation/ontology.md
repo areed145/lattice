@@ -35,7 +35,7 @@ source_priority: [sap, maximo, jde]
 |---|---|---|
 | `label`, `description` | text | What the page calls the namespace. |
 | `strict` | bool | `true`: a record with an undeclared kind or identifier scheme, or a relation of an undeclared type, is refused. Default `false`: anything is accepted, and the undeclared are listed. |
-| `kinds` | `{kind: {label, description, color}}` | What entities can be. The color is used on the graph. |
+| `kinds` | `{kind: {label, description, color, class}}` | What entities can be. The color is used on the graph. `class` says which of four classes the kind is; see [Classes](#classes). |
 | `relations` | `{type: {label, description, from, to, dated, hierarchy, impact, part}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. `hierarchy: true` makes the type a tree of its own; see [Hierarchies](#hierarchies). `impact: upstream` or `downstream` says which way a failure travels; see [Impact](#impact). `part: true` says the thing it points from is a part of the thing it points at, and `part: [entity]` that things of those kinds are; see [Parts](#parts). |
 | `hierarchies` | `{name: {...}}` | Relation types that form trees, and the rules each tree keeps. See [Hierarchies](#hierarchies). |
 | `identifiers` | `{scheme: {...}}` | How records name what they describe. See below. |
@@ -43,6 +43,29 @@ source_priority: [sap, maximo, jde]
 | `source_priority` | `[sources]` | The order for every field without its own. |
 | `sources` | `{source: {identity_only, values}}` | What one source's records may say. See [Sources](#sources). |
 | `scoring` | `{model, suggest_above, auto_join}` | How suggestions are scored. See [Scoring](#scoring). |
+
+## Classes
+
+Kinds are each namespace's own words, so a client that serves many namespaces can't know them all. `class` says what sort of
+thing a kind is, in words that are the same in every namespace:
+
+```yaml
+kinds:
+  room:    {label: Room, class: place}
+  well:    {label: Well, class: equipment}
+  tag:     {label: Reading, class: reading}
+  route:   {label: Route, class: group}
+```
+
+| Class | What it is |
+|---|---|
+| `place` | Where things are: a house, a room, a field. |
+| `equipment` | Something that does a job and can fail, hardware or software: a freezer, a server, a well. |
+| `reading` | One thing measured or set, about a place or equipment: a temperature, whether a door is open. |
+| `group` | Things that belong together for a reason other than where they are: a route. |
+
+A kind that is none of these, such as a customer, has no class. Lattice refuses any other word, gives the class with each entity
+and each kind, and lists by it (`GET .../entities?class=place`). It draws no conclusion from it.
 
 ## Hierarchies
 
