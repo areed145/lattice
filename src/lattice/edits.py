@@ -362,13 +362,17 @@ class Edits:
     def _with_parts(self, ns: str, eid: str) -> list[str]:
         """a thing, its parts and theirs, without a part that is also a part of something that stays"""
         types = self.S.ontology(ns).part_types()
+
+        def is_part(r: Any) -> bool:
+            kinds = types[r["type"]]
+            return kinds is None or r["from_kind"] in kinds
         found, todo = [eid], [eid]
         while todo and types:
-            todo = list(dict.fromkeys(r["from_entity"] for r in self.S._touching(ns, todo, "in", types) if r["from_entity"] not in found))
+            todo = list(dict.fromkeys(r["from_entity"] for r in self.S._touching(ns, todo, "in", list(types)) if r["from_entity"] not in found and is_part(r)))
             found += todo
         shared = True
         while shared and types:
-            stays = {r["from_entity"] for r in self.S._touching(ns, found[1:], "out", types) if r["to_entity"] not in found}
+            stays = {r["from_entity"] for r in self.S._touching(ns, found[1:], "out", list(types)) if r["to_entity"] not in found and is_part(r)}
             shared = bool(stays)
             found = [e for e in found if e == eid or e not in stays]
         return found

@@ -535,3 +535,17 @@ def test_what_is_retired_is_quick_to_list(store):
     start = time.perf_counter()
     gone = store.edits.retired("h")
     assert len(gone) == n - 1 and gone[0]["relations"] and time.perf_counter() - start < 2
+
+
+def test_only_the_kinds_the_ontology_lists_are_parts(home):
+    onto = {**HOME, "relations": {**HOME["relations"], "part_of": {"from": ["entity", "area"], "to": ["device", "site"], "part": ["entity"]}}}
+    home.set_ontology("h", onto)
+    home.sync("h", [*house(), {"source": "plan", "records": [{"key": "house", "kind": "site", "name": "House"}, {"key": "door", "kind": "entity", "name": "Door"}],
+                               "relations": [{"type": "part_of", "from": "ha:area/attic", "to": "plan:house"},
+                                             {"type": "part_of", "from": "plan:door", "to": "plan:house"}]}])
+    out = home.edits.make("h", [{"do": "retire", "thing": "plan:house"}])["changes"][0]
+    assert [p["name"] for p in out["parts"]] == ["Door"] and [(r["way"], r["name"]) for r in out["relations"]] == [("in", "Attic")]
+    assert len(home.edits.make("h", [{"do": "retire", "thing": "svc:beacon"}])["changes"][0]["parts"]) == 2
+    for wrong in ("entity", [1], ["device"]):
+        with pytest.raises(ValueError, match="relations.part_of.part"):
+            home.set_ontology("h", {**onto, "relations": {"part_of": {**onto["relations"]["part_of"], "part": wrong}}})
