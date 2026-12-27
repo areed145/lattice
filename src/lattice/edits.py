@@ -61,7 +61,7 @@ def _date(name: str, v: Any) -> str | None:
 
 
 def _ended(valid_to: str | None, now: datetime) -> bool:
-    """an end date has passed. One that can't be read hasn't: what goes by it is left alone"""
+    """an end date has passed. One that can't be read hasn't"""
     v = (valid_to or "").strip()
     if re.fullmatch(r"\d{4}(-\d\d)?", v):               # a year or a month ends when it is over
         return v < now.strftime("%Y-%m")[:len(v)]
