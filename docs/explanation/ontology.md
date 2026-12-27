@@ -235,7 +235,8 @@ relations:
 | has another thing under the same key | The old one is written over. | The old one ends, and the new one starts. |
 
 A source can also send every period itself, with or without keys of its own. Dates that a source sends win. A relation that started today and is gone again in a load of the same day is deleted, as a
-mistake. To take away one that was never true, make an [edit](../reference/api.md#edits) with `unrelate`. Only a full load
+mistake. To take away one that was never true, deleting it at the source isn't
+enough: make an [edit](../reference/api.md#edits) with `unrelate`. Only a full load
 (`replace: true`) ends what it leaves out. Its counts say how many `ended`, and so does a dry run's.
 
 To see a thing as it was, add `?at=<ISO date>` to its relations, neighbors, tree or path. See

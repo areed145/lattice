@@ -19,12 +19,14 @@ TYPE, A, B, FROM, TO = 0, 1, 2, 4, 5         # where they are in what is stored:
 
 @dataclass
 class Changes:
-    """what a load would do: the rows to write, the relations to delete, those that end (and when), and those that go on under another key"""
+    """what a load would do: the rows to write, the relations to delete, those that end (and when), those that go on under another
+    key, and those of a type without history that were under a key one of these needs"""
     counts: dict[str, int]
     write: list[tuple] = field(default_factory=list)
     gone: list[Key] = field(default_factory=list)
     ended: list[tuple[str, str, str]] = field(default_factory=list)
     moved: list[tuple[str, str, str]] = field(default_factory=list)
+    displaced: list[Key] = field(default_factory=list)
 
 
 def moment(v: str | None) -> datetime | None:
@@ -38,14 +40,24 @@ def moment(v: str | None) -> datetime | None:
 
 
 def _a_key_each(rows: list[tuple], kept: set[str]) -> list[tuple]:
-    """A source that sends every period of the same two things without keys of its own gives them all one key. The latest
-    keeps it, and each earlier one has its start date added"""
+    """A source that sends every period of the same two things without keys of its own gives them all one key. The one that is
+    open, or the latest, keeps it. The others have their dates added"""
+    def order(r: tuple) -> tuple:
+        early = datetime.min.replace(tzinfo=UTC)
+        return (not r[2 + TO], moment(r[2 + FROM]) or early, moment(r[2 + TO]) or early)
+
     latest: dict[Key, tuple] = {}
     for r in rows:
         if r[2] in kept:
-            begins = moment(r[2 + FROM]) or datetime.min.replace(tzinfo=UTC)
-            latest[r[0], r[1]] = max(latest.get((r[0], r[1]), (begins, r[2 + FROM])), (begins, r[2 + FROM]), key=lambda x: x[0])
-    return [(r[0], f"{r[1]}@{r[2 + FROM] or ''}", *r[2:]) if r[2] in kept and latest[r[0], r[1]][1] != r[2 + FROM] else r for r in rows]
+            key = (r[0], r[1])
+            latest[key] = max(latest.get(key, r), r, key=order)
+
+    def named(r: tuple) -> tuple:
+        keeper = latest.get((r[0], r[1])) if r[2] in kept else None
+        if keeper is None or (keeper[2 + FROM], keeper[2 + TO]) == (r[2 + FROM], r[2 + TO]):
+            return r
+        return (r[0], f"{r[1]}@{r[2 + FROM] or ''}/{r[2 + TO] or ''}", *r[2:])
+    return [named(r) for r in rows]
 
 
 def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, replace: bool, kept: set[str],
@@ -84,7 +96,8 @@ def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, r
             if key in used or (now_there and same_period(was, now_there)):
                 continue
             left_out = now_there is None and replace and src == source and not has_ended(was[TO], now)
-            if (row[FROM] == was[FROM] and (left_out or now_there or has_ended(was[TO], now))) if row[FROM] else left_out:
+            if (row[FROM] == was[FROM] and (left_out or now_there or has_ended(was[TO], now))) if row[FROM] else \
+                    (left_out or (now_there and not has_ended(was[TO], now))):
                 return key
         return None
 
@@ -96,6 +109,8 @@ def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, r
         if row[TYPE] in kept and not (old and same_period(old, row)) and (was := under_another_key(key[0], row)):
             if old and keeps(key):
                 ending.append(key)                         # what was under this key: ended, unless it too has another now
+            elif old:
+                out.displaced.append(key)
             used.add(was)
             out.moved.append((*was, key[1]))
             old = existing[was]
@@ -107,7 +122,7 @@ def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, r
                 old = None
         if row[TYPE] in kept and not row[FROM]:            # no start said: the one it has, or today when it follows another
             follows = any((key[0], row[TYPE], end, current(row[end])) in beside for end in (A, B))
-            row = (*row[:FROM], old[FROM] if old else today if follows else None, *row[FROM + 1:])
+            row = (*row[:FROM], old[FROM] if old else today if follows and not row[TO] else None, *row[FROM + 1:])
         if old == row and existing.get(key) is old:
             out.counts["unchanged"] += 1
             continue
@@ -147,7 +162,7 @@ def changes(rows: list[tuple], existing: dict[Key, tuple], source: str | None, r
         elif not over:
             ending.append(key)
     out.ended = [(*key, ends_on(key)) for key in ending if key not in used]
-    out.counts["removed"] = len(out.gone)
+    out.counts["removed"] = len(out.gone) + len(out.displaced)
     if out.ended:
         out.counts["ended"] = len(out.ended)
     return out

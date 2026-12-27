@@ -47,7 +47,7 @@ def at(s: Store, ref: str, when: str | None = None, kind: str = "installed_at") 
     """(the other end, from, to) of each of a thing's installations"""
     eid = s.lookup("p", ref)[0]
     return sorted(((r["from_name"] if r["to_entity"] == eid else r["to_name"], r["valid_from"], r["valid_to"])
-                  for r in s.relations("p", entity=eid, rtype=kind, at=when)["relations"]), key=lambda x: (x[0], x[1] or ""))
+                  for r in s.relations("p", entity=eid, rtype=kind, at=when)["relations"]), key=lambda x: (x[0], x[1] or "", x[2] or "9"))
 
 
 def test_the_example_is_sound(plant):
@@ -206,6 +206,30 @@ def test_a_source_that_numbers_its_rows(plant):
     load(plant, rel("SN2", "P-101", valid_from="2024-01-01", valid_to="2024-02-01", key="1"), {**two, "key": "2"}, {**one, "key": "3"})
     assert at(plant, "serial=SN1") == [("P-101", "2025-01-01", None)]
     assert at(plant, "serial=SN2") == [("P-101", "2024-01-01", "2024-02-01"), ("P-102", "2025-02-01", None)]
+
+
+def test_numbered_rows_with_no_dates_or_with_other_types(plant):
+    a, b, c = rel("SN1"), rel("SN2", "P-102"), {"type": "flows_to", "from": "cmms:P-101", "to": "cmms:P-102"}
+
+    def numbered(*rels):
+        batch = [{**r, "key": str(n)} for n, r in enumerate(rels)]
+        dry = plant.sync("p", [{"source": "cmms", "relations": batch}], dry_run=True)["sources"]["cmms"]["relations"]
+        real = load(plant, *batch)
+        assert dry == {k: v for k, v in real.items() if k != "written"}
+        assert at(plant, "serial=SN1") == [("P-101", None, None)]
+        assert plant.relations("p", rtype="flows_to")["total"] == (c in rels)
+    for rels in ((a, b), (rel("SN9", "Stores", "stored_at"), a, b), (c, a, b), (a, c, b), (b, a), (c, b, a), (a, b)):
+        numbered(*rels)
+
+
+def test_periods_with_the_same_start_or_none(plant):
+    back_the_same_day = rel("SN1", valid_from="2025-01-01", valid_to="2025-01-01"), rel("SN1", valid_from="2025-01-01")
+    only_the_end = rel("SN2", "P-102", valid_to="2025-06-01"), rel("SN2", "P-102")
+    load(plant, back_the_same_day[1], only_the_end[1])
+    for _ in range(4):
+        load(plant, *back_the_same_day, *only_the_end)
+        assert at(plant, "serial=SN1") == [("P-101", "2025-01-01", "2025-01-01"), ("P-101", "2025-01-01", None)]
+        assert at(plant, "serial=SN2") == [("P-102", None, "2025-06-01"), ("P-102", None, None)]
 
 
 def test_a_dry_run_says_what_would_end(plant):

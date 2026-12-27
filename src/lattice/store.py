@@ -1907,17 +1907,22 @@ class Store:
     def _end_relation(self, ns: str, source: str, key: str, end: str, now: float) -> None:
         """end a relation and keep it under a key of its own, so that its source can send the same one again. What a person
         corrected on it goes with it"""
-        new = base = f"{key}#{end}"
-        n = 1
-        while any(self.q(f"SELECT 1 FROM {t} WHERE ns=? AND source=? AND rkey=?", ns, source, new) for t in ("relation", "correction")):
-            n += 1
-            new = f"{base}#{n}"
-        self._rekey_relation(ns, source, key, new)
+        new = self._set_beside(ns, source, key, end)
         fix = self.edits.corrections(ns, source, new).get((source, new))
         if fix and fix["said"]:
             self.edits.said(ns, source, new, (*fix["said"][:5], end, *fix["said"][6:]))
         else:
             self.db.execute("UPDATE relation SET valid_to=?, updated=? WHERE ns=? AND source=? AND rkey=?", (end, now, ns, source, new))
+
+    def _set_beside(self, ns: str, source: str, key: str, mark: str) -> str:
+        """free a relation's key for another -> the one it has now"""
+        new = base = f"{key}#{mark}"
+        n = 1
+        while any(self.q(f"SELECT 1 FROM {t} WHERE ns=? AND source=? AND rkey=?", ns, source, new) for t in ("relation", "correction")):
+            n += 1
+            new = f"{base}#{n}"
+        self._rekey_relation(ns, source, key, new)
+        return new
 
     def _rekey_relation(self, ns: str, source: str, key: str, new: str) -> None:
         """give a relation another key, and what a person said of it with it"""
@@ -1947,6 +1952,7 @@ class Store:
             counts, write, gone = todo.counts, todo.write, todo.gone
             for src, key, end in todo.ended:
                 self._end_relation(ns, src, key, end, now)
+            gone += [(src, self._set_beside(ns, src, key, "moved")) for src, key in todo.displaced]
             for i, (src, key, _) in enumerate(todo.moved):       # by way of a key none has: rows can swap keys
                 self._rekey_relation(ns, src, key, f"\0{i}")
             for i, (src, _, new) in enumerate(todo.moved):
