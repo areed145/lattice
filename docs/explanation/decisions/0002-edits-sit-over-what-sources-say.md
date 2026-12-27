@@ -19,7 +19,7 @@ changed, and no undo.
   after, and an undo is refused when a row was changed again since, naming the later edit.
 - **Retiring is said by a person, and is about records.** Set-aside records stay out of every load by their source and
   key. A new record under another key is a new thing: Lattice doesn't guess that it's the old one.
-- **The ontology says what a part is.** `part: true` on a relation type. Lattice doesn't read it from a relation's name
+- **The ontology says what a part is.** `part: true` on a relation type, or the list of kinds that are parts. Lattice doesn't read it from a relation's name
   or from hierarchies, because a room is in a floor's tree and isn't a part to throw away with it.
 
 ## Not chosen

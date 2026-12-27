@@ -62,7 +62,8 @@ A kind can say which ``class`` it is: a place, equipment, a reading or a group. 
 the class, so they need not know any namespace's kinds. Lattice checks the word, serves it and lists by it, and nothing else.
 
 A relation type can say ``part: true``: the thing it points from is a part of the thing it points at (a light of a
-router), so when a person retires the whole, its parts are retired with it.
+router), so when a person retires the whole, its parts are retired with it. ``part: [entity]`` says so only for things of
+those kinds, for a type that also holds more than parts (a room part_of a floor).
 
 A relation type can also say ``hierarchy: true``: a tree of that one type, named after it, with no rules but no
 cycles and one parent each. A hierarchy's rules are checked, not enforced: what breaks one (two parents, a missing
@@ -116,8 +117,11 @@ def validate(o) -> list[str]:
         for end in ("from", "to"):
             if spec.get(end) is not None and not isinstance(spec[end], list):
                 errs.append(f"relations.{name}.{end}: a list of kinds")
-        if spec.get("part") is not None and not isinstance(spec["part"], bool):
-            errs.append(f"relations.{name}.part: true or false (whether what it points from is a part of what it points at)")
+        part = spec.get("part")
+        if part is not None and not isinstance(part, bool) and not (isinstance(part, list) and all(isinstance(k, str) for k in part)):
+            errs.append(f"relations.{name}.part: true or false (whether what it points from is a part of what it points at), or the list of kinds that are")
+        elif isinstance(part, list) and isinstance(spec.get("from"), list) and spec["from"] and (never := [k for k in part if k not in spec["from"]]):
+            errs.append(f"relations.{name}.part: {', '.join(never)} can't be at its from end")
         if spec.get("impact") is not None and spec["impact"] not in IMPACTS:
             errs.append(f"relations.{name}.impact: upstream or downstream (which side the thing it points at is on)")
     for name, spec in sections["identifiers"].items():
@@ -286,9 +290,9 @@ class Ontology:
         """the relation types a failure travels along, and which side the thing each points at is on"""
         return {k: v["impact"] for k, v in self.relations.items() if v.get("impact")}
 
-    def part_types(self) -> list[str]:
-        """the relation types that say one thing is a part of another, and goes when that goes"""
-        return [k for k, v in self.relations.items() if v.get("part")]
+    def part_types(self) -> dict[str, list[str] | None]:
+        """the relation types that say one thing is a part of another, and goes when that goes -> the kinds that are, None for any"""
+        return {k: v["part"] if isinstance(v["part"], list) else None for k, v in self.relations.items() if v.get("part")}
 
     def scheme(self, name: str) -> dict:
         return self.identifiers.get(name) or DEFAULT_SCHEME

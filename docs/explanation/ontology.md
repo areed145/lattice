@@ -36,7 +36,7 @@ source_priority: [sap, maximo, jde]
 | `label`, `description` | text | What the page calls the namespace. |
 | `strict` | bool | `true`: a record with an undeclared kind or identifier scheme, or a relation of an undeclared type, is refused. Default `false`: anything is accepted, and the undeclared are listed. |
 | `kinds` | `{kind: {label, description, color, class}}` | What entities can be. The color is used on the graph. `class` says which of four classes the kind is; see [Classes](#classes). |
-| `relations` | `{type: {label, description, from, to, dated, hierarchy, impact, part}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. `hierarchy: true` makes the type a tree of its own; see [Hierarchies](#hierarchies). `impact: upstream` or `downstream` says which way a failure travels; see [Impact](#impact). `part: true` says the thing it points from is a part of the thing it points at; see [Parts](#parts). |
+| `relations` | `{type: {label, description, from, to, dated, hierarchy, impact, part}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. `hierarchy: true` makes the type a tree of its own; see [Hierarchies](#hierarchies). `impact: upstream` or `downstream` says which way a failure travels; see [Impact](#impact). `part: true` says the thing it points from is a part of the thing it points at, and `part: [entity]` that things of those kinds are; see [Parts](#parts). |
 | `hierarchies` | `{name: {...}}` | Relation types that form trees, and the rules each tree keeps. See [Hierarchies](#hierarchies). |
 | `identifiers` | `{scheme: {...}}` | How records name what they describe. See below. |
 | `fields` | `{field: {priority: [sources], conflicts: false}}` | Which source wins for one attribute (and for `name` and `kind`). `conflicts: false`: sources may differ on this field without it being listed as a conflict. |
@@ -156,8 +156,15 @@ relations:
 ```
 
 [Retiring](../how-to/maintain.md#retire-what-is-gone) the device then retires its parts, and theirs. A part that is
-also a part of something that stays is left alone. Mark only relations where this holds: if rooms point at floors with
-a `part` type, retiring a floor retires its rooms.
+also a part of something that stays is left alone.
+
+Mark only relations where this holds: if rooms point at floors with a `part: true` type, retiring a floor retires its
+rooms. When one type holds both, list the kinds that are parts (a thing with no kind is then never one):
+
+```yaml
+relations:
+  part_of: {label: Part of, from: [entity, area], to: [device, floor], part: [entity]}     # rooms stay when a floor goes
+```
 
 ## Identifiers
 
