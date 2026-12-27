@@ -5,6 +5,7 @@ billing system and a support desk, matched on email, suggested on similar names)
 style of Fuzer: tags from SAP and Maximo matched on a canonical tag key, equipment with unique serials). Lattice knows
 neither domain.
 """
+import sqlite3
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
@@ -399,3 +400,50 @@ def test_a_read_waits_for_another_threads_transaction(store):
         store.db.execute("DELETE FROM namespace WHERE name='half'")
     reader.join(5)
     assert seen == [["crm"]]
+
+
+def in_another_thread(fn):
+    """what fn returns in a thread of its own, or a failure when it hangs"""
+    got = []
+    t = threading.Thread(target=lambda: got.append(fn()), daemon=True)
+    t.start()
+    t.join(5)
+    assert got, "it hangs"
+    return got[0]
+
+
+def test_a_write_that_cannot_start_lets_the_next_one_in(tmp_path):
+    """#138: another process holds the database, so BEGIN fails. The lock stayed held, and every other thread hung"""
+    path = str(tmp_path / "lattice.db")
+    store, other = Store(path), sqlite3.connect(path, isolation_level=None)
+    store.db.execute("PRAGMA busy_timeout=50")
+    other.execute("BEGIN IMMEDIATE")
+    with pytest.raises(sqlite3.OperationalError, match="locked"):
+        store.put_records("crm", [ana()], source="crm")
+    other.execute("ROLLBACK")
+    assert in_another_thread(store.namespaces) == []
+    assert in_another_thread(lambda: store.put_records("crm", [ana()], source="crm"))["added"] == 1
+    assert other.execute("SELECT count(*) FROM record").fetchone()[0] == 1        # committed, not left open
+
+
+def test_a_write_that_cannot_commit_is_rolled_back(store):
+    """#138: a failed COMMIT left the transaction open, so every write after it failed too"""
+    class Full:
+        def __init__(self, db):
+            self.db = db
+
+        def execute(self, sql, *args):
+            if sql == "COMMIT":
+                raise sqlite3.OperationalError("disk I/O error")
+            return self.db.execute(sql, *args)
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+    store.ensure_ns("crm")
+    db, store.db = store.db, Full(store.db)
+    with pytest.raises(sqlite3.OperationalError, match="disk"), store._tx():
+        store.ensure_ns("lost")
+    store.db = db
+    assert [n["name"] for n in in_another_thread(store.namespaces)] == ["crm"]
+    assert in_another_thread(lambda: store.put_records("crm", [ana()], source="crm"))["added"] == 1

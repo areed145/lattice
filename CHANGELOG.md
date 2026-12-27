@@ -36,6 +36,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A write that can't start, because another process holds the database file, no longer leaves Lattice hanging until a restart (#138). The
+  write fails as before, and the next one goes ahead. A write that fails as it is saved is rolled back, so later writes work too.
 - A request and the thread that publishes to Relay no longer read the store at the same moment (#137). When `relay.namespaces` is empty, a
   request could fail with a 500 or list a namespace with another's entity count, and a publishing pass could stop until the next one.
   The same goes for threads that share a `Store` in Python. A read now takes the lock that requests already take.
