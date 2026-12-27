@@ -215,7 +215,7 @@ Fix them in the source that sent them; the next sync clears them. See
 
 ## Ontology
 
-The ontology in force, drawn: kinds, relations, identifiers, hierarchies and sources, with what the data uses next
+The ontology in force, drawn: kinds, [interfaces](../explanation/ontology.md#interfaces), relations, identifiers, hierarchies and sources, with what the data uses next
 to each part; the schema as trees (each hierarchy's kinds from the top down, then every kind with the relations
 leaving it); and, with probabilistic scoring, what each identifier's agreement is worth. To change it, edit the
 YAML (`lattice ontology show`), try it with `lattice ontology check FILE` and apply it with

@@ -144,6 +144,9 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     def ontology_report(request, ns):
         return S.ontology_report(known(ns))
 
+    def interfaces(request, ns):
+        return {"interfaces": S.interfaces(known(ns), limit=_int(request, "limit", 500, hi=100000))}
+
     # ------------------------------------------------------------------ records
     def records(request, ns):
         if request.method == "POST":
@@ -204,7 +207,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     # ------------------------------------------------------------------ entities
     def entities(request, ns):
         p = request.query_params
-        return S.entities(known(ns), kind=p.get("kind"), cls=p.get("class"), q=p.get("q"), source=p.get("source"),
+        return S.entities(known(ns), kind=p.get("kind"), cls=p.get("class"), interface=p.get("interface"), q=p.get("q"), source=p.get("source"),
                           limit=_int(request, "limit", 100, hi=100000), offset=_int(request, "offset", 0))
 
     def entity(request, ns):
@@ -390,6 +393,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         Route(N, h(namespace), methods=["GET", "PUT"]),
         Route(N + "/ontology", h(ontology), methods=["GET", "PUT"]),
         Route(N + "/ontology/report", h(ontology_report)),
+        Route(N + "/interfaces", h(interfaces)),
         Route(N + "/records", h(records), methods=["GET", "POST"]),
         Route(N + "/records/{source}/{key:path}", h(record), methods=["GET", "DELETE"]),
         Route(N + "/sources", h(sources)),

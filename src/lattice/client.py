@@ -149,9 +149,10 @@ class Lattice:
         return self._call("GET", f"/entities/{entity}")
 
     def entities(self, kind: str | None = None, q: str | None = None, limit: int = 100, offset: int = 0, source: str | None = None,
-                 cls: str | None = None):
-        """live entities; ``cls`` is a class the ontology gives kinds: place, equipment, reading or group"""
-        params = {k: v for k, v in {"kind": kind, "class": cls, "q": q, "source": source, "limit": limit, "offset": offset}.items() if v is not None}
+                 cls: str | None = None, interface: str | None = None):
+        """live entities; ``cls`` is a class the ontology gives kinds: place, equipment, reading or group; ``interface`` is
+        one the ontology declares, whatever the kind"""
+        params = {k: v for k, v in {"kind": kind, "class": cls, "interface": interface, "q": q, "source": source, "limit": limit, "offset": offset}.items() if v is not None}
         return self._call("GET", "/entities", params=params)
 
     def neighbors(self, entity: str, depth: int = 1, type: str | None = None, direction: str = "both", at: str | None = None):
@@ -162,6 +163,11 @@ class Lattice:
         """what a failure of the entity would reach (downstream), or whose failure would reach it (upstream)"""
         params = {"direction": direction, "depth": depth, **({"at": at} if at else {})}
         return self._call("GET", f"/entities/{entity}/impact", params=params)
+
+    def interfaces(self, limit: int = 500):
+        """each interface the ontology declares: its signals and verbs, the kinds and how many things have it, and which
+        of those have nothing to give a signal"""
+        return self._call("GET", "/interfaces", params={"limit": limit})["interfaces"]
 
     # hierarchies
     def hierarchies(self):

@@ -8,6 +8,22 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
     kinds:                              # what entities can be
       person: {label: Person, description: ..., color: "#5b8fe0"}
       pump:   {label: Pump, class: equipment}             # place, equipment, reading or group: the same in every namespace
+      sensor: {label: Sensor, class: reading}
+      door:
+        implements:                     # the interfaces things of this kind have: a list, or each with its own terms
+          lockable:
+            where: {domain: [lock]}     # only things whose attributes say one of these
+            signals:
+              battery: {relation: part_of, where: {measures: [battery]}}  # given by the thing that is part_of this one
+    interfaces:                         # what a thing reports and can be told to do, whatever its kind
+      lockable:
+        label: Can be locked
+        signals:
+          locked:  {label: Lock, values: {locked: Locked, unlocked: Unlocked}}
+          battery: {label: Battery, unit: "%"}
+        verbs:
+          lock:   {label: Lock}
+          unlock: {label: Unlock}
     relations:                          # how entities connect
       works_at: {label: Works at, from: [person], to: [organization], dated: true}
       powered_by: {label: Powered by, impact: upstream}   # a failure of what it points at reaches this one
@@ -61,6 +77,11 @@ a client makes of it (a knock-on alarm, a case's impact) is the client's.
 A kind can say which ``class`` it is: a place, equipment, a reading or a group. Clients that serve many namespaces go by
 the class, so they need not know any namespace's kinds. Lattice checks the word, serves it and lists by it, and nothing else.
 
+An interface is an abstract shape: the signals a thing with it has and the verbs it takes. A kind says which it
+``implements``, for all its things or only for those whose attributes match ``where``. A signal is the thing's own value
+unless the kind says which related thing gives it. A client that goes by the interface works with a kind it has never
+seen. Lattice names signals and verbs and finds the things; it holds no value and runs no verb.
+
 A relation type can say ``part: true``: the thing it points from is a part of the thing it points at (a light of a
 router), so when a person retires the whole, its parts are retired with it. ``part: [entity]`` says so only for things of
 those kinds, for a type that also holds more than parts (a room part_of a floor).
@@ -78,7 +99,12 @@ MATCH_MODES = ("exact", "suggest", "similar", "lookup")
 NORMALIZERS = ("trim", "lower", "upper", "alnum", "collapse", "digits")
 NAME = re.compile(r"^[A-Za-z][\w.-]{0,63}$")
 KEYS = {"strict", "kinds", "relations", "identifiers", "fields", "source_priority", "label", "description", "scoring",
-        "sources", "hierarchies"}
+        "sources", "hierarchies", "interfaces"}
+INTERFACE_KEYS = {"label", "description", "signals", "verbs"}
+SIGNAL_KEYS = {"label", "description", "unit", "values"}
+VERB_KEYS = {"label", "description"}
+IMPLEMENTS_KEYS = {"where", "signals"}
+BINDING_KEYS = {"relation", "where"}
 HIERARCHY_KEYS = {"label", "description", "relations", "relation", "direction", "single_parent", "max_depth", "kinds", "where"}
 HIERARCHY_KIND_KEYS = {"parents", "required"}
 IMPACTS = ("upstream", "downstream")
@@ -95,7 +121,7 @@ def validate(o) -> list[str]:
     if not isinstance(o, dict):
         return ["the ontology must be a mapping"]
     errs = [f"unknown key {k}" for k in o if k not in KEYS]
-    for section in ("kinds", "relations", "identifiers", "fields", "sources", "hierarchies"):
+    for section in ("kinds", "relations", "identifiers", "fields", "sources", "hierarchies", "interfaces"):
         v = o.get(section)
         if v is None:
             continue
@@ -155,6 +181,7 @@ def validate(o) -> list[str]:
             if not isinstance(vals, dict) or not all(isinstance(m, dict) for m in vals.values()):
                 errs.append(f"sources.{name}.values: a mapping of field to {{source value: value}}")
     errs += _validate_hierarchies(o)
+    errs += _validate_interfaces(o)
     if o.get("source_priority") is not None and not isinstance(o["source_priority"], list):
         errs.append("source_priority: a list of sources")
     sc = o.get("scoring")
@@ -174,6 +201,103 @@ def validate(o) -> list[str]:
             if v is not None and sc.get("model", "rules") != "probabilistic":
                 errs.append("scoring.auto_join: needs model: probabilistic")
     return errs
+
+
+def _validate_where(at: str, where, whose: str) -> list[str]:
+    if where is None:
+        return []
+    if not isinstance(where, dict):
+        return [f"{at}.where: a mapping of {whose} attribute to the values that count"]
+    errs = []
+    for attr, values in where.items():
+        if not isinstance(attr, str) or not attr or any(c in attr for c in '"\\\0'):
+            errs.append(f"{at}.where: an attribute's name is text without a double quote or a backslash")
+        if not isinstance(values, list) or not values or not all(isinstance(v, (str, int, float)) for v in values):
+            errs.append(f"{at}.where.{attr}: the values that count (a list of text, numbers, true or false)")
+        elif any(isinstance(v, int) and not -2 ** 63 <= v < 2 ** 63 for v in values):
+            errs.append(f"{at}.where.{attr}: a whole number has to fit in 64 bits")
+    return errs
+
+
+def _mapping(v) -> dict:
+    return v if isinstance(v, dict) else {}
+
+
+def _validate_interfaces(o: dict) -> list[str]:
+    errs: list[str] = []
+    declared = _mapping(o.get("interfaces"))
+    for name, spec in declared.items():
+        if not isinstance(name, str):                                  # yaml reads a bare on, off, yes or no as true or false
+            errs.append(f"interfaces.{name}: a name is text (quote on, off, yes and no)")
+        if not isinstance(spec, dict):
+            continue
+        at = f"interfaces.{name}"
+        errs += [f"{at}: unknown key {k}" for k in spec if k not in INTERFACE_KEYS]
+        for part, keys in (("signals", SIGNAL_KEYS), ("verbs", VERB_KEYS)):
+            named = spec.get(part)
+            if named is None:
+                continue
+            if not isinstance(named, dict):
+                errs.append(f"{at}.{part}: a mapping of name to settings")
+                continue
+            for n, v in named.items():
+                if not isinstance(n, str) or not NAME.match(n):
+                    errs.append(f"{at}.{part}.{n}: a name is letters, digits, _, . or -, starting with a letter (quote on, off, yes and no)")
+                if v is not None and not isinstance(v, dict):
+                    errs.append(f"{at}.{part}.{n}: settings are a mapping")
+                    continue
+                errs += [f"{at}.{part}.{n}: unknown key {k}" for k in v or {} if k not in keys]
+                values = (v or {}).get("values") if part == "signals" else None
+                if values is not None and not (isinstance(values, dict) and all(isinstance(k, str) and isinstance(w, str) for k, w in values.items())):
+                    errs.append(f"{at}.{part}.{n}.values: a mapping of each value to its label, both text (quote on, off, yes and no)")
+    rels = _mapping(o.get("relations"))
+    for kind, spec in _mapping(o.get("kinds")).items():
+        has = spec.get("implements") if isinstance(spec, dict) else None
+        if has is None:
+            continue
+        at = f"kinds.{kind}.implements"
+        if isinstance(has, list) and all(isinstance(i, str) for i in has):
+            has = dict.fromkeys(has)
+        if not isinstance(has, dict):
+            errs.append(f"{at}: a list of interfaces, or a mapping of interface to where and signals")
+            continue
+        for name, terms in has.items():
+            if name not in declared:
+                errs.append(f"{at}.{name}: no such interface" + (f" (there are: {', '.join(map(str, declared))})" if declared else ": declare it under interfaces"))
+                continue
+            if terms is None:
+                continue
+            if not isinstance(terms, dict):
+                errs.append(f"{at}.{name}: a mapping with where and signals")
+                continue
+            errs += [f"{at}.{name}: unknown key {k}" for k in terms if k not in IMPLEMENTS_KEYS]
+            errs += _validate_where(f"{at}.{name}", terms.get("where"), "the thing's")
+            signals = terms.get("signals")
+            if signals is not None and not isinstance(signals, dict):
+                errs.append(f"{at}.{name}.signals: a mapping of signal to the thing that gives it")
+                continue
+            known = _mapping(_mapping(declared[name]).get("signals"))
+            for signal, by in (signals or {}).items():
+                here = f"{at}.{name}.signals.{signal}"
+                if signal not in known:
+                    errs.append(f"{here}: {name} has no such signal")
+                if not isinstance(by, dict) or not isinstance(by.get("relation"), str):
+                    errs.append(f"{here}: a mapping with relation, the type that goes from the thing that gives it to this one, and where")
+                    continue
+                errs += [f"{here}: unknown key {k}" for k in by if k not in BINDING_KEYS]
+                if o.get("strict") and by["relation"] not in rels:
+                    errs.append(f"{here}.relation: relation type {by['relation']} is not in the ontology")
+                errs += _validate_where(here, by.get("where"), "that thing's")
+    return errs
+
+
+def _implements(kind: dict) -> dict[str, dict]:
+    """what a kind implements, with its terms filled in: {interface: {where, signals: {signal: {relation, where}}}}"""
+    has = kind.get("implements") or {}
+    return {name: {"where": dict((terms or {}).get("where") or {}),
+                   "signals": {s: {"relation": by["relation"], "where": dict(by.get("where") or {})}
+                               for s, by in ((terms or {}).get("signals") or {}).items()}}
+            for name, terms in (dict.fromkeys(has) if isinstance(has, list) else has).items()}
 
 
 def _validate_hierarchies(o: dict) -> list[str]:
@@ -201,14 +325,7 @@ def _validate_hierarchies(o: dict) -> list[str]:
         md = spec.get("max_depth")
         if md is not None and not (isinstance(md, int) and not isinstance(md, bool) and md >= 1):
             errs.append(f"{at}.max_depth: a whole number, 1 or more")
-        where = spec.get("where")
-        if where is not None and not isinstance(where, dict):
-            errs.append(f"{at}.where: a mapping of a relation's attribute to the values that count")
-        for attr, values in (where if isinstance(where, dict) else {}).items():
-            if not isinstance(attr, str) or not attr or '"' in attr:
-                errs.append(f"{at}.where: an attribute's name is text without a double quote")
-            if not isinstance(values, list) or not values or not all(isinstance(v, (str, int, float)) for v in values):
-                errs.append(f"{at}.where.{attr}: the values that count (a list of text, numbers, true or false)")
+        errs += _validate_where(at, spec.get("where"), "a relation's")
         ks = spec.get("kinds")
         if ks is not None and not isinstance(ks, dict):
             errs.append(f"{at}.kinds: a mapping of kind to its rules")
@@ -265,6 +382,10 @@ class Ontology:
         self.sources = {k: v or {} for k, v in (doc.get("sources") or {}).items()}
         self.scoring = {**DEFAULT_SCORING, **(doc.get("scoring") or {})}
         self.hierarchies = _hierarchies(doc)
+        self.interfaces = {k: {"label": (v or {}).get("label") or k, "description": (v or {}).get("description") or "",
+                               **{part: {n: {"label": n, **(s or {})} for n, s in ((v or {}).get(part) or {}).items()} for part in ("signals", "verbs")}}
+                           for k, v in (doc.get("interfaces") or {}).items()}
+        self.implements = {k: has for k, v in self.kinds.items() if (has := _implements(v))}
 
     def hierarchy(self, name: str | None = None) -> tuple[str, dict]:
         """a hierarchy by name, or the only one there is -> (name, spec); KeyError says what's there"""
@@ -285,6 +406,15 @@ class Ontology:
     def kinds_of(self, cls: str) -> list[str]:
         """the kinds that declare a class"""
         return [k for k, v in self.kinds.items() if v.get("class") == cls]
+
+    def interfaces_of(self, kind: str | None, attributes: dict) -> list[str]:
+        """the interfaces a thing of this kind with these attributes has"""
+        return [name for name, terms in self.implements.get(kind or "", {}).items()
+                if all(not isinstance(attributes.get(a), (list, dict)) and attributes.get(a) in values for a, values in terms["where"].items())]
+
+    def implementers(self, interface: str) -> dict[str, dict]:
+        """the kinds that implement an interface -> on what terms: {kind: {where, signals}}"""
+        return {k: has[interface] for k, has in self.implements.items() if interface in has}
 
     def impact_types(self) -> dict[str, str]:
         """the relation types a failure travels along, and which side the thing each points at is on"""

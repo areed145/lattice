@@ -32,6 +32,7 @@ and `{"scheme": ..., "value": ...}` work too.
 | `GET /api/ns/<ns>/ontology` | | The ontology. `?format=yaml` for YAML. |
 | `PUT /api/ns/<ns>/ontology` | the ontology, JSON or YAML | Sets it and resolves again. 400 lists every problem. |
 | `GET /api/ns/<ns>/ontology/report` | | Kinds, relation types and schemes in use, which are declared, and relations whose ends break their type's `from`/`to`. |
+| `GET /api/ns/<ns>/interfaces` | | `{interfaces: [{name, label, description, signals, verbs, kinds, entities, missing_total, missing}]}`: each [interface](../explanation/ontology.md#interfaces) declared. `kinds` maps each kind that implements it to its `where` and `signals`, `entities` counts the things that have it, and `missing` lists those with nothing to give a signal, as `{signal, entity, kind, name}`. `?limit=` (500) is for `missing`. |
 
 ## Records
 
@@ -54,8 +55,8 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 |---|---|
 | `GET /api/ns/<ns>/lookup?ref=<ref>` | `{ref, entities: [ids]}`. `?scheme=&value=` works too. An identifier several entities share returns them all. |
 | `POST /api/ns/<ns>/lookup` `{refs: [...]}` | `{entities: {ref: id, null, or [ids]}}`, for many at once. |
-| `GET /api/ns/<ns>/entities` | `{total, entities: [{id, kind, class, name, attributes, sources, records, conflicts}]}`. `class` is the [class](../explanation/ontology.md#classes) its kind declares, or null. `?kind=`, `?class=`, `?q=` (names, keys, identifiers, attributes; every word somewhere, in any order), `?source=`, `?limit=` (100), `?offset=`. |
-| `GET /api/ns/<ns>/entities/<id>` | One entity with `members` (its records), `conflicts` (each source's value), `overrides`, `former_ids`, and its `relations`. `values` says where each value comes from: `{field: {source, value, said}}`, with `source: hand` for one set by hand, and `said` for what every source says of it. `taken_away` lists the relations a source says and a person took away. A merged id returns the winner with `requested`. |
+| `GET /api/ns/<ns>/entities` | `{total, entities: [{id, kind, class, interfaces, name, attributes, sources, records, conflicts}]}`. `class` is the [class](../explanation/ontology.md#classes) its kind declares, or null. `interfaces` names the [interfaces](../explanation/ontology.md#interfaces) the thing has. `?kind=`, `?class=`, `?interface=`, `?q=` (names, keys, identifiers, attributes; every word somewhere, in any order), `?source=`, `?limit=` (100), `?offset=`. |
+| `GET /api/ns/<ns>/entities/<id>` | One entity with `members` (its records), `conflicts` (each source's value), `overrides`, `former_ids`, and its `relations`. `values` says where each value comes from: `{field: {source, value, said}}`, with `source: hand` for one set by hand, and `said` for what every source says of it. `taken_away` lists the relations a source says and a person took away. `signals` says which thing gives each signal of each interface it has: `{interface: {signal: [{id, kind, name}]}}`, the first 100, or an empty list when nothing does. A merged id returns the winner with `requested`. |
 | `PUT /api/ns/<ns>/entities/<id>/overrides` `{fields: {field: value}, by}` | Sets values on the entity that win over every source; `null` removes one. Returns the entity. The same as an [edit](#edits) with one `set`. |
 | `GET /api/ns/<ns>/entities/<id>/impact` | What a failure of the entity would reach, along the relations the ontology marks with [`impact`](../explanation/ontology.md#impact): `{root, direction, relation_types, entities, truncated}`, nearest first, each entity with its `depth` and the relation type it was reached `via`. `?direction=downstream` (the default) or `upstream` (whose failure would reach it), `?depth=` (1 to 12, default 6), `?at=<ISO date>`. |
 | `GET /api/ns/<ns>/entities/<id>/neighbors` | `{root, entities, relations, kind_info}` (each kind's `label`, `color` and `class`) within `?depth=` (1 to 6) hops, `?type=`, `?direction=in|out|both`, `?at=<ISO date>`. |
@@ -144,7 +145,7 @@ lt.neighbors(acme, depth=2)
 lt.decide("crm:0031x", "billing:C-2207", same=True, by="review")
 ```
 
-It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_report`, `sources`, `records`,
+It has a method for every route: `info`, `ontology`, `ontology_yaml`, `ontology_report`, `interfaces`, `sources`, `records`,
 `record`, `entities`, `entity`, `lookup`, `lookup_all`, `lookup_many`, `neighbors`, `impact`, `relations`, `graph`, `hierarchies`,
 `hierarchy_check`, `tree`, `path`, `suggestions`, `queue`, `queue_changes`, `decisions`,
 `scoring`, `issues`, `events`, `edits`, `retired`, `fields` and `export` read; `put_ontology`, `put_records`, `delete_record`, `put_relations`,
