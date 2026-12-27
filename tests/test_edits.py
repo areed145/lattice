@@ -596,3 +596,13 @@ def test_only_the_kinds_the_ontology_lists_are_parts(home):
     for wrong in ("entity", [1], ["device"]):
         with pytest.raises(ValueError, match="relations.part_of.part"):
             home.set_ontology("h", {**onto, "relations": {"part_of": {**onto["relations"]["part_of"], "part": wrong}}})
+
+
+def test_a_big_edit_is_quick_to_take_back(store):
+    """every record put back read all that is set aside: 10,000 things took 48 seconds"""
+    n = 6000
+    store.sync("h", [{"source": "a", "records": [{"key": str(i), "kind": "well", "name": f"W-{i}"} for i in range(n)]}])
+    out = store.edits.make("h", [{"do": "retire", "thing": store.resolve_one("h", f"a:{i}")} for i in range(n)])
+    start = time.perf_counter()
+    store.edits.undo("h", out["id"])
+    assert time.perf_counter() - start < 4 and store.edits.retired("h") == [] and store.lookup("h", f"a:{n - 1}")
