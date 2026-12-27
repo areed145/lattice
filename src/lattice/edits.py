@@ -60,6 +60,18 @@ def _date(name: str, v: Any) -> str | None:
     return str(v)
 
 
+def _ended(valid_to: str | None, now: datetime) -> bool:
+    """an end date has passed. One that can't be read hasn't: what goes by it is left alone"""
+    v = (valid_to or "").strip()
+    if re.fullmatch(r"\d{4}(-\d\d)?", v):               # a year or a month ends when it is over
+        return v < now.strftime("%Y-%m")[:len(v)]
+    try:
+        d = datetime.fromisoformat(v)
+    except ValueError:
+        return False
+    return (d if d.tzinfo else d.replace(tzinfo=UTC)) <= now
+
+
 def _now_iso() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
@@ -343,7 +355,7 @@ class Edits:
         first = self._thing(ns, ref)
         if not S.q("SELECT 1 FROM record WHERE ns=? AND entity=? LIMIT 1", ns, first):
             return {**self._label(ns, first), "already": True}        # a part of what this edit retired just before
-        going = self._with_parts(ns, first) if c.get("parts", True) else [first]
+        going = self._with_parts(ns, first, run.gone) if c.get("parts", True) else [first]
         out: dict = {**self._label(ns, first), "records": [], "parts": [self._label(ns, e) for e in going[1:]], "relations": []}
         for r in S._touching(ns, going, "both"):
             a, b = r["from_entity"] in going, r["to_entity"] in going
@@ -352,6 +364,7 @@ class Edits:
             far = "to" if a else "from"
             out["relations"].append({"type": r["type"], "way": "out" if a else "in", "of": r["from_entity"] if a else r["to_entity"],
                                      "thing": r[f"{far}_entity"], "kind": r[f"{far}_kind"], "name": r[f"{far}_name"]})
+        run.gone.update(going)
         for eid in going:
             for r in S.q("SELECT rowid, * FROM record WHERE ns=? AND entity=? ORDER BY rowid", ns, eid):
                 out["records"].append(f"{r['source']}:{r['key']}")
@@ -361,20 +374,22 @@ class Edits:
         run.unresolved = "retire"
         return out
 
-    def _with_parts(self, ns: str, eid: str) -> list[str]:
-        """a thing, its parts and theirs, without a part that is also a part of something that stays"""
-        types = self.S.ontology(ns).part_types()
+    def _with_parts(self, ns: str, eid: str, gone: set[str]) -> list[str]:
+        """a thing, its parts and theirs, without a part that is also a part of something that stays. A relation that has
+        ended doesn't count, and neither does a thing in gone, which this edit retired just before"""
+        types, now = self.S.ontology(ns).part_types(), datetime.now(UTC)
 
         def is_part(r: Any) -> bool:
             kinds = types[r["type"]]
-            return kinds is None or r["from_kind"] in kinds
+            return (kinds is None or r["from_kind"] in kinds) and not _ended(r["valid_to"], now)
         found, todo = [eid], [eid]
         while todo and types:
             todo = list(dict.fromkeys(r["from_entity"] for r in self.S._touching(ns, todo, "in", list(types)) if r["from_entity"] not in found and is_part(r)))
             found += todo
         shared = True
         while shared and types:
-            stays = {r["from_entity"] for r in self.S._touching(ns, found[1:], "out", list(types)) if r["to_entity"] not in found and is_part(r)}
+            stays = {r["from_entity"] for r in self.S._touching(ns, found[1:], "out", list(types))
+                     if r["to_entity"] not in found and r["to_entity"] not in gone and is_part(r)}
             shared = bool(stays)
             found = [e for e in found if e == eid or e not in stays]
         return found
@@ -885,5 +900,6 @@ class Run:
         self.steps: list[dict] = []
         self.warnings: list[str] = []
         self.related: dict[tuple[str, str, str], None] = {}       # the relations it added, by type and ends
+        self.gone: set[str] = set()                   # the things it retired
         self.retired: RetiredNames | None = None      # what is retired, once a change asked
         self.unresolved = ""                  # what was done since the last resolve that needs one: add or retire
