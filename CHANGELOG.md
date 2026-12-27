@@ -15,7 +15,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - The review check on a pull request fails when nothing was reviewed and warns when it was only skimmed, and the drills job runs every drill in Relay's `drill/`
-  (areed145/relay#406).
+  (areed145/relay#406). It prints how
+  the review ended, in the review's own words (areed145/relay#419).
 - The files every piece's terminal console shares are Relay's latest: a console can open with a person's own sign-in
   (areed145/relay#368). Nothing here uses it yet.
 - The files every piece's terminal console shares are Relay's latest: a console can have the browser keep a line of text
