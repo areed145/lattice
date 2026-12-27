@@ -108,7 +108,7 @@ kinds:
 | `implements.<name>.where` | `{attribute: [values]}`: only things whose attributes have one of the values have the interface. Without it, every thing of the kind does. A list or a mapping as an attribute's value never fits. |
 | `implements.<name>.signals` | Which related thing gives a signal: `relation` is the type that goes from that thing to this one, and `where` picks among them by attribute. A signal not listed is the thing's own value. |
 
-An entity carries the `interfaces` it has, wherever it is served, and `GET .../entities?interface=lockable` lists by one,
+An entity carries the `interfaces` it has, in lists, on its own, among neighbors and in an impact, and `GET .../entities?interface=lockable` lists by one,
 across kinds. One entity in full also has `signals`: which thing gives each. `GET .../interfaces` lists what is declared,
 how many things have each, and which of those have nothing to give a signal, such as a well with no pressure tag. That is
 listed for someone to look at; nothing is refused for it.

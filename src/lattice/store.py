@@ -1412,7 +1412,7 @@ class Store:
 
     def _signals(self, ns: str, e: dict) -> dict:
         """which things give each signal of each interface a thing has: {interface: {signal: [{id, kind, name}]}}. The
-        thing itself, unless its kind says a related one does; none when no thing fits."""
+        thing itself, unless its kind says a related one does (the first 100); none when no thing fits."""
         onto = self.ontology(ns)
         out: dict[str, dict] = {}
         for name in e["interfaces"]:
@@ -1423,7 +1423,7 @@ class Store:
                     out[name][signal] = [{"id": e["id"], "kind": e["kind"], "name": e["name"]}]
                     continue
                 sql, args = self._given_by(ns, terms[signal], " AND r.to_entity=?")
-                out[name][signal] = [dict(r) for r in self.q(f"SELECT DISTINCT g.id id, g.kind kind, g.name name {sql} ORDER BY g.name, g.id", *args, e["id"])]
+                out[name][signal] = [dict(r) for r in self.q(f"SELECT DISTINCT g.id id, g.kind kind, g.name name {sql} ORDER BY g.name, g.id LIMIT 100", *args, e["id"])]
         return out
 
     def interfaces(self, ns: str, limit=500) -> list[dict]:

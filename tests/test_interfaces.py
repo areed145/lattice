@@ -133,6 +133,9 @@ def test_mistakes_are_refused():
     assert "with relation" in wrong(FIELD, lambda d: well(d).update(tubing_pressure={"where": {}}))
     assert "a list of interfaces" in wrong(FIELD, lambda d: d["kinds"]["pump"].update(implements="runs"))
     assert "relation type in is not" in wrong({**FIELD, "strict": True}, lambda d: well(d)["tubing_pressure"].update(relation="in"))
+    assert "interfaces.True: a name is text" in wrong(HOME, lambda d: d["interfaces"].update({True: {}}))
+    assert "fit in 64 bits" in wrong(HOME, lambda d: has(d)["lockable"].update(where={"serial": [2 ** 63]}))
+    assert "or a backslash" in wrong(HOME, lambda d: has(d)["lockable"].update(where={"a\\b": ["x"]}))
     assert "interfaces: a mapping" in wrong(HOME, lambda d: d.update(interfaces=["lockable"]))
 
 
@@ -149,5 +152,7 @@ def test_over_http(home, tmp_path, monkeypatch):
 def test_the_consoles_say_it(home):
     text = draw(ontology_view(HOME, None, "h"))
     assert "Interfaces" in text and "entity whose domain is light or switch" in text
+    odd = {"interfaces": {"x": None}, "kinds": {"k": {"implements": {"x": {"where": {"a": ["[/x]"]}}}}}}
+    assert "k whose a is [/x]" in draw(ontology_view(odd))
     lock = home.entities("h", interface="lockable")["entities"][0]["id"]
     assert "has lockable" in draw(entity_view(home.entity("h", lock)))

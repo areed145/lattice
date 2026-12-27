@@ -210,10 +210,12 @@ def _validate_where(at: str, where, whose: str) -> list[str]:
         return [f"{at}.where: a mapping of {whose} attribute to the values that count"]
     errs = []
     for attr, values in where.items():
-        if not isinstance(attr, str) or not attr or '"' in attr:
-            errs.append(f"{at}.where: an attribute's name is text without a double quote")
+        if not isinstance(attr, str) or not attr or any(c in attr for c in '"\\\0'):
+            errs.append(f"{at}.where: an attribute's name is text without a double quote or a backslash")
         if not isinstance(values, list) or not values or not all(isinstance(v, (str, int, float)) for v in values):
             errs.append(f"{at}.where.{attr}: the values that count (a list of text, numbers, true or false)")
+        elif any(isinstance(v, int) and not -2 ** 63 <= v < 2 ** 63 for v in values):
+            errs.append(f"{at}.where.{attr}: a whole number has to fit in 64 bits")
     return errs
 
 
@@ -225,6 +227,8 @@ def _validate_interfaces(o: dict) -> list[str]:
     errs: list[str] = []
     declared = _mapping(o.get("interfaces"))
     for name, spec in declared.items():
+        if not isinstance(name, str):                                  # yaml reads a bare on, off, yes or no as true or false
+            errs.append(f"interfaces.{name}: a name is text (quote on, off, yes and no)")
         if not isinstance(spec, dict):
             continue
         at = f"interfaces.{name}"
@@ -237,7 +241,7 @@ def _validate_interfaces(o: dict) -> list[str]:
                 errs.append(f"{at}.{part}: a mapping of name to settings")
                 continue
             for n, v in named.items():
-                if not isinstance(n, str) or not NAME.match(n):       # yaml reads a bare on, off, yes or no as true or false
+                if not isinstance(n, str) or not NAME.match(n):
                     errs.append(f"{at}.{part}.{n}: a name is letters, digits, _, . or -, starting with a letter (quote on, off, yes and no)")
                 if v is not None and not isinstance(v, dict):
                     errs.append(f"{at}.{part}.{n}: settings are a mapping")

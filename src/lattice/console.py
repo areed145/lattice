@@ -870,7 +870,7 @@ def ontology_view(doc: dict, report: dict | None = None, ns: str = "") -> Group:
                     where = ((has[name] if isinstance(has, dict) else None) or {}).get("where") or {}
                     by.append(k + (" whose " + " and ".join(f"{a} is {' or '.join(map(str, vs))}" for a, vs in where.items()) if where else ""))
             t.add_row(Text(name, style=f"bold {INK}"), ", ".join((face or {}).get("signals") or {}),
-                      Text(", ".join((face or {}).get("verbs") or {}), style=ACCENT), "; ".join(by) or Text("none", style=WARN))
+                      Text(", ".join((face or {}).get("verbs") or {}), style=ACCENT), Text("; ".join(by)) if by else Text("none", style=WARN))
         parts += [Text(""), t]
     used_r = rep.get("relations") or {}
     t = _table("relation", "connects", "relations", "notes", title="Relations")
