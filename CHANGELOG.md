@@ -33,6 +33,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Undoing a value set by hand works after its thing has merged into another (#125). Lattice listed the edit as taken back, and the value stayed.
 - Taking back an edit that retired many things is quick: 4,000 took 4.5 seconds to bring back, and 10,000 so long that the client gave up (#110).
 - A part of two things goes when both are retired in one edit, whichever comes first. It used to be left behind. A relation that has ended no longer makes something a part, or keeps a part from going (#116).
 - Moving a thing in one edit, with an end date on the old relation, no longer warns that it has two places (#99).

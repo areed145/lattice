@@ -175,6 +175,19 @@ def test_a_value_that_came_with_a_merge_shows_and_clears(store):
     assert "room" in store.entity("h", live)["overrides"]
 
 
+def test_undoing_a_value_after_its_thing_merged(store):
+    store.set_ontology("h", HOME)
+    a, b = {"key": "a", "kind": "device", "name": "A", "identifiers": {"mac": BEACON}}, {"key": "b", "kind": "device", "name": "B"}
+    store.sync("h", [{"source": "x", "records": [a]}, {"source": "y", "records": [b]}])
+    one, two = store.lookup("h", "x:a")[0], store.lookup("h", "y:b")[0]
+    store.set_overrides("h", two, {"route": "R7"}, by="ana")
+    store.sync("h", [{"source": "y", "records": [b | {"identifiers": {"mac": BEACON}}]}])     # they were one thing all along
+    assert store.follow("h", two) == one and store.entity("h", one)["attributes"]["route"] == "R7"
+    store.edits.undo("h", store.edits.listed("h")["edits"][0]["id"])
+    e = store.entity("h", one)
+    assert "route" not in e["attributes"] and e["overrides"] == {}
+
+
 def test_a_thing_and_its_relations_in_one_edit(home):
     out = home.edits.make("h", [
         {"do": "add", "kind": "device", "name": "Switch 1", "key": "sw", "attributes": {"ports": 8}},

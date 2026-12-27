@@ -303,7 +303,7 @@ class Edits:
         else:
             db.execute("INSERT OR REPLACE INTO override (ns, entity, field, value, by, at) VALUES (?,?,?,?,?,?)",
                        (ns, eid, field, row["value"], row["by"], row["at"]))
-        self.S._touch(ns, ents=[eid])
+        self.S._touch(ns, ents={eid, self.S._merged_to(ns, eid)})     # an undo can come after its thing was merged
 
     def _ids(self, ns: str, eid: str) -> list[str]:
         """an entity's id and every id merged into it, the one whose values win last"""
