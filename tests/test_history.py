@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 from lattice.ontology import validate
-from lattice.store import Store
+from lattice.store import Invalid, Store
 
 PACK = yaml.safe_load((Path(__file__).parent.parent / "examples" / "industrial" / "ontology.yaml").read_text())
 NOW = datetime.now(UTC).date()
@@ -42,8 +42,8 @@ def load(s: Store, *rels: dict) -> dict:
 def at(s: Store, ref: str, when: str | None = None, kind: str = "installed_at") -> list[tuple]:
     """(the other end, from, to) of each of a thing's installations"""
     eid = s.lookup("p", ref)[0]
-    return sorted((r["from_name"] if r["to_entity"] == eid else r["to_name"], r["valid_from"], r["valid_to"])
-                  for r in s.relations("p", entity=eid, rtype=kind, at=when)["relations"])
+    return sorted(((r["from_name"] if r["to_entity"] == eid else r["to_name"], r["valid_from"], r["valid_to"])
+                  for r in s.relations("p", entity=eid, rtype=kind, at=when)["relations"]), key=lambda x: (x[0], x[1] or ""))
 
 
 def test_the_example_is_sound(plant):
@@ -108,6 +108,58 @@ def test_a_persons_correction_stays_with_the_period_it_was_about(plant):
     load(plant, rel("SN2"))
     assert at(plant, "position=P-101") == [("Pump 1", "2024-03-01", TODAY), ("Pump 2", TODAY, None)]
     assert "ended" not in load(plant, rel("SN2"))
+    load(plant, rel("SN1"))                                         # it's back, and that period is its own
+    assert at(plant, "serial=SN1") == [("P-101", "2024-03-01", TODAY), ("P-101", TODAY, None)]
+    plant.edits.undo("p", plant.edits.listed("p")["edits"][0]["id"], by="kim")
+    assert at(plant, "serial=SN1") == [("P-101", None, TODAY), ("P-101", TODAY, None)]
+
+
+def test_a_key_that_names_the_place(plant):
+    load(plant, rel("SN1", key="slot", valid_from="2025-01-01"))
+    assert load(plant, rel("SN2", key="slot", valid_from="2025-06-01")) == {"added": 1, "updated": 0, "unchanged": 0, "removed": 0, "ended": 1, "written": 1}
+    assert at(plant, "position=P-101") == [("Pump 1", "2025-01-01", "2025-06-01"), ("Pump 2", "2025-06-01", None)]
+    plant.put_relations("p", [rel("SN1", key="slot", valid_from="2025-09-01")], source="cmms")  # in part of a load too
+    assert [x[2] for x in at(plant, "serial=SN2")] == ["2025-09-01"]
+
+
+def test_two_past_periods_under_one_key(plant):
+    load(plant, rel("SN1", valid_from="2024-01-01", valid_to="2024-02-01"))
+    load(plant, rel("SN1", valid_from="2024-05-01", valid_to="2024-06-01"))
+    assert at(plant, "serial=SN1") == [("P-101", "2024-01-01", "2024-02-01"), ("P-101", "2024-05-01", "2024-06-01")]
+    assert load(plant, rel("SN1", valid_from="2024-05-02", valid_to="2024-06-01"))["updated"] == 1   # a date put right
+
+
+def test_dates_as_registers_write_them(plant):
+    load(plant, rel("SN1", valid_from="31/12/2020"))                # can't be read: the history stays all the same
+    assert load(plant, rel("SN2", valid_from="2025"))["ended"] == 1
+    assert at(plant, "position=P-101") == [("Pump 1", "31/12/2020", "2025-01-01"), ("Pump 2", "2025", None)]
+    assert load(plant, rel("SN1", valid_from=2026))["ended"] == 1    # a year as a number, and one that isn't over
+    want = [("Pump 1", "2026", None), ("Pump 1", "31/12/2020", "2025-01-01"), ("Pump 2", "2025", "2026-01-01")]
+    assert at(plant, "position=P-101") == want
+    assert load(plant, rel("SN1", valid_from="2026"))["unchanged"] == 1 and at(plant, "position=P-101") == want
+    with pytest.raises(Invalid, match="valid_from: a date as text"):
+        load(plant, rel("SN1", valid_from=20.5))
+
+
+def test_a_load_that_missed_one_and_a_renamed_record_leave_one_period(plant):
+    one = rel("SN1", valid_from="2025-01-01")
+    load(plant, one)
+    load(plant)
+    assert load(plant, one)["updated"] == 1 and at(plant, "serial=SN1") == [("P-101", "2025-01-01", None)]
+    load(plant)
+    load(plant, {**one, "valid_to": "2025-03-01"})                  # its source says the end itself, later
+    assert at(plant, "serial=SN1") == [("P-101", "2025-01-01", "2025-03-01")]
+    load(plant, rel("SN2"))
+    plant.put_records("p", [{"key": "P-101A", "previous_keys": ["P-101"], "kind": "position", "name": "P-101", "identifiers": {"position": "P-101"}}], source="cmms")
+    assert "ended" not in load(plant, rel("SN2", "P-101A")) and len(at(plant, "serial=SN2")) == 1
+
+
+def test_what_a_person_took_away_isnt_history(plant):
+    load(plant, rel("SN1"))
+    one = plant.relations("p", rtype="installed_at")["relations"][0]["id"]
+    plant.edits.make("p", [{"do": "unrelate", "relation": one}], by="kim")
+    load(plant, rel("SN2"))
+    assert [x[0] for x in at(plant, "position=P-101")] == ["Pump 2"]
 
 
 def test_a_dry_run_says_what_would_end(plant):

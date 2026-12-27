@@ -13,7 +13,7 @@ kinds:
   enterprise: {label: Enterprise, class: place, color: "#8e7cc3"}
   site:       {label: Site, class: place, color: "#a99bd6"}
   area:       {label: Area, class: place, color: "#c9b458"}
-  unit:       {label: Unit, description: "A process unit, production line or work center", class: place, color: "#e0a35b"}
+  unit:       {label: Unit, description: "What ISA-95 calls a work center: a process unit or a production line", class: place, color: "#e0a35b"}
   # the process
   position:
     label: Position
@@ -51,7 +51,7 @@ relations:
   stored_at:    {label: Stored at, from: [equipment], to: [storage], dated: true, history: true}
 
 identifiers:
-  position: {match: exact, normalize: [upper, alnum], unique: true}      # P-101, p101 and P 101 are one
+  position: {match: exact, normalize: [upper, alnum], unique: true}      # P-101, p101 and P 101 are one. With several sites, put the site first
   serial:   {match: exact, normalize: [trim, upper], unique: true}       # the maker's: put the maker first if two makers' can clash
   asset:    {match: exact, unique: true}                                 # the maintenance system's own number for the machine
   tag:      {match: exact, unique: true}                                 # the historian's name for the series

@@ -51,4 +51,4 @@ place's history names only the reference its source used.
 | Where has this machine been? | The same, with `entity=<the machine's id>` |
 
 If a date is wrong, correct it by hand: [change a relation](../reference/console.md#changing-a-thing) in the console, or
-make an [edit](../reference/api.md#edits). The correction stays with that installation.
+make an [edit](../reference/api.md#edits). The correction stays with that installation, also after the machine is swapped.

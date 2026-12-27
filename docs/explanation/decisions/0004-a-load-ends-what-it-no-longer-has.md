@@ -25,6 +25,7 @@ the old pump. Few registers send their own history.
 
 ## Limits
 
-- One load that misses a relation by mistake, with the next one having it again, leaves two periods. `min_ratio` stops a
-  load that lost most of its records.
+- When one load misses a relation by mistake and the next has it again, the period goes on if the source sends its start date.
+  Without one there are two periods, with a gap between. `min_ratio` looks at records only, so a load that lost its relations
+  isn't stopped.
 - An earlier version ignores `history`. Its next full load deletes the ended relations.

@@ -231,11 +231,12 @@ relations:
 |---|---|---|
 | no longer has a relation | It is deleted. | It ends, and stays. The end is the day the one that took its place started, or today. |
 | has a new one with no start date | It has none, as if it had always been so. | It starts today if the source already had one of the type for the thing at either end. The first one known has no start, because nobody said. |
-| has one again that had ended | The old one is written over. | It gets a second period, beside the first. |
+| has one again that had ended | The old one is written over. | It gets a second period, beside the first. If it says the same start date as before, the first one goes on: the load between had missed it. |
+| has another thing under the same key | The old one is written over. | The old one ends, and the new one starts. |
 
 Dates that a source sends win. A relation that started today and is gone again in a load of the same day is deleted, as a
 mistake. To take away one that was never true, make an [edit](../reference/api.md#edits) with `unrelate`. Only a full load
-(`replace: true`) ends anything. Its counts say how many `ended`, and so does a dry run's.
+(`replace: true`) ends what it leaves out. Its counts say how many `ended`, and so does a dry run's.
 
 To see a thing as it was, add `?at=<ISO date>` to its relations, neighbors, tree or path. See
 [Swap a machine and keep both histories](../how-to/swap-equipment.md).

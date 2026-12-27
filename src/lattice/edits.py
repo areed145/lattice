@@ -501,7 +501,7 @@ class Edits:
         db.executemany("INSERT INTO record_aside (ns, source, key, entity, edit, data, seq, sent) VALUES (?,?,?,?,?,?,?,?)",
                        [tuple(r[k] for k in ("ns", "source", "key", "entity", "edit", "data", "seq", "sent")) for r in asides.values()])
         moves = [(src, was, r["key"], list(dict.fromkeys(r["names"]))) for (src, was), r in asides.items() if was != r["key"]]
-        self._renamed(ns, "aside", {(src, was): key for src, was, key, _ in moves})
+        self.renamed(ns, "aside", {(src, was): key for src, was, key, _ in moves})
 
         def follow(todo: list[tuple]) -> None:
             """the ids, the decisions and the names of what moved: a key is left before another record gets it"""
@@ -519,7 +519,7 @@ class Edits:
         follow([m for m in moves if m not in later])
         return take, lambda: follow(later)                # these have the key of a record that is here, which goes first
 
-    def _renamed(self, ns: str, what: str, moved: dict[tuple[str, str], str]) -> None:
+    def renamed(self, ns: str, what: str, moved: dict[tuple[str, str], str]) -> None:
         """sources gave records that are set aside, or relations that were corrected, another key: the edits' undos follow them.
         moved: {(source, key): the new key}"""
         S = self.S
@@ -753,7 +753,7 @@ class Edits:
                     moved[src, old] = new
                     self.said(ns, src, new, tuple(r[0]))
                     break
-        self._renamed(ns, "correction", moved)
+        self.renamed(ns, "correction", moved)
 
     def _write_correction(self, ns: str, source: str, key: str, row: dict | None, named: list | None = None) -> None:
         """store, change or drop a correction, and make the relation what it says. named: its ends, for one that may not be sent"""
