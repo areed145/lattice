@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The lake's deployment can give the other house a token of its own, `LATTICE_HEWIE_TOKEN`, that writes to the `home` namespace only, so that house can load
+  its Home Assistant registry on a schedule without the admin token. Reads stay open, and it no longer starts with every token blank (areed145/relay#213).
 - The terminal console's Ontology tab shows what connects to what: a grid of kinds, each cell with the relations that join two of them and
   how many there are, with those the ontology allows but nothing uses in amber, and those it doesn't allow in red. `v` or a tap
   opens it, and on a phone it is a list (#145).
