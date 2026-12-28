@@ -258,7 +258,7 @@ def test_the_map_closes_when_there_is_nothing_to_draw(lt):
 
     async def go(app, pilot, press):
         app.namespaces = ["home", "empty"]
-        await press("v", "N")
+        await press("v", "N", "down", "enter")
         assert not app.mapping and app.focused is app.query_one("#htree") and "404" not in text(app, "#status")
         assert "No hierarchies" in text(app, "#treeside") and "modem" not in text(app, "#map-caption")
         await press("v")
@@ -549,7 +549,7 @@ def test_a_thing_is_read_after_a_switch_of_namespace(lt, monkeypatch):
 
     async def go(app, pilot, press):
         app.namespaces = ["home", "other"]
-        await press("2", "N")
+        await press("2", "N", "down", "enter")
         assert app.lt.ns == "other"
         assert "Alone" in app.query_one("#entview").plain and "read it" not in app.query_one("#entview").plain
     drive(lt, (140, 60), go)

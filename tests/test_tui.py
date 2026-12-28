@@ -302,7 +302,7 @@ def test_neighbors_open_over_any_tab_and_esc_goes_back(loaded):
             await pilot.click("#--content-tab-tree")   # and on another only opens that one
             await settle(app, pilot)
             assert app.focused.id == "htree" and app.connected
-            await pilot.press("N")                     # another namespace: its list, with nothing of the first
+            await pilot.press("N", "down", "enter")                     # another namespace: its list, with nothing of the first
             await settle(app, pilot)
             assert app.lt.ns != "crm" and not app.connected and app.focus_id is None and eid not in text(app, "#nbrside")
     asyncio.run(go())
@@ -456,7 +456,7 @@ def test_an_error_from_the_namespace_before_is_dropped(loaded, monkeypatch):
             await pilot.press("r")
             while not asked.is_set():
                 await pilot.pause(0.05)
-            await pilot.press("N")
+            await pilot.press("N", "down", "enter")
             await pilot.pause(0.3)
             answers.set()
             await settle(app, pilot)
@@ -599,10 +599,54 @@ def test_issues_and_namespaces(loaded):
             await pilot.press("4", "i")
             await settle(app, pilot)
             assert "relation end not found" in text(app, "#issues-panel")
-            await pilot.press("N")                                 # the next namespace
+            await pilot.press("N", "down", "enter")                                 # the next namespace
             await settle(app, pilot)
             assert lt.ns == "other" and [e["name"] for e in app.ents] == ["Only one"]
             assert "No issues" in text(app, "#issues-panel")
+    asyncio.run(go())
+
+
+@pytest.mark.parametrize("width", [48, 140])
+def test_another_namespace_is_picked_with_the_key_or_a_tap_on_its_name(loaded, width):
+    """the footer says how, and a phone, which has no N, has the name on the status line (#142)"""
+    lt = client.Lattice("http://testserver", "crm")
+    for name in ("field", "other"):
+        client.Lattice("http://testserver", name).put_records("x", [{"key": "1", "name": f"Only one in {name}"}])
+
+    async def go():
+        app = console(lt)                          # it learns of the others when Home is read
+        async with app.run_test(size=(width, 34)) as pilot:
+            await settle(app, pilot)
+            assert app.active_bindings["N"].binding.show and app.active_bindings["N"].enabled
+            await pilot.press("N", "down", "down", "enter")        # crm, field, other
+            await settle(app, pilot)
+            assert lt.ns == "other" and [e["name"] for e in app.ents] == ["Only one in other"]
+            assert text(app, "#status").startswith("other ▾")
+            await pilot.click("#status", offset=(3, 0))
+            await pilot.pause()
+            listed = app.screen.query_one("OptionList")
+            assert [o.id for o in listed.options] == ["crm", "field", "other"] and listed.highlighted == 2
+            assert "1 entities" not in str(listed.options[1].prompt) and "1 entity" in str(listed.options[1].prompt)
+            await pilot.click("OptionList", offset=(4, 1))
+            await settle(app, pilot)
+            assert lt.ns == "field" and [e["name"] for e in app.ents] == ["Only one in field"]
+            await pilot.press("N", "escape")                       # and staying changes nothing
+            await settle(app, pilot)
+            assert lt.ns == "field" and len(app.screen_stack) == 1 and app.active_bindings["N"].enabled
+    asyncio.run(go())
+
+
+def test_one_namespace_has_no_other_to_pick(loaded):
+    lt = client.Lattice("http://testserver", "crm")
+
+    async def go():
+        app = console(lt)
+        async with app.run_test(size=(140, 34)) as pilot:
+            await settle(app, pilot)
+            await pilot.press("N")
+            await pilot.click("#status", offset=(3, 0))
+            await pilot.pause()
+            assert len(app.screen_stack) == 1 and "N" not in app.active_bindings and "▾" not in text(app, "#status")
     asyncio.run(go())
 
 
