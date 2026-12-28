@@ -54,6 +54,8 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
       network:
         relations: [connects_to, runs_on]
         where: {connection: [ethernet, wi-fi, runs on]}      # only relations whose attributes say one of these
+    maps:                               # flat plans that things have a place on (their attributes at and map; see maps.py)
+      yard: {label: The yard, unit: m}
     scoring:                            # how suggestions are scored (see scoring.py)
       model: probabilistic              # rules (the default) or probabilistic: one match probability per pair
       suggest_above: 0.05               # leave out pairs less likely than this
@@ -104,7 +106,8 @@ MATCH_MODES = ("exact", "suggest", "similar", "lookup")
 NORMALIZERS = ("trim", "lower", "upper", "alnum", "collapse", "digits")
 NAME = re.compile(r"^[A-Za-z][\w.-]{0,63}$")
 KEYS = {"strict", "kinds", "relations", "identifiers", "fields", "source_priority", "label", "description", "scoring",
-        "sources", "hierarchies", "interfaces"}
+        "sources", "hierarchies", "interfaces", "maps"}
+MAP_KEYS = {"label", "description", "unit"}
 INTERFACE_KEYS = {"label", "description", "signals", "verbs"}
 SIGNAL_KEYS = {"label", "description", "unit", "values"}
 VERB_KEYS = {"label", "description"}
@@ -126,7 +129,7 @@ def validate(o) -> list[str]:
     if not isinstance(o, dict):
         return ["the ontology must be a mapping"]
     errs = [f"unknown key {k}" for k in o if k not in KEYS]
-    for section in ("kinds", "relations", "identifiers", "fields", "sources", "hierarchies", "interfaces"):
+    for section in ("kinds", "relations", "identifiers", "fields", "sources", "hierarchies", "interfaces", "maps"):
         v = o.get(section)
         if v is None:
             continue
@@ -189,6 +192,9 @@ def validate(o) -> list[str]:
                 errs.append(f"sources.{name}.values: a mapping of field to {{source value: value}}")
     errs += _validate_hierarchies(o)
     errs += _validate_interfaces(o)
+    for name, spec in _mapping(o.get("maps")).items():
+        errs += [f"maps.{name}: unknown key {k}" for k in _mapping(spec) if k not in MAP_KEYS]
+        errs += [f"maps.{name}.{k}: text" for k in sorted(MAP_KEYS) if _mapping(spec).get(k) is not None and not isinstance(spec[k], str)]
     if o.get("source_priority") is not None and not isinstance(o["source_priority"], list):
         errs.append("source_priority: a list of sources")
     sc = o.get("scoring")
@@ -389,6 +395,8 @@ class Ontology:
         self.sources = {k: v or {} for k, v in (doc.get("sources") or {}).items()}
         self.scoring = {**DEFAULT_SCORING, **(doc.get("scoring") or {})}
         self.hierarchies = _hierarchies(doc)
+        self.maps = {k: {"label": (v or {}).get("label") or k, "description": (v or {}).get("description") or "", "unit": (v or {}).get("unit") or ""}
+                     for k, v in (doc.get("maps") or {}).items()}
         self.interfaces = {k: {"label": (v or {}).get("label") or k, "description": (v or {}).get("description") or "",
                                **{part: {n: {"label": n, **(s or {})} for n, s in ((v or {}).get(part) or {}).items()} for part in ("signals", "verbs")}}
                            for k, v in (doc.get("interfaces") or {}).items()}
