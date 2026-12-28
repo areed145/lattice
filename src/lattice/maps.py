@@ -41,7 +41,7 @@ def points(at: Any) -> list[list[float]]:
     return out
 
 
-def _nearest(store: Store, ns: str, placed: set[str]) -> Callable[[str], str | None]:
+def _nearest(store: Store, ns: str, placed: set[str]) -> Callable[..., str | None]:
     """a function that says which placed thing one is, or is in: the nearest one above it in any hierarchy"""
     above: dict[str, list[str]] = {}
     for name in store.ontology(ns).hierarchies:
