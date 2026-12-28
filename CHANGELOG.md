@@ -11,6 +11,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   change or retire the selected thing on Things and Tree; add a thing, mark things and list the retired on Things; undo once there is
   something to undo; and take an edit back on History. A thing's own screen has a line with all of its keys, with those that don't act
   on the highlighted line in gray. They were in the footer, cut off on a phone, or only on the `?` page (#99).
+- The lake's deployment can give the other house a token of its own, `LATTICE_HEWIE_TOKEN`, that writes to the `home` namespace only, so that house can load
+  its Home Assistant registry on a schedule without the admin token. Reads stay open, and it no longer starts with every token blank (areed145/relay#213).
 - The terminal console's Ontology tab shows what connects to what: a grid of kinds, each cell with the relations that join two of them and
   how many there are, with those the ontology allows but nothing uses in amber, and those it doesn't allow in red. `v` or a tap
   opens it, and on a phone it is a list (#145).
