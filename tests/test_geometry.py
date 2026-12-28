@@ -1,0 +1,100 @@
+"""Things with a place on the Earth: GeoJSON shapes, with what is inside what and what depends on what."""
+import json
+
+import pytest
+from starlette.testclient import TestClient
+
+from lattice import config
+from lattice.app import create_app
+from lattice.geometry import geometry, site_map
+from lattice.store import Store
+
+ONTO = {
+    "relations": {"part_of": {}, "powered_by": {"impact": "upstream"}, "flows_to": {"impact": "downstream"}},
+    "hierarchies": {"where": {"relations": ["part_of"]}},
+}
+RING = [[-103, 31], [-102.9, 31], [-102.9, 31.1], [-103, 31.1], [-103, 31]]
+
+
+def point(lon: float, lat: float) -> dict:
+    return {"type": "Point", "coordinates": [lon, lat]}
+
+
+def thing(key: str, **attributes) -> dict:
+    return {"key": key, "kind": "thing", "name": key, "identifiers": {"tag": key}, "attributes": attributes}
+
+
+@pytest.fixture
+def yard(store: Store) -> Store:
+    store.set_ontology("y", ONTO)
+    store.put_records("y", [thing("shed", geometry={"type": "Polygon", "coordinates": [RING]}), thing("pump", geometry=json.dumps(point(-102.95, 31.05))),
+                            thing("panel", latitude="31.2", longitude=-102.8), thing("tank", geometry=point(-102.7, 31)),
+                            thing("gauge"), thing("lost"), thing("site")], source="s")
+    store.put_relations("y", [{"type": t, "from": f"s:{a}", "to": f"s:{b}"} for t, a, b in (
+        ("part_of", "pump", "shed"), ("part_of", "gauge", "pump"), ("part_of", "shed", "site"), ("part_of", "lost", "site"),
+        ("powered_by", "gauge", "panel"), ("flows_to", "pump", "tank"), ("powered_by", "lost", "panel"), ("powered_by", "gauge", "pump"))], source="s")
+    return store
+
+
+def ids(s: Store) -> dict[str, str]:
+    return {e["name"]: e["id"] for e in s.entities("y")["entities"]}
+
+
+@pytest.mark.parametrize("shape", [
+    point(-103, 31), {"type": "MultiPoint", "coordinates": [[1, 2]]}, {"type": "LineString", "coordinates": [[1, 2], [3, 4]]},
+    {"type": "MultiLineString", "coordinates": [[[1, 2], [3, 4]]]}, {"type": "Polygon", "coordinates": [RING]},
+    {"type": "MultiPolygon", "coordinates": [[RING], [RING]]}])
+def test_a_shape_is_an_object_or_its_text(shape: dict):
+    assert geometry(shape) == geometry(json.dumps(shape)) == shape
+
+
+def test_a_height_is_left_out():
+    assert geometry({"type": "Point", "coordinates": [1, 2, 300], "crs": "x"}) == point(1, 2)
+
+
+@pytest.mark.parametrize(("wrong", "why"), [
+    ("POINT (1 2)", "not JSON"), (None, "type is one of"), ({"type": "GeometryCollection", "geometries": []}, "type is one of"),
+    (point(1432000.5, 6890000), "convert it to WGS 84 first"), (point(31, -103), "convert"), (point(float("nan"), 1), "finite"),
+    ({"type": "Point"}, "a longitude and a latitude"), ({"type": "Point", "coordinates": [1]}, "a longitude and a latitude"),
+    ({"type": "LineString", "coordinates": [[1, 2]]}, "a line needs 2"), ({"type": "LineString", "coordinates": []}, "not nested"),
+    ({"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1]]]}, "ends where it began"),
+    ({"type": "Polygon", "coordinates": RING}, "not nested|a longitude"), ({"type": "MultiPoint", "coordinates": [[1, 2]] * 10001}, "simplify")])
+def test_what_is_wrong_with_a_shape_is_said(wrong, why: str):
+    with pytest.raises(ValueError, match=why):
+        geometry(wrong)
+
+
+def test_a_map_has_its_things_and_what_depends_on_what(yard: Store):
+    m, i = site_map(yard, "y"), ids(yard)
+    assert m["type"] == "FeatureCollection" and m["bbox"] == [-103, 31, -102.7, 31.2]
+    assert {f["properties"]["name"]: f["properties"]["in"] for f in m["features"]} == {"shed": None, "pump": i["shed"], "panel": None, "tank": None}
+    assert next(f for f in m["features"] if f["id"] == i["panel"])["geometry"] == point(-102.8, 31.2)
+    # the gauge has no place of its own, so what reaches it reaches the pump it is on, and what has none at all is left out
+    assert sorted(m["links"]) == sorted([[i["panel"], i["pump"]], [i["pump"], i["tank"]]])
+
+
+def test_a_thing_without_a_place_is_where_the_nearest_above_it_is(yard: Store):
+    i = ids(yard)
+    assert site_map(yard, "y", [i["gauge"], i["pump"], i["lost"], "nothing"])["of"] == {
+        i["gauge"]: i["pump"], i["pump"]: i["pump"], i["lost"]: None, "nothing": None}
+
+
+def test_a_place_that_cannot_be_read_is_listed(yard: Store):
+    yard.put_records("y", [thing("pump", geometry="12 3"), thing("panel", latitude=31)], source="s")
+    m = site_map(yard, "y")
+    assert {f["properties"]["name"] for f in m["features"]} == {"shed", "tank"}
+    assert {p["name"]: p["why"] for p in m["problems"]} == {"pump": "it is not JSON", "panel": "each position is a longitude and a latitude"}
+
+
+def test_where_nothing_has_a_place_the_map_is_empty(store: Store):
+    store.put_records("plain", [thing("pump")], source="s")
+    assert site_map(store, "plain") == {"type": "FeatureCollection", "features": [], "links": [], "of": {}, "problems": []}
+
+
+def test_the_api_serves_the_map(yard: Store, tmp_path):
+    c = TestClient(create_app(config.Config(data_dir=str(tmp_path)), yard))
+    i = ids(yard)
+    got = c.get(f"/api/ns/y/map?of={i['gauge']},{i['tank']}").json()
+    assert len(got["features"]) == 4 and got["of"] == {i["gauge"]: i["pump"], i["tank"]: i["tank"]}
+    assert c.get("/api/ns/none/map").status_code == 404
+    assert c.get("/api/ns/y/map", params={"of": ",".join("x" * 1001)}).status_code == 400

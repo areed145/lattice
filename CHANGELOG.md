@@ -7,7 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Maps: an ontology can declare flat plans under `maps`, a thing's `at` and `map` attributes say where it is on one, and `GET /api/ns/<ns>/maps` serves what is on each, what is inside what and what depends on what. A map has a unit and no coordinates on the Earth (#150).
+- Places on the Earth: a thing's `geometry` attribute is a GeoJSON point, line or area in longitude and latitude, or it has a `latitude` and a `longitude`. `GET /api/ns/<ns>/map` serves them as a FeatureCollection, with what is inside what and what depends on what (#150, #152).
 - The terminal console shows the keys that change things where they work, on the line of choices, so a tap does the same on a phone:
   change or retire the selected thing on Things and Tree; add a thing, mark things and list the retired on Things; undo once there is
   something to undo; and take an edit back on History. A thing's own screen has a line with all of its keys, with those that don't act
