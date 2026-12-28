@@ -45,7 +45,7 @@ Each open page is one process on the server, at most `console.limit` of them. Th
 | `g` | Go to any thing: an id, `source:key` or `scheme=value` |
 | `e` `x` `j` `a` | [Change](#changing-a-thing), split, join or keep apart the selected thing (see [Things](#things)) |
 | `n` | The selected thing's [neighbors](#neighbors); `esc` goes back |
-| `N` | The next namespace |
+| `N` | The list of namespaces: enter or a tap shows that one on every tab. A click or a tap on the namespace's name, at the bottom left, opens it too. |
 | `r` | Refresh now (Home, the issues and History also refresh every `--refresh` seconds) |
 | `0` | Go to another piece of Ops OS, once `OPS_OS_LINKS` [says where they are](https://areed145.github.io/relay/reference/console/#going-to-another-piece) |
 | `?` / `q` | Every key / quit |

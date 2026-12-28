@@ -36,6 +36,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The terminal console shows how to get to another namespace. `N` is in the footer whenever there is another, and opens a list to pick
+  from, and so does a click or a tap on the namespace's name at the bottom left, which is the way on a phone. `N` used to go to
+  the next one, and only the `?` page said so (#142).
 - A write that can't start, because another process holds the database file, no longer leaves Lattice hanging until a restart (#138). The
   write fails as before, and the next one goes ahead. A write that fails as it is saved is rolled back, so later writes work too.
 - A request and the thread that publishes to Relay no longer read the store at the same moment (#137). When `relay.namespaces` is empty, a

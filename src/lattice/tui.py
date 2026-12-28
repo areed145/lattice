@@ -22,7 +22,7 @@ It opens on a splash of the ``lattice`` banner (any key skips it), then six tabs
 
 ``n`` shows what the selected thing is connected to, on any tab: its neighbors, grouped by relation, opened a hop at a
 time (``v`` draws them), and ``esc`` goes back. ``g`` does the same for any reference (an id, ``source:key`` or
-``scheme=value``). ``1``-``6`` switch tabs, ``N`` switches namespace, ``r`` refreshes, ``?`` shows the keys and ``q``
+``scheme=value``). ``1``-``6`` switch tabs, ``N`` lists the namespaces to switch to, ``r`` refreshes, ``?`` shows the keys and ``q``
 quits.
 
 Everything goes through :class:`lattice.client.Lattice`, like the scripting commands, and draws with the same Rich
@@ -44,6 +44,7 @@ from collections.abc import Iterable
 from typing import Any, ClassVar
 
 from rich.console import Console, Group
+from rich.style import Style
 from rich.text import Text
 from textual import events, on, work
 from textual.worker import get_current_worker
@@ -53,7 +54,8 @@ from textual.containers import Horizontal, ScrollableContainer, Vertical, Vertic
 from textual.geometry import Region
 from textual.screen import ModalScreen
 from textual.theme import Theme
-from textual.widgets import DataTable, Footer, Header, Input, Static, TabbedContent, TabPane, Tree
+from textual.widgets import DataTable, Footer, Header, Input, OptionList, Static, TabbedContent, TabPane, Tree
+from textual.widgets.option_list import Option
 
 from . import console as C
 from . import drawing as D
@@ -86,7 +88,8 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b]enter[/]        jump to the detail pane (tab or esc to come back)
   [b]g[/]            go to a thing: an id, source:key or scheme=value
   [b]n[/]            what the selected thing is connected to; [b]esc[/] back
-  [b]N[/]            the next namespace
+  [b]N[/]            another namespace, from a list; a click or a tap on its name
+               at the bottom does the same
   [b]r[/]            refresh now
   [b]0[/]            go to another piece of Ops OS, when it is set up
 
@@ -269,6 +272,52 @@ class Ask(ModalScreen[str]):
     @on(Input.Submitted)
     def done(self, ev: Input.Submitted) -> None:
         self.dismiss(ev.value.strip())
+
+
+class Namespaces(ModalScreen[str | None]):
+    """The namespaces to show. Gives the one picked, by Enter or a tap, or None."""
+    DEFAULT_CSS = f"""
+    Namespaces {{ align: center middle; background: {CANVAS} 60%; }}
+    Namespaces > Vertical {{ width: 64; max-width: 96%; height: auto; max-height: 90%; padding: 1 2; background: {PANEL};
+                             border: round {ACCENT}; }}
+    Namespaces OptionList {{ height: auto; max-height: 100%; margin: 1 0; padding: 0; border: none; background: {PANEL}; }}
+    Namespaces OptionList:focus {{ border: none; }}
+    """
+    BINDINGS: ClassVar = [Binding("escape,q,N", "leave", "close")]
+
+    def __init__(self, rows: list[dict], here: str):
+        super().__init__()
+        self.rows, self.here = rows, here
+
+    def compose(self) -> ComposeResult:
+        with Vertical():
+            yield Static(Text("Show the namespace", style=f"bold {ACCENT}"))
+            yield OptionList(*(self._row(r) for r in self.rows))
+            yield Static(Text("enter or a tap; esc stays here", style="dim"))
+
+    def _row(self, r: dict) -> Option:
+        label = r.get("label")
+        says = [label] if label and label != r["name"] else []
+        says += [f"{r['entities']:,} {'entity' if r['entities'] == 1 else 'entities'}"] if "entities" in r else []
+        return Option(Text.assemble(("● " if r["name"] == self.here else "  ", ACCENT), (r["name"], "bold"),
+                                    ("  " + " · ".join(says), "dim")), id=r["name"])
+
+    def on_mount(self) -> None:
+        names = [r["name"] for r in self.rows]
+        rows = self.query_one(OptionList)
+        rows.highlighted = names.index(self.here) if self.here in names else 0
+        rows.focus()
+
+    @on(OptionList.OptionSelected)
+    def _picked(self, ev: OptionList.OptionSelected) -> None:
+        self._leave(ev.option.id)
+
+    def action_leave(self) -> None:
+        self._leave(None)
+
+    def _leave(self, name: str | None) -> None:
+        if self.is_current:                       # a second key can be waiting behind the one that closed it
+            self.dismiss(name)
 
 
 class HelpScreen(ModalScreen):
@@ -622,7 +671,7 @@ class LatticeTUI(Switching):
         Binding("right_square_bracket", "step(1)", "tab after", show=False),
         Binding("g", "goto", "go to"),
         Binding("n", "neighbors", "neighbors", show=False),
-        Binding("N", "next_namespace", "namespace", show=False),
+        Binding("N", "namespaces", "namespace"),
         Binding("r", "refresh", "refresh"),
         Binding("e", "edit", "change", show=False),       # these act on the selected thing, on any tab
         Binding("u", "undo_edit", "undo", show=False),              # on Review, u undoes the last answer
@@ -647,6 +696,7 @@ class LatticeTUI(Switching):
         self.by = by or _user()
         self.every, self.splash = refresh, splash
         self.namespaces = list(namespaces or ([lt.ns] if lt.ns and lt.ns != "-" else []))
+        self.about: dict[str, dict] = {}          # what the service says of each namespace: its label, how many entities
         self.filters: dict = {}
         self.sort = "score"
         self.items: list[dict] = []
@@ -808,13 +858,17 @@ class LatticeTUI(Switching):
         self.call_from_thread(go)
 
     def say(self, msg: str, style: str = "") -> None:
-        line = Text.assemble((self.lt.ns, f"bold {ACCENT}"), ("  ·  ", C.DIM), (msg, style or C.DIM))
+        name = Style.parse(f"bold {ACCENT}")
+        others = self.others()
+        if others:                                # a phone has no N: a tap on the name does the same
+            name += Style(meta={"@click": "app.namespaces"})
+        line = Text.assemble((self.lt.ns + (" ▾" if others else ""), name), ("  ·  ", C.DIM), (msg, style or C.DIM))
         self.query_one("#status", Static).update(line)
 
     def check_action(self, action: str, parameters: tuple) -> bool | None:
         if len(self.screen_stack) > 1 and action != "quit":
             return False  # the main screen's keys sleep while a dialog is open
-        needs = {"answer": self.items, "skip": self.items, "undo": self.undo_stack, "undecide": self.decs}
+        needs = {"namespaces": self.others(), "answer": self.items, "skip": self.items, "undo": self.undo_stack, "undecide": self.decs}
         if action in needs and not needs[action]:
             return False                          # there is nothing for it to act on, so it doesn't show
         return super().check_action(action, parameters)
@@ -952,12 +1006,20 @@ class LatticeTUI(Switching):
         if self.focus_id:
             self.load_neighbors(self.focus_id, again=True)
 
-    def action_next_namespace(self) -> None:
-        if len(self.namespaces) < 2:
-            self.say("this Lattice has only one namespace" if self.namespaces else "no namespaces yet", C.WARN)
+    def others(self) -> list[str]:
+        """the namespaces there are to go to"""
+        return [n for n in self.namespaces if n != self.lt.ns]
+
+    def action_namespaces(self) -> None:
+        if len(self.screen_stack) == 1:           # a tap comes here without check_action
+            self.push_screen(Namespaces([self.about.get(n, {"name": n}) for n in self.namespaces], self.lt.ns), self.show_namespace)
+
+    def show_namespace(self, name: str | None) -> None:
+        """every tab on another namespace, with nothing of the one before"""
+        self.refresh_bindings()                   # check_action put the footer's keys to sleep
+        if name is None or name == self.lt.ns:
             return
-        i = self.namespaces.index(self.lt.ns) if self.lt.ns in self.namespaces else -1
-        self.lt.ns = self.namespaces[(i + 1) % len(self.namespaces)]
+        self.lt.ns = name
         self.sub_title = self.where
         self.filters, self.search, self.skipped, self.undo_stack = {}, {}, set(), []
         self.failed.clear()                       # those were the other namespace's lists
@@ -984,19 +1046,20 @@ class LatticeTUI(Switching):
     def load_home(self) -> None:
         try:
             svc = self.lt.service()
-            self.namespaces = [n["name"] for n in svc["namespaces"]]
+            names = [n["name"] for n in svc["namespaces"]]
             infos = []
-            for n in self.namespaces:
+            for n in names:
                 other = copy.copy(self.lt)          # never move self.lt: other workers are using it
                 other.ns = n
                 infos.append(other.info())
-            evs = self._latest_events(12) if self.lt.ns in self.namespaces else []
+            evs = self._latest_events(12) if self.lt.ns in names else []
         except Exception as e:  # shown, not raised: the screen stays up
             self.post_error(self._home_read, [], str(e))
             return
         mine = [i for i in infos if i["name"] == self.lt.ns]
 
         needs = C.attention(infos, self.lt.ns)
+        self.post(self._namespaces_read, svc["namespaces"])
         self.post(self._home_read, needs)
 
         def view(w):
@@ -1006,13 +1069,18 @@ class LatticeTUI(Switching):
             if evs:
                 parts += [Text(""), Text("Latest events", style=f"bold {C.INK}")]
                 parts += [C.event_line(ev) for ev in evs]
-            if not self.namespaces:
+            if not names:
                 parts += [Text(""), Text("Load a first source with `lattice sync FOLDER` or `lattice push`, then press r.",
                                          style=C.DIM)]
-            elif len(self.namespaces) > 1:
-                parts += [Text(""), Text(f"Showing {self.lt.ns}: N for the next namespace.", style=C.DIM)]
+            elif len(names) > 1:
+                parts += [Text(""), Text(f"Showing {self.lt.ns}: N, or its name at the bottom, for another namespace.",
+                                         style=C.DIM)]
             return Group(*parts)
         self.post(self.show_in, "#home-panel", view)
+
+    def _namespaces_read(self, rows: list[dict]) -> None:
+        self.namespaces, self.about = [r["name"] for r in rows], {r["name"]: r for r in rows}
+        self.refresh_bindings()                   # N shows once there is another
 
     def _home_read(self, needs: list, unread: str = "") -> None:
         said, self.unread = self.unread, unread
