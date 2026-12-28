@@ -618,7 +618,7 @@ def test_each_tab_says_its_choices_and_their_keys(lt, width):
     async def go(app, pilot, press):
         first, second = (h["label"] for h in app.hiers)
         said = choices(app)
-        assert said == [f"h Hierarchy {first} · {second}", "v Show as List · Map", "n What it connects to"]
+        assert said == [f"h Hierarchy {first} · {second}", "v Show as List · Map", "e Change or retire it", "n What it connects to"]
         await tap(app, pilot, "Map")
         assert app.mapping and app.query_one(MapView).drawing
         await tap(app, pilot, second)
@@ -626,7 +626,7 @@ def test_each_tab_says_its_choices_and_their_keys(lt, width):
         await tap(app, pilot, "List")
         assert not app.mapping
         await tap(app, pilot, "What it connects to")
-        assert app.connected and choices(app) == ["v Show as List · Drawing", "esc Back"]
+        assert app.connected and choices(app) == ["e Change or retire it", "v Show as List · Drawing", "esc Back"]
         await tap(app, pilot, "Drawing")
         assert app.drawn and app.query_one(AroundView).drawing
         await tap(app, pilot, "Back")
@@ -641,7 +641,8 @@ def test_each_tab_says_its_choices_and_their_keys(lt, width):
 def test_v_draws_a_thing_from_the_list_of_things(lt):
     async def go(app, pilot, press):
         await press("2", "down")
-        assert choices(app) == ["n What it connects to", "v Draw it"]
+        assert choices(app) == ["e Change or retire it", "+ Add a thing", "space Mark it", "m Mark all found", "w What was retired",
+                                "n What it connects to", "v Draw it"]
         eid = app.selected
         await press("v")
         a = app.query_one(AroundView)
