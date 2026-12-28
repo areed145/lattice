@@ -87,9 +87,10 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b]↑ ↓ PgUp PgDn[/] move in the list
   [b]enter[/]        jump to the detail pane (tab or esc to come back)
   [b]g[/]            go to a thing: an id, source:key or scheme=value
-  [b]n[/]            what the selected thing is connected to; [b]esc[/] back
-  [b]N[/]            another namespace, from a list; a click or a tap on its name
-               at the bottom does the same
+  [b]n[/]            what the selected thing connects to; [b]esc[/] back
+  [b]v[/]            the same as a drawing: a map of the hierarchy on Tree, one
+               thing and what it connects to on Things; again for the list
+  [b]N[/]            another namespace, from a list
   [b]r[/]            refresh now
   [b]0[/]            go to another piece of Ops OS, when it is set up
 
@@ -107,13 +108,12 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b]x[/]            split a record off (its number or source:key)
   [b]j[/] / [b]a[/]        join with / keep apart from another thing, for good
 
-  [b {ACCENT}]Tree[/] and [b {ACCENT}]neighbors[/]
+  [b {ACCENT}]Tree[/] and [b {ACCENT}]what a thing connects to[/]
   [b]→[/] or [b]enter[/]   open a level;  [b]←[/]  close it
   [b]h[/]            the next hierarchy
-  [b]v[/]            draw the hierarchy as a map (and back); the arrow
-               keys or a click pick a thing on it, [b]t[/] the next top
-               On neighbors, [b]v[/] draws the thing and what it connects
-               to, and [b]enter[/] goes on to the one picked
+  [b]v[/]            a drawing instead of the list, and back; the arrow keys
+               or a click pick a thing on it. On a map [b]t[/] is the
+               next top; on one thing [b]enter[/] goes on to the one picked
 
   [b {ACCENT}]Review[/]
   [b]s[/] same thing   [b]d[/] different   [b]k[/] skip   [b]u[/] undo
@@ -428,7 +428,6 @@ class EntityTable(DataTable):
         Binding("plus", "app.new_thing", "new"),
         Binding("space", "app.mark", "mark"),
         Binding("m", "app.mark_all", "mark all"),
-        Binding("n", "app.neighbors", "neighbors"),
         Binding("c", "app.conflicts", "disagree"),
         Binding("x", "app.split", "split off"),
         Binding("w", "app.retired", "retired"),
@@ -460,13 +459,8 @@ class OpenTree(Tree):
             self.move_cursor(node.parent)
 
 
-class HierTree(OpenTree):
-    BINDINGS = [Binding("h", "app.next_hierarchy", "hierarchy"), Binding("v", "app.map", "map"),
-                Binding("n", "app.neighbors", "neighbors")]
-
-
 class NbrTree(OpenTree):
-    BINDINGS = [Binding("escape", "app.leave_neighbors", "back"), Binding("v", "app.around", "draw")]
+    BINDINGS = [Binding("escape", "app.leave_neighbors", "back")]
 
 
 class DrawingView(ScrollableContainer, can_focus=True):
@@ -531,8 +525,6 @@ class DrawingView(ScrollableContainer, can_focus=True):
 class MapView(DrawingView):
     """A hierarchy drawn as a map."""
     BINDINGS = [
-        Binding("v", "app.map", "list"),
-        Binding("h", "app.next_hierarchy", "hierarchy"),
         Binding("t", "app.next_top", "next top"),
         Binding("left", "out", "above", show=False),
         Binding("right,enter", "into", "below", show=False),
@@ -572,7 +564,6 @@ class AroundView(DrawingView):
     """One thing, drawn with what points at it and what it points at."""
     BINDINGS = [
         Binding("escape", "app.leave_neighbors", "back"),
-        Binding("v", "app.around", "list"),
         Binding("enter", "go", "go on to it"),
         Binding("left", "side(-1)", "left", show=False),
         Binding("right", "side(1)", "right", show=False),
@@ -641,6 +632,7 @@ class LatticeTUI(Switching):
     DataTable > .datatable--cursor {{ background: {ACCENT_SOFT}; }}
     Tree {{ background: {CANVAS}; border: round {LINE}; }}
     Tree:focus {{ border: round {ACCENT}; }}
+    .choices {{ height: auto; padding: 0 1; background: {PANEL}; }}
     .head {{ height: auto; padding: 0 1; }}
     .detail {{ height: 1fr; border: round {LINE}; background: {CANVAS}; padding: 0 1; }}
     .detail:focus-within {{ border: round {ACCENT}; }}
@@ -671,7 +663,9 @@ class LatticeTUI(Switching):
         Binding("right_square_bracket", "step(1)", "tab after", show=False),
         Binding("g", "goto", "go to"),
         Binding("n", "neighbors", "neighbors", show=False),
-        Binding("N", "namespaces", "namespace"),
+        Binding("N", "namespaces", "namespace", show=False),   # these four are on the line of choices
+        Binding("h", "next_hierarchy", "hierarchy", show=False),
+        Binding("v", "view", "list or drawing", show=False),
         Binding("r", "refresh", "refresh"),
         Binding("e", "edit", "change", show=False),       # these act on the selected thing, on any tab
         Binding("u", "undo_edit", "undo", show=False),              # on Review, u undoes the last answer
@@ -730,10 +724,12 @@ class LatticeTUI(Switching):
         yield Header(icon="")
         with TabbedContent(initial=self.first_tab, id="tabs"):
             with TabPane("1 Home", id="home"):
+                yield Static(classes="choices")
                 with VerticalScroll(id="home-scroll", classes="page"):
                     yield Static(id="needs")      # not a Panel: what that draws can't hold links
                     yield Panel(id="home-panel")
             with TabPane("2 Things", id="things"):
+                yield Static(classes="choices")
                 with Vertical(id="ent-listing"):
                     yield Static(id="ehead", classes="head")
                     yield EntityTable(id="ents", cursor_type="row")
@@ -747,8 +743,9 @@ class LatticeTUI(Switching):
                     yield AroundView(id="around")
                     yield Static(id="around-caption", classes="head")
             with TabPane("3 Tree", id="tree"):
+                yield Static(classes="choices")
                 with Horizontal(id="listing"):
-                    yield HierTree("hierarchy", id="htree")
+                    yield OpenTree("hierarchy", id="htree")
                     with VerticalScroll(classes="detail", id="tree-scroll"):
                         yield Panel(id="treeside")
                 with Vertical(id="mapping"):
@@ -756,6 +753,7 @@ class LatticeTUI(Switching):
                     yield MapView(id="map")
                     yield Static(id="map-caption")
             with TabPane("4 Review", id="review"):
+                yield Static(classes="choices")
                 with Vertical(id="pairs"):
                     yield Static(id="qhead", classes="head")
                     yield QueueTable(id="qtable", cursor_type="row")
@@ -764,9 +762,11 @@ class LatticeTUI(Switching):
                 with IssuesPage(id="issues-scroll", classes="page"):
                     yield Panel(id="issues-panel")
             with TabPane("5 Ontology", id="ontology"):
+                yield Static(classes="choices")
                 with VerticalScroll(id="onto-scroll", classes="page"):
                     yield Panel(id="onto")
             with TabPane("6 History", id="history"):
+                yield Static(classes="choices")
                 with Vertical():
                     yield DecisionTable(id="decs", cursor_type="row")
                     with VerticalScroll(classes="detail", id="events-scroll"):
@@ -800,6 +800,7 @@ class LatticeTUI(Switching):
 
     def on_resize(self, event) -> None:
         self._lay_out(event.size.width)
+        self.call_after_refresh(self._choices)
 
     def _lay_out(self, width: int) -> None:
         """the tables' columns for this width, and their rows again when that changed them"""
@@ -868,7 +869,10 @@ class LatticeTUI(Switching):
     def check_action(self, action: str, parameters: tuple) -> bool | None:
         if len(self.screen_stack) > 1 and action != "quit":
             return False  # the main screen's keys sleep while a dialog is open
-        needs = {"namespaces": self.others(), "answer": self.items, "skip": self.items, "undo": self.undo_stack, "undecide": self.decs}
+        tabs = self.query("#tabs")                # none before the first screen is laid out
+        tab = tabs.first(TabbedContent).active if tabs else ""
+        needs = {"namespaces": self.others(), "next_hierarchy": tab == "tree" and len(self.hiers) > 1,
+                 "view": tab in ("things", "tree"), "answer": self.items, "skip": self.items, "undo": self.undo_stack, "undecide": self.decs}
         if action in needs and not needs[action]:
             return False                          # there is nothing for it to act on, so it doesn't show
         return super().check_action(action, parameters)
@@ -953,6 +957,63 @@ class LatticeTUI(Switching):
     def _own_pick(self) -> None:
         """the keys act on what the open tab shows; a tab with nothing picked leaves them on the last thing"""
         self.selected = self.picks.get(self.shown(), self.selected)
+        self._choices()
+
+    # ------------------------------------------------------------------ the line of choices
+    def choices(self) -> list[Text]:
+        """what can be chosen on the open tab, each with its key, what it does and what is chosen now"""
+        tab = self.query_one("#tabs", TabbedContent).active
+        out = []
+
+        def add(key: str, says: str, *options: tuple[str, bool, str]) -> None:
+            """options: what each says, whether it is the one chosen, and what a tap on it does"""
+            line = Text.assemble((f" {key} ", f"bold {CANVAS} on {ACCENT}"), (f" {says} " if says else "", C.DIM))
+            for i, (name, on, tap) in enumerate(options):
+                style = Style.parse(f"bold {ACCENT}" if on else C.INK) + Style(meta={"@click": tap} if tap else None)
+                line.append(" · " if i else " ", style=C.DIM)
+                line.append(name, style=style)
+            out.append(line)
+
+        if self.others():
+            add("N", "Namespace", (f"{self.lt.ns} ▾", True, "app.namespaces"))
+        if tab == "tree" and self.hiers:
+            if len(self.hiers) > 1:
+                add("h", "Hierarchy", *((h["label"], h["name"] == self.hier, f"app.hierarchy({h['name']!r})") for h in self.hiers))
+            add("v", "Show as", ("List", not self.mapping, "app.view" if self.mapping else ""),
+                ("Map", self.mapping, "" if self.mapping else "app.view"))
+        if tab == "things" and self.connected:
+            add("v", "Show as", ("List", not self.drawn, "app.view" if self.drawn else ""),
+                ("Drawing", self.drawn, "" if self.drawn else "app.view"))
+            add("esc", "", ("Back", False, "app.leave_neighbors"))
+        elif tab in ("things", "tree") and self.selected:
+            add("n", "", ("What it connects to", False, "app.neighbors"))
+            if tab == "things":
+                add("v", "", ("Draw it", False, "app.view"))
+        return out
+
+    def _choices(self) -> None:
+        """draw the line of choices: as many beside each other as fit, never one cut in two"""
+        tab = self.query_one("#tabs", TabbedContent).active
+        lines: list[Text] = []
+        for c in self.choices():
+            if lines and lines[-1].cell_len + 3 + c.cell_len <= self.size.width - 2:
+                lines[-1] = Text.assemble(lines[-1], "   ", c)
+            else:
+                lines.append(c)
+        line = self.query_one(f"#{tab} > .choices", Static)
+        line.display = bool(lines)
+        line.update(Text("\n").join(lines))
+
+    def action_view(self) -> None:
+        """v on every tab: what it shows as a drawing, and as a list again"""
+        tab = self.query_one("#tabs", TabbedContent).active
+        if tab == "tree":
+            self.action_map()
+        elif self.connected:
+            self.action_around()
+        elif self.selected:                       # from the list of things, straight to the drawing of one
+            self.set_drawn(True)
+            self.action_neighbors()
 
     def action_detail(self) -> None:
         tab = self.query_one("#tabs", TabbedContent).active
@@ -1080,7 +1141,8 @@ class LatticeTUI(Switching):
 
     def _namespaces_read(self, rows: list[dict]) -> None:
         self.namespaces, self.about = [r["name"] for r in rows], {r["name"]: r for r in rows}
-        self.refresh_bindings()                   # N shows once there is another
+        self.refresh_bindings()
+        self._choices()                           # N is there once there is another
 
     def _home_read(self, needs: list, unread: str = "") -> None:
         said, self.unread = self.unread, unread
@@ -1497,7 +1559,7 @@ class LatticeTUI(Switching):
     def _tree_roots(self) -> None:
         tree = self.query_one("#htree", Tree)
         tree.clear()
-        self._picked("#htree", None)
+        self._picked("#htree", None)              # and the line of choices has the hierarchies
         if self.mapping and self.hiers:
             self.load_map(self.query_one(MapView).chosen)
         elif self.mapping:
@@ -1509,13 +1571,17 @@ class LatticeTUI(Switching):
         h = next(x for x in self.hiers if x["name"] == self.hier)
         tree.root.set_label(Text(h["label"]))
         self.clear_pane("#treeside", Group(C.hierarchies_view(self.hiers), Text(""),
-                                           Text("h for the next hierarchy; → opens a level; v draws a map.", style=C.DIM)))
+                                           Text("→ opens a level, ← closes it.", style=C.DIM)))
         self.fill(tree.root, None)
 
     def action_next_hierarchy(self) -> None:
         if self.hiers:
             names = [h["name"] for h in self.hiers]
-            self.hier = names[(names.index(self.hier) + 1) % len(names)]
+            self.action_hierarchy(names[(names.index(self.hier) + 1) % len(names)])
+
+    def action_hierarchy(self, name: str) -> None:
+        if name != self.hier:
+            self.hier = name
             self._tree_roots()
 
     def action_map(self) -> None:
@@ -1611,7 +1677,8 @@ class LatticeTUI(Switching):
             return
         head.append(f"   {D.label(m.top)}", style=C.DIM)
         if len(self.tops) > 1 and m.top["id"] in self.tops:
-            head.append(f"   {self.tops.index(m.top['id']) + 1} of {len(self.tops)}, t for the next", style=C.DIM)
+            head.append(f"   {self.tops.index(m.top['id']) + 1} of {len(self.tops)}, ", style=C.DIM)
+            head.append("t for the next", style=Style(meta={"@click": "app.next_top"}))
         self.query_one("#map-head", Static).update(head)
         self.query_one("#map-caption", Static).update(D.map_caption(m.top, m.chosen, h.get("outside")))
 

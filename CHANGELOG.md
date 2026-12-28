@@ -36,7 +36,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- The terminal console shows how to get to another namespace. `N` is in the footer whenever there is another, and opens a list to pick
+- The terminal console shows its choices where they work. A line at the top of each tab has the namespace, the hierarchy, list or
+  drawing, and what a thing connects to, each with its key and what is chosen now, and a click or a tap does the same. `v` means list
+  or drawing on every tab that has both, wherever the focus is, and draws the selected thing from the list of things too. These keys
+  were only in the footer or on the `?` page (#144).
+- The terminal console shows how to get to another namespace. `N` is on the screen whenever there is another, and opens a list to pick
   from, and so does a click or a tap on the namespace's name at the bottom left, which is the way on a phone. `N` used to go to
   the next one, and only the `?` page said so (#142).
 - A write that can't start, because another process holds the database file, no longer leaves Lattice hanging until a restart (#138). The

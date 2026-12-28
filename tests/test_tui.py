@@ -608,7 +608,7 @@ def test_issues_and_namespaces(loaded):
 
 @pytest.mark.parametrize("width", [48, 140])
 def test_another_namespace_is_picked_with_the_key_or_a_tap_on_its_name(loaded, width):
-    """the footer says how, and a phone, which has no N, has the name on the status line (#142)"""
+    """the line at the top says how, and a phone, which has no N, has the name to tap there and on the status line (#142)"""
     lt = client.Lattice("http://testserver", "crm")
     for name in ("field", "other"):
         client.Lattice("http://testserver", name).put_records("x", [{"key": "1", "name": f"Only one in {name}"}])
@@ -617,7 +617,7 @@ def test_another_namespace_is_picked_with_the_key_or_a_tap_on_its_name(loaded, w
         app = console(lt)                          # it learns of the others when Home is read
         async with app.run_test(size=(width, 34)) as pilot:
             await settle(app, pilot)
-            assert app.active_bindings["N"].binding.show and app.active_bindings["N"].enabled
+            assert "N  Namespace  crm ▾" in str(app.query_one("#home > .choices").render()) and app.active_bindings["N"].enabled
             await pilot.press("N", "down", "down", "enter")        # crm, field, other
             await settle(app, pilot)
             assert lt.ns == "other" and [e["name"] for e in app.ents] == ["Only one in other"]
