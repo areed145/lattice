@@ -175,28 +175,29 @@ so the tree and path routes answer in milliseconds on a million records, and fol
 use the relations of that day. See [The console](../reference/console.md#tree) and
 [HTTP API](../reference/api.md#hierarchies).
 
-## Maps
+## Places
 
-A map is a flat plan that things have a place on: a field, an airport, one floor of a house. It has a unit, and no address or
-coordinates on the Earth, so a map says nothing about where a site is.
-
-```yaml
-maps:
-  yard:  {label: The yard, unit: m}
-  floor: {label: Ground floor, unit: ft}
-```
-
-Two attributes of a thing say where it is:
+Where a thing is on the Earth is an attribute like any other: a source can send it, and a person can
+[set it by hand](../how-to/maintain.md). The ontology declares nothing for it.
 
 | Attribute | What it is |
 |---|---|
-| `at` | A point, `120 45`; a line, `0 0, 80 0`; or an outline, which ends where it began: `0 0, 20 0, 20 12, 0 12, 0 0`. x goes right and y goes up. A list of points, `[[0, 0], [80, 0]]`, works too. |
-| `map` | The map's name. It can be left out when there is only one. |
+| `geometry` | A [GeoJSON](https://www.rfc-editor.org/rfc/rfc7946) geometry, as an object or its text: a point, a line, an area, or several of one (`Point`, `LineString`, `Polygon` and the `Multi` form of each) |
+| `latitude`, `longitude` | For a thing that is a point and has no `geometry` |
 
-They are attributes like any other: a source can send them, and a person can [set them by hand](../how-to/maintain.md).
-`GET .../maps` serves each map with its things, what is inside what by the hierarchies, and what depends on what by the
-relations with `impact`. A thing without a place is where the nearest thing above it is, so a sensor in a room needs none. A
-place that can't be read is listed under `problems`, and refuses nothing.
+```json
+{"type": "Point", "coordinates": [-103.3512, 31.9478]}
+```
+
+Positions are longitude first and then latitude, in degrees of WGS 84, which is what GPS gives and GeoJSON requires. Many shapefiles are
+in another system, such as feet of a state plane. Whoever loads one converts it first, and Lattice says so when a number can't
+be a longitude or a latitude. A shape has at most 10,000 positions.
+
+`GET .../map` serves every shape, with what is inside what by the hierarchies, and what depends on what by the relations
+with `impact`. A thing without a place is where the nearest thing above it is, so a sensor in a room needs none. A place that
+can't be read is listed under `problems`, and refuses nothing.
+
+Where a home is, is personal. Anyone who may read a namespace can read the places in it.
 
 ## Impact
 

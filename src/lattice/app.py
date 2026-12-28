@@ -29,7 +29,7 @@ from starlette.staticfiles import StaticFiles
 
 from . import __version__, config, formats
 from .console import print_banner
-from .maps import maps as read_maps
+from .geometry import site_map as read_map
 from .store import QUEUE_MAX, Invalid, NotFound, Store
 
 log = logging.getLogger("lattice")
@@ -271,11 +271,11 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
             raise Invalid("ref: the thing to find the place of")
         return S.path(known(ns), ref, **_hier(request))
 
-    def maps(request, ns):
+    def site_map(request, ns):
         of = [i for x in request.query_params.getlist("of") for i in x.split(",") if i]
         if len(of) > 1000:
             raise Invalid("of: 1,000 things at most")
-        return read_maps(S, known(ns), of)
+        return read_map(S, known(ns), of)
 
     # ------------------------------------------------------------------ relations and graph
     def relations(request, ns):
@@ -423,7 +423,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         Route(N + "/hierarchies/{name}/check", h(hierarchy_check)),
         Route(N + "/hierarchies/{name}/tree", h(tree)),
         Route(N + "/hierarchies/{name}/path", h(path)),
-        Route(N + "/maps", h(maps)),
+        Route(N + "/map", h(site_map)),
         Route(N + "/review", h(queue)),
         Route(N + "/review/changes", h(queue_changes)),
         Route(N + "/relations", h(relations), methods=["GET", "POST"]),

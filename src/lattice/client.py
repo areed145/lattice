@@ -190,9 +190,9 @@ class Lattice:
         params = {k: v for k, v in {"ref": ref, "type": type, "at": at}.items() if v is not None}
         return self._call("GET", f"/hierarchies/{quote(hierarchy or '-', safe='')}/path", params=params)
 
-    def maps(self, of: list[str] | None = None):
-        """each map with the things on it, and which placed thing each of ``of`` is or is in: {maps, of, problems}"""
-        return self._call("GET", "/maps", params={"of": of} if of else {})
+    def map(self, of: list[str] | None = None):
+        """everything with a place, as a GeoJSON FeatureCollection, and which placed thing each of ``of`` is or is in"""
+        return self._call("GET", "/map", params={"of": of} if of else {})
 
     def relations(self, entity: str | None = None, type: str | None = None, at: str | None = None, limit: int = 1000):
         params = {k: v for k, v in {"entity": entity, "type": type, "at": at, "limit": limit}.items() if v}
