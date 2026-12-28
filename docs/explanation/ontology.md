@@ -175,6 +175,29 @@ so the tree and path routes answer in milliseconds on a million records, and fol
 use the relations of that day. See [The console](../reference/console.md#tree) and
 [HTTP API](../reference/api.md#hierarchies).
 
+## Maps
+
+A map is a flat plan that things have a place on: a field, an airport, one floor of a house. It has a unit, and no address or
+coordinates on the Earth, so a map says nothing about where a site is.
+
+```yaml
+maps:
+  yard:  {label: The yard, unit: m}
+  floor: {label: Ground floor, unit: ft}
+```
+
+Two attributes of a thing say where it is:
+
+| Attribute | What it is |
+|---|---|
+| `at` | A point, `120 45`; a line, `0 0, 80 0`; or an outline, which ends where it began: `0 0, 20 0, 20 12, 0 12, 0 0`. x goes right and y goes up. A list of points, `[[0, 0], [80, 0]]`, works too. |
+| `map` | The map's name. It can be left out when there is only one. |
+
+They are attributes like any other: a source can send them, and a person can [set them by hand](../how-to/maintain.md).
+`GET .../maps` serves each map with its things, what is inside what by the hierarchies, and what depends on what by the
+relations with `impact`. A thing without a place is where the nearest thing above it is, so a sensor in a room needs none. A
+place that can't be read is listed under `problems`, and refuses nothing.
+
 ## Impact
 
 Some relations carry trouble: when a panel loses power, so does the freezer on it. `impact` says which way, by which

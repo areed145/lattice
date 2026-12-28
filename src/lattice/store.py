@@ -2419,6 +2419,28 @@ class Store:
         """each declared kind's label and color, for a view to draw with"""
         return {k: {"label": v.get("label") or k, "color": v.get("color"), "class": v.get("class")} for k, v in self.ontology(ns).kinds.items()}
 
+    def links_of(self, ns: str, hierarchy: str) -> list[tuple[str, str]]:
+        """every link of a hierarchy now -> [(child, parent)]"""
+        _, spec = self._hier_spec(ns, hierarchy)
+        child, parent = self._sides(spec)
+        links, args = self._links(spec)
+        where, args = ["r.ns=?", links, "r.from_entity IS NOT NULL", "r.to_entity IS NOT NULL", "r.from_entity != r.to_entity"], [ns, *args]
+        self._at(_now_iso(), where, args)
+        return [(r["c"], r["p"]) for r in self.q(f"SELECT DISTINCT r.{child} c, r.{parent} p FROM relation r WHERE {' AND '.join(where)}", *args)]
+
+    def impact_links(self, ns: str) -> list[tuple[str, str]]:
+        """every relation a failure travels along now -> [(what fails, what that reaches)]"""
+        types = self.ontology(ns).impact_types()
+        where, args = ["r.ns=?", f"r.type IN ({','.join('?' * len(types))})", "r.from_entity IS NOT NULL", "r.to_entity IS NOT NULL"], [ns, *types]
+        self._at(_now_iso(), where, args)
+        rows = self.q(f"SELECT r.type t, r.from_entity a, r.to_entity b FROM relation r WHERE {' AND '.join(where)} ORDER BY r.id", *args)
+        return [(r["b"], r["a"]) if types[r["t"]] == "upstream" else (r["a"], r["b"]) for r in rows]
+
+    def with_attribute(self, ns: str, name: str) -> list:
+        """the live things that have an attribute"""
+        return self.q("SELECT id, kind, name, attributes FROM entity WHERE ns=? AND merged_into IS NULL AND retired=0 "
+                      "AND json_type(attributes, ?) IS NOT NULL ORDER BY kind, name COLLATE NOCASE, id", ns, f'$."{name}"')
+
     def hierarchies(self, ns: str) -> list[dict]:
         """each declared hierarchy with its size and how many problems it has"""
         out = []
