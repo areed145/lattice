@@ -145,6 +145,11 @@ class Lattice:
     def lookup_many(self, refs: list) -> dict:
         return self._call("POST", "/lookup", json={"refs": refs})["entities"]
 
+    def match(self, text: str, scheme: str | None = None, prefix: str = "", classes: list | None = None, limit: int = 5) -> list:
+        """words written elsewhere -> the things they could mean, best first, each with a score and why"""
+        params = {"text": text, "scheme": scheme, "prefix": prefix or None, "class": classes, "limit": limit}
+        return self._call("GET", "/match", params={k: v for k, v in params.items() if v is not None})["things"]
+
     def entity(self, entity: str):
         return self._call("GET", f"/entities/{entity}")
 

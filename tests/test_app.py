@@ -326,3 +326,35 @@ def test_console_settings(monkeypatch):
     monkeypatch.setenv("LATTICE_CONSOLE_SIGN_IN", "nope")
     with pytest.raises(ValueError, match="LATTICE_CONSOLE_SIGN_IN"):
         config.from_env()
+
+
+def test_what_words_on_a_drawing_could_mean(make):
+    c = make()
+    c.put("/api/ns/field/ontology", json={"kinds": {"pump": {"class": "equipment"}, "well": {"class": "equipment"}, "tag": {"class": "reading"},
+                                                    "tank": {"class": "equipment"}},
+                                          "identifiers": {"element": {"unique": True}}})
+    c.post("/api/ns/field/records", json={"source": "register", "records": [
+        {"key": "1", "kind": "pump", "name": "SWD-P", "identifiers": {"element": "north/SWD-P"}, "attributes": {"description": "Disposal pump"}},
+        {"key": "2", "kind": "well", "name": "W-101", "identifiers": {"element": "north/W-101"}},
+        {"key": "3", "kind": "well", "name": "W-101", "identifiers": {"element": "south/W-101"}},
+        {"key": "4", "kind": "tag", "name": "W-101.flow", "identifiers": {"element": "north/W-101.flow"}},
+        {"key": "5", "kind": "tank", "name": "SWD", "identifiers": {"element": "north/SWD"},
+         "attributes": {"description": "Tank ahead of the disposal pump"}}]})
+
+    def match(text, **more):
+        said = c.get("/api/ns/field/match", params={"text": text, "scheme": "element", "prefix": "north/", **more})
+        assert said.status_code == 200
+        return said.json()["things"]
+
+    [exact, *_] = match("w-101")
+    assert exact["name"] == "W-101" and exact["score"] == 1 and exact["why"] == "it is called W-101"
+    assert [t["name"] for t in match("W 1O1", **{"class": "equipment"})] == ["W-101"]  # the south's is out, and so is the reading
+    assert match("W 1O1")[0]["why"] == "written another way, it is W-101"
+    pump, tank = match("DISPOSAL PUMP")  # both are described with those words, and one of them is a pump
+    assert (pump["name"], tank["name"]) == ("SWD-P", "SWD") and tank["score"] < pump["score"] < 0.95
+    assert pump["why"] == "it is described with disposal, pump and it is one"
+    assert match("Kitchen") == [] and match("--") == []
+    assert len(c.get("/api/ns/field/match", params={"text": "W-101"}).json()["things"]) == 3  # everywhere
+    assert c.get("/api/ns/field/match").status_code == 400
+    assert c.get("/api/ns/field/match", params={"text": "x", "class": "thing"}).status_code == 400
+    assert c.get("/api/ns/field").json()["entities"] == 5  # nothing was made or joined

@@ -55,14 +55,14 @@ What it does today:
 - **Review.** Suggestions wait in a queue that filters and sorts by kind, source and confidence, issues wait with
   them, and decisions are kept. Who answers which pair, and by when, is outside: a work system follows the queue's
   changes.
+- **Candidates for a mention.** Given words written elsewhere, the things they could mean. This is the half of NER that
+  needs the register; finding the words in a text is outside.
 - **Ontology.** Each namespace says what its words mean, so Lattice itself stays domain-free.
 
 What would fit, by the same test (ideas, not yet built; probabilistic matching and standard exports to CSV, JSON
 Lines, GraphML and Neo4j have shipped):
 
 - Learned matching for the hard cases, behind the same suggest-and-review flow.
-- An entity linking API: given a name or a mention, return candidate entities. This is the half of NER that needs
-  the registry.
 - More graph formats: JSON-LD or RDF.
 - Ontology versioning and migration, and lineage (which source said what, and when).
 - Webhooks or an event stream, so other systems react to merges, splits and retirements as they happen.

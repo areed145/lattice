@@ -735,6 +735,36 @@ class Store:
             return self._ident_entities(ns, s, self.ontology(ns).normalize(s, m.group(2)))
         raise Invalid(f"reference {ref!r}: an entity id, 'source:key' or 'scheme=value'")
 
+    def match(self, ns: str, text: str, scheme: str | None = None, prefix: str = "", classes=(), limit: int = 5) -> list[dict]:
+        """The things that words written somewhere else could mean, best first, each with a score and why. It joins nothing:
+        whoever asks shows them to a person. ``prefix`` is what the identifiers in ``scheme`` start with that nobody writes down,
+        such as the site's name."""
+        if bad := [c for c in classes if c not in CLASSES]:
+            raise Invalid(f"class {bad[0]!r}: one of {', '.join(CLASSES)}")
+        if not engine.plain(text):
+            return []
+        where, args = "e.ns=? AND e.merged_into IS NULL AND e.retired=0", [ns]
+        if classes:
+            kinds = [k for c in classes for k in self.ontology(ns).kinds_of(c)]
+            where += f" AND e.kind IN ({','.join('?' * len(kinds))})"
+            args += kinds
+        called: dict = {}
+        for r in self.q(f"SELECT e.*, r.identifiers AS ids FROM entity e LEFT JOIN record r ON r.ns=e.ns AND r.entity=e.id WHERE {where}", *args):
+            row, codes = called.setdefault(r["id"], (r, set()))
+            for in_scheme, value in json.loads(r["ids"] or "[]"):
+                if (scheme is None or in_scheme == scheme) and value.lower().startswith(prefix.lower()):
+                    codes.add(value[len(prefix):])
+        found = []
+        for eid, (row, codes) in called.items():
+            if prefix and not codes:
+                continue
+            description = json.loads(row["attributes"] or "{}").get("description")
+            score, why = engine.could_mean(text, [*sorted(codes), *([row["name"]] if row["name"] else [])], str(description or ""), row["kind"].replace("_", " "))
+            if score >= engine.COULD_MEAN:
+                found.append({"id": eid, "kind": row["kind"], "class": self.ontology(ns).class_of(row["kind"]), "name": row["name"],
+                              "description": description, "score": round(score, 3), "why": why})
+        return sorted(found, key=lambda x: (-x["score"], x["name"] or "", x["id"]))[:limit]
+
     def resolve_one(self, ns: str, ref) -> str | None:
         hits = self.lookup(ns, ref)
         return hits[0] if len(hits) == 1 else None
