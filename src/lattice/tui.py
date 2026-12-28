@@ -113,7 +113,8 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b]h[/]            the next hierarchy
   [b]v[/]            a drawing instead of the list, and back; the arrow keys
                or a click pick a thing on it. On a map [b]t[/] is the
-               next top; on one thing [b]enter[/] goes on to the one picked
+               next top; on one thing [b]enter[/] goes on to the one picked.
+               On Ontology it is the grid of what connects to what
 
   [b {ACCENT}]Review[/]
   [b]s[/] same thing   [b]d[/] different   [b]k[/] skip   [b]u[/] undo
@@ -644,7 +645,10 @@ class LatticeTUI(Switching):
     #needs {{ height: auto; margin-bottom: 1; }}
     .drawing {{ width: auto; height: auto; }}
     #map-caption {{ height: auto; max-height: 40%; padding: 0 2; }}
-    #mapping, #nbr-listing, #drawn, #issues-scroll {{ display: none; }}
+    #links {{ height: 1fr; max-height: 100%; }}
+    #links > .datatable--fixed {{ background: {PANEL}; }}
+    .-narrow #links, .-wide #links-scroll {{ display: none; }}
+    #grid, #mapping, #nbr-listing, #drawn, #issues-scroll {{ display: none; }}
     .-narrow TabPane > Horizontal {{ layout: vertical; }}
     .-narrow #htree, .-narrow #nbrs {{ width: 100%; height: 45%; }}
     #status {{ height: auto; max-height: 3; padding: 0 1; background: {PANEL}; color: {C.DIM}; }}
@@ -712,6 +716,8 @@ class LatticeTUI(Switching):
         self.hiers: list[dict] = []
         self.hier: str | None = None
         self.mapping = False                      # the Tree tab shows the map, not the list
+        self.gridding = False                     # the Ontology tab shows what connects to what, not the description
+        self.con: tuple[dict, dict] = ({}, {})                     # that, as it was last read, and its kinds' colors
         self.drawn = False                        # the neighbors are a drawing, not a list
         self.tops: list[str] = []                 # the hierarchy's tops, for the map's next one
         self.selected: str | None = None          # what n, e, x and j act on: the open tab's pick, else the last one
@@ -765,6 +771,11 @@ class LatticeTUI(Switching):
                 yield Static(classes="choices")
                 with VerticalScroll(id="onto-scroll", classes="page"):
                     yield Panel(id="onto")
+                with Vertical(id="grid"):
+                    yield DataTable(id="links", cursor_type="cell", fixed_columns=1)
+                    with VerticalScroll(id="links-scroll", classes="page"):
+                        yield Panel(id="links-list")
+                    yield Static(id="links-words", classes="head")
             with TabPane("6 History", id="history"):
                 yield Static(classes="choices")
                 with Vertical():
@@ -872,7 +883,7 @@ class LatticeTUI(Switching):
         tabs = self.query("#tabs")                # none before the first screen is laid out
         tab = tabs.first(TabbedContent).active if tabs else ""
         needs = {"namespaces": self.others(), "next_hierarchy": tab == "tree" and len(self.hiers) > 1,
-                 "view": tab in ("things", "tree"), "answer": self.items, "skip": self.items, "undo": self.undo_stack, "undecide": self.decs}
+                 "view": tab in ("things", "tree", "ontology"), "answer": self.items, "skip": self.items, "undo": self.undo_stack, "undecide": self.decs}
         if action in needs and not needs[action]:
             return False                          # there is nothing for it to act on, so it doesn't show
         return super().check_action(action, parameters)
@@ -939,6 +950,8 @@ class LatticeTUI(Switching):
             return "#around" if self.drawn else "#nbrs"
         if tab == "review" and self.issuing:
             return "#issues-scroll"
+        if tab == "ontology" and self.gridding:
+            return "#links-scroll" if self.narrow else "#links"
         return "#map" if tab == "tree" and self.mapping else FOCUS.get(tab or "", "#home-scroll")
 
     def shown(self) -> str:
@@ -981,6 +994,9 @@ class LatticeTUI(Switching):
                 add("h", "Hierarchy", *((h["label"], h["name"] == self.hier, f"app.hierarchy({h['name']!r})") for h in self.hiers))
             add("v", "Show as", ("List", not self.mapping, "app.view" if self.mapping else ""),
                 ("Map", self.mapping, "" if self.mapping else "app.view"))
+        if tab == "ontology":
+            add("v", "Show as", ("Description", not self.gridding, "app.view" if self.gridding else ""),
+                ("What connects to what", self.gridding, "" if self.gridding else "app.view"))
         if tab == "things" and self.connected:
             add("v", "Show as", ("List", not self.drawn, "app.view" if self.drawn else ""),
                 ("Drawing", self.drawn, "" if self.drawn else "app.view"))
@@ -1009,6 +1025,11 @@ class LatticeTUI(Switching):
         tab = self.query_one("#tabs", TabbedContent).active
         if tab == "tree":
             self.action_map()
+        elif tab == "ontology":
+            self.gridding = not self.gridding
+            self.query_one("#onto-scroll").display = not self.gridding
+            self.query_one("#grid").display = self.gridding
+            self.open_tab("ontology")
         elif self.connected:
             self.action_around()
         elif self.selected:                       # from the list of things, straight to the drawing of one
@@ -1930,6 +1951,23 @@ class LatticeTUI(Switching):
         view = Group(C.ontology_view(rep["ontology"], rep, ns), Text(""), C.schema_tree(rep["ontology"], rep, ns),
                      Text(""), C.scoring_view(model, ns))
         self.post(self.show_in, "#onto", view)
+        self.post(self._show_links, C.connections(rep["ontology"], rep), rep["ontology"].get("kinds") or {})
+
+    def _show_links(self, con: dict, info: dict) -> None:
+        """what connects to what: a grid, or on a phone a list"""
+        t = self.query_one("#links", DataTable)
+        if (con, info) != self.con:               # else it stays where it was scrolled to
+            self.con = (con, info)
+            t.clear(columns=True)
+            name = lambda k: C.swatch(k, info) + Text(k or "(no kind)", style=f"bold {C.INK}")
+            t.add_columns(Text("from ↓   to →", style=C.DIM), *(name(k) for k in con["cols"]))
+            for k, n in con["rows"]:
+                cells = [con["cells"].get((k, to)) or [] for to in con["cols"]]
+                t.add_row(name(k) + Text(f"  {n:,}", style=C.DIM),
+                          *(Text("\n").join(C.link_count(*x) for x in c) if c else Text("·", style=LINE) for c in cells),
+                          height=max([1, *map(len, cells)]))
+            self.query_one("#links-list", Panel).show(C.connections_list(con, info))
+        self.query_one("#links-words", Static).update(C.connections_words(con))
 
     # ------------------------------------------------------------------ issues
     @bg(exclusive=True, group="issues")

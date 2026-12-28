@@ -945,6 +945,72 @@ def ontology_view(doc: dict, report: dict | None = None, ns: str = "") -> Group:
     return Group(*parts)
 
 
+def connections(doc: dict, report: dict | None = None) -> dict:
+    """What connects to what: ``rows``, every kind with how many things there are of it; ``cols``, the kinds something points at;
+    ``cells``, by the kinds at its two ends, each relation type with how many links join them and whether the ontology
+    allows it, by the relation type's kinds and by which parents a hierarchy lets a kind have; and ``open``, the unused types that name no kinds at one end, which would otherwise be in no cell."""
+    from .ontology import Ontology
+    o, rep = Ontology(doc), report or {}
+
+    def allowed(r: str, f: str, t: str) -> bool:
+        if not o.relations:
+            return True
+        for h in o.hierarchies.values():
+            child, parent = (f, t) if h["direction"] == "up" else (t, f)
+            parents = (h["kinds"].get(child) or {}).get("parents")
+            if r in h["relations"] and not h.get("where") and parents and parent not in parents:
+                return False                      # an issue on the Review tab too
+        return r in o.relations and o.allows(r, f, t)
+
+    cells: dict[tuple[str, str], dict[str, tuple[int, bool]]] = {}
+    for r, spec in o.relations.items():
+        for f in spec.get("from") or []:
+            for t in spec.get("to") or []:
+                if allowed(r, f, t):
+                    cells.setdefault((f, t), {})[r] = (0, True)
+    for c in rep.get("links") or []:
+        ends = (c["from_kind"], c["to_kind"])
+        cells.setdefault(ends, {})[c["type"]] = (c["relations"], allowed(c["type"], *ends))
+    used = rep.get("kinds") or {}
+    kinds = list(dict.fromkeys([*o.kinds, *used, *(k for ends in cells for k in ends)]))
+    return {"rows": [(k, (used.get(k) or {}).get("entities", 0)) for k in kinds],
+            "cols": [k for k in kinds if any(t == k for _, t in cells)],
+            "cells": {ends: [(r, n, ok) for r, (n, ok) in rels.items()] for ends, rels in cells.items()},
+            "open": [r for r, spec in o.relations.items() if not (spec.get("from") and spec.get("to"))
+                     and not (rep.get("relations") or {}).get(r)]}
+
+
+def link_count(rtype: str, n: int, ok: bool) -> Text:
+    """a relation type and how many links it has: amber when the ontology allows them and there are none, red when it doesn't"""
+    return Text.assemble((rtype, (ACCENT if ok else BAD) if n else DIM), "  ", (f"{n:,}", INK if ok else BAD) if n else ("none", WARN))
+
+
+def connections_words(con: dict) -> Text:
+    """what the colors say, for those there are"""
+    rels = [x for cell in con["cells"].values() for x in cell]
+    out = Text(style=DIM)
+    if any(not n for _, n, _ in rels):
+        out.append("An amber none: the ontology allows it, but nothing is linked that way. ")
+    if any(not ok for _, _, ok in rels):
+        out.append("Red: linked that way, but the ontology doesn't allow it. ", style=BAD)
+    if con["open"]:
+        out.append(f"Not used, and open to any kind at one end or both: {', '.join(con['open'])}.")
+    if not rels and not con["open"]:
+        out.append("No relations here, and the ontology declares none.")
+    return out
+
+
+def connections_list(con: dict, info: dict) -> Group:
+    """what connects to what, for a phone: each kind, and below it what it points at"""
+    parts: list = []
+    for k, n in con["rows"]:
+        to = [(t, x) for t in con["cols"] for x in con["cells"].get((k, t), [])]
+        if to:
+            parts += [Text.assemble(swatch(k, info), (k or "(no kind)", f"bold {INK}"), (f"  {n:,}", DIM)),
+                      *(Text.assemble("  ", link_count(*x), (" → ", DIM), swatch(t, info), t or "(no kind)") for t, x in to), Text("")]
+    return Group(*parts)
+
+
 def schema_tree(doc: dict, report: dict | None = None, ns: str = "") -> Group:
     """`lattice ontology graph`: how kinds connect, as trees. Each hierarchy's kinds top down, then each kind with
     the relations leaving it and the kinds they reach, with counts from the data. Use the ontology doesn't allow is

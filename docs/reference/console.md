@@ -48,7 +48,7 @@ List · **Map**. A click or a tap on a choice does the same as its key.
 | `g` | Go to any thing: an id, `source:key` or `scheme=value` |
 | `e` `x` `j` `a` | [Change](#changing-a-thing), split, join or keep apart the selected thing (see [Things](#things)) |
 | `n` | What the selected thing connects to, its [neighbors](#neighbors); `esc` goes back |
-| `v` | A drawing in place of the list, and back: a [map](#tree) of the hierarchy on Tree, [one thing](#neighbors) and what it connects to on Things |
+| `v` | A drawing in place of the list, and back: a [map](#tree) of the hierarchy on Tree, [one thing](#neighbors) and what it connects to on Things, and the grid of [what connects to what](#ontology) on Ontology |
 | `N` | The list of namespaces: enter or a tap shows that one on every tab. A click or a tap on the namespace's name, at the top or the bottom left, opens it too. |
 | `r` | Refresh now (Home, the issues and History also refresh every `--refresh` seconds) |
 | `0` | Go to another piece of Ops OS, once `OPS_OS_LINKS` [says where they are](https://areed145.github.io/relay/reference/console/#going-to-another-piece) |
@@ -225,6 +225,11 @@ to each part; the schema as trees (each hierarchy's kinds from the top down, the
 leaving it); and, with probabilistic scoring, what each identifier's agreement is worth. To change it, edit the
 YAML (`lattice ontology show`), try it with `lattice ontology check FILE` and apply it with
 `lattice ontology apply FILE`.
+
+`v` shows **what connects to what** instead: a grid with every kind down the side and the kinds something points at across the top.
+Each cell has the relations that join the two and how many there are. An amber **none** is a relation the ontology allows that
+nothing uses. A red one is there though the ontology doesn't allow it, by the relation type's kinds or by the parents a
+hierarchy lets a kind have. The arrow keys move over the grid. Below 70 columns, as on a phone, it is a list.
 
 ## History
 

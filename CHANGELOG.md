@@ -7,6 +7,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The terminal console's Ontology tab shows what connects to what: a grid of kinds, each cell with the relations that join two of them and
+  how many there are, with those the ontology allows but nothing uses in amber, and those it doesn't allow in red. `v` or a tap
+  opens it, and on a phone it is a list (#145).
 - `history: true` on a relation type keeps what was so before. A full load ends a relation it no longer has, instead of deleting it, and a new one with no start date starts that day when it follows another, so a swapped pump and the place it was in both keep their history. Counts say how many `ended`. [`examples/industrial`](examples/industrial/ontology.yaml) is an ontology to start from, with ISA-95's levels and ISO 14224's equipment, and there is a guide to a swap (#132).
 - An ontology can declare interfaces: the signals a thing has and the verbs it takes, whatever its kind. A kind says which it `implements`, for all its things or those whose attributes fit, and which related thing gives a signal. Entities carry `interfaces`, `GET /api/ns/<ns>/entities?interface=` lists by one, an entity's `signals` says which thing gives each, and `GET /api/ns/<ns>/interfaces` says what has each and what is missing. An earlier version can't read an ontology that declares them (#129).
 - A kind can say which class it is: `place`, `equipment`, `reading` or `group`, the same words in every namespace, so a client need not know a namespace's kinds. Entities and `kind_info` carry it, and `GET /api/ns/<ns>/entities?class=` lists by it. It is optional, and any other word is refused (#109).
