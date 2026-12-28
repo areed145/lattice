@@ -38,6 +38,7 @@ Each open page is one process on the server, at most `console.limit` of them. Th
 
 The line at the top of a tab shows what can be chosen there: the key, what it does and what is chosen now, such as `v` Show as
 List · **Map**. A click or a tap on a choice does the same as its key.
+On Things and Tree it also has what [changes](#changing-a-thing) the selected thing, and `u` once there is a change to undo.
 
 | Key | Anywhere |
 |---|---|
@@ -111,6 +112,7 @@ so.
 
 `e` opens the selected thing: each value with the source it comes from and what the other sources say, then its
 relations, then what was taken away from it. `enter` or a tap on a line changes it.
+The keys are in a line at the top, to press or to tap. A gray one has nothing to act on in the highlighted line.
 
 ![A thing opened with e: its values with their sources, and its relations](../assets/cli/maintain-thing.svg)
 
@@ -130,7 +132,7 @@ or **keep both**.
 
 A value set by hand wins over every source, holds through every load and carries over when the entity merges. Numbers,
 `true`/`false` and JSON lists are kept as such. [Keep it up to date](../how-to/maintain.md) goes through each job, with the
-same as commands. On a phone, tap a line and swipe the row of keys:
+same as commands. On a phone, tap a line, or a key at the top:
 
 ![A thing opened on a phone](../assets/cli/maintain-phone.svg){ width="320" }
 

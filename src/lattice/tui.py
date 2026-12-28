@@ -62,7 +62,7 @@ from . import drawing as D
 from .client import LatticeError
 from .console import ACCENT, ACCENT_SOFT, CANVAS, LINE, PANEL
 from .switcher import Switching
-from .tui_edit import Upkeep, undo_view
+from .tui_edit import Choices, Upkeep, undo_view
 from .edit_views import change_words
 
 # The shared areed145 dark tokens as a Textual theme, so Textual's own parts (the footer's keys, the tab underline,
@@ -425,18 +425,17 @@ class IssuesPage(VerticalScroll):
 class EntityTable(DataTable):
     BINDINGS = [
         Binding("slash", "app.search", "search"),
-        Binding("e", "app.edit", "change"),
-        Binding("plus", "app.new_thing", "new"),
-        Binding("space", "app.mark", "mark"),
-        Binding("m", "app.mark_all", "mark all"),
+        Binding("plus", "app.new_thing", "new", show=False),       # these four are on the line of choices, as e is
+        Binding("space", "app.mark", "mark", show=False),
+        Binding("m", "app.mark_all", "mark all", show=False),
         Binding("c", "app.conflicts", "disagree"),
         Binding("x", "app.split", "split off"),
-        Binding("w", "app.retired", "retired"),
+        Binding("w", "app.retired", "retired", show=False),
     ]
 
 
 class DecisionTable(DataTable):
-    BINDINGS = [Binding("z", "app.undecide", "take back")]
+    BINDINGS = [Binding("z", "app.undecide", "take back", show=False)]      # on the line of choices
 
 
 class OpenTree(Tree):
@@ -730,12 +729,12 @@ class LatticeTUI(Switching):
         yield Header(icon="")
         with TabbedContent(initial=self.first_tab, id="tabs"):
             with TabPane("1 Home", id="home"):
-                yield Static(classes="choices")
+                yield Choices(classes="choices")
                 with VerticalScroll(id="home-scroll", classes="page"):
                     yield Static(id="needs")      # not a Panel: what that draws can't hold links
                     yield Panel(id="home-panel")
             with TabPane("2 Things", id="things"):
-                yield Static(classes="choices")
+                yield Choices(classes="choices")
                 with Vertical(id="ent-listing"):
                     yield Static(id="ehead", classes="head")
                     yield EntityTable(id="ents", cursor_type="row")
@@ -749,7 +748,7 @@ class LatticeTUI(Switching):
                     yield AroundView(id="around")
                     yield Static(id="around-caption", classes="head")
             with TabPane("3 Tree", id="tree"):
-                yield Static(classes="choices")
+                yield Choices(classes="choices")
                 with Horizontal(id="listing"):
                     yield OpenTree("hierarchy", id="htree")
                     with VerticalScroll(classes="detail", id="tree-scroll"):
@@ -759,7 +758,7 @@ class LatticeTUI(Switching):
                     yield MapView(id="map")
                     yield Static(id="map-caption")
             with TabPane("4 Review", id="review"):
-                yield Static(classes="choices")
+                yield Choices(classes="choices")
                 with Vertical(id="pairs"):
                     yield Static(id="qhead", classes="head")
                     yield QueueTable(id="qtable", cursor_type="row")
@@ -768,7 +767,7 @@ class LatticeTUI(Switching):
                 with IssuesPage(id="issues-scroll", classes="page"):
                     yield Panel(id="issues-panel")
             with TabPane("5 Ontology", id="ontology"):
-                yield Static(classes="choices")
+                yield Choices(classes="choices")
                 with VerticalScroll(id="onto-scroll", classes="page"):
                     yield Panel(id="onto")
                 with Vertical(id="grid"):
@@ -777,7 +776,7 @@ class LatticeTUI(Switching):
                         yield Panel(id="links-list")
                     yield Static(id="links-words", classes="head")
             with TabPane("6 History", id="history"):
-                yield Static(classes="choices")
+                yield Choices(classes="choices")
                 with Vertical():
                     yield DecisionTable(id="decs", cursor_type="row")
                     with VerticalScroll(classes="detail", id="events-scroll"):
@@ -979,13 +978,7 @@ class LatticeTUI(Switching):
         out = []
 
         def add(key: str, says: str, *options: tuple[str, bool, str]) -> None:
-            """options: what each says, whether it is the one chosen, and what a tap on it does"""
-            line = Text.assemble((f" {key} ", f"bold {CANVAS} on {ACCENT}"), (f" {says} " if says else "", C.DIM))
-            for i, (name, on, tap) in enumerate(options):
-                style = Style.parse(f"bold {ACCENT}" if on else C.INK) + Style(meta={"@click": tap} if tap else None)
-                line.append(" · " if i else " ", style=C.DIM)
-                line.append(name, style=style)
-            out.append(line)
+            out.append(C.choice(key, says, *options))
 
         if self.others():
             add("N", "Namespace", (f"{self.lt.ns} ▾", True, "app.namespaces"))
@@ -997,6 +990,21 @@ class LatticeTUI(Switching):
         if tab == "ontology":
             add("v", "Show as", ("Description", not self.gridding, "app.view" if self.gridding else ""),
                 ("What connects to what", self.gridding, "" if self.gridding else "app.view"))
+        listing = tab == "things" and not self.connected
+        if listing and self.marks:
+            add("e", "", (f"Change the {len(self.marks):,} marked", False, "app.edit"))
+        elif tab in ("things", "tree") and self.selected:
+            add("e", "", ("Change or retire it", False, "app.edit"))
+        if listing:
+            add("+", "", ("Add a thing", False, "app.new_thing"))
+            if self.ents:
+                add("space", "", ("Mark it", False, "app.mark"))
+                add("m", "", ("Mark all found", False, "app.mark_all"))
+            add("w", "", ("What was retired", False, "app.retired"))
+        if tab in ("things", "tree") and self.up.made:
+            add("u", "", ("Undo the last change", False, "app.undo_edit"))
+        if tab == "history" and self.decs:
+            add("z", "", ("Take the highlighted one back", False, "app.undecide"))
         if tab == "things" and self.connected:
             add("v", "Show as", ("List", not self.drawn, "app.view" if self.drawn else ""),
                 ("Drawing", self.drawn, "" if self.drawn else "app.view"))
@@ -1008,17 +1016,12 @@ class LatticeTUI(Switching):
         return out
 
     def _choices(self) -> None:
-        """draw the line of choices: as many beside each other as fit, never one cut in two"""
+        """draw the line of choices"""
         tab = self.query_one("#tabs", TabbedContent).active
-        lines: list[Text] = []
-        for c in self.choices():
-            if lines and lines[-1].cell_len + 3 + c.cell_len <= self.size.width - 2:
-                lines[-1] = Text.assemble(lines[-1], "   ", c)
-            else:
-                lines.append(c)
+        choices = self.choices()
         line = self.query_one(f"#{tab} > .choices", Static)
-        line.display = bool(lines)
-        line.update(Text("\n").join(lines))
+        line.display = bool(choices)
+        line.update(C.choice_lines(choices, self.size.width - 2))
 
     def action_view(self) -> None:
         """v on every tab: what it shows as a drawing, and as a list again"""
@@ -1391,7 +1394,7 @@ class LatticeTUI(Switching):
         filt = " ".join(f"{k}={v}" if k != "q" else v for k, v in self.search.items())
         self.query_one("#ehead", Static).update(Text.assemble(
             (what, f"bold {C.INK}"), (f"   {self.found}", ACCENT),
-            (f"   {filt}" if filt else "", C.DIM), (f"   {len(self.marks)} marked: e changes them all" if self.marks else "", C.WARN),
+            (f"   {filt}" if filt else "", C.DIM), (f"   {len(self.marks)} marked" if self.marks else "", C.WARN),
             (f"   showing {len(self.ents)}" if len(self.ents) < self.found else "", C.DIM),
             ("   / search  c " + ("all things" if self.conflicts_only else "only disagreements"), C.DIM)))
 
@@ -1469,6 +1472,7 @@ class LatticeTUI(Switching):
         self._entity_rows()
         self.query_one("#ents", DataTable).move_cursor(row=min(row, max(0, len(self.ents) - 1)))
         self._entity_head()
+        self._choices()                           # e says how many it changes
 
     def action_mark_all(self) -> None:
         """mark everything the search finds, on screen or not; when it all is, nothing"""
@@ -2027,6 +2031,7 @@ class LatticeTUI(Switching):
             self.decs = ds
             self._decision_rows()
             self.refresh_bindings()
+            self._choices()                       # z is there once there is one
             ids = [_row_id(d) for d in ds]
             if ds:                                # on the same decision wherever it is now, since z takes that one back
                 t.move_cursor(row=ids.index(held) if held in ids else min(keep, len(ds) - 1))
@@ -2082,7 +2087,7 @@ class LatticeTUI(Switching):
             return
         if await self.push_screen_wait(ConfirmScreen(f"Take back edit {e['id']}?", undo_view(e))):
             await self.up.call(self.lt.undo_edit, e["id"], by=self.by)
-            self.up.made = [m for m in self.up.made if m != e["id"]]
+            self.up.offer([m for m in self.up.made if m != e["id"]])
             self.say(f"edit {e['id']} taken back", C.WARN)
             self.action_refresh()
 
