@@ -62,6 +62,20 @@ def status(app):
     return str(app.screen.query_one("#edit-status").render())
 
 
+def keys_line(app):
+    if len(app.screen_stack) > 1:
+        return app.screen.query_one("#edit-choices")
+    return app.query_one(f"#{app.query_one('#tabs').active} > .choices")
+
+
+async def tap(app, pilot, words):
+    """a tap on one of the choices on the line of keys"""
+    rows = keys_line(app).render().plain.split("\n")
+    y = next(i for i, row in enumerate(rows) if words in row)
+    await pilot.click(keys_line(app), offset=(1 + rows[y].index(words), y))
+    await settle(app, pilot)
+
+
 def test_a_value_is_changed_and_goes_back(home):
     async def go(app, pilot, press):
         await open_thing(app, press, "beacon")
@@ -213,9 +227,7 @@ def test_a_new_thing_and_one_that_is_there_already(home):
 def test_a_phone_does_it_with_taps(home):
     async def go(app, pilot, press):
         await press("slash", "beacon kind=device", "enter")
-        key = next(k for k in app.screen.query("FooterKey") if k.action == "app.edit")
-        await pilot.click(key)
-        await settle(app, pilot)
+        await tap(app, pilot, "Change or retire it")
         ol = app.screen.query_one("#edit-rows")
         assert ol.max_scroll_x == 0
         row = next(i for i, r in enumerate(app.screen.rows) if r.what == "value" and r.key == "model")
@@ -226,9 +238,52 @@ def test_a_phone_does_it_with_taps(home):
         await pilot.click("Pick OptionList", offset=(4, 0))
         await settle(app, pilot)
         assert home.entity(home.lookup("svc:beacon"))["attributes"]["model"] == "Beacon 1"
-        key = next(k for k in app.screen.query("FooterKey") if k.action == "undo")
-        assert key.region.width
+        await tap(app, pilot, "Undo")
+        assert home.entity(home.lookup("svc:beacon"))["attributes"]["model"] == "Beacon"
+        await tap(app, pilot, "Relate it to something")
+        assert app.screen.__class__.__name__ == "Pick"
+        await press("escape")
+        await tap(app, pilot, "Back")
+        assert len(app.screen_stack) == 1
+        await tap(app, pilot, "Add a thing")
+        assert "new thing" in str(app.screen.says)
+        await press("escape")
+        await tap(app, pilot, "m  Mark all found")         # on the key itself, not its words
+        await tap(app, pilot, "marked")
+        assert any(c.startswith("Set one value") for c in choices(app))
     drive(home, go, size=(48, 40))
+
+
+@pytest.mark.parametrize("size", [(48, 40), (140, 40)])
+def test_the_keys_that_change_things_are_on_the_screen(home, size):
+    async def go(app, pilot, press):
+        def says():
+            return keys_line(app).render().plain.split("\n")
+        await press("slash", "beacon kind=device", "enter")
+        shown = "   ".join(says())
+        for words in ("e  Change or retire it", "+  Add a thing", "space  Mark it", "m  Mark all found", "w  What was retired"):
+            assert words in shown
+        assert "u  Undo" not in shown and all(len(line) <= size[0] - 2 for line in says())
+        await press("m")
+        assert "e  Change the 1 marked" in "   ".join(says())
+        await press("m", "e")
+        lines_ = says()
+        for words in ("enter  Change this line", "+  Relate it", "m  Move it", "d  Take this line away", "t  Retire it", "u  Undo", "esc  Back"):
+            assert words in "   ".join(lines_)
+        quiet = {c.plain.strip().split()[0]: "bold" not in str(c.spans[0].style) for c in app.screen.choices()}
+        assert quiet["m"] and quiet["u"] and not quiet["enter"]
+        at(app, "relation", "located_in")
+        await settle(app, pilot)
+        assert says() == lines_ and "bold" in str(app.screen.choices()[2].spans[0].style)      # lit, and nothing moved
+        await press("d")
+        assert "bold" in str(app.screen.choices()[5].spans[0].style)
+        await press("escape", "3")
+        assert "e  Change or retire it" in "   ".join(says()) and "u  Undo the last change" in "   ".join(says())
+        await press("6")
+        assert says()[-1].strip().endswith("z  Take the highlighted one back")
+        await press("z", "y")
+        assert home.edits()["edits"][0]["undone"] and not app.up.made
+    drive(home, go, size=size)
 
 
 def slow(monkeypatch, lt, name, seconds):

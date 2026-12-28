@@ -45,6 +45,33 @@ MARK_COLORS = {
     "l": "bold #a98bff",                          # the violet lamp
 }
 
+# ---------------------------------------------------------------------------------------------- the line of choices
+
+def choice(key: str, says: str, *options: tuple[str, bool, str], quiet: bool = False) -> Text:
+    """a key on the line of choices and what it does. options: what each says, whether it is the one chosen, and what a tap on
+    it does. quiet: there is nothing for it to act on just now"""
+    now = next((i for i, (_, on, _) in enumerate(options) if on), -1)
+    tap = options[(now + 1) % len(options)][2]            # on the key itself: what the key does, which is the one after what is chosen
+    badge = Style.parse(f"{INK} on {LINE}" if quiet else f"bold {CANVAS} on {ACCENT}") + Style(meta={"tap": tap} if tap else None)      # not a link, whose color would replace its own
+    line = Text.assemble((f" {key} ", badge), (f" {says} " if says else "", DIM))
+    for i, (name, on, tap) in enumerate(options):
+        style = Style.parse(f"bold {ACCENT}" if on else DIM if quiet else INK) + Style(meta={"@click": tap} if tap else None)
+        line.append(" · " if i else " ", style=DIM)
+        line.append(name, style=style)
+    return line
+
+
+def choice_lines(choices: list[Text], width: int) -> Text:
+    """as many beside each other as fit, never one cut in two"""
+    lines: list[Text] = []
+    for c in choices:
+        if lines and lines[-1].cell_len + 3 + c.cell_len <= width:
+            lines[-1] = Text.assemble(lines[-1], "   ", c)
+        else:
+            lines.append(c)
+    return Text("\n").join(lines)
+
+
 # ---------------------------------------------------------------------------------------------- the banner
 
 # The logo's plotting board, seven lines tall. Each character of MARK takes the color its letter in PAINT names.

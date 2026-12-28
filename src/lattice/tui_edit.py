@@ -16,12 +16,12 @@ from typing import TYPE_CHECKING, Any, ClassVar, NamedTuple
 
 from rich.console import Group, RenderableType
 from rich.text import Text
-from textual import on
+from textual import events, on
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen, Screen
-from textual.widgets import Button, Footer, Input, OptionList, Static
+from textual.widgets import Button, Input, OptionList, Static
 from textual.widgets.option_list import Option
 
 from . import console as C
@@ -49,6 +49,15 @@ class Choice(NamedTuple):
 
 
 Find = Callable[[str], Awaitable[list[Choice]]]
+
+
+class Choices(Static):
+    """The line of choices (:func:`lattice.console.choice`): a tap on a key does what the key does, as one on its words does."""
+
+    async def on_click(self, event: events.Click) -> None:
+        tap = event.style.meta.get("tap")
+        if tap:
+            await self.run_action(tap)
 
 
 class Pick(ModalScreen[Any]):
@@ -238,18 +247,18 @@ class EditScreen(Screen[None]):
     """One thing: each value with where it comes from, and its relations. Everything on it can be changed."""
 
     BINDINGS: ClassVar[list[BindingType]] = [
-        Binding("enter", "change", "change", priority=True),
-        Binding("plus", "add_relation", "relate"),
-        Binding("m", "move", "move"),
-        Binding("d", "drop", "take away"),
-        Binding("t", "retire", "retire"),
-        Binding("u", "undo", "undo"),
-        Binding("escape", "leave", "back"),
-        Binding("question_mark", "keys", "keys", show=False),
+        Binding("enter", "change", "change", priority=True, show=False),       # all of them are on the line of choices
+        Binding("plus", "add_relation", "relate", show=False),
+        Binding("m", "move", "move", show=False),
+        Binding("d", "drop", "take away", show=False),
+        Binding("t", "retire", "retire", show=False),
+        Binding("u", "undo", "undo", show=False),
+        Binding("escape", "leave", "back", show=False),
     ]
     DEFAULT_CSS = f"""
     EditScreen {{ background: {CANVAS}; }}
     EditScreen #edit-head {{ height: auto; padding: 0 1; background: {PANEL}; }}
+    EditScreen #edit-choices {{ height: auto; padding: 0 1; background: {PANEL}; }}
     EditScreen OptionList {{ height: 1fr; border: round {LINE}; background: {CANVAS}; padding: 0 1; }}
     EditScreen OptionList:focus {{ border: round {ACCENT}; }}
     EditScreen OptionList > .option-list--option-highlighted {{ background: {ACCENT_SOFT}; color: {INK}; text-style: none; }}
@@ -265,18 +274,41 @@ class EditScreen(Screen[None]):
 
     def compose(self) -> ComposeResult:
         yield Static(Text(self.eid, style=ACCENT), id="edit-head")
+        yield Choices(id="edit-choices")
         yield OptionList(id="edit-rows")
         yield Static(id="edit-status")
-        yield Footer(show_command_palette=False)
 
     def on_mount(self) -> None:
         self.say("enter or a tap changes the highlighted line")
         self.query_one(OptionList).focus()
+        self.show_choices()
         self.reload()
 
     def on_resize(self) -> None:
+        self.show_choices()
         if self.e:
             self._show()
+
+    def choices(self) -> list[Text]:
+        """every key, always in the same place. One with nothing to act on in the highlighted line is quiet, and says why when used"""
+        what, key, _ = self._here()
+        ours = what == "value" and key in (self.e.get("overrides") or {})
+        return [C.choice(k, "", (says, False, f"screen.{does}"), quiet=not on) for k, says, does, on in (
+            ("enter", "Change this line", "change", bool(what)),
+            ("+", "Relate it to something", "add_relation", bool(self.e)),
+            ("m", "Move it", "move", what == "relation"),
+            ("d", "Take this line away", "drop", what == "relation" or ours),
+            ("t", "Retire it", "retire", bool(self.e)),
+            ("u", "Undo", "undo", bool(self.up.made)),
+            ("esc", "Back", "leave", True))]
+
+    def show_choices(self) -> None:
+        for w in self.query("#edit-choices").results(Static):
+            w.update(C.choice_lines(self.choices(), self.size.width - 2))
+
+    @on(OptionList.OptionHighlighted)
+    def _moved(self) -> None:
+        self.show_choices()
 
     def say(self, msg: str, style: str = DIM) -> None:
         for w in self.query("#edit-status").results(Static):       # none when an answer comes after the screen was left
@@ -360,10 +392,6 @@ class EditScreen(Screen[None]):
 
     def action_undo(self) -> None:
         self.up.start(self.up.undo())
-
-    def action_keys(self) -> None:
-        self.say("enter change  ·  + relate to something  ·  m move to another place  ·  d take away  ·  t retire this thing  ·  "
-                 "u undo the last edit  ·  esc back")
 
     def action_leave(self) -> None:
         self.dismiss(None)
@@ -507,6 +535,13 @@ class Upkeep:
                 self.refresh()
         self.app.push_screen(EditScreen(self, eid), left)
 
+    def offer(self, made: list[int]) -> None:
+        """the edits that u can take back, and whether the line of choices offers it"""
+        self.made = made
+        if self.screen:
+            self.screen.show_choices()
+        self.app._choices()
+
     # ------------------------------------------------------------------ making an edit
     async def save(self, changes: list[dict], title: str = "", does: str = "Save", danger: bool = False) -> dict | None:
         """make one edit, after showing what it would do when there is a title for that"""
@@ -527,7 +562,7 @@ class Upkeep:
         if out["id"] is None:
             self.say("it was so already: nothing changed")
             return out
-        self.made.append(out["id"])
+        self.offer([*self.made, out["id"]])
         self.refresh()
         self.say(f"{edit_words(out)}. u takes it back." + "".join(f" {w}." for w in out.get("warnings") or []), WARN if out.get("warnings") else GOOD)
         return out
@@ -545,11 +580,11 @@ class Upkeep:
         except LatticeError as e:
             if "taken back already" not in str(e):
                 raise
-            self.made.pop()                               # and no further: the one before it takes another u
+            self.offer(self.made[:-1])                    # and no further: the one before it takes another u
             self.refresh()
             self.say(f"edit {last} was taken back already", WARN)
             return
-        self.made.pop()
+        self.offer(self.made[:-1])
         self.refresh()
         self.say(f"edit {last} taken back", GOOD)
 
@@ -788,7 +823,7 @@ class Upkeep:
                           "it had this: look at that thing") for x in r["relations"])]))
             if got == "back":
                 await self.call(self.lt.undo_edit, r["edit"], by=self.app.by)
-                self.made = [m for m in self.made if m != r["edit"]]
+                self.offer([m for m in self.made if m != r["edit"]])
                 self.refresh()
                 self.say(f"{r['name'] or r['id']} is back", GOOD)
                 return
