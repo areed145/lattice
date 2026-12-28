@@ -651,3 +651,46 @@ def test_v_draws_a_thing_from_the_list_of_things(lt):
         await press("escape")
         assert app.focused is app.query_one("#ents")
     drive(lt, (140, 44), go)
+
+
+GRID = {"kinds": {"site": {}, "room": {}, "lamp": {}, "robot": {}},
+        "relations": {"in": {"from": ["room", "lamp"], "to": ["site", "room"]}, "near": {}, "feeds": {"from": ["site"], "to": ["lamp"]}},
+        "hierarchies": {"place": {"relations": ["in"], "kinds": {"room": {"parents": ["site"]}}}}}      # no room in a room
+
+
+@pytest.mark.parametrize("width", [48, 140])
+def test_the_ontology_tab_says_what_connects_to_what(loaded, width):
+    """counts, what is allowed and unused, and what isn't allowed; the next namespace has its own (#145)"""
+    from lattice import console as C
+    lt = client.Lattice("http://testserver", "grid")
+    lt.put_ontology(GRID)
+    lt.put_records("s", [{"key": k, "kind": kind, "name": k} for k, kind in (("s", "site"), ("a", "room"), ("b", "room"), ("l", "lamp"))])
+    lt.put_relations("s", [{"type": t, "from": f"s:{a}", "to": f"s:{b}"} for t, a, b in
+                           (("in", "a", "s"), ("in", "b", "s"), ("in", "l", "a"), ("feeds", "a", "l"))])
+    rep = lt.ontology_report()
+    con = C.connections(rep["ontology"], rep)
+    assert con["rows"] == [("site", 1), ("room", 2), ("lamp", 1), ("robot", 0)] and con["cols"] == ["site", "room", "lamp"]
+    assert con["cells"] == {("room", "site"): [("in", 2, True)], ("lamp", "site"): [("in", 0, True)],
+                            ("lamp", "room"): [("in", 1, True)], ("site", "lamp"): [("feeds", 0, True)],
+                            ("room", "lamp"): [("feeds", 1, False)]} and con["open"] == ["near"]
+
+    async def go(app, pilot, press):
+        await press("5")
+        assert choices(app) == ["v Show as Description · What connects to what"]
+        await press("v")
+        words = text(app, "#links-words")
+        assert "amber none" in words and "Red" in words and "near" in words
+        if width == 48:
+            assert app.focused.id == "links-scroll" and "feeds 1 → ■ lamp" in text(app, "#links-list")
+        else:
+            t = app.query_one("#links")
+            assert app.focused is t and [str(x) for x in t.get_row_at(1)] == ["■ room  2", "in  2", "·", "feeds  1"]
+        await press("6", "5")
+        assert app.query_one("#grid").display and not app.query_one("#onto-scroll").display
+        app.show_namespace("home")
+        await settle(app, pilot)
+        assert "feeds" not in str(app.con)
+        await press("v")
+        assert app.focused.id == "onto-scroll"
+    client.Lattice("http://testserver", "home").put_ontology({"kinds": {"site": {}}})
+    drive(lt, (width, 44), go)
