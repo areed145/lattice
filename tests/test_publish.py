@@ -2,6 +2,7 @@
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
 from starlette.testclient import TestClient
 
 from lattice.app import create_app
@@ -87,18 +88,29 @@ def test_relay_config_is_checked():
         config.parse({"relay": {"nope": 1}})
 
 
-def test_the_lake_deployment_still_runs_open_with_a_blank_token(monkeypatch):
+def test_the_lake_deployment_gives_the_other_house_a_token_for_the_home_only(monkeypatch):
     from pathlib import Path
 
     from lattice import config
 
-    monkeypatch.setenv("LATTICE_TOKEN", "")
+    path = str(Path(__file__).parent.parent / "deploy" / "lattice.lake.yaml")
     monkeypatch.delenv("LATTICE_CONSOLE_SIGN_IN", raising=False)
-    cfg = config.load(str(Path(__file__).parent.parent / "deploy" / "lattice.lake.yaml"))
-    assert not cfg.auth_on and not cfg.console.sign_in
+    for name in ("LATTICE_TOKEN", "LATTICE_HEWIE_TOKEN"):
+        monkeypatch.setenv(name, "")
+    with pytest.raises(ValueError, match="no token is set"):      # as Compose, which stops while LATTICE_TOKEN is blank
+        config.load(path)
+    monkeypatch.setenv("LATTICE_TOKEN", "admin")
+    cfg = config.load(path)                                       # a house that doesn't load yet has no token
+    assert not cfg.console.sign_in
+    nobody = cfg.who("")
+    assert cfg.can(nobody, "home", "read") and not cfg.can(nobody, "home", "write")
+    assert not cfg.can(cfg.who("Bearer "), "home", "write")
+    monkeypatch.setenv("LATTICE_HEWIE_TOKEN", "theirs")
+    hewie = cfg.who("Bearer theirs")
+    assert cfg.can(hewie, "home", "write") and not cfg.can(hewie, "field", "write") and not hewie.admin
 
 
-def test_the_lake_deployment_publishes_to_the_hub_on_its_network():
+def test_the_lake_deployment_publishes_to_the_hub_on_its_network(monkeypatch):
     from pathlib import Path
 
     import yaml
@@ -106,6 +118,7 @@ def test_the_lake_deployment_publishes_to_the_hub_on_its_network():
     from lattice import config
 
     deploy = Path(__file__).parent.parent / "deploy"
+    monkeypatch.setenv("LATTICE_TOKEN", "admin")
     cfg = config.load(str(deploy / "lattice.lake.yaml"))
     assert cfg.relay == {"url": "http://relay:8096", "token_env": "RELAY_TOKEN", "namespaces": ["home"]}
     compose = yaml.safe_load((deploy / "docker-compose.lake.yml").read_text())
