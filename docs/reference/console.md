@@ -36,6 +36,9 @@ Each open page is one process on the server, at most `console.limit` of them. Th
 
 ## Keys
 
+The line at the top of a tab shows what can be chosen there: the key, what it does and what is chosen now, such as `v` Show as
+List · **Map**. A click or a tap on a choice does the same as its key.
+
 | Key | Anywhere |
 |---|---|
 | `1` to `6` | Home, Things, Tree, Review, Ontology, History |
@@ -44,8 +47,9 @@ Each open page is one process on the server, at most `console.limit` of them. Th
 | `enter` | Jump to the detail pane (`tab` or `esc` to come back) |
 | `g` | Go to any thing: an id, `source:key` or `scheme=value` |
 | `e` `x` `j` `a` | [Change](#changing-a-thing), split, join or keep apart the selected thing (see [Things](#things)) |
-| `n` | The selected thing's [neighbors](#neighbors); `esc` goes back |
-| `N` | The list of namespaces: enter or a tap shows that one on every tab. A click or a tap on the namespace's name, at the bottom left, opens it too. |
+| `n` | What the selected thing connects to, its [neighbors](#neighbors); `esc` goes back |
+| `v` | A drawing in place of the list, and back: a [map](#tree) of the hierarchy on Tree, [one thing](#neighbors) and what it connects to on Things |
+| `N` | The list of namespaces: enter or a tap shows that one on every tab. A click or a tap on the namespace's name, at the top or the bottom left, opens it too. |
 | `r` | Refresh now (Home, the issues and History also refresh every `--refresh` seconds) |
 | `0` | Go to another piece of Ops OS, once `OPS_OS_LINKS` [says where they are](https://areed145.github.io/relay/reference/console/#going-to-another-piece) |
 | `?` / `q` | Every key / quit |
@@ -72,6 +76,7 @@ its records and its relations, and where it sits in each hierarchy.
 |---|---|
 | `/` | Search: words in the name, `kind=equipment`, `source=erp`. |
 | `n` | What the highlighted thing is connected to: its [neighbors](#neighbors). |
+| `v` | The same as a drawing. |
 | `c` | Only joins whose sources disagree, most disagreements first (and back). |
 | `space` `m` | Mark the highlighted thing, or everything the search found (and unmark), to [change them together](#many-at-once). |
 | `+` | Add a thing no source knows. |

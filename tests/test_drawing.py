@@ -594,3 +594,60 @@ def test_a_drawing_fits_a_window_that_changed_while_it_was_hidden(lt):
         await press("2")
         assert "→" in a.plain and "▶" not in a.plain
     drive(lt, (120, 40), go)
+
+
+def choices(app) -> list[str]:
+    """the open tab's line of choices, and it is what the tab shows"""
+    line = app.query_one(f"#{app.query_one('#tabs').active} > .choices")
+    said = [" ".join(c.plain.split()) for c in app.choices()]
+    assert line.display == bool(said) and all(x in " ".join(str(line.render()).split()) for x in said)
+    assert line.region.width <= app.size.width and line.region.height <= 5
+    return [x for x in said if not x.startswith("N ")]           # other tests leave namespaces behind: that one is in test_tui
+
+
+@pytest.mark.parametrize("width", [48, 140])
+def test_each_tab_says_its_choices_and_their_keys(lt, width):
+    """what the keys choose, and what is chosen now, is on the screen, and a tap does the same (#144)"""
+    async def tap(app, pilot, words):
+        line = app.query_one(f"#{app.query_one('#tabs').active} > .choices")
+        rows = str(line.render()).split("\n")
+        y = next(i for i, x in enumerate(rows) if words in x)
+        await pilot.click(line, offset=(1 + rows[y].index(words) + 1, y))
+        await settle(app, pilot)
+
+    async def go(app, pilot, press):
+        first, second = (h["label"] for h in app.hiers)
+        said = choices(app)
+        assert said == [f"h Hierarchy {first} · {second}", "v Show as List · Map", "n What it connects to"]
+        await tap(app, pilot, "Map")
+        assert app.mapping and app.query_one(MapView).drawing
+        await tap(app, pilot, second)
+        assert app.hier == app.hiers[1]["name"] and app.mapping
+        await tap(app, pilot, "List")
+        assert not app.mapping
+        await tap(app, pilot, "What it connects to")
+        assert app.connected and choices(app) == ["v Show as List · Drawing", "esc Back"]
+        await tap(app, pilot, "Drawing")
+        assert app.drawn and app.query_one(AroundView).drawing
+        await tap(app, pilot, "Back")
+        assert not app.connected and app.query_one("#tabs").active == "tree"
+        await press("6")
+        assert choices(app) == []                                   # nothing else to choose
+        await press("v", "h")
+        assert app.query_one("#tabs").active == "history"
+    drive(lt, (width, 44), go)
+
+
+def test_v_draws_a_thing_from_the_list_of_things(lt):
+    async def go(app, pilot, press):
+        await press("2", "down")
+        assert choices(app) == ["n What it connects to", "v Draw it"]
+        eid = app.selected
+        await press("v")
+        a = app.query_one(AroundView)
+        assert app.connected and app.focused is a and a.chosen == app.focus_id == eid
+        await press("v")
+        assert app.focused is app.query_one("#nbrs")
+        await press("escape")
+        assert app.focused is app.query_one("#ents")
+    drive(lt, (140, 44), go)
