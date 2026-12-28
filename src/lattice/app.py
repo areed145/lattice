@@ -205,6 +205,14 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
             raise Invalid("ref (or scheme and value) is needed")
         return {"ref": ref, "entities": S.lookup(ns, ref)}
 
+    def match(request, ns):
+        p = request.query_params
+        if not p.get("text"):
+            raise Invalid("text: the words to look for")
+        found = S.match(known(ns), p["text"], scheme=p.get("scheme"), prefix=p.get("prefix", ""), classes=p.getlist("class"),
+                        limit=_int(request, "limit", 5, hi=50))
+        return {"text": p["text"], "things": found}
+
     # ------------------------------------------------------------------ entities
     def entities(request, ns):
         p = request.query_params
@@ -407,6 +415,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         Route(N + "/resolve", h(resolve), methods=["POST"]),
         Route(N + "/sync", h(sync), methods=["POST"]),
         Route(N + "/lookup", h(lookup), methods=["GET", "POST"]),
+        Route(N + "/match", h(match)),
         Route(N + "/entities", h(entities)),
         Route(N + "/entities/{id}", h(entity)),
         Route(N + "/entities/{id}/overrides", h(overrides), methods=["PUT", "PATCH"]),

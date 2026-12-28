@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import difflib
 import math
+import re
 import secrets
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -473,6 +475,38 @@ def similar_ratio(u: str, w: str) -> float:
     a pair scores the same however it was found"""
     a, b = (u, w) if u > w else (w, u)
     return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+COULD_MEAN = 0.5                           # below this, words are too far from a thing to suggest it
+_LOOK_ALIKE = str.maketrans("OQIL", "0011")  # letters that a drawing, a scan or a hurried hand makes look like digits
+
+
+def plain(text: str) -> str:
+    """a written name with only what tells it apart: 'w 1O1' and 'W-101' are the same"""
+    return re.sub(r"[^A-Z0-9]", "", text.upper()).translate(_LOOK_ALIKE)
+
+
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def could_mean(text: str, called: Iterable[str], description: str = "", kind: str = "") -> tuple[float, str]:
+    """how likely words written elsewhere are to mean a thing, from what it is called, its description and what kind of thing it is.
+    "Disposal pump" is sooner the pump than the tank that stands ahead of the disposal pump. -> (0 to 1, why)"""
+    best, x, words = (0.0, ""), plain(text), _words(text)
+    for name in called:
+        y = plain(name)
+        if text.strip().upper() == name.upper():
+            return 1.0, f"it is called {name}"
+        if x == y:
+            best = max(best, (0.95, f"written another way, it is {name}"))
+        elif y:
+            best = max(best, (0.9 * similar_ratio(x, y), f"the spelling is close to {name}"))
+    said = words & _words(" ".join([*called, description, kind]))
+    if words and said:
+        is_one = " and it is one" if _words(kind) and words >= _words(kind) else ""
+        best = max(best, (0.85 * len(said) / len(words) + (0.05 if is_one else 0), f"it is described with {', '.join(sorted(said))}{is_one}"))
+    return best
 
 
 class SimilarIndex:
