@@ -65,7 +65,8 @@ Compose stops with an error while `LATTICE_TOKEN` is blank or missing, or when a
 The network is `deploy_default` unless `RELAY_NETWORK` in `lake.env` names another. Settings are in
 `deploy/lattice.lake.yaml`. The console there opens without a token, since the house's network is private; set
 `LATTICE_CONSOLE_SIGN_IN=true` in `lake.env` to ask for it. `LATTICE_HEWIE_TOKEN` in `lake.env` is a second token, which can
-write to the `home` namespace only: the other house loads its Home Assistant registry with it. Then load the house and switch Relay's lookup on, as in Relay's
+write to the `home` namespace only: the other house loads its Home Assistant registry with it.
+`LATTICE_DOSSIER_TOKEN` is Dossier's, for the namespaces whose documents it reads: add one to `auth.clients` in `lattice.lake.yaml` when it gets another. Then load the house and switch Relay's lookup on, as in Relay's
 [home deployment](https://areed145.github.io/relay/how-to/home-deployment/) page.
 
 ## Backups
