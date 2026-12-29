@@ -95,7 +95,7 @@ def test_the_lake_deployment_gives_the_other_house_a_token_for_the_home_only(mon
 
     path = str(Path(__file__).parent.parent / "deploy" / "lattice.lake.yaml")
     monkeypatch.delenv("LATTICE_CONSOLE_SIGN_IN", raising=False)
-    for name in ("LATTICE_TOKEN", "LATTICE_HEWIE_TOKEN"):
+    for name in ("LATTICE_TOKEN", "LATTICE_HEWIE_TOKEN", "LATTICE_DOSSIER_TOKEN"):
         monkeypatch.setenv(name, "")
     with pytest.raises(ValueError, match="no token is set"):      # as Compose, which stops while LATTICE_TOKEN is blank
         config.load(path)
@@ -108,6 +108,10 @@ def test_the_lake_deployment_gives_the_other_house_a_token_for_the_home_only(mon
     monkeypatch.setenv("LATTICE_HEWIE_TOKEN", "theirs")
     hewie = cfg.who("Bearer theirs")
     assert cfg.can(hewie, "home", "write") and not cfg.can(hewie, "field", "write") and not hewie.admin
+    assert not cfg.can(cfg.who("Bearer papers"), "field", "write")
+    monkeypatch.setenv("LATTICE_DOSSIER_TOKEN", "papers")
+    dossier = cfg.who("Bearer papers")
+    assert cfg.can(dossier, "field", "write") and not cfg.can(dossier, "home", "write") and not dossier.admin
 
 
 def test_the_lake_deployment_publishes_to_the_hub_on_its_network(monkeypatch):

@@ -5,6 +5,8 @@ auth:
   protect_reads: false       # as without clients: Relay looks ids up without a token
   clients:                   # the other house's loader, so the admin token stays at the lake
     hewie: {token_env: LATTICE_HEWIE_TOKEN, namespaces: [home]}
+    # Dossier writes what documents say. Add home here once it reads a house's documents.
+    dossier: {token_env: LATTICE_DOSSIER_TOKEN, namespaces: [field, airfield]}
 console:                     # http://<nuc>:8095/. No sign-in on the house's own network: LATTICE_CONSOLE_SIGN_IN in
   sign_in: false             # lake.env turns it on. The API still asks for the token.
   limit: 5
