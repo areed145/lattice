@@ -140,6 +140,7 @@ hierarchies:
 | `relations` | (required) | The relation types that make the tree. Several can share one, such as `part_of` for parts and `located_in` for equipment. |
 | `direction` | `up` | `up`: the relation goes from child to parent. `down`: from parent to child. |
 | `single_parent` | `true` | A thing sits in one place in the tree. |
+| `contains` | `true` | What is under a thing is in it or belongs to it. Say `false` for a tree of something else, such as what flows to what: a well isn't part of the sales meter its gas ends at. Lattice treats both alike. Those who read it go by this when they ask what a thing is part of, or what is near it. |
 | `max_depth` | none | No thing deeper than this many levels below a top. |
 | `kinds.<kind>.parents` | any | The kinds a thing of this kind may sit under. |
 | `kinds.<kind>.required` | `false` | A thing of this kind must have a parent. |
@@ -158,6 +159,10 @@ hierarchies:
     where: {connection: [ethernet, wi-fi, runs on]}
     single_parent: false          # a server with two uplinks is no mistake
 ```
+
+One hierarchy of a namespace is its physical one, which says what is part of what: the first in the ontology that contains and has
+a single parent, or else the first that contains. `GET .../hierarchies` marks it with `physical: true`. A client that shows one, or asks what a thing is in,
+takes that one, so list it before the others: equipment before routes and lease gates.
 
 A namespace with more than one hierarchy has no only one, so a call that left the name out (`-`) has to give it.
 
