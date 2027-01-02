@@ -7,6 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Switch between the terminal console and the web page both ways (areed145/relay#895): **Web page** at the top right of the console, or `B`, and **Terminal** on the web page.
 - A kind in an ontology can have `sorts` (#176): what its things are called and colored by what their attributes say, such as a gas line and a water line. `GET /api/ns/<ns>/map` has
   the `label` and `color` of each thing. An earlier version can't read an ontology that has them.
 - `GET /api/cards?entity=<id>` says where a thing is, what is in it, what it is connected to, and its details with the source of each, as cards that any screen can

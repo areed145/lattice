@@ -395,3 +395,6 @@ async function start() {
 
 window.addEventListener("hashchange", render);
 start().catch((e) => { $("main").replaceChildren(h("div", { class: "card empty" }, "Couldn't reach the API: " + e.message)); });
+
+// Only a Lattice that serves the terminal console answers here with anything else than 404
+fetch("/terminal/session").then((r) => { $("terminal").hidden = r.status === 404; }).catch(() => {});

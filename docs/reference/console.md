@@ -51,6 +51,7 @@ On Things and Tree it also has what [changes](#changing-a-thing) the selected th
 | `n` | What the selected thing connects to, its [neighbors](#neighbors); `esc` goes back |
 | `v` | A drawing in place of the list, and back: a [map](#tree) of the hierarchy on Tree, [one thing](#neighbors) and what it connects to on Things, and the grid of [what connects to what](#ontology) on Ontology |
 | `N` | The list of namespaces: enter or a tap shows that one on every tab. A click or a tap on the namespace's name, at the top or the bottom left, opens it too. |
+| `B` | The web page, as **Web page** at the top right does. The web page has **Terminal** for the way back |
 | `r` | Refresh now (Home, the issues and History also refresh every `--refresh` seconds) |
 | `0` | Go to another piece of Ops OS, once `OPS_OS_LINKS` [says where they are](https://areed145.github.io/relay/reference/console/#going-to-another-piece) |
 | `?` / `q` | Every key / quit |
