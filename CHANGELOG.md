@@ -54,6 +54,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The homelab example's `network` says `contains: false` (#171), so what is connected to a switch no longer counts as a part of it.
 - The hierarchies of an ontology keep the order they were written in when Lattice restarts (#169). They came back in the order of the alphabet, so another one could be the
   physical one, and a screen listed them differently. An ontology from before has lost its order: load it once more. A namespace with an `ontology_file` gets it back by itself.
   A thing's card *Where it is* goes by the physical one first.

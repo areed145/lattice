@@ -158,6 +158,7 @@ hierarchies:
     relations: [connects_to, runs_on]
     where: {connection: [ethernet, wi-fi, runs on]}
     single_parent: false          # a server with two uplinks is no mistake
+    contains: false               # what is on a switch isn't in it
 ```
 
 One hierarchy of a namespace is its physical one, which says what is part of what: the first in the ontology that contains and has
