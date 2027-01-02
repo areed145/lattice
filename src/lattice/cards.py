@@ -4,6 +4,7 @@ Conn, needs to know nothing about Lattice.
 """
 from __future__ import annotations
 
+from .geometry import GEOMETRY, LATITUDE, LONGITUDE
 from .ontology import Ontology
 from .store import Store, _now_iso
 
@@ -91,7 +92,7 @@ def _details(onto: Ontology, e: dict) -> list[dict]:
     """Each value with the source it is from, and what another source says instead. Then the records it is made of."""
     rows = [{"label": "Kind", "text": _kind(onto, e["kind"])}]
     for field, v in e["values"].items():
-        if field in ("name", "kind"):
+        if field in ("name", "kind", GEOMETRY, LATITUDE, LONGITUDE):  # where it is on the Earth is for a map to draw
             continue
         text = _text(v["value"])
         others = dict.fromkeys(f"{s['source']} says {t}" for s in v["said"] if field in e["conflicts"]
@@ -102,12 +103,26 @@ def _details(onto: Ontology, e: dict) -> list[dict]:
     return [r for r in rows if r["text"]]
 
 
+def _short(cards: list[dict], name: str) -> list[dict]:
+    """Names as people say them beside this thing: on the page of ``field/W-104``, ``field/PAD-1`` is *PAD-1*."""
+    folder = name.rpartition("/")[0] + "/"
+    if folder == "/":
+        return cards
+    for c in cards:
+        for r in c["rows"]:
+            r["text"] = r["text"].removeprefix(folder) or r["text"]
+            if "note" in r:
+                r["note"] = ", ".join(f"in {x[3:].removeprefix(folder)}" if x.startswith("in ") else x for x in r["note"].split(", "))
+    return cards
+
+
 def about(S: Store, ns: str, ref: str) -> list[dict]:
     """The cards about one thing."""
     onto, e = S.ontology(ns), S.entity(ns, ref, relations_limit=0)
     where, (inside, total, rank) = _where(S, ns, onto, e["id"]), _inside(S, ns, onto, e["id"])
     shown = {r["to"]["id"] for r in (*where, *inside)}
-    return [*_card("where", "Where it is", "know", where),
+    near = [*_card("where", "Where it is", "know", where),
             *_card("inside", "What is in it", rank, inside, total),
-            *_card("connected", "Connected to", "know", _connected(S, ns, onto, e, shown)),
+            *_card("connected", "Connected to", "know", _connected(S, ns, onto, e, shown))]
+    return [*_short(near, e["name"] or ""),
             *_card("details", "Details", "reference", _details(onto, e))]

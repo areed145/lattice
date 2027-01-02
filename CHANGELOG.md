@@ -59,6 +59,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   drawing, and what a thing connects to, each with its key and what is chosen now, and a click or a tap does the same. `v` means list
   or drawing on every tab that has both, wherever the focus is, and draws the selected thing from the list of things too. These keys
   were only in the footer or on the `?` page (#144).
+- On a thing's cards, a name kept in the same folder as the thing goes without it (*PAD-1*, not *northfield/PAD-1*), and its shape's
+  coordinates are no longer a detail (#166).
 - The terminal console shows how to get to another namespace. `N` is on the screen whenever there is another, and opens a list to pick
   from, and so does a click or a tap on the namespace's name at the bottom left, which is the way on a phone. `N` used to go to
   the next one, and only the `?` page said so (#142).
