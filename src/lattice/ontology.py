@@ -53,6 +53,7 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
           system: {parents: [facility]}
       network:
         relations: [connects_to, runs_on]
+        contains: false                 # what is under a thing here isn't in it: optional, true unless it says so
         where: {connection: [ethernet, wi-fi, runs on]}      # only relations whose attributes say one of these
     scoring:                            # how suggestions are scored (see scoring.py)
       model: probabilistic              # rules (the default) or probabilistic: one match probability per pair
@@ -110,7 +111,8 @@ SIGNAL_KEYS = {"label", "description", "unit", "values"}
 VERB_KEYS = {"label", "description"}
 IMPLEMENTS_KEYS = {"where", "signals"}
 BINDING_KEYS = {"relation", "where"}
-HIERARCHY_KEYS = {"label", "description", "relations", "relation", "direction", "single_parent", "max_depth", "kinds", "where"}
+HIERARCHY_KEYS = {"label", "description", "relations", "relation", "direction", "single_parent", "contains",
+                  "max_depth", "kinds", "where"}
 HIERARCHY_KIND_KEYS = {"parents", "required"}
 IMPACTS = ("upstream", "downstream")
 SOURCE_KEYS = {"identity_only", "values"}
@@ -329,6 +331,8 @@ def _validate_hierarchies(o: dict) -> list[str]:
             errs.append(f"{at}.direction: up (the relation goes from child to parent, the default) or down")
         if spec.get("single_parent") is not None and not isinstance(spec["single_parent"], bool):
             errs.append(f"{at}.single_parent: true or false")
+        if spec.get("contains") is not None and not isinstance(spec["contains"], bool):
+            errs.append(f"{at}.contains: true or false")
         md = spec.get("max_depth")
         if md is not None and not (isinstance(md, int) and not isinstance(md, bool) and md >= 1):
             errs.append(f"{at}.max_depth: a whole number, 1 or more")
@@ -353,22 +357,31 @@ def _validate_hierarchies(o: dict) -> list[str]:
 
 def _hierarchies(doc: dict) -> dict[str, dict]:
     """every hierarchy, with its defaults filled in: {name: {label, description, relations, direction,
-    single_parent, max_depth, kinds, where}}"""
+    single_parent, contains, max_depth, kinds, where}}"""
     out = {}
     for name, spec in (doc.get("relations") or {}).items():
         if (spec or {}).get("hierarchy"):
             out[name] = {"label": (spec or {}).get("label") or name, "description": "", "relations": [name],
-                         "direction": "up", "single_parent": True, "max_depth": None, "kinds": {}, "where": {}}
+                         "direction": "up", "single_parent": True, "contains": True, "max_depth": None,
+                         "kinds": {}, "where": {}}
     for name, spec in (doc.get("hierarchies") or {}).items():
         spec = spec or {}
         types = spec.get("relations", spec.get("relation"))
         out[name] = {"label": spec.get("label") or name, "description": spec.get("description") or "",
                      "relations": [types] if isinstance(types, str) else list(types),
                      "direction": spec.get("direction", "up"), "single_parent": spec.get("single_parent", True),
+                     "contains": spec.get("contains") is not False,
                      "max_depth": spec.get("max_depth"), "where": {a: list(v) for a, v in (spec.get("where") or {}).items()},
                      "kinds": {k: {"parents": list((r or {}).get("parents") or []), "required": bool((r or {}).get("required"))}
                                for k, r in (spec.get("kinds") or {}).items()}}
     return out
+
+
+def _physical(hierarchies: dict[str, dict]) -> str | None:
+    """The hierarchy that says what is part of what, such as equipment or location: the first one that contains and where a
+    thing sits in one place, or else the first that contains. The others arrange the same things in another way, by route or flow."""
+    there = [n for n, h in hierarchies.items() if h["contains"]]
+    return next((n for n in there if hierarchies[n]["single_parent"]), there[0] if there else None)
 
 
 class Ontology:
@@ -389,6 +402,7 @@ class Ontology:
         self.sources = {k: v or {} for k, v in (doc.get("sources") or {}).items()}
         self.scoring = {**DEFAULT_SCORING, **(doc.get("scoring") or {})}
         self.hierarchies = _hierarchies(doc)
+        self.physical = _physical(self.hierarchies)
         self.interfaces = {k: {"label": (v or {}).get("label") or k, "description": (v or {}).get("description") or "",
                                **{part: {n: {"label": n, **(s or {})} for n, s in ((v or {}).get(part) or {}).items()} for part in ("signals", "verbs")}}
                            for k, v in (doc.get("interfaces") or {}).items()}

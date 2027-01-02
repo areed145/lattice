@@ -50,6 +50,15 @@ def test_hierarchies_validate():
         Ontology({}).hierarchy()
 
 
+def test_one_hierarchy_is_the_physical_one():
+    def physical(**hs):
+        return Ontology({"hierarchies": {n: {"relations": ["r"], **h} for n, h in hs.items()}}).physical
+
+    assert physical(flow={"contains": False}, routes={"single_parent": False}, equipment={}, gates={}) == "equipment"
+    assert physical(flow={"contains": False}, routes={"single_parent": False}) == "routes"
+    assert physical(flow={"contains": False}) is None and physical() is None
+
+
 def test_relation_ends_are_stored_and_follow_merges(store):
     plant(store)
     r = {x["from"]: x for x in store.relations("p")["relations"]}
@@ -96,6 +105,17 @@ def test_tree_and_path(store):
     assert len(adhoc["paths"][0]) == 4
     with pytest.raises(NotFound):
         store.tree("p", hierarchy="nope")
+
+
+def test_a_hierarchy_says_whether_what_is_under_a_thing_is_in_it():
+    """A well is under the sales meter its gas ends at, and isn't part of it (#160)."""
+    rels = {"part_of": {"hierarchy": True}, "flows_to": {}}
+    o = Ontology({"relations": rels, "hierarchies": {"parts": {"relations": ["part_of"]},
+                                                     "flow": {"relations": ["flows_to"], "contains": False}}})
+    assert {n: h["contains"] for n, h in o.hierarchies.items()} == {"part_of": True, "parts": True, "flow": False}
+    assert o.physical == "part_of"
+    errs = validate({"relations": rels, "hierarchies": {"flow": {"relations": ["flows_to"], "contains": "no"}}})
+    assert errs == ["hierarchies.flow.contains: true or false"]
 
 
 def test_hierarchy_rules(store):

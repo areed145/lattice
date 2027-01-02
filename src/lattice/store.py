@@ -2275,7 +2275,7 @@ class Store:
         types = [t for t in (types.split(",") if isinstance(types, str) else types or []) if t]
         if types:
             return ",".join(types), {"label": ", ".join(types), "description": "", "relations": types, "direction": "up",
-                                     "single_parent": True, "max_depth": None, "kinds": {}, "where": {}}
+                                     "single_parent": True, "contains": True, "max_depth": None, "kinds": {}, "where": {}}
         try:
             return self.ontology(ns).hierarchy(hierarchy)
         except KeyError as e:
@@ -2476,8 +2476,8 @@ class Store:
         out = []
         for name, spec in self.ontology(ns).hierarchies.items():
             c = self.hierarchy_check(ns, name)
-            out.append({"name": name, **{k: spec[k] for k in ("label", "description", "relations", "direction",
-                                                                 "single_parent", "max_depth", "kinds", "where")},
+            out.append({"name": name, "physical": name == self.ontology(ns).physical, **{k: spec[k] for k in ("label", "description", "relations", "direction",
+                                                                 "single_parent", "contains", "max_depth", "kinds", "where")},
                         **c["stats"], "outside": c["outside"], "problems": c["total"], "by_rule": c["by_rule"]})
         return out
 
