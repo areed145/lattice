@@ -102,3 +102,12 @@ def test_a_caller_sees_only_what_it_may_read(web, cfg, monkeypatch):
     assert len(ask("p").json()["cards"]) == 3
     assert ask("o").json() == {"cards": []}
     assert ask("wrong").status_code == 401
+
+
+def test_what_a_hierarchy_has_under_a_thing_isnt_in_it_when_that_says_so(web):
+    flow = {"label": "Flow", "relations": ["feeds"], "contains": False}
+    onto = ONTO | {"hierarchies": ONTO["hierarchies"] | {"flow": flow}}
+    assert web.put("/api/ns/plant", json={"ontology": onto}).status_code == 200
+    fed, feeds = cards(web, "sap:K2"), cards(web, "sap:K1")
+    assert "inside" not in fed and said(fed["connected"]) == [("Feeds this", "K-1", "Compressor unit")]
+    assert said(feeds["where"]) == [("Equipment", "North", "in Plant")] and said(feeds["connected"]) == [("Feeds", "K-2", "Compressor unit")]

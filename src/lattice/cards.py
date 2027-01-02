@@ -45,6 +45,8 @@ def _where(S: Store, ns: str, onto: Ontology, eid: str) -> list[dict]:
     """What it is part of, once for each thing that holds it, in the words of the hierarchy that says so."""
     rows: dict[tuple, dict] = {}
     for name, spec in onto.hierarchies.items():
+        if not spec["contains"]:  # such as what flows to it: that is a connection
+            continue
         for path in S.path(ns, eid, name)["paths"]:
             above = [n for n in reversed(path[:-1]) if not n.get("cycle")]
             if above:
@@ -59,7 +61,7 @@ def _inside(S: Store, ns: str, onto: Ontology, eid: str) -> tuple[list[dict], in
     are, and the card's rank: readings alone are to look up, as what they say is on other cards."""
     found: dict[str, dict] = {}
     missed = 0
-    for name in onto.hierarchies:
+    for name in (n for n, spec in onto.hierarchies.items() if spec["contains"]):
         root = S.tree(ns, eid, name, depth=1, limit=DEEP)["roots"][0]
         found |= {c["id"]: c for c in root["children"]}
         missed = max(missed, root["more"])
