@@ -66,7 +66,7 @@ A record is `{source, key, kind, name, identifiers, attributes, observed_at, pre
 ## Hierarchies
 
 A hierarchy is declared in the [ontology](../explanation/ontology.md#hierarchies). Each route takes `?at=<ISO date>`
-for the tree as it was then. Where a hierarchy is named, `-` means the only one the ontology declares; `?type=part_of`
+for the tree as it was then. Where a hierarchy is named, `-`, or no name, means the physical one; `?type=part_of`
 walks any relation types instead (child to parent, comma-separated). A thing is listed and counted once under each
 parent, however many sources put it there; `GET /api/ns/<ns>/relations` has each source's own.
 

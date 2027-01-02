@@ -164,7 +164,8 @@ One hierarchy of a namespace is its physical one, which says what is part of wha
 a single parent, or else the first that contains. `GET .../hierarchies` marks it with `physical: true`. A client that shows one, or asks what a thing is in,
 takes that one, so list it before the others: equipment before routes and lease gates.
 
-A namespace with more than one hierarchy has no only one, so a call that left the name out (`-`) has to give it.
+A call that leaves the name out (`-`) gets the physical one too. Only an ontology with several hierarchies, none of which contains, has none to give, and then the
+call has to name one.
 
 A relation type with `hierarchy: true` is a hierarchy of its own, named after the type, with the defaults and no
 kind rules.
