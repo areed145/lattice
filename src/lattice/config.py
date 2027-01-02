@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 import yaml
 
 DEFAULT_PATH = "/etc/lattice/config.yaml"
-KEYS = {"data_dir", "host", "port", "auth", "ui", "namespaces", "relay", "console"}
+KEYS = {"data_dir", "host", "port", "auth", "ui", "namespaces", "relay", "console", "sign_in"}
 
 
 @dataclass
@@ -59,19 +59,41 @@ class Client:
         return any(fnmatch.fnmatchcase(ns, p) for p in self.namespaces)
 
 
+RIGHTS = ("edit",)
+
+
+@dataclass
+class SignIn:
+    """the OpenID Connect provider that people sign in with; Badge's door at the gateway passes their token on"""
+    issuer: str
+    audience: list              # the client ids whose tokens count: the one Ops OS has there
+    roles: dict = field(default_factory=dict)   # {group: [edit]}; whoever is in no such group only reads
+    name_claim: str = "preferred_username"
+    roles_claim: str = "groups"
+    timeout: float = 5.0
+
+
 @dataclass
 class Who:
-    """who a request is: the admin, one client, or nobody (no or unknown token)"""
+    """who a request is: the admin, one client, a person who signed in, or nobody (no or unknown token)"""
     admin: bool = False
     client: Client | None = None
+    person: str = ""
+    edits: bool = False         # the person may change something
+
+    @property
+    def known(self) -> bool:
+        return bool(self.admin or self.client or self.person)
 
     @property
     def name(self) -> str:
-        return "admin" if self.admin else self.client.name if self.client else ""
+        return "admin" if self.admin else self.client.name if self.client else self.person
 
     def can(self, ns: str, need: str) -> bool:
         if self.admin:
             return True
+        if self.person:
+            return need == "read" or self.edits
         if not self.client or not self.client.covers(ns):
             return False
         return need == "read" or self.client.access == "write"
@@ -89,6 +111,7 @@ class Config:
     namespaces: dict = field(default_factory=dict)  # {name: {ontology_file}}
     relay: dict = field(default_factory=dict)       # {url, token_env, namespaces, every}: publish events on Relay
     console: Console = field(default_factory=Console)
+    sign_in: SignIn | None = None                   # let people in by their own sign-in, beside the tokens
 
     @property
     def token(self) -> str:
@@ -100,7 +123,7 @@ class Config:
 
     @property
     def reads_protected(self) -> bool:
-        return self.protect_reads if self.protect_reads is not None else bool(self.clients)
+        return self.protect_reads if self.protect_reads is not None else bool(self.clients or self.sign_in)
 
     def who(self, header: str) -> Who:
         """an Authorization header -> who sent it"""
@@ -153,6 +176,28 @@ def _console(d, errs: list) -> Console:
     elif env:
         errs.append("$LATTICE_CONSOLE_SIGN_IN: true or false")
     return con
+
+
+def _sign_in(d, errs: list) -> SignIn | None:
+    if d is None:
+        return None
+    ok = (isinstance(d, dict) and not set(d) - {"issuer", "audience", "roles", "name_claim", "roles_claim", "timeout"}
+          and isinstance(d.get("issuer"), str) and d["issuer"]
+          and isinstance(d.get("audience"), list) and d["audience"] and all(isinstance(a, str) and a for a in d["audience"])
+          and isinstance(d.get("roles", {}), dict)
+          and all(isinstance(v, list) and all(r in RIGHTS for r in v) for v in d.get("roles", {}).values())
+          and all(isinstance(d.get(k, "x"), str) and d.get(k, "x") for k in ("name_claim", "roles_claim"))
+          and type(d.get("timeout", 5)) in (int, float) and d.get("timeout", 5) > 0)
+    if not ok:
+        errs.append("sign_in: {issuer, audience: [client id], roles: {group: [edit]}, name_claim, roles_claim, timeout}")
+        return None
+    audience = []
+    for a in d["audience"]:
+        ref = re.fullmatch(r"\$\{(\w+)\}", a)            # "${NAME}" is read from the environment
+        audience.append(os.environ.get(ref[1], "") if ref else a)
+        if not audience[-1]:
+            errs.append(f"sign_in.audience: {a} isn't set")
+    return SignIn(**d | {"audience": audience, "roles": {str(g): v for g, v in d.get("roles", {}).items()}})
 
 
 def from_env() -> Config:
@@ -215,6 +260,9 @@ def parse(d: dict) -> Config:
         errs.append("relay: {url, token_env, namespaces, every}")
         relay = {}
     con = _console(d.get("console"), errs)
+    people = _sign_in(d.get("sign_in"), errs)
+    if people and auth.get("protect_reads") is False:
+        errs.append("sign_in with auth.protect_reads: false would let anybody read without signing in")
     if errs:
         raise ValueError("; ".join(errs))
     return Config(data_dir=d.get("data_dir") or _env("LATTICE_DATA_DIR", "/var/lib/lattice"),
@@ -223,15 +271,16 @@ def parse(d: dict) -> Config:
                   protect_reads=None if auth.get("protect_reads") is None else bool(auth["protect_reads"]), clients=clients,
                   ui=UI(title=ui.get("title") or "Lattice", nav=nav, default_namespace=ui.get("default_namespace") or "",
                         entity_links=links),
-                  namespaces=nss, relay=relay, console=con)
+                  namespaces=nss, relay=relay, console=con, sign_in=people)
 
 
 def _check_tokens(cfg: Config) -> None:
-    """A file that protects reads or lists clients asks for a token. With every variable unset or empty, nothing would
+    """A file that protects reads, lists clients or has a sign_in asks for a token. With every variable unset or empty, nothing would
     be checked and anyone could read and write, so that is an error. auth.token_env alone still runs open."""
-    if cfg.auth_on or not (cfg.protect_reads or cfg.clients):
+    if cfg.auth_on or not (cfg.protect_reads or cfg.clients or cfg.sign_in):
         return
-    asks = " and ".join(["auth.protect_reads"] * bool(cfg.protect_reads) + ["auth.clients"] * bool(cfg.clients))
+    asks = " and ".join(["auth.protect_reads"] * bool(cfg.protect_reads) + ["auth.clients"] * bool(cfg.clients)
+                         + ["sign_in"] * bool(cfg.sign_in))
     names = ", ".join(f"${n}" for n in [cfg.token_env, *(c.token_env for c in cfg.clients)])
     raise ValueError(f"the config file sets {asks}, but no token is set, so anyone could read and write. "
                      f"Give one of these a value: {names}. To run open, remove {asks} from the file")

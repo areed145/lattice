@@ -1,8 +1,8 @@
 # HTTP API
 
 Everything is JSON. A namespace's routes are under `/api/ns/<ns>`. Writes need `Authorization: Bearer <token>` when
-a token is configured (a client's token only for its own namespaces), and a body that is JSON (or YAML, where noted). An error is `{"error": "..."}` with 400 (bad
-input), 401 (no or wrong token), 403 (a token for other namespaces, or read-only), 404 (no such namespace, record or entity) or 415 (a body that isn't JSON or YAML).
+a token is configured (a client's token only for its own namespaces, or a person's [own sign-in](configuration.md#people-who-sign-in)), and a body that is JSON (or YAML, where noted). An error is `{"error": "..."}` with 400 (bad
+input), 401 (no or wrong token), 403 (a token for other namespaces, or read-only, or `by` naming someone else than who signed in), 404 (no such namespace, record or entity) or 415 (a body that isn't JSON or YAML).
 
 ## References
 
@@ -21,7 +21,7 @@ and `{"scheme": ..., "value": ...}` work too.
 | `POST /terminal/session` | Signs a browser in to the console with `{"token": ...}`, the admin token, and sets a cookie that opens only the console. |
 | `WS /terminal/ws` | The console's screen, for the page at `/`. |
 | `GET /healthz` | `ok`. |
-| `GET /api/` | `{name, version, config, namespaces: [{name, label, description, entities}], you}`: only the namespaces the caller can read, and `you` (the token's client name, or `admin`) when tokens are on. |
+| `GET /api/` | `{name, version, config, namespaces: [{name, label, description, entities}], you}`: only the namespaces the caller can read, and `you` (the token's client name, `admin`, or the person, with `signed_in`) when tokens are on. |
 | `GET /api/cards?entity=<id>` | `{cards: [...]}`: where the thing is, what is in it, what it is connected to, and its details with the source of each, in [the shape every piece uses](https://areed145.github.io/relay/reference/cards/). It looks in every namespace the caller can read, and has none for a thing that is in no such one. |
 
 ## Namespace and ontology
