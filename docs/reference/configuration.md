@@ -95,7 +95,7 @@ sign_in:
 
 | Key | Without it | Means |
 |---|---|---|
-| `issuer`, `audience` | It doesn't start | The OpenID Connect provider, and whose tokens count |
+| `issuer`, `audience` | It doesn't start | The OpenID Connect provider, and whose tokens count. In `audience`, `"${NAME}"` is read from the environment |
 | `roles` | Everybody only reads | The groups whose people may change something, in every namespace: `edit` |
 | `name_claim`, `roles_claim` | `preferred_username`, `groups` | Where the token says who it is, and their groups |
 | `timeout` | `5` | Seconds to wait for the provider |

@@ -103,6 +103,15 @@ def test_a_wrong_sign_in_is_an_error(doc):
         config.parse(doc)
 
 
+def test_the_client_id_can_come_from_the_environment(monkeypatch):
+    doc = {"sign_in": SIGN_IN | {"audience": ["${OPS_OS_CLIENT_ID}"]}}
+    monkeypatch.delenv("OPS_OS_CLIENT_ID", raising=False)
+    with pytest.raises(ValueError, match="OPS_OS_CLIENT_ID"):
+        config.parse(doc)
+    monkeypatch.setenv("OPS_OS_CLIENT_ID", "ops-os")
+    assert config.parse(doc).sign_in.audience == ["ops-os"]
+
+
 def test_it_needs_a_token_beside_it(tmp_path, monkeypatch):
     monkeypatch.delenv("LATTICE_TOKEN", raising=False)
     path = tmp_path / "c.yaml"

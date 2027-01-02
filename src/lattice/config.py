@@ -191,7 +191,13 @@ def _sign_in(d, errs: list) -> SignIn | None:
     if not ok:
         errs.append("sign_in: {issuer, audience: [client id], roles: {group: [edit]}, name_claim, roles_claim, timeout}")
         return None
-    return SignIn(**d | {"roles": {str(g): v for g, v in d.get("roles", {}).items()}})
+    audience = []
+    for a in d["audience"]:
+        ref = re.fullmatch(r"\$\{(\w+)\}", a)            # "${NAME}" is read from the environment
+        audience.append(os.environ.get(ref[1], "") if ref else a)
+        if not audience[-1]:
+            errs.append(f"sign_in.audience: {a} isn't set")
+    return SignIn(**d | {"audience": audience, "roles": {str(g): v for g, v in d.get("roles", {}).items()}})
 
 
 def from_env() -> Config:
