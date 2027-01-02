@@ -36,7 +36,8 @@ ui:
 | `auth.clients.<name>.token_env` | `LATTICE_<NAME>_TOKEN` | The environment variable holding that project's token. |
 | `auth.clients.<name>.namespaces` | | The namespaces it reaches: names, or patterns such as `plant-*`. A client may create a namespace that matches. |
 | `auth.clients.<name>.access` | `write` | `write` (records, relations, decisions, overrides, the ontology) or `read`. |
-| `auth.protect_reads` | `true` with clients, else `false` | `true`: reads need a token with read access to the namespace too. |
+| `auth.protect_reads` | `true` with clients or `sign_in`, else `false` | `true`: reads need a token with read access to the namespace too. While it is `false`, Lattice's log names whoever reads without a token, once an hour each, so that you can give them one first. |
+| `sign_in` | none | Let people in [by their own sign-in](#people-who-sign-in), beside the tokens. |
 | `namespaces.<name>.ontology_file` | none | A YAML ontology kept in Git, applied to that namespace at start-up when it differs from the live one. |
 | `relay.url` | none | A Relay node's HTTP API. When set, Lattice publishes its events on Relay; see [Events on Relay](#events-on-relay). |
 | `relay.token_env` | `RELAY_TOKEN` | The environment variable holding Relay's token. |
@@ -78,6 +79,30 @@ auth:
   two clients the same variable is refused.
 
 In the page, **Use a token** in the header keeps a token in that browser; **Forget token** removes it.
+
+## People who sign in
+
+With `sign_in`, people open Lattice's page, and use its API, by their own sign-in. The gateway's door signs them in and passes their token on
+([One sign-in for every name](https://areed145.github.io/relay/how-to/a-name-for-each-piece/#one-sign-in-for-every-name)), and Lattice checks it against the provider's published keys.
+
+```yaml
+sign_in:
+  issuer: https://id.example.com
+  audience: ["<the client id that Ops OS has there>"]
+  roles:
+    house: [edit]
+```
+
+| Key | Without it | Means |
+|---|---|---|
+| `issuer`, `audience` | It doesn't start | The OpenID Connect provider, and whose tokens count |
+| `roles` | Everybody only reads | The groups whose people may change something, in every namespace: `edit` |
+| `name_claim`, `roles_claim` | `preferred_username`, `groups` | Where the token says who it is, and their groups |
+| `timeout` | `5` | Seconds to wait for the provider |
+
+- Reads need a token or a sign-in from then on, and `protect_reads: false` beside it is an error. Give every service that reads one first.
+- It needs one of the tokens above, which services and the terminal console go on with.
+- Whoever signed in is only themselves: `by` can be left out, and has to be them when it is given.
 
 ## Without a config file
 

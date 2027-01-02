@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import sys
+import time
 
 import uvicorn
 import yaml
@@ -30,6 +31,8 @@ from starlette.staticfiles import StaticFiles
 from . import __version__, cards, config, formats
 from .console import print_banner
 from .geometry import site_map as read_map
+from .id_token import ProviderDown, SignInError
+from .signin import People
 from .store import QUEUE_MAX, Invalid, NotFound, Store
 
 log = logging.getLogger("lattice")
@@ -47,6 +50,19 @@ def _int(request, name, default, lo=0, hi=10 ** 6):
 def _flag(request, name, default=True):
     v = request.query_params.get(name)
     return default if v is None else v.lower() not in ("0", "false", "no", "off")
+
+
+class Forbidden(Exception):
+    """somebody let in asked for what they may not do"""
+
+
+def said_by(request, given) -> str:
+    """the name to record; somebody who signed in can't act as anyone else"""
+    given = str(given or "")
+    person = request.state.who.person
+    if person and given.strip() not in ("", person):
+        raise Forbidden(f"you signed in as {person}, so you can't act as {given}")
+    return person or given
 
 
 def _body(request) -> dict:
@@ -76,8 +92,11 @@ def _serve_console(app: Starlette, cfg: config.Config) -> bool:
     return True
 
 
-def create_app(cfg: config.Config | None = None, store: Store | None = None) -> Starlette:
+def create_app(cfg: config.Config | None = None, store: Store | None = None, ask_provider=None) -> Starlette:
+    """``ask_provider`` reads an address of the sign-in provider; tests give their own"""
     cfg = cfg or config.load()
+    people = People(cfg.sign_in, ask_provider) if cfg.sign_in else None
+    strangers: dict = {}                          # who read without a token, and when that was last said
     S = store or Store(cfg.db_path)
     for ns, spec in cfg.namespaces.items():       # ontologies kept in Git, applied at start
         S.ensure_ns(ns)
@@ -102,6 +121,8 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
                 out = await run_in_threadpool(call, request, request.path_params.get("ns"))
             except NotFound as e:
                 return JSONResponse({"error": str(e)}, status_code=404)
+            except Forbidden as e:
+                return JSONResponse({"error": str(e)}, status_code=403)
             except (Invalid, ValueError) as e:
                 return JSONResponse({"error": str(e)}, status_code=400)
             return out if isinstance(out, Response) else JSONResponse(out)
@@ -120,14 +141,14 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         who = request.state.who
         nss = [n for n in S.namespaces() if cfg.can(who, n["name"], "read")]
         return {"name": "lattice", "version": __version__, "config": cfg.public(), "namespaces": nss,
-                "you": {"name": who.name, "admin": who.admin} if cfg.auth_on else None}
+                "you": {"name": who.name, "admin": who.admin} | ({"signed_in": True} if who.person else {}) if cfg.auth_on else None}
 
     def things_cards(request, _):
         ref = request.query_params.get("entity")
         if not ref:
             raise Invalid("entity: the id of a thing")
         mine = [n["name"] for n in S.namespaces() if cfg.can(request.state.who, n["name"], "read")]
-        if not mine and cfg.auth_on and not (request.state.who.admin or request.state.who.client):
+        if not mine and cfg.auth_on and not request.state.who.known:
             return JSONResponse({"error": "this needs an API token (Authorization: Bearer ...)"}, status_code=401)
         ns = next((n for n in mine if S.follow(n, ref)), None)
         return {"cards": cards.about(S, ns, ref) if ns else []}
@@ -234,19 +255,19 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
 
     def overrides(request, ns):
         b = _body(request)
-        return S.set_overrides(known(ns), request.path_params["id"], b.get("fields", b), by=str(b.get("by") or ""))
+        return S.set_overrides(known(ns), request.path_params["id"], b.get("fields", b), by=said_by(request, b.get("by")))
 
     def edits(request, ns):
         if request.method == "POST":
             b = _body(request)
             if not isinstance(b, dict):
                 raise Invalid("a mapping: {changes: [...], by, why, dry_run}")
-            return S.edits.make(known(ns), b.get("changes"), by=str(b.get("by") or ""), why=str(b.get("why") or ""),
+            return S.edits.make(known(ns), b.get("changes"), by=said_by(request, b.get("by")), why=str(b.get("why") or ""),
                                 dry_run=bool(b.get("dry_run")))
         return S.edits.listed(known(ns), limit=_int(request, "limit", 100, hi=1000), offset=_int(request, "offset", 0))
 
     def edit(request, ns):
-        return S.edits.undo(known(ns), int(request.path_params["id"]), by=request.query_params.get("by", ""))
+        return S.edits.undo(known(ns), int(request.path_params["id"]), by=said_by(request, request.query_params.get("by")))
 
     def retired(request, ns):
         return {"retired": S.edits.retired(known(ns))}
@@ -342,15 +363,15 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         if request.method == "POST":
             b = _body(request)
             if isinstance(b, dict) and "decisions" in b:
-                return S.decide_many(known(ns), b["decisions"], by=str(b.get("by") or ""), why=str(b.get("why") or ""))
+                return S.decide_many(known(ns), b["decisions"], by=said_by(request, b.get("by")), why=str(b.get("why") or ""))
             if "same" not in b or not isinstance(b["same"], bool):
                 raise Invalid("same: true (one thing) or false (never one thing)")
-            return S.decide(known(ns), b.get("a"), b.get("b"), b["same"], by=str(b.get("by") or ""), why=str(b.get("why") or ""))
+            return S.decide(known(ns), b.get("a"), b.get("b"), b["same"], by=said_by(request, b.get("by")), why=str(b.get("why") or ""))
         return {"decisions": S.decisions(known(ns))}
 
     def split(request, ns):
         b = _body(request)
-        return S.split(known(ns), request.path_params["id"], b.get("record"), by=str(b.get("by") or ""), why=str(b.get("why") or ""))
+        return S.split(known(ns), request.path_params["id"], b.get("record"), by=said_by(request, b.get("by")), why=str(b.get("why") or ""))
 
     def decision(request, ns):
         return S.undecide(known(ns), int(request.path_params["id"]))
@@ -387,6 +408,17 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         page = page.replace("{{title}}", html.escape(cfg.ui.title)).replace("{{v}}", v)
         return Response(page, media_type="text/html", headers={"Cache-Control": "no-cache"})
 
+    def stranger(request):
+        """say once an hour who reads without a token, so that they can be given one before reads are protected"""
+        who = (request.client.host if request.client else "?", request.headers.get("user-agent", "?")[:80])
+        now = time.monotonic()
+        if who in strangers and now - strangers[who] < 3600:
+            return
+        if len(strangers) >= 1000:
+            strangers.clear()
+        strangers[who] = now
+        log.warning("%s (%r) reads without a token: %s. auth.protect_reads would refuse that", *who, request.url.path)
+
     class Guard(BaseHTTPMiddleware):
         """Who may do what. With no token configured, anyone may. Otherwise each request's bearer token is the admin
         token (every namespace) or one client's (its namespaces, read or write). A write needs write access to its
@@ -395,15 +427,29 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
 
         async def dispatch(self, request: Request, call_next):
             path = request.url.path
-            who = cfg.who(request.headers.get("authorization", ""))
+            header = request.headers.get("authorization", "")
+            who = cfg.who(header)
+            token = header[7:].strip() if header.startswith("Bearer ") else ""
+            if people and token and not who.known and path.startswith("/api"):
+                try:                        # it may have to ask the provider for its keys
+                    who = await run_in_threadpool(people.who, token)
+                except SignInError as e:
+                    return JSONResponse({"error": f"this sign-in was not accepted: {e}"}, status_code=401)
+                except ProviderDown as e:
+                    return JSONResponse({"error": f"can't check a sign-in: {e}"}, status_code=503)
             request.state.who = who
             if path.startswith("/api/ns/"):
                 ns = path[len("/api/ns/"):].split("/", 1)[0]
                 need = "write" if request.method in WRITE else "read"
                 if not cfg.can(who, ns, need):
-                    if who.admin or who.client:
+                    if who.person:
+                        return JSONResponse({"error": f"{who.person} may only read: a change takes a group in sign_in.roles"},
+                                            status_code=403)
+                    if who.known:
                         return JSONResponse({"error": f"this token can't {need} namespace {ns}"}, status_code=403)
                     return JSONResponse({"error": "this needs an API token (Authorization: Bearer ...)"}, status_code=401)
+                if need == "read" and cfg.auth_on and not who.known:
+                    stranger(request)
             if path.startswith("/api/") and request.method in ("POST", "PUT", "PATCH"):
                 ctype = request.headers.get("content-type", "")
                 if request.headers.get("content-length", "0") != "0" and "json" not in ctype and "yaml" not in ctype:

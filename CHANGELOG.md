@@ -7,6 +7,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- People can open Lattice's page by their own sign-in (#179): `sign_in` checks the token that the gateway's door passes on, and `roles` says which groups may change something. Reads then need a token or a sign-in.
+  Without it nothing changes.
+- While reads are open, the log says who reads without a token, once an hour each (#179), so that they can have one before reads are closed.
 - Switch between the terminal console and the web page both ways (areed145/relay#895): **Web page** at the top right of the console, or `B`, and **Terminal** on the web page.
 - A kind in an ontology can have `sorts` (#176): what its things are called and colored by what their attributes say, such as a gas line and a water line. `GET /api/ns/<ns>/map` has
   the `label` and `color` of each thing. An earlier version can't read an ontology that has them.

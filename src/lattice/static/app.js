@@ -40,6 +40,12 @@ async function api(path, opts) {
   opts = opts || {};
   const write = opts.method && opts.method !== "GET";
   let r = await fetch(path, { method: opts.method || "GET", headers: headers(write), body: opts.body ? JSON.stringify(opts.body) : undefined });
+  // Where people sign in at the gateway, its answer says where. Else this page asks for a token.
+  const signIn = r.status === 401 && r.headers.get("X-Sign-In");
+  if (signIn) {
+    location.assign(signIn + "?next=" + encodeURIComponent(location.pathname + location.search + location.hash));
+    throw new Error("Signing in…");
+  }
   if (r.status === 401) {
     const tok = prompt("This Lattice needs its API token for that. Token:");
     if (!tok) throw new Error("No token");
@@ -76,9 +82,9 @@ function places() {
   const who = $("who");
   if (!st.cfg.auth) { who.hidden = true; return; }
   who.hidden = false;
-  who.replaceChildren(...(st.you ? [h("span", { class: "muted" }, st.you.name)] : []),
-    h("button", { class: "b", onclick: st.you ? () => { localStorage.removeItem("lattice-token"); location.reload(); } : askToken },
-      st.you ? "Forget token" : "Use a token"));
+  const token = h("button", { class: "b", onclick: st.you ? () => { localStorage.removeItem("lattice-token"); location.reload(); } : askToken },
+    st.you ? "Forget token" : "Use a token");
+  who.replaceChildren(...(st.you ? [h("span", { class: "muted" }, st.you.name)] : []), ...(st.you && st.you.signed_in ? [] : [token]));
 }
 
 function askToken() {
