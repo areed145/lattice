@@ -35,7 +35,7 @@ source_priority: [sap, maximo, jde]
 |---|---|---|
 | `label`, `description` | text | What the page calls the namespace. |
 | `strict` | bool | `true`: a record with an undeclared kind or identifier scheme, or a relation of an undeclared type, is refused. Default `false`: anything is accepted, and the undeclared are listed. |
-| `kinds` | `{kind: {label, description, color, class, implements}}` | What entities can be. The color is used on the graph. `class` says which of four classes the kind is; see [Classes](#classes). `implements` says which interfaces its things have; see [Interfaces](#interfaces). |
+| `kinds` | `{kind: {label, description, color, class, sorts, implements}}` | What entities can be. The color is used on the graph and the map. `sorts` tells things of one kind apart; see [Sorts](#sorts). `class` says which of four classes the kind is; see [Classes](#classes). `implements` says which interfaces its things have; see [Interfaces](#interfaces). |
 | `interfaces` | `{name: {label, description, signals, verbs}}` | What a thing reports and can be told to do, whatever its kind. See [Interfaces](#interfaces). |
 | `relations` | `{type: {label, description, from, to, dated, hierarchy, impact, part, history}}` | How entities relate. `from` and `to` list the kinds allowed at each end (none: any); a relation that breaks them is accepted and reported by `GET .../ontology/report`. `hierarchy: true` makes the type a tree of its own; see [Hierarchies](#hierarchies). `impact: upstream` or `downstream` says which way a failure travels; see [Impact](#impact). `part: true` says the thing it points from is a part of the thing it points at, and `part: [entity]` that things of those kinds are; see [Parts](#parts). `history: true` keeps what a source no longer sends, with an end date; see [History](#history). |
 | `hierarchies` | `{name: {...}}` | Relation types that form trees, and the rules each tree keeps. See [Hierarchies](#hierarchies). |
@@ -67,6 +67,24 @@ kinds:
 
 A kind that is none of these, such as a customer, has no class. Lattice refuses any other word, gives the class with each entity
 and each kind, and lists by it (`GET .../entities?class=place`). It draws no conclusion from it.
+
+## Sorts
+
+Things of one kind can differ in what a person wants to see at once: a line that carries water and one that carries gas. `sorts` names them
+and gives each a color, by what the thing's attributes say:
+
+```yaml
+kinds:
+  line:
+    label: Pipeline
+    color: "#8d8780"
+    sorts:
+      - {label: Gas line, color: "#2fae66", where: {service: [gathering, trunk]}}
+      - {label: Water line, color: "#2f8fe0", where: {service: [water]}}
+```
+
+The first whose `where` fits is the thing's sort. `where` is as it is for an [interface](#interfaces). Without one that fits, a thing has its
+kind's label and color. `GET .../map` gives both for each thing. Rules, relations and matching go by the kind, whatever the sort.
 
 ## Interfaces
 

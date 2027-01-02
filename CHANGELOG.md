@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A kind in an ontology can have `sorts` (#176): what its things are called and colored by what their attributes say, such as a gas line and a water line. `GET /api/ns/<ns>/map` has
+  the `label` and `color` of each thing. An earlier version can't read an ontology that has them.
 - `GET /api/cards?entity=<id>` says where a thing is, what is in it, what it is connected to, and its details with the source of each, as cards that any screen can
   draw (areed145/relay#32). It finds the namespace itself.
 - A hierarchy in an ontology can say `contains: false` (#160): what is under a thing there isn't in it, such as what flows to it. `GET /api/ns/<ns>/hierarchies` has it for

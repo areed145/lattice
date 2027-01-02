@@ -105,20 +105,20 @@ def _nearest(store: Store, ns: str, placed: set[str], hierarchies: Iterable[str]
 def site_map(store: Store, ns: str, of: Iterable[str] = ()) -> dict:
     """Everything that has a place, and which placed thing each of ``of`` is or is in.
 
-    A FeatureCollection with a ``bbox``, whose features have the properties ``name``, ``kind`` and ``in``, the nearest thing above it
-    that has a place too. Beside it are ``links``, each [from, to]: a failure of the first reaches the second, or something in it;
+    A FeatureCollection with a ``bbox``, whose features have the properties ``name``, ``kind``, the ``label`` and ``color`` of its sort
+    or kind, and ``in``, the nearest thing above it that has a place too. Beside it are ``links``, each [from, to]: a failure of the first reaches the second, or something in it;
     ``of``, {id: id or None}; and ``problems``, [{entity, name, why}], for the places that can't be read."""
-    features, problems = [], []
+    features, problems, onto = [], [], store.ontology(ns)
     rows = {r["id"]: r for name in (GEOMETRY, LATITUDE) for r in store.with_attribute(ns, name)}
     for r in rows.values():
         try:
-            shape = _of(json.loads(r["attributes"]))
+            shape = _of(attributes := json.loads(r["attributes"]))
         except ValueError as e:
             problems.append({"entity": r["id"], "name": r["name"], "why": str(e)})
             continue
-        features.append({"type": "Feature", "id": r["id"], "geometry": shape, "properties": {"name": r["name"], "kind": r["kind"]}})
+        features.append({"type": "Feature", "id": r["id"], "geometry": shape,
+                         "properties": {"name": r["name"], "kind": r["kind"], **onto.drawn_as(r["kind"], attributes)}})
     placed = {f["id"] for f in features}
-    onto = store.ontology(ns)
     # A pad is in its field, and not in the gate it is reached through or the line its gas goes to.
     part = _nearest(store, ns, placed, [onto.physical] if onto.physical else [])
     other = _nearest(store, ns, placed, [n for n, h in onto.hierarchies.items() if h["contains"]])
