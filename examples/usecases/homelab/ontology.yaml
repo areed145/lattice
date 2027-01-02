@@ -44,6 +44,7 @@ hierarchies:
     description: What each thing reaches the rest through, and what runs on what
     relations: [connects_to, runs_on]
     single_parent: false                                      # a device may have two uplinks
+    contains: false                                           # what is on a switch isn't in it
 
 fields:
   kind:         {priority: [proxmox, manual, ha_lake, ha_hewie, z2m_lake, z2m_hewie, unifi]}
