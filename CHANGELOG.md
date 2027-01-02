@@ -54,6 +54,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The hierarchies of an ontology keep the order they were written in when Lattice restarts (#169). They came back in the order of the alphabet, so another one could be the
+  physical one, and a screen listed them differently. An ontology from before has lost its order: load it once more. A namespace with an `ontology_file` gets it back by itself.
+  A thing's card *Where it is* goes by the physical one first.
 - On a map, a thing is in what it is part of, by the physical hierarchy and no other. A hierarchy of which gate each pad is behind put the pads in the gate, and Conn then drew only the gate (#161).
 - The terminal console shows its choices where they work. A line at the top of each tab has the namespace, the hierarchy, list or
   drawing, and what a thing connects to, each with its key and what is chosen now, and a click or a tap does the same. `v` means list

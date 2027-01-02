@@ -125,3 +125,10 @@ def test_what_is_in_the_same_folder_goes_by_its_short_name_and_a_shape_is_no_det
     assert said(got["where"]) == [("Equipment", "PAD-1", "in NORTH")]
     assert said(got["connected"]) == [("Feeds", "other/W-1", "Compressor unit")]
     assert [label for label, *_ in said(got["details"])] == ["Kind", "Depth", "In gis"]
+
+
+def test_where_it_is_goes_by_the_physical_hierarchy_first(web):
+    """Two hierarchies that say the same of a thing are one row, in the words of the physical one, wherever that is listed."""
+    routes = {"label": "Routes", "relations": ["part_of"], "single_parent": False}
+    assert web.put("/api/ns/plant", json={"ontology": ONTO | {"hierarchies": {"routes": routes} | ONTO["hierarchies"]}}).status_code == 200
+    assert said(cards(web, "sap:K1")["where"]) == [("Equipment", "North", "in Plant")]
