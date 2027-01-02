@@ -111,3 +111,17 @@ def test_what_a_hierarchy_has_under_a_thing_isnt_in_it_when_that_says_so(web):
     fed, feeds = cards(web, "sap:K2"), cards(web, "sap:K1")
     assert "inside" not in fed and said(fed["connected"]) == [("Feeds this", "K-1", "Compressor unit")]
     assert said(feeds["where"]) == [("Equipment", "North", "in Plant")] and said(feeds["connected"]) == [("Feeds", "K-2", "Compressor unit")]
+
+
+def test_what_is_in_the_same_folder_goes_by_its_short_name_and_a_shape_is_no_detail(web):
+    here = {"type": "Point", "coordinates": [-96.5, 28.4]}
+    records = [{"key": "W", "kind": "unit", "name": "field/W-1", "attributes": {"geometry": here, "latitude": 28.4, "depth": 9}},
+               {"key": "PAD", "kind": "station", "name": "field/PAD-1"}, {"key": "N", "kind": "station", "name": "field/NORTH"},
+               {"key": "O", "kind": "unit", "name": "other/W-1"}]
+    relations = [{"type": "part_of", "from": "gis:W", "to": "gis:PAD"}, {"type": "part_of", "from": "gis:PAD", "to": "gis:N"},
+                 {"type": "feeds", "from": "gis:W", "to": "gis:O"}]
+    assert web.post("/api/ns/plant/sync", json={"sources": [{"source": "gis", "records": records, "relations": relations}]}).is_success
+    got = cards(web, "gis:W")
+    assert said(got["where"]) == [("Equipment", "PAD-1", "in NORTH")]
+    assert said(got["connected"]) == [("Feeds", "other/W-1", "Compressor unit")]
+    assert [label for label, *_ in said(got["details"])] == ["Kind", "Depth", "In gis"]
