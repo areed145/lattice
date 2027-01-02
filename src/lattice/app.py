@@ -27,7 +27,7 @@ from starlette.responses import (
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from . import __version__, config, formats
+from . import __version__, cards, config, formats
 from .console import print_banner
 from .geometry import site_map as read_map
 from .store import QUEUE_MAX, Invalid, NotFound, Store
@@ -121,6 +121,16 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         nss = [n for n in S.namespaces() if cfg.can(who, n["name"], "read")]
         return {"name": "lattice", "version": __version__, "config": cfg.public(), "namespaces": nss,
                 "you": {"name": who.name, "admin": who.admin} if cfg.auth_on else None}
+
+    def things_cards(request, _):
+        ref = request.query_params.get("entity")
+        if not ref:
+            raise Invalid("entity: the id of a thing")
+        mine = [n["name"] for n in S.namespaces() if cfg.can(request.state.who, n["name"], "read")]
+        if not mine and cfg.auth_on and not (request.state.who.admin or request.state.who.client):
+            return JSONResponse({"error": "this needs an API token (Authorization: Bearer ...)"}, status_code=401)
+        ns = next((n for n in mine if S.follow(n, ref)), None)
+        return {"cards": cards.about(S, ns, ref) if ns else []}
 
     def namespace(request, ns):
         if request.method == "PUT":
@@ -405,6 +415,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
     routes = [
         Route("/web", index), Route("/healthz", healthz),
         Route("/api/", h(api_root)), Route("/api", h(api_root)),
+        Route("/api/cards", h(things_cards)),
         Route(N, h(namespace), methods=["GET", "PUT"]),
         Route(N + "/ontology", h(ontology), methods=["GET", "PUT"]),
         Route(N + "/ontology/report", h(ontology_report)),

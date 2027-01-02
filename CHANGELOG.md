@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `GET /api/cards?entity=<id>` says where a thing is, what is in it, what it is connected to, and its details with the source of each, as cards that any screen can
+  draw (areed145/relay#32). It finds the namespace itself.
 - A hierarchy in an ontology can say `contains: false` (#160): what is under a thing there isn't in it, such as what flows to it. `GET /api/ns/<ns>/hierarchies` has it for
   every hierarchy, `true` unless the ontology says otherwise. Ask for it before you read a hierarchy as what a thing is part of.
   It also marks one as `physical`, the one that says what is part of what, so that every piece takes the same one.

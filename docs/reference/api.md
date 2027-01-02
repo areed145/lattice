@@ -22,6 +22,7 @@ and `{"scheme": ..., "value": ...}` work too.
 | `WS /terminal/ws` | The console's screen, for the page at `/`. |
 | `GET /healthz` | `ok`. |
 | `GET /api/` | `{name, version, config, namespaces: [{name, label, description, entities}], you}`: only the namespaces the caller can read, and `you` (the token's client name, or `admin`) when tokens are on. |
+| `GET /api/cards?entity=<id>` | `{cards: [...]}`: where the thing is, what is in it, what it is connected to, and its details with the source of each, in [the shape every piece uses](https://areed145.github.io/relay/reference/cards/). It looks in every namespace the caller can read, and has none for a thing that is in no such one. |
 
 ## Namespace and ontology
 
