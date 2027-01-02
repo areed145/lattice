@@ -9,6 +9,9 @@ and survivorship, and, with ``strict: true``, a check on what clients write.
       person: {label: Person, description: ..., color: "#5b8fe0"}
       pump:   {label: Pump, class: equipment}             # place, equipment, reading or group: the same in every namespace
       sensor: {label: Sensor, class: reading}
+      line:
+        sorts:                          # told apart by what their attributes say: the first that fits names and colors it
+          - {label: Water line, color: "#2f8fe0", where: {service: [water]}}
       door:
         implements:                     # the interfaces things of this kind have: a list, or each with its own terms
           lockable:
@@ -110,6 +113,7 @@ INTERFACE_KEYS = {"label", "description", "signals", "verbs"}
 SIGNAL_KEYS = {"label", "description", "unit", "values"}
 VERB_KEYS = {"label", "description"}
 IMPLEMENTS_KEYS = {"where", "signals"}
+SORT_KEYS = {"label", "color", "where"}
 BINDING_KEYS = {"relation", "where"}
 HIERARCHY_KEYS = {"label", "description", "relations", "relation", "direction", "single_parent", "contains",
                   "max_depth", "kinds", "where"}
@@ -144,6 +148,7 @@ def validate(o) -> list[str]:
     for name, spec in kinds.items() if isinstance(kinds, dict) else ():
         if isinstance(spec, dict) and spec.get("class") is not None and spec["class"] not in CLASSES:
             errs.append(f"kinds.{name}.class: one of {', '.join(CLASSES)}")
+        errs += _validate_sorts(f"kinds.{name}.sorts", spec.get("sorts") if isinstance(spec, dict) else None)
     sections = {k: (o.get(k) if isinstance(o.get(k), dict) else {}) for k in ("relations", "identifiers", "fields")}
     for name, spec in sections["relations"].items():
         spec = spec if isinstance(spec, dict) else {}
@@ -226,6 +231,26 @@ def _validate_where(at: str, where, whose: str) -> list[str]:
         elif any(isinstance(v, int) and not -2 ** 63 <= v < 2 ** 63 for v in values):
             errs.append(f"{at}.where.{attr}: a whole number has to fit in 64 bits")
     return errs
+
+
+def _validate_sorts(at: str, sorts) -> list[str]:
+    if sorts is None:
+        return []
+    if not isinstance(sorts, list) or not all(isinstance(s, dict) for s in sorts):
+        return [f"{at}: a list, each with label, color and where"]
+    errs = []
+    for i, s in enumerate(sorts):
+        errs += [f"{at}[{i}]: unknown key {k}" for k in s if k not in SORT_KEYS]
+        if not isinstance(s.get("label"), str) or not s["label"]:
+            errs.append(f"{at}[{i}].label: what things of this sort are called")
+        if not s.get("where"):
+            errs.append(f"{at}[{i}].where: the attributes that make a thing one of this sort")
+        errs += _validate_where(f"{at}[{i}]", s.get("where"), "the thing's")
+    return errs
+
+
+def _fits(attributes: dict, where: dict) -> bool:
+    return all(not isinstance(attributes.get(a), (list, dict)) and attributes.get(a) in values for a, values in where.items())
 
 
 def _mapping(v) -> dict:
@@ -431,7 +456,13 @@ class Ontology:
     def interfaces_of(self, kind: str | None, attributes: dict) -> list[str]:
         """the interfaces a thing of this kind with these attributes has"""
         return [name for name, terms in self.implements.get(kind or "", {}).items()
-                if all(not isinstance(attributes.get(a), (list, dict)) and attributes.get(a) in values for a, values in terms["where"].items())]
+                if _fits(attributes, terms["where"])]
+
+    def drawn_as(self, kind: str | None, attributes: dict) -> dict[str, str | None]:
+        """what a thing is called and colored where things are drawn: {label, color} of the first of its kind's sorts that fits, or of its kind"""
+        spec = self.kinds.get(kind or "", {})
+        sort = next((s for s in spec.get("sorts") or [] if _fits(attributes, s["where"])), {})
+        return {"label": sort.get("label") or spec.get("label") or kind, "color": sort.get("color") or spec.get("color")}
 
     def implementers(self, interface: str) -> dict[str, dict]:
         """the kinds that implement an interface -> on what terms: {kind: {where, signals}}"""

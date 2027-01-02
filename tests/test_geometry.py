@@ -109,3 +109,15 @@ def test_the_api_serves_the_map(yard: Store, tmp_path):
     assert len(got["features"]) == 4 and got["of"] == {i["gauge"]: i["pump"], i["tank"]: i["tank"]}
     assert c.get("/api/ns/none/map").status_code == 404
     assert c.get("/api/ns/y/map", params={"of": ",".join("x" * 1001)}).status_code == 400
+
+
+def test_things_of_one_kind_are_told_apart_by_what_they_carry(store: Store):
+    sorts = [{"label": "Water line", "color": "#00f", "where": {"service": ["water"]}}, {"label": "Old line", "where": {"age": [9]}}]
+    store.set_ontology("s", {"kinds": {"thing": {"label": "Line", "color": "#888", "sorts": sorts}}})
+    store.put_records("s", [thing("a", geometry=point(1, 1), service="water"), thing("b", geometry=point(1, 1), service=["water"]),
+                            thing("c", geometry=point(1, 1), age=9)], source="s")
+    got = {p["name"]: (p["label"], p["color"]) for p in (f["properties"] for f in site_map(store, "s")["features"])}
+    assert got == {"a": ("Water line", "#00f"), "b": ("Line", "#888"), "c": ("Old line", "#888")}
+    for bad, why in (({}, "a list"), ([{"where": {"a": [1]}}], "label"), ([{"label": "x"}], "where"), ([{"label": "x", "where": {"a": 1}, "y": 1}], "unknown key y")):
+        with pytest.raises(ValueError, match=why):
+            store.set_ontology("s", {"kinds": {"thing": {"sorts": bad}}})
