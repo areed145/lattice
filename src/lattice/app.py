@@ -85,7 +85,7 @@ def create_app(cfg: config.Config | None = None, store: Store | None = None) -> 
         if path:
             with open(path) as f:
                 doc = yaml.safe_load(f) or {}
-            if doc != S.ontology(ns).doc:
+            if json.dumps(doc, default=str) != json.dumps(S.ontology(ns).doc, default=str):     # another order is a change too
                 S.set_ontology(ns, doc)
                 log.info("namespace %s: ontology from %s", ns, path)
 

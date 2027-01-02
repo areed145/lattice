@@ -43,9 +43,9 @@ def _card(cid: str, title: str, rank: str, rows: list[dict], total: int | None =
 
 
 def _where(S: Store, ns: str, onto: Ontology, eid: str) -> list[dict]:
-    """What it is part of, once for each thing that holds it, in the words of the hierarchy that says so."""
+    """What it is part of, once for each thing that holds it, in the words of the hierarchy that says so: the physical one before others."""
     rows: dict[tuple, dict] = {}
-    for name, spec in onto.hierarchies.items():
+    for name, spec in sorted(onto.hierarchies.items(), key=lambda h: h[0] != onto.physical):
         if not spec["contains"]:  # such as what flows to it: that is a connection
             continue
         for path in S.path(ns, eid, name)["paths"]:

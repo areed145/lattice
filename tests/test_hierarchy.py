@@ -359,3 +359,27 @@ def test_a_lookup_seeks_the_things_it_was_asked_for(store):
         sql, args = next(x for x in ran if "ROW_NUMBER" in x[0])
         plan = [r["detail"] for r in q("EXPLAIN QUERY PLAN " + sql, *args)]
         assert any(f"ns=? AND {side}=?" in d for d in plan), plan
+
+
+def test_hierarchies_keep_the_order_they_were_written_in(tmp_path):
+    """The physical one is the first, and after a restart they came in the order of the alphabet."""
+    doc = {"kinds": {"pump": {}}, "relations": {"part_of": {}, "gated_by": {}},
+           "hierarchies": {"equipment": {"relations": ["part_of"]}, "access": {"relations": ["gated_by"]}}}
+    store = Store(str(tmp_path / "l.db"))
+    store.set_ontology("p", doc | {"hierarchies": dict(sorted(doc["hierarchies"].items()))})    # as one from before is
+    assert store.ontology("p").physical == "access"
+    store.set_ontology("p", doc)
+    again = Store(str(tmp_path / "l.db")).ontology("p")
+    assert list(again.hierarchies) == ["equipment", "access"] and again.physical == "equipment" and again.doc == doc
+
+
+def test_an_ontology_file_gives_a_sorted_one_its_order_back(tmp_path):
+    from lattice import config
+    from lattice.app import create_app
+
+    (tmp_path / "o.yaml").write_text("relations: {part_of: {}}\nhierarchies: {equipment: {relations: [part_of]}, access: {relations: [part_of]}}\n")
+    store = Store(str(tmp_path / "l.db"))
+    one = {"relations": ["part_of"]}
+    store.set_ontology("p", {"relations": {"part_of": {}}, "hierarchies": {"access": one, "equipment": one}})
+    create_app(config.Config(data_dir=str(tmp_path), namespaces={"p": {"ontology_file": str(tmp_path / "o.yaml")}}), store)
+    assert store.ontology("p").physical == "equipment"

@@ -295,9 +295,10 @@ class Store:
 
     def set_ontology(self, ns: str, doc: dict, resolve=True) -> dict:
         o = Ontology(doc)        # raises ValueError with every problem
+        written = json.dumps(doc or {}, separators=(",", ":"), default=str)     # as it is: the order says which hierarchy is the physical one
         with self.lock:
             self.ensure_ns(ns)
-            self.db.execute("UPDATE namespace SET ontology=? WHERE name=?", (_j(doc or {}), ns))
+            self.db.execute("UPDATE namespace SET ontology=? WHERE name=?", (written, ns))
             self._onto[ns] = o
             self._reindex(ns)
             self._note(ns, [("whole", "")])         # new rules can move anything: the next resolve is whole
