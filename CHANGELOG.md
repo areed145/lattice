@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `GET /api/cards?entity=<id>` says where a thing is, what is in it, what it is connected to, and its details with the source of each, as cards that any screen can
+  draw (areed145/relay#32). It finds the namespace itself.
 - The lake's deployment can give Dossier a token of its own, `LATTICE_DOSSIER_TOKEN`, that writes only to the namespaces whose documents it reads (areed145/lattice#156).
 - Places on the Earth: a thing's `geometry` attribute is a GeoJSON point, line or area in longitude and latitude, or it has a `latitude` and a `longitude`. `GET /api/ns/<ns>/map` serves them as a FeatureCollection, with what is inside what and what depends on what (#150, #152).
 - `GET /api/ns/<ns>/match?text=` says which things words written somewhere else could mean, such as a tag on a drawing or a name in a procedure, best first, each with a score and why. It only suggests: a person decides (#153).
