@@ -1,14 +1,16 @@
-"""The switcher: one key, the same in every piece's terminal console, that goes to another piece's console.
+"""The switcher: the keys, the same in every piece's terminal console, that go somewhere else: ``0`` to another piece's console,
+and ``B`` to this piece's web page, which :class:`Top` has at its right too.
 
-A console that extends :class:`Switching` instead of Textual's ``App`` has it, once ``OPS_OS_LINKS`` says where the pieces
-are (:mod:`.links`).
+A console that extends :class:`Switching` instead of Textual's ``App`` has them. ``0`` is there once ``OPS_OS_LINKS``
+says where the pieces are (:mod:`.links`). ``B`` is there in a browser, and in a shell once the
+console says where its piece is (``switch_base``).
 
 Nothing here knows which piece it is in, so every piece carries the same file (``tools/sync_devkit.py`` in Relay).
 """
 
 from __future__ import annotations
 
-from typing import ClassVar, TypeVar
+from typing import Any, ClassVar, TypeVar
 
 from rich.text import Text
 from textual import on
@@ -16,7 +18,7 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Vertical
 from textual.screen import ModalScreen
-from textual.widgets import OptionList, Static
+from textual.widgets import Header, OptionList, Static
 from textual.widgets.option_list import Option
 
 from .links import SAYS, absolute, links
@@ -74,22 +76,56 @@ class Switcher(ModalScreen[str | None]):
             self.dismiss(name)
 
 
+class WebPage(Static):
+    """The way from the terminal to the web page. The web page has one back."""
+
+    DEFAULT_CSS = """
+    WebPage { dock: right; width: auto; padding: 0 1; color: $accent; }
+    WebPage:hover { background: $accent; color: $background; }
+    """
+
+    def __init__(self) -> None:
+        super().__init__("Web page")
+
+    async def on_click(self, event: Any) -> None:
+        event.stop()  # a click on the header makes it taller
+        await self.run_action("app.web_page")
+
+
+class Top(Header):
+    """The header, with the way to the web page where a clock would be."""
+
+    DEFAULT_CSS = "Top > HeaderClockSpace { display: none; }"
+
+    def compose(self) -> ComposeResult:
+        yield from super().compose()
+        if self.app.check_action("web_page", ()):
+            yield WebPage()
+
+
 class Switching(App[T]):
-    """An app with the switcher's key. Its ``TITLE`` is its piece's name. One with its own ``check_action`` ends it with
+    """An app with the switcher's keys. Its ``TITLE`` is its piece's name. One with its own ``check_action`` ends it with
     this one's."""
 
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("0", "switch", "switch"),
+        Binding("B", "web_page", "web page", show=False),
         Binding("f9", "switch", show=False),  # what the phone's key bar sends: a 0 would be typed into a field
     ]
     # Where a bare port is, for a console opened in a shell. In a browser the page knows better (static/terminal.html).
     switch_base = "http://localhost"
 
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
+        if action == "web_page":
+            return self.is_web or self.switch_base != Switching.switch_base
         return bool(links()) if action == "switch" else super().check_action(action, parameters)
 
     def action_switch(self) -> None:
         self.push_screen(Switcher(links(), self.TITLE or ""), self.go_to)
+
+    def action_web_page(self) -> None:
+        """The web page: in place of this console in a browser, and in a browser from a shell."""
+        self.open_url("/web" if self.is_web else self.switch_base.rstrip("/") + "/web", new_tab=not self.is_web)
 
     def go_to(self, name: str | None) -> None:
         self.refresh_bindings()

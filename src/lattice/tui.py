@@ -54,14 +54,14 @@ from textual.containers import Horizontal, ScrollableContainer, Vertical, Vertic
 from textual.geometry import Region
 from textual.screen import ModalScreen
 from textual.theme import Theme
-from textual.widgets import DataTable, Footer, Header, Input, OptionList, Static, TabbedContent, TabPane, Tree
+from textual.widgets import DataTable, Footer, Input, OptionList, Static, TabbedContent, TabPane, Tree
 from textual.widgets.option_list import Option
 
 from . import console as C
 from . import drawing as D
 from .client import LatticeError
 from .console import ACCENT, ACCENT_SOFT, CANVAS, LINE, PANEL
-from .switcher import Switching
+from .switcher import Switching, Top
 from .tui_edit import Choices, Upkeep, undo_view
 from .edit_views import change_words
 
@@ -91,6 +91,7 @@ HELP = f"""[b {ACCENT}]Keys[/]
   [b]v[/]            the same as a drawing: a map of the hierarchy on Tree, one
                thing and what it connects to on Things; again for the list
   [b]N[/]            another namespace, from a list
+  [b]B[/]            the web page
   [b]r[/]            refresh now
   [b]0[/]            go to another piece of Ops OS, when it is set up
 
@@ -726,7 +727,7 @@ class LatticeTUI(Switching):
 
     # ------------------------------------------------------------------ layout
     def compose(self) -> ComposeResult:
-        yield Header(icon="")
+        yield Top(icon="")
         with TabbedContent(initial=self.first_tab, id="tabs"):
             with TabPane("1 Home", id="home"):
                 yield Choices(classes="choices")
