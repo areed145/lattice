@@ -111,7 +111,8 @@ def test_the_lake_deployment_gives_the_other_house_a_token_for_the_home_only(mon
     assert not cfg.can(cfg.who("Bearer papers"), "field", "write")
     monkeypatch.setenv("LATTICE_DOSSIER_TOKEN", "papers")
     dossier = cfg.who("Bearer papers")
-    assert cfg.can(dossier, "field", "write") and not cfg.can(dossier, "home", "write") and not dossier.admin
+    assert all(cfg.can(dossier, ns, "write") for ns in ("field", "airfield", "offshore"))  # the three exercise sites
+    assert not cfg.can(dossier, "home", "write") and not dossier.admin
 
 
 def test_the_lake_deployment_publishes_to_the_hub_on_its_network(monkeypatch):
