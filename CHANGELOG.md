@@ -51,6 +51,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- On a map, a thing is in what it is part of, by the physical hierarchy and no other. A hierarchy of which gate each pad is behind put the pads in the gate, and Conn then drew only the gate (#161).
 - The terminal console shows its choices where they work. A line at the top of each tab has the namespace, the hierarchy, list or
   drawing, and what a thing connects to, each with its key and what is chosen now, and a click or a tap does the same. `v` means list
   or drawing on every tab that has both, wherever the focus is, and draws the selected thing from the list of things too. These keys

@@ -198,8 +198,10 @@ Positions are longitude first and then latitude, in degrees of WGS 84, which is 
 in another system, such as feet of a state plane. Whoever loads one converts it first, and Lattice says so when a number can't
 be a longitude or a latitude. A shape has at most 10,000 positions.
 
-`GET .../map` serves every shape, with what is inside what by the hierarchies, and what depends on what by the relations
-with `impact`. A thing without a place is where the nearest thing above it is, so a sensor in a room needs none. A place that
+`GET .../map` serves every shape, with what is inside what, and what depends on what by the relations with `impact`. What is
+inside what comes only from the [physical hierarchy](#hierarchies), so a pad isn't in the gate it is reached through. A thing without a
+place is where the nearest thing above it is, so a sensor in a room needs none. Another hierarchy that contains counts there only when the
+physical one says nothing. A place that
 can't be read is listed under `problems`, and refuses nothing.
 
 Where a home is, is personal. Anyone who may read a namespace can read the places in it.

@@ -80,10 +80,10 @@ def _of(attributes: dict) -> dict:
     return {"type": "Point", "coordinates": _position([attributes.get(LONGITUDE), attributes.get(LATITUDE)])}
 
 
-def _nearest(store: Store, ns: str, placed: set[str]) -> Callable[..., str | None]:
-    """a function that says which placed thing one is, or is in: the nearest one above it in any hierarchy"""
+def _nearest(store: Store, ns: str, placed: set[str], hierarchies: Iterable[str]) -> Callable[..., str | None]:
+    """a function that says which placed thing one is, or is in: the nearest one above it in any of the hierarchies"""
     above: dict[str, list[str]] = {}
-    for name in store.ontology(ns).hierarchies:
+    for name in hierarchies:
         for child, parent in store.links_of(ns, name):
             above.setdefault(child, []).append(parent)
 
@@ -118,9 +118,16 @@ def site_map(store: Store, ns: str, of: Iterable[str] = ()) -> dict:
             continue
         features.append({"type": "Feature", "id": r["id"], "geometry": shape, "properties": {"name": r["name"], "kind": r["kind"]}})
     placed = {f["id"] for f in features}
-    near = _nearest(store, ns, placed)
+    onto = store.ontology(ns)
+    # A pad is in its field, and not in the gate it is reached through or the line its gas goes to.
+    part = _nearest(store, ns, placed, [onto.physical] if onto.physical else [])
+    other = _nearest(store, ns, placed, [n for n, h in onto.hierarchies.items() if h["contains"]])
+
+    def near(eid: str) -> str | None:       # what is part of nothing with a place is at the nearest thing it hangs from
+        return part(eid) or other(eid)
+
     for f in features:
-        f["properties"]["in"] = near(f["id"], itself=False)
+        f["properties"]["in"] = part(f["id"], itself=False)
     links: dict[tuple[str, str], None] = {}
     for first, then in store.impact_links(ns) if placed else ():
         a, b = near(first), near(then)

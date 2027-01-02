@@ -79,6 +79,17 @@ def test_a_thing_without_a_place_is_where_the_nearest_above_it_is(yard: Store):
         i["gauge"]: i["pump"], i["pump"]: i["pump"], i["lost"]: None, "nothing": None}
 
 
+def test_a_thing_is_in_what_it_is_part_of_and_not_in_its_gate(yard: Store):
+    """A hierarchy of what is behind which gate put every pad in its gate, so a map drew only the gate."""
+    yard.set_ontology("y", {**ONTO, "relations": {**ONTO["relations"], "behind": {}},
+                            "hierarchies": {"access": {"relations": ["behind", "part_of"], "single_parent": False},
+                                            "flow": {"relations": ["flows_to"], "contains": False}, **ONTO["hierarchies"]}})
+    yard.put_relations("y", [{"type": "behind", "from": f"s:{a}", "to": "s:panel"} for a in ("shed", "pump", "tank", "lost")], source="gates")
+    m, i = site_map(yard, "y", [ids(yard)["gauge"], ids(yard)["lost"]]), ids(yard)
+    assert {f["properties"]["name"]: f["properties"]["in"] for f in m["features"]} == {"shed": None, "pump": i["shed"], "panel": None, "tank": None}
+    assert m["of"] == {i["gauge"]: i["pump"], i["lost"]: i["panel"]}, "what is part of nothing with a place is at its gate"
+
+
 def test_a_place_that_cannot_be_read_is_listed(yard: Store):
     yard.put_records("y", [thing("pump", geometry="12 3"), thing("panel", latitude=31)], source="s")
     m = site_map(yard, "y")
