@@ -111,6 +111,19 @@ def test_the_api_serves_the_map(yard: Store, tmp_path):
     assert c.get("/api/ns/y/map", params={"of": ",".join("x" * 1001)}).status_code == 400
 
 
+def test_a_detail_with_its_unit_counts_by_its_value(store: Store):
+    """a detail can be {value, unit}, which is how a site's register gives it"""
+    store.set_ontology("s", {"interfaces": {"carries": {}}, "kinds": {"thing": {
+        "sorts": [{"label": "Water line", "where": {"service": ["water"]}}, {"label": "Wide line", "where": {"size": [8]}}],
+        "implements": {"carries": {"where": {"service": ["water"]}}}}}})
+    store.put_records("s", [thing("a", geometry=point(1, 1), service={"value": "water"}), thing("b", geometry=point(1, 1), size={"value": 8, "unit": "in"}),
+                            thing("c", geometry=point(1, 1), service={"value": ["water"]}), thing("d", geometry=point(1, 1), service={"was": "water"})], source="s")
+    assert {p["name"]: p["label"] for p in (f["properties"] for f in site_map(store, "s")["features"])} == {
+        "a": "Water line", "b": "Wide line", "c": "thing", "d": "thing"}
+    got = store.entities("s", interface="carries")["entities"]
+    assert [e["name"] for e in got] == ["a"] and store.entity("s", got[0]["id"])["interfaces"] == ["carries"]
+
+
 def test_things_of_one_kind_are_told_apart_by_what_they_carry(store: Store):
     sorts = [{"label": "Water line", "color": "#00f", "where": {"service": ["water"]}}, {"label": "Old line", "where": {"age": [9]}}]
     store.set_ontology("s", {"kinds": {"thing": {"label": "Line", "color": "#888", "sorts": sorts}}})
@@ -118,6 +131,6 @@ def test_things_of_one_kind_are_told_apart_by_what_they_carry(store: Store):
                             thing("c", geometry=point(1, 1), age=9)], source="s")
     got = {p["name"]: (p["label"], p["color"]) for p in (f["properties"] for f in site_map(store, "s")["features"])}
     assert got == {"a": ("Water line", "#00f"), "b": ("Line", "#888"), "c": ("Old line", "#888")}
-    for bad, why in (({}, "a list"), ([{"where": {"a": [1]}}], "label"), ([{"label": "x"}], "where"), ([{"label": "x", "where": {"a": 1}, "y": 1}], "unknown key y")):
+    for bad, why in (({}, "a list"), ([{"where": {"a": [1]}}], "label"), ([{"label": "x"}], "where"), ([{"label": "x", "color": 5, "where": {"a": [1]}}], "color"), ([{"label": "x", "where": {"a": 1}, "y": 1}], "unknown key y")):
         with pytest.raises(ValueError, match=why):
             store.set_ontology("s", {"kinds": {"thing": {"sorts": bad}}})

@@ -123,7 +123,7 @@ kinds:
 | `signals.<name>` | What a thing with the interface reports: `label`, `description`, `unit`, and `values`, the label for each value of a state. |
 | `verbs.<name>` | What it can be told to do: `label` and `description`. |
 | `kinds.<kind>.implements` | The interfaces things of the kind have: a list, or a mapping of each to its terms, `where` and `signals`. |
-| `implements.<name>.where` | `{attribute: [values]}`: only things whose attributes have one of the values have the interface. Without it, every thing of the kind does. A list or a mapping as an attribute's value never fits. |
+| `implements.<name>.where` | `{attribute: [values]}`: only things whose attributes have one of the values have the interface. Without it, every thing of the kind does. A value with its unit, as `{value, unit}`, counts by its `value`. A list or any other mapping never fits. |
 | `implements.<name>.signals` | Which related thing gives a signal: `relation` is the type that goes from that thing to this one, and `where` picks among them by attribute. A signal not listed is the thing's own value. |
 
 An entity carries the `interfaces` it has, in lists, on its own, among neighbors and in an impact, and `GET .../entities?interface=lockable` lists by one,

@@ -1438,13 +1438,14 @@ class Store:
     # ------------------------------------------------------------------ interfaces
     @staticmethod
     def _where(where: dict, p: str = "") -> tuple[str, list]:
-        """attributes that have one of the values named for each, as SQL and its arguments"""
+        """attributes that have one of the values named for each, itself or as {value, unit}, as SQL and its arguments"""
         sql, args = "", []
         for attr, values in where.items():
-            path = f'$."{attr}"'
-            sql += (f" AND coalesce(json_type({p}attributes, ?), '') NOT IN ('array', 'object')"
-                    f" AND json_extract({p}attributes, ?) IN ({','.join('?' * len(values))})")
-            args += [path, path, *values]
+            one = (f"(coalesce(json_type({p}attributes, ?), '') NOT IN ('array', 'object')"
+                   f" AND json_extract({p}attributes, ?) IN ({','.join('?' * len(values))}))")
+            sql += f" AND ({one} OR {one})"
+            for path in (f'$."{attr}"', f'$."{attr}".value'):
+                args += [path, path, *values]
         return sql, args
 
     def _having(self, ns: str, interface: str) -> tuple[str, list]:

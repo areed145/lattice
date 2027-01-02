@@ -243,14 +243,21 @@ def _validate_sorts(at: str, sorts) -> list[str]:
         errs += [f"{at}[{i}]: unknown key {k}" for k in s if k not in SORT_KEYS]
         if not isinstance(s.get("label"), str) or not s["label"]:
             errs.append(f"{at}[{i}].label: what things of this sort are called")
+        if not isinstance(s.get("color", ""), str):
+            errs.append(f"{at}[{i}].color: a color, as text")
         if not s.get("where"):
             errs.append(f"{at}[{i}].where: the attributes that make a thing one of this sort")
         errs += _validate_where(f"{at}[{i}]", s.get("where"), "the thing's")
     return errs
 
 
+def _said(v):
+    """an attribute's own value: a detail can carry its unit, as {value, unit}"""
+    return v.get("value") if isinstance(v, dict) else v
+
+
 def _fits(attributes: dict, where: dict) -> bool:
-    return all(not isinstance(attributes.get(a), (list, dict)) and attributes.get(a) in values for a, values in where.items())
+    return all(not isinstance(v := _said(attributes.get(a)), (list, dict)) and v in values for a, values in where.items())
 
 
 def _mapping(v) -> dict:
