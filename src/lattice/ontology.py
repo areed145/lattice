@@ -409,14 +409,14 @@ class Ontology:
         self.implements = {k: has for k, v in self.kinds.items() if (has := _implements(v))}
 
     def hierarchy(self, name: str | None = None) -> tuple[str, dict]:
-        """a hierarchy by name, or the only one there is -> (name, spec); KeyError says what's there"""
+        """a hierarchy by name, or without one the physical one, or the only one there is -> (name, spec); KeyError says what's there"""
         if name:
             if name not in self.hierarchies:
                 raise KeyError(f"no hierarchy {name}" + (f" (there are: {', '.join(self.hierarchies)})" if self.hierarchies else
                                                           ": the ontology declares none"))
             return name, self.hierarchies[name]
-        if len(self.hierarchies) == 1:
-            return next(iter(self.hierarchies.items()))
+        if name := self.physical or (next(iter(self.hierarchies)) if len(self.hierarchies) == 1 else None):
+            return name, self.hierarchies[name]
         raise KeyError("which hierarchy? " + (f"There are: {', '.join(self.hierarchies)}" if self.hierarchies else
                                                "The ontology declares none: add hierarchies (or name a relation type)"))
 

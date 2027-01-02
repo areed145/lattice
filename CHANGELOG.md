@@ -11,7 +11,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   draw (areed145/relay#32). It finds the namespace itself.
 - A hierarchy in an ontology can say `contains: false` (#160): what is under a thing there isn't in it, such as what flows to it. `GET /api/ns/<ns>/hierarchies` has it for
   every hierarchy, `true` unless the ontology says otherwise. Ask for it before you read a hierarchy as what a thing is part of.
-  It also marks one as `physical`, the one that says what is part of what, so that every piece takes the same one.
+  It also marks one as `physical`, the one that says what is part of what, so that every piece takes the same one. A call that names no hierarchy gets that one, where an
+  ontology with two refused it (#165).
 - The lake's deployment can give Dossier a token of its own, `LATTICE_DOSSIER_TOKEN`, that writes only to the namespaces whose documents it reads (areed145/lattice#156).
 - Places on the Earth: a thing's `geometry` attribute is a GeoJSON point, line or area in longitude and latitude, or it has a `latitude` and a `longitude`. `GET /api/ns/<ns>/map` serves them as a FeatureCollection, with what is inside what and what depends on what (#150, #152).
 - `GET /api/ns/<ns>/match?text=` says which things words written somewhere else could mean, such as a tag on a drawing or a name in a procedure, best first, each with a score and why. It only suggests: a person decides (#153).

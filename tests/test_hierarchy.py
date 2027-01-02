@@ -107,6 +107,18 @@ def test_tree_and_path(store):
         store.tree("p", hierarchy="nope")
 
 
+def test_a_call_that_names_no_hierarchy_gets_the_physical_one(store):
+    one = {"relations": ["part_of"]}
+    flow = {"relations": ["flows_to"], "single_parent": False, "contains": False}
+    both = Ontology({"kinds": {"pump": {}}, "relations": {"part_of": {}, "flows_to": {}}, "hierarchies": {"flow": flow, "equipment": one}})
+    assert both.hierarchy()[0] == "equipment" and both.hierarchy("flow")[0] == "flow"
+    store.set_ontology("plant", both.doc)
+    assert store.tree("plant")["hierarchy"] == "equipment"
+    assert Ontology({"relations": {"flows_to": {}}, "hierarchies": {"flow": flow}}).hierarchy()[0] == "flow"
+    with pytest.raises(KeyError, match="flow, lift"):  # neither says what is part of what
+        Ontology({"relations": {"flows_to": {}}, "hierarchies": {"flow": flow, "lift": flow}}).hierarchy()
+
+
 def test_a_hierarchy_says_whether_what_is_under_a_thing_is_in_it():
     """A well is under the sales meter its gas ends at, and isn't part of it (#160)."""
     rels = {"part_of": {"hierarchy": True}, "flows_to": {}}
